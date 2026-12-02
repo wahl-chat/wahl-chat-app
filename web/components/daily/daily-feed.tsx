@@ -1,7 +1,7 @@
 'use client';
 
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
-import { FEED_CHAT_ENABLED, FEED_CHAT_MODE } from '@/lib/daily/chat-handoff';
+import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import { feedToDigests } from '@/lib/daily/editions';
 import {
   buildFeed,
@@ -54,12 +54,7 @@ import DailyDaySection from './daily-day-section';
 import { DailyDetailDialog } from './daily-detail-dialog';
 import { FeedFilters, FilterBar, ParliamentSelector } from './daily-filters';
 import DaySkeleton from './day-skeleton';
-import {
-  FeedAskBar,
-  type FeedChatContext,
-  FeedChatProvider,
-  isSheetEntry,
-} from './feed-chat';
+import { FeedAskBar, FeedChatProvider } from './feed-chat';
 import { OpenFeedItemContext } from './feed-nav';
 import { GlossaryProvider } from './glossary-text';
 
@@ -84,8 +79,6 @@ type Props = {
   glossary?: GlossaryEntry[];
   /** Whether readers may rate positions and votes, see `DailyDetailDialog`. */
   opinionsEnabled?: boolean;
-  /** The general chat's context, for the chat sheet over the feed. */
-  chatContext?: FeedChatContext;
 };
 
 type View = {
@@ -184,7 +177,6 @@ function DailyFeed({
   editionDates = [],
   glossary = [],
   opinionsEnabled = true,
-  chatContext,
 }: Props) {
   const [states, setStates] = useState<StateSelection>(
     initialStates ?? DEFAULT_SELECTION,
@@ -351,12 +343,7 @@ function DailyFeed({
     const onPop = (event: PopStateEvent) => {
       backPending.current = false;
       setDepth(trailDepth(event.state));
-      // The chat sheet's entry keeps the item it covers in its URL.
-      setOpenKey(
-        isSheetEntry(event.state)
-          ? null
-          : new URL(window.location.href).searchParams.get(ITEM_PARAM),
-      );
+      setOpenKey(new URL(window.location.href).searchParams.get(ITEM_PARAM));
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -420,10 +407,6 @@ function DailyFeed({
     setOpenKey(key);
     return true;
   };
-  // Hidden, not closed: the item stays in the URL, so leaving the chat
-  // (Back, Zum Feed, ×) lands on it again. Walking the trail back instead
-  // would reopen the item the open one was reached from, under the chat.
-  const closeForChat = () => setOpenKey(null);
   const close = () => {
     if (backPending.current) {
       return;
@@ -438,20 +421,7 @@ function DailyFeed({
 
   return (
     <GlossaryProvider entries={glossary}>
-      <FeedChatProvider
-        mode={FEED_CHAT_MODE}
-        chatContext={chatContext}
-        openItem={openFromItem}
-        closeItem={closeForChat}
-        openItemId={openKey}
-        openItemNoun={
-          openItem
-            ? openItem.kind === 'vote'
-              ? 'Abstimmung'
-              : 'Debatte'
-            : null
-        }
-      >
+      <FeedChatProvider openItemId={openKey}>
         <OpenFeedItemContext.Provider value={openFromItem}>
           <div className="flex flex-col gap-4 pt-4">
             <FilterBar>

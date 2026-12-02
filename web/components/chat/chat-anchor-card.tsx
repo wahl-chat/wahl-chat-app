@@ -32,7 +32,6 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useChatHost } from './chat-host';
 import FeedPickThumb from './feed-pick-thumb';
 
 /** A procedure as feed items carry it, with its steps; null until loaded
@@ -62,8 +61,8 @@ function useProcedureSummary(vorgangId: string | null) {
 }
 
 /** The feed item, vote or procedure a general chat is about, pinned above
- * the conversation: its details one tap away, and on the chat page the way
- * back to the feed. */
+ * the conversation: its details one tap away, and the way back to the
+ * feed. */
 function ChatAnchorCard() {
   const anchor = useChatStore((state) => state.anchor);
   const feedItemId =
@@ -76,7 +75,6 @@ function ChatAnchorCard() {
   const [procedure, setProcedure] = useState<StoredProcedure | null>(null);
   // The feed item a procedure chat was opened from, for the way back.
   const [from, setFrom] = useState<FeedItem | null>(null);
-  const host = useChatHost();
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const summary = useProcedureSummary(vorgangId);
@@ -86,12 +84,12 @@ function ChatAnchorCard() {
   const marksRead = useRef(false);
   useEffect(() => {
     // Once: the marks are consumed on read, and StrictMode runs this twice.
-    if (host.mode !== 'page' || marksRead.current) return;
+    if (marksRead.current) return;
     marksRead.current = true;
     setOrigin(takeFromFeed());
     // Inside a chat, the feed's way back to it is stale.
     clearReturnChat();
-  }, [host.mode]);
+  }, []);
 
   useEffect(() => {
     if (!vorgangId) {
@@ -189,7 +187,7 @@ function ChatAnchorCard() {
         : origin.itemId === back.itemId
           ? `Zurück zur ${back.noun}`
           : 'Zurück';
-  const backLink = host.mode === 'page' && back && (
+  const backLink = back && (
     <Link
       href={back.href}
       onClick={(event) => {

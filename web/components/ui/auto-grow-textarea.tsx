@@ -216,7 +216,7 @@ function useKeyboardCover(target: React.RefObject<HTMLElement | null> | null) {
       position: 'absolute',
       left: '0',
       width: '100%',
-      // Over the page, under its ask bars (z-30 and up), sheets and dialogs.
+      // Over the page, under its ask bars (z-30 and up) and dialogs.
       zIndex: '25',
       pointerEvents: 'none',
       background: surroundingBackground(node),
