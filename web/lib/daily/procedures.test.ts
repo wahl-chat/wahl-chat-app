@@ -92,6 +92,93 @@ describe('timelineSteps', () => {
   });
 });
 
+describe('a stage over several days', () => {
+  const ms = (date: string, name: string, chamber: 'BT' | 'BR' = 'BT') => ({
+    date,
+    chamber,
+    name,
+  });
+  // A budget: each Einzelplan read on its own day, a committee report
+  // during the readings, the final vote at the end of the week.
+  const BUDGET = [
+    ms('2026-08-14', 'Gesetzentwurf'),
+    ms('2026-09-08', '1. Beratung'),
+    ms('2026-09-09', '1. Beratung (Einzelpläne)'),
+    ms('2026-09-11', '1. Beratung (Gesetzentwurf)'),
+    ms('2026-09-26', '1. Durchgang', 'BR'),
+    ms('2026-11-20', 'Beschlussempfehlung und Bericht'),
+    ms('2026-11-24', '2. Beratung (Einzelpläne)'),
+    ms('2026-11-25', 'Beschlussempfehlung und Bericht'),
+    ms('2026-11-25', '2. Beratung (Einzelpläne)'),
+    ms('2026-11-28', '2. Beratung (Gesetzentwurf)'),
+    ms('2026-11-28', '3. Beratung'),
+  ];
+
+  it('is one step, with every day it took', () => {
+    const steps = timelineSteps(BUDGET);
+    expect(steps.map((s) => [s.label, s.days])).toEqual([
+      ['Eingebracht', ['2026-08-14']],
+      ['1. Lesung', ['2026-09-08', '2026-09-09', '2026-09-11']],
+      ['Bundesrat: Stellungnahme', ['2026-09-26']],
+      ['Ausschuss: Empfehlung', ['2026-11-20']],
+      ['2./3. Lesung', ['2026-11-24', '2026-11-25', '2026-11-28']],
+    ]);
+  });
+
+  it("marks an item on any of its days as the item's step", () => {
+    const section = procedureSection('2026-11-25', [
+      law('1', [], { milestones: BUDGET }),
+    ]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.find((s) => s.state === 'here')?.label).toBe(
+      '2./3. Lesung',
+    );
+    expect(section.steps.find((s) => s.state === 'here')?.question).toBe(
+      'Wie haben die Fraktionen am 28.11. abgestimmt?',
+    );
+  });
+
+  it('keeps a stage taken again after another as its own step', () => {
+    const steps = timelineSteps([
+      ms('2026-11-05', 'Beratung'),
+      ms('2026-11-11', 'Beschlussempfehlung und Bericht'),
+      ms('2026-11-12', 'Beratung'),
+    ]);
+    expect(steps.map((s) => s.label)).toEqual([
+      'Beratung',
+      'Ausschuss: Empfehlung',
+      'Beratung',
+    ]);
+  });
+
+  it('keeps a stage taken again months later as its own step', () => {
+    const steps = timelineSteps([
+      ms('2026-03-05', '1. Beratung'),
+      ms('2026-06-18', '1. Beratung'),
+    ]);
+    expect(steps.map((s) => s.days)).toEqual([['2026-03-05'], ['2026-06-18']]);
+  });
+
+  it('puts the Bundesrat after the vote it decides the same day', () => {
+    const steps = timelineSteps([
+      ms('2026-07-10', '2. Durchgang', 'BR'),
+      ms('2026-07-10', '2. Beratung'),
+      ms('2026-07-10', '3. Beratung'),
+    ]);
+    expect(steps.map((s) => s.label)).toEqual([
+      '2./3. Lesung',
+      'Bundesrat: Entscheidung',
+    ]);
+  });
+
+  it('reads a single final vote as 2./3. Lesung', () => {
+    expect(
+      timelineSteps([ms('2026-06-18', '2. Beratung und Schlussabstimmung')])[0]
+        .label,
+    ).toBe('2./3. Lesung');
+  });
+});
+
 describe('procedureSection', () => {
   it('highlights the vote and expects the Bundesrat next', () => {
     const section = procedureSection('2026-11-12', [PASSED]);
@@ -537,6 +624,7 @@ describe('step feed links', () => {
   } as unknown as FeedItem;
   const step = (label: string, date: string | null): TimelineStep => ({
     date,
+    days: date ? [date] : [],
     label,
     state: 'done',
     facts: '',
