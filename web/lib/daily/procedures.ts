@@ -58,11 +58,13 @@ export type ProcedureSection =
     }
   | { type: 'list'; rows: ProcedureRow[] };
 
-/** What a feed card shows of its law: the type, the dots, the step. */
+/** What a feed card shows of its law: the type, the steps, the current one. */
 export type ProcedureMarker = {
   /** "Gesetz", or what the item voted on when that was not the law. */
   tag: string;
   states: TimelineStep['state'][];
+  /** Each step's name, for its icon and hover. */
+  labels: string[];
   step: string;
 };
 
@@ -124,8 +126,9 @@ const NEXT_FACTS: Record<string, string> = {
     'Als Nächstes unterschreibt der Bundespräsident, dann wird das Gesetz verkündet.',
 };
 
-const isVote = (label: string) =>
-  label === '2./3. Lesung' || label === '2. Lesung' || label === '3. Lesung';
+const REPEATED = ' (wiederholt)';
+
+const isVote = (label: string) => /^(2\.\/3\.|2\.|3\.) Lesung/.test(label);
 
 type PlainStep = {
   date: string;
@@ -178,10 +181,12 @@ export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
           ? last
           : undefined;
     if (!into) {
+      // A vote taken again, when the majority it needed was not established.
+      const again = isVote(label) && steps.some((s) => isVote(s.label));
       steps.push({
         date: milestone.date,
         days: [milestone.date],
-        label,
+        label: again ? `${label}${REPEATED}` : label,
         chamber: milestone.chamber,
         milestones: [milestone],
       });
@@ -289,6 +294,18 @@ function voteFacts(step: PlainStep): string {
     );
   } else {
     parts.push('Der Bundestag hat abschließend über das Gesetz beraten.');
+  }
+  const short = decisions.find((d) =>
+    /^keine Feststellung/.test(d.result ?? ''),
+  );
+  if (short) {
+    const needed =
+      short.majority === 'Zweidrittelmehrheit'
+        ? 'Zweidrittelmehrheit'
+        : 'absolute Mehrheit';
+    parts.push(
+      `Ob die nötige ${needed} erreicht war, wurde nicht festgestellt.`,
+    );
   }
   const amendments = decisions.filter((d) =>
     d.tenor.startsWith('Ablehnung des Änderungsantrags'),
@@ -554,7 +571,9 @@ export function procedureSection(
     DEAD.test(main.beratungsstand ?? '') ||
     plain.at(-1)?.label === 'Verkündet';
   const next =
-    plain.length > 0 ? NEXT_FOR_LAW[plain[lastIndex].label] : undefined;
+    plain.length > 0
+      ? NEXT_FOR_LAW[plain[lastIndex].label.replace(REPEATED, '')]
+      : undefined;
   if (next && !finished) {
     steps.push({
       date: null,
@@ -605,7 +624,7 @@ export function procedureTimeline(
   );
 }
 
-/** The type tag, dots and current step a feed card shows; null without a
+/** The type tag, steps and current step a feed card shows; null without a
  * law to follow. The step is the item's own, else the law's newest. */
 export function procedureMarker(
   day: string,
@@ -622,6 +641,7 @@ export function procedureMarker(
   return {
     tag: votedOnAmendment(voteTitle) ? 'Änderungsantrag zum Gesetz' : 'Gesetz',
     states: steps.map((s) => s.state),
+    labels: steps.map((s) => s.label),
     step: current.label,
   };
 }

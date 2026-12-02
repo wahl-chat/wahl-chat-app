@@ -171,6 +171,51 @@ describe('a stage over several days', () => {
     ]);
   });
 
+  it('names a vote taken again and why the first did not count', () => {
+    const decided = (result: string, vote_kind: string | null = null) => ({
+      document_numbers: [],
+      vote_kind,
+      tenor: 'Annahme in Ausschussfassung',
+      result,
+      majority: 'Absolute Mehrheit',
+      page: null,
+    });
+    const section = procedureSection('2026-09-25', [
+      law('1', [], {
+        beratungsstand: 'Verkündet',
+        milestones: [
+          ms('2026-07-10', '2. Beratung'),
+          {
+            ...ms('2026-07-10', '3. Beratung'),
+            decisions: [
+              decided(
+                'keine Feststellung nach § 48 Abs 3 GO-BT über das Erreichen der erforderlichen absoluten Mehrheit',
+              ),
+            ],
+          },
+          ms('2026-09-25', '2. Durchgang', 'BR'),
+          {
+            ...ms('2026-09-25', '3. Beratung'),
+            decisions: [decided('322:134:118', 'Namentliche Abstimmung')],
+          },
+        ],
+      }),
+    ]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.map((s) => [s.label, s.state])).toEqual([
+      ['2./3. Lesung', 'done'],
+      ['3. Lesung (wiederholt)', 'here'],
+      ['Bundesrat: Entscheidung', 'latest'],
+      ['Verkündung', 'next'],
+    ]);
+    expect(section.steps[0].facts).toContain(
+      'Ob die nötige absolute Mehrheit erreicht war, wurde nicht festgestellt.',
+    );
+    expect(section.steps[1].facts).toStartWith(
+      'Angenommen in der Fassung des Ausschusses mit absoluter Mehrheit: 322 Ja',
+    );
+  });
+
   it('reads a single final vote as 2./3. Lesung', () => {
     expect(
       timelineSteps([ms('2026-06-18', '2. Beratung und Schlussabstimmung')])[0]
@@ -463,10 +508,17 @@ describe('step details', () => {
 });
 
 describe('procedureMarker', () => {
-  it("shows the law's dots and the item's step", () => {
+  it("shows the law's steps and the item's step", () => {
     expect(procedureMarker('2026-11-13', [VOTED])).toEqual({
       tag: 'Gesetz',
       states: ['done', 'done', 'done', 'here', 'next'],
+      labels: [
+        'Eingebracht',
+        '1. Lesung',
+        'Ausschuss: Empfehlung',
+        '2./3. Lesung',
+        'Bundesrat: Entscheidung',
+      ],
       step: '2./3. Lesung',
     });
   });
