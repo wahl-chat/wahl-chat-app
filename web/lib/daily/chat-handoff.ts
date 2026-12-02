@@ -56,6 +56,30 @@ export function latestGeneralChat(
   return session ? { sessionId: session.id, title: session.title } : null;
 }
 
+export type SavedChat = ItemChat & { updatedAt: Date | null };
+
+/** The user's general chats, newest first. */
+export function generalChats(
+  history: readonly ChatSession[],
+  limit: number,
+): SavedChat[] {
+  return history
+    .filter((session) => sessionContextId(session) === GENERAL_CONTEXT_ID)
+    .slice(0, limit)
+    .map((session) => ({
+      sessionId: session.id,
+      title: session.title,
+      updatedAt: asDate(session.updated_at ?? session.created_at),
+    }));
+}
+
+// Firestore hands back Timestamps where the type says Date.
+function asDate(value: unknown): Date | null {
+  if (value instanceof Date) return value;
+  const stamp = value as { toDate?: () => Date } | null | undefined;
+  return typeof stamp?.toDate === 'function' ? stamp.toDate() : null;
+}
+
 /** The procedures (DIP Vorgänge) an item belongs to. */
 export function itemProcedureIds(item: DetailItem): string[] {
   const procedures =

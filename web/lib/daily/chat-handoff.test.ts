@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import type { ChatSession, DailyDigest } from '@/lib/firebase/firebase.types';
-import { chatAbout, feedChatHref, latestGeneralChat } from './chat-handoff';
+import {
+  chatAbout,
+  feedChatHref,
+  generalChats,
+  latestGeneralChat,
+} from './chat-handoff';
 import { sectionItems, voteItems } from './items';
 
 const DIGEST: DailyDigest = {
@@ -170,5 +175,27 @@ describe('latestGeneralChat', () => {
       title: 'Klima',
     });
     expect(latestGeneralChat([])).toBeNull();
+  });
+});
+
+describe('generalChats', () => {
+  it('lists general chats newest first, with a date from a Timestamp', () => {
+    const at = new Date('2026-12-01T10:00:00Z');
+    const history = [
+      {
+        id: 'about',
+        user_id: 'u',
+        context_id: 'bundestag-aktuell',
+        anchor: { feed_item_id: 'x' },
+        updated_at: { toDate: () => at },
+      },
+      { id: 'election', user_id: 'u', context_id: 'bundestagswahl-2025' },
+      { id: 'plain', user_id: 'u', context_id: 'bundestag-aktuell' },
+      { id: 'third', user_id: 'u', context_id: 'bundestag-aktuell' },
+    ] as unknown as ChatSession[];
+    expect(generalChats(history, 2)).toEqual([
+      { sessionId: 'about', title: undefined, updatedAt: at },
+      { sessionId: 'plain', title: undefined, updatedAt: null },
+    ]);
   });
 });

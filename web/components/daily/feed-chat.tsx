@@ -1,13 +1,22 @@
 'use client';
 
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from '@/components/chat/responsive-drawer-dialog';
 import StickyInput from '@/components/sticky-input';
 import {
   type ItemChat,
   type ReturnChat,
+  type SavedChat,
   chatAbout,
   chatSessionHref,
   clearReturnChat,
   feedChatHref,
+  generalChats,
   itemChatHref,
   itemProcedureIds,
   latestGeneralChat,
@@ -19,7 +28,12 @@ import { type DetailItem, itemTitle } from '@/lib/daily/items';
 import type { ChatPreset } from '@/lib/firebase/firebase.types';
 import { useChatHistory } from '@/lib/hooks/use-chat-history';
 import { cn } from '@/lib/utils';
-import { ArrowRightIcon, MessageCircleIcon, PlusIcon } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  HistoryIcon,
+  MessageCircleIcon,
+  PlusIcon,
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
   type ReactNode,
@@ -51,6 +65,8 @@ type FeedChat = {
   chatFor: (item: DetailItem) => ItemChat | null;
   /** The user's latest chat about no item. */
   general: ItemChat | null;
+  /** The user's recent general chats, newest first. */
+  saved: SavedChat[];
   /** The chat page the reader left for a feed item. */
   parked: Parked | null;
 };
@@ -85,6 +101,7 @@ export function FeedChatProvider({ children, openItemId }: ProviderProps) {
     [history],
   );
   const general = useMemo(() => latestGeneralChat(history), [history]);
+  const saved = useMemo(() => generalChats(history, 8), [history]);
   // Read through a ref so `ask` stays stable across item changes.
   const openItem = useRef(openItemId);
   openItem.current = openItemId;
@@ -125,8 +142,8 @@ export function FeedChatProvider({ children, openItemId }: ProviderProps) {
   );
 
   const api = useMemo(
-    () => ({ ask, chatFor, general, parked }),
-    [ask, chatFor, general, parked],
+    () => ({ ask, chatFor, general, saved, parked }),
+    [ask, chatFor, general, saved, parked],
   );
 
   return <FeedChatApi.Provider value={api}>{children}</FeedChatApi.Provider>;
@@ -220,18 +237,88 @@ export function ItemChatSlot({ item }: { item: DetailItem }) {
   );
 }
 
+const ago = new Intl.RelativeTimeFormat('de', { numeric: 'auto' });
+
+/** "vor 5 Minuten", "gestern", "vor 3 Wochen". */
+function sinceLabel(date: Date | null): string {
+  if (!date) return '';
+  const minutes = Math.round((date.getTime() - Date.now()) / 60_000);
+  if (minutes > -60) return ago.format(Math.min(minutes, -1), 'minute');
+  const hours = Math.round(minutes / 60);
+  if (hours > -24) return ago.format(hours, 'hour');
+  const days = Math.round(hours / 24);
+  if (days > -7) return ago.format(days, 'day');
+  return ago.format(Math.round(days / 7), 'week');
+}
+
+/** The user's recent chats, one tap from the ask bar: a list from the
+ * bottom on phones, a dialog on desktop. */
+function MyChats() {
+  const { ask, saved } = useFeedChat();
+  const [open, setOpen] = useState(false);
+  return (
+    <ResponsiveDialog open={open} onOpenChange={setOpen}>
+      <ResponsiveDialogTrigger asChild>
+        <button
+          type="button"
+          aria-label="Meine Chats"
+          title="Meine Chats"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--daily-border)] bg-[var(--daily-canvas)]/70 text-[var(--daily-muted)] shadow-sm backdrop-blur-md transition-colors hover:text-[var(--daily-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]"
+        >
+          <HistoryIcon className="size-4" aria-hidden />
+        </button>
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>Meine Chats</ResponsiveDialogTitle>
+        </ResponsiveDialogHeader>
+        <ul className="flex flex-col pb-2">
+          {saved.map((chat) => (
+            <li key={chat.sessionId}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  ask(resume(chat, 'Dein Chat'));
+                }}
+                className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <MessageCircleIcon
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+                <span className="min-w-0 grow truncate text-[15px] font-medium">
+                  {chatName(chat.title)}
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {sinceLabel(chat.updatedAt)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+}
+
 /** The feed's ask bar: a question on its own, not about the card in view;
  * matching feed items come with the answer. */
 export function FeedAskBar({ className }: { className?: string }) {
-  const { ask, general } = useFeedChat();
+  const { ask, general, saved } = useFeedChat();
   return (
     <div className={className}>
-      {general && (
-        <ChatBubble
-          title={general.title}
-          onClick={() => ask(resume(general, 'Dein Chat'))}
-          className="mb-1.5"
-        />
+      {saved.length > 0 && (
+        <div className="mx-auto mb-1.5 flex w-[80%] min-w-0 justify-center gap-2">
+          {general && (
+            <ChatBubble
+              title={general.title}
+              onClick={() => ask(resume(general, 'Dein Chat'))}
+              className="mx-0 w-auto grow"
+            />
+          )}
+          <MyChats />
+        </div>
       )}
       <StickyInput
         isLoading={false}
