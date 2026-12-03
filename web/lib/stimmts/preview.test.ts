@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { berlinDate } from './berlin-time';
-import { isPreviewEnabled, resolveClock } from './preview';
+import { isPreviewEnabled, resolveClock, withPreviewDay } from './preview';
 
 describe('isPreviewEnabled', () => {
   it('is on while developing and on a flagged test deployment', () => {
@@ -77,5 +77,19 @@ describe('resolveClock', () => {
     ]) {
       expect(berlinDate(clock(search).now)).toBe('2026-11-01');
     }
+  });
+});
+
+describe('withPreviewDay', () => {
+  it('keeps the preview day on a link with or without a query', () => {
+    expect(withPreviewDay('/stimmts', '?day=3', true)).toBe('/stimmts?day=3');
+    expect(withPreviewDay('/stimmts?tag=2', '?day=3', true)).toBe(
+      '/stimmts?tag=2&day=3',
+    );
+  });
+
+  it('leaves the link alone outside preview or without a day', () => {
+    expect(withPreviewDay('/stimmts', '?day=3', false)).toBe('/stimmts');
+    expect(withPreviewDay('/stimmts', '', true)).toBe('/stimmts');
   });
 });

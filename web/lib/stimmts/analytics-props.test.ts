@@ -119,12 +119,16 @@ describe('resolveEntry', () => {
     expect(resolveEntry({ sharedLink: false, storage, now })).toBe('direct');
   });
 
-  it('reads the header icon marker', () => {
+  it('reads the menu marker', () => {
     const storage = memoryStorage();
-    markEntry('header_icon', storage, now);
-    expect(resolveEntry({ sharedLink: false, storage, now })).toBe(
-      'header_icon',
-    );
+    markEntry('menu', storage, now);
+    expect(resolveEntry({ sharedLink: false, storage, now })).toBe('menu');
+  });
+
+  it('reads an old header_icon marker as direct', () => {
+    const storage = memoryStorage();
+    storage.setItem(ENTRY_MARKER_KEY, `header_icon:${now}`);
+    expect(resolveEntry({ sharedLink: false, storage, now })).toBe('direct');
   });
 
   it('puts a shared link before a marker, and still clears the marker', () => {

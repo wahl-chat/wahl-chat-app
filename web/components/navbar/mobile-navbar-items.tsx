@@ -7,6 +7,7 @@ import { SITE_LINKS } from '@/lib/site-links';
 import { type UserDetails, cn } from '@/lib/utils';
 import type { NavbarItemDetails } from './navbar-item';
 import NavbarItem from './navbar-item';
+import StimmtsMenuEntry from './stimmts-menu-entry';
 
 type Props = {
   userDetails?: UserDetails;
@@ -14,6 +15,8 @@ type Props = {
   onFeedback: () => void;
   /** Shown only to readers who consented to storing their opinions. */
   onDeleteOpinions?: () => void;
+  stimmtsServerEnabled?: boolean;
+  playedToday?: boolean;
 };
 
 function MobileNavbarItems({
@@ -21,8 +24,10 @@ function MobileNavbarItems({
   mobileClose,
   onFeedback,
   onDeleteOpinions,
+  stimmtsServerEnabled,
+  playedToday = false,
 }: Props) {
-  const tabs: NavbarItemDetails[] = [
+  const [news, ...rest] = [
     // The start page is the parliament feed, wahl.chat's News.
     {
       label: 'News',
@@ -47,11 +52,17 @@ function MobileNavbarItems({
       label: 'Über uns',
       href: '/about-us',
     },
-  ];
+  ] satisfies NavbarItemDetails[];
 
   return (
     <nav className={cn('flex flex-col items-center justify-center gap-2')}>
-      {tabs.map((tab) => (
+      <NavbarItem details={news} mobileClose={mobileClose} />
+      <StimmtsMenuEntry
+        serverEnabled={stimmtsServerEnabled}
+        playedToday={playedToday}
+        mobileClose={mobileClose}
+      />
+      {rest.map((tab) => (
         <NavbarItem key={tab.href} details={tab} mobileClose={mobileClose} />
       ))}
       <button

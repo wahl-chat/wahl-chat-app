@@ -15,6 +15,7 @@ import {
   gamePhase,
   selectParty,
 } from '@/lib/stimmts/game-view';
+import { pastResultHeading } from '@/lib/stimmts/labels';
 import { browserSession, markJustPlayed } from '@/lib/stimmts/presence';
 import { getGame } from '@/lib/stimmts/progress';
 import { resultSections } from '@/lib/stimmts/result-layout';
@@ -25,6 +26,7 @@ import { useProgress } from '@/lib/stimmts/use-progress';
 import { useReducedMotion } from 'motion/react';
 import dynamic from 'next/dynamic';
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -32,6 +34,7 @@ import {
   useState,
 } from 'react';
 import ChamberLegend from './chamber-legend';
+import type { PastDay } from './result';
 
 const ChatCard = dynamic(() => import('./chat-card'));
 import GuessStep from './guess-step';
@@ -58,6 +61,13 @@ type Props = {
   /** Server-decided preview mode: shows parts still switched off. */
   preview: boolean;
   onOpenDay: (number: number) => void;
+  /**
+   * A day before today, opened from its own address: only its result and
+   * its vote, never the game itself. `today` is then that day's date.
+   */
+  past?: PastDay;
+  /** Shown at the top of the result and of the vote opened from it. */
+  topLink?: ReactNode;
 };
 
 /**
@@ -75,6 +85,8 @@ function PuzzleGame({
   sharedLink = false,
   preview,
   onOpenDay,
+  past,
+  topLink,
 }: Props) {
   const game = useProgress((state) => getGame(state.progress, puzzle.id));
   const finish = useProgress((state) => state.finish);
@@ -95,6 +107,8 @@ function PuzzleGame({
     chatEnabled: STIMMTS_CHAT_ENABLED,
     chatAnswersLive: CHAT_ANSWERS === 'general-chat',
     preview,
+    past: !!past,
+    missed: game.finishedOn === null,
   });
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(
     () =>
@@ -121,13 +135,18 @@ function PuzzleGame({
   const finishedHere = useProgress((state) =>
     state.finishedHere.includes(puzzle.id),
   );
-  const finishedElsewhere = finished && !finishedHere && !alreadyFinished;
+  const finishedElsewhere =
+    !past && finished && !finishedHere && !alreadyFinished;
 
   // Counted when this page finishes the game, and only then: not again
   // when the page is reloaded or comes back from a past day, and not for a
   // game finished in another tab, which counted it there.
   const countedFinish = useRef(finishedHere);
   useEffect(() => {
+    // A past day was counted on its own day; it is only looked at here.
+    if (past) {
+      return;
+    }
     if (finishedHere && !countedFinish.current) {
       countedFinish.current = true;
       trackPuzzleCompleted(
@@ -137,10 +156,10 @@ function PuzzleGame({
         progress,
         today,
       );
-      // The feed flies its card into the header icon on the way back.
+      // The feed flies its card into the menu button on the way back.
       markJustPlayed(today, browserSession(), document.documentElement);
     }
-  }, [finishedHere, number, puzzle, game.guesses, today, progress]);
+  }, [past, finishedHere, number, puzzle, game.guesses, today, progress]);
   useLayoutEffect(() => {
     if (finishedElsewhere) {
       stamped.current = true;
@@ -148,12 +167,18 @@ function PuzzleGame({
       setShowResult(true);
     }
   }, [finishedElsewhere, puzzle]);
-  const phase: Phase = gamePhase({
-    started: started || hasAnswers,
-    complete: isComplete(puzzle, game.guesses),
-    finished,
-    showResult,
-  });
+  // A past day, played or missed, is settled: it opens on its result, and
+  // its vote is the only other view.
+  const phase: Phase = past
+    ? votesOnly
+      ? 'reveal'
+      : 'result'
+    : gamePhase({
+        started: started || hasAnswers,
+        complete: isComplete(puzzle, game.guesses),
+        finished,
+        showResult,
+      });
 
   // An answered party asked again from the row of tips. Ends with its next
   // answer: the card then goes on to the first party without a tip, or back
@@ -173,6 +198,14 @@ function PuzzleGame({
   // changes; otherwise it would stay on a button that is gone.
   const screenHeading = useRef<HTMLHeadingElement>(null);
   const lastPhase = useRef(phase);
+  // A past day opens on its result with no phase change to follow, so the
+  // heading takes the focus once on mount.
+  useEffect(() => {
+    if (past) {
+      screenHeading.current?.focus({ preventScroll: true });
+    }
+    // Mount only: the day's own key remounts the game for another day.
+  }, []);
   useEffect(() => {
     if (phase !== lastPhase.current) {
       lastPhase.current = phase;
@@ -300,14 +333,16 @@ function PuzzleGame({
       // No padding here: the style's panel reaches up to the header, and
       // padding outside it would show the page's own background as a band.
       <div>
-        {heading('Dein Ergebnis')}
+        {heading(past ? pastResultHeading(today) : 'Dein Ergebnis')}
         <Result
           number={number}
           playDate={today}
           puzzle={puzzle}
           schedule={schedule}
-          stamping={!stamped.current}
+          stamping={!past && !stamped.current}
           onOpenDay={onOpenDay}
+          past={past}
+          topLink={topLink}
           preview={preview}
           chat={chat}
           onReview={() => {
@@ -328,6 +363,7 @@ function PuzzleGame({
 
   return (
     <div className="flex flex-col gap-4 py-6">
+      {topLink}
       {heading(
         asking
           ? 'Tipps abgeben'

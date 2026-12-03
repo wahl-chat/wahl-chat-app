@@ -4,7 +4,7 @@ import { BASE_URL } from '@/lib/seo';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { CHAT_ANSWERS } from '@/lib/stimmts/chat-answer';
 import { STIMMTS_CHAT_ENABLED } from '@/lib/stimmts/chat-chips';
-import { PUZZLES } from '@/lib/stimmts/content';
+import { PUZZLES, PUZZLE_COUNT } from '@/lib/stimmts/content';
 import { feedDate, partyLabel } from '@/lib/stimmts/labels';
 import { periodSeats } from '@/lib/stimmts/logo';
 import {
@@ -23,11 +23,11 @@ import type { Puzzle, Schedule } from '@/lib/stimmts/types';
 import type { StimmtsChat } from '@/lib/stimmts/use-chat';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { cn } from '@/lib/utils';
-import { Pointer } from 'lucide-react';
+import { ArrowLeft, Pointer } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import Countdown from './countdown';
 import PartyTile from './party-tile';
 import PeriodChamber from './period-chamber';
@@ -40,6 +40,9 @@ import StyleFrame from './style-frame';
 import Urn from './urn';
 import { Verdict } from './verdict';
 import VoteResultCard from './vote-result-card';
+
+/** The back links at the top and foot of the result screen: a larger, arrowed text step. */
+export const BACK_LINK = cn(GHOST_BUTTON, 'w-full text-base font-semibold');
 
 /**
  * Loaded on demand: the card renders only when the chat switch or the
@@ -70,6 +73,14 @@ type CastStep =
   | (typeof CALM_CAST_STEPS)[number]['step']
   | null;
 
+/** Where the run stands today, for a past day's result. */
+export type PastDay = {
+  /** Today's puzzle number, or one past the last once the run is over. */
+  todayNumber: number;
+  /** Today's card is in the urn (always, once the run is over). */
+  todayCast: boolean;
+};
+
 type Props = {
   number: number;
   playDate: string;
@@ -85,6 +96,16 @@ type Props = {
   preview: boolean;
   /** The day's conversation, which the vote opened from here shows too. */
   chat: StimmtsChat;
+  /**
+   * A day before today: its card stays on screen where the urn would be,
+   * and the chamber shows the Wahlperiode as it stands today.
+   */
+  past?: PastDay;
+  /**
+   * A link to show at the very top, on the style's panel: outside the frame
+   * it would leave a band of page background above a styled panel.
+   */
+  topLink?: ReactNode;
 };
 
 /**
@@ -95,6 +116,9 @@ type Props = {
  * the moment the result opens. Once cast, it is gone, the urn rises into its
  * place, the countdown takes over, and the score row joins the top of the
  * closing card.
+ *
+ * A past day reads the same, settled: its card, already cast, sits under the
+ * countdown, and there is nothing to cast, count or share.
  */
 function Result({
   number,
@@ -106,6 +130,8 @@ function Result({
   onOpenDay,
   preview,
   chat,
+  past,
+  topLink,
 }: Props) {
   const progress = useProgress((state) => state.progress);
   const castCard = useProgress((state) => state.cast);
@@ -120,24 +146,37 @@ function Result({
     chatEnabled: STIMMTS_CHAT_ENABLED,
     chatAnswersLive: CHAT_ANSWERS === 'general-chat',
     preview,
+    past: !!past,
+    missed: game.finishedOn === null,
   });
+  // The card waits for its cast on today's result only.
+  const casting = sections.urn && !game.cast;
+  // The chamber's day: this one, or today's for a past day. Once the run is
+  // over there is no today, and the last day's period is the one to show.
+  const chamberDay = past ? Math.min(past.todayNumber, PUZZLE_COUNT) : number;
+  const chamberCast = past ? past.todayCast : game.cast;
 
   const { cards, period, sharedPeriod } = useMemo(() => {
     const records = dayRecords({
       schedule,
       puzzles: PUZZLES,
       progress,
-      throughNumber: number,
+      throughNumber: chamberDay,
     });
-    const { days } = currentWahlperiode(records, number, game.cast);
-    // The calendar and the image show today in its seat, cast or not.
-    const throughToday = currentWahlperiode(records, number, true);
+    const { days } = currentWahlperiode(records, chamberDay, chamberCast);
+    // Today's calendar and image show today in its seat, cast or not; a
+    // past day shows the period exactly as it stands.
+    const shown = currentWahlperiode(
+      records,
+      chamberDay,
+      past ? chamberCast : true,
+    );
     return {
       cards: days.filter((day) => day.kind === 'played').length,
-      period: throughToday,
-      sharedPeriod: encodePeriod(throughToday.days),
+      period: shown,
+      sharedPeriod: encodePeriod(shown.days),
     };
-  }, [schedule, progress, number, game.cast]);
+  }, [schedule, progress, chamberDay, chamberCast, past]);
 
   const cardRef = useRef<HTMLElement>(null);
   const slotRef = useRef<SVGPolygonElement>(null);
@@ -195,8 +234,9 @@ function Result({
   return (
     <StyleFrame style={style}>
       <div className="flex flex-col gap-5">
+        {topLink}
         <div className="flex flex-col gap-10">
-          {!game.cast && (
+          {casting && (
             // The card's space closes once it is in the urn, so the urn rises
             // into its place instead of jumping.
             <div
@@ -221,7 +261,6 @@ function Result({
                 )}
                 <Stimmkarte
                   ref={cardRef}
-                  number={number}
                   playDate={playDate}
                   title={puzzle.title}
                   topic={puzzle.topic}
@@ -244,46 +283,68 @@ function Result({
             </div>
           )}
 
-          {game.cast && (
+          {!casting && (
             // Once the card, which carries the score, is in the urn.
             <div className="flex flex-col items-center gap-1">
               <StimmtsLogo className="text-[19px]" />
-              <Countdown size="compact" />
+              {/* Once the run is over no quiz follows to count down to. */}
+              {(!past || past.todayNumber <= PUZZLE_COUNT) && (
+                <Countdown size="compact" />
+              )}
             </div>
           )}
 
-          <div className="flex flex-col gap-4">
-            {/* While the card waits, the urn sits a little lower, leaving the
-              hint room between the two. */}
-            <div className={cn('relative', !game.cast && 'mt-8')}>
-              {!game.cast && !castStep && <CastHint />}
-              <Urn
-                cards={cardsInUrn}
-                casting={
-                  castStep === 'inserting' || castStep === 'falling'
-                    ? castStep
-                    : castStep === 'fading'
-                      ? 'appearing'
-                      : null
-                }
-                slotRef={slotRef}
-              />
+          {past && (
+            <Stimmkarte
+              playDate={playDate}
+              title={puzzle.title}
+              topic={puzzle.topic}
+              {...(game.finishedOn === null
+                ? {
+                    missed: true,
+                    verdicts: puzzle.parties.map((party) => ({
+                      partyId: party.partyId,
+                      correct: null,
+                    })),
+                  }
+                : { score: score.correct, verdicts: score.parties })}
+            />
+          )}
+
+          {sections.urn && (
+            <div className="flex flex-col gap-4">
+              {/* While the card waits, the urn sits a little lower, leaving
+                  the hint room between the two. */}
+              <div className={cn('relative', !game.cast && 'mt-8')}>
+                {!game.cast && !castStep && <CastHint />}
+                <Urn
+                  cards={cardsInUrn}
+                  casting={
+                    castStep === 'inserting' || castStep === 'falling'
+                      ? castStep
+                      : castStep === 'fading'
+                        ? 'appearing'
+                        : null
+                  }
+                  slotRef={slotRef}
+                />
+              </div>
+              {game.cast && (
+                <p
+                  className={cn(
+                    'text-center text-sm text-[var(--daily-muted)]',
+                    justCast &&
+                      'animate-stimmts-screen [animation-delay:0.5s] motion-reduce:animate-none',
+                  )}
+                >
+                  <span className="font-display text-2xl font-extrabold tabular-nums text-[var(--daily-ink)]">
+                    {cards}/{PERIOD_LENGTH}
+                  </span>{' '}
+                  Stimmkarten abgegeben
+                </p>
+              )}
             </div>
-            {game.cast && (
-              <p
-                className={cn(
-                  'text-center text-sm text-[var(--daily-muted)]',
-                  justCast &&
-                    'animate-stimmts-screen [animation-delay:0.5s] motion-reduce:animate-none',
-                )}
-              >
-                <span className="font-display text-2xl font-extrabold tabular-nums text-[var(--daily-ink)]">
-                  {cards}/{PERIOD_LENGTH}
-                </span>{' '}
-                Stimmkarten abgegeben
-              </p>
-            )}
-          </div>
+          )}
         </div>
 
         <VoteResultCard puzzle={puzzle} onOpen={onReview} />
@@ -346,7 +407,7 @@ function Result({
             <PeriodChamber
               seats={periodSeats(period.days, false)}
               complete={period.complete}
-              today={number}
+              today={past ? past.todayNumber : number}
               onOpen={onOpenDay}
               className="mx-auto max-w-[300px]"
             />
@@ -360,36 +421,36 @@ function Result({
             </div>
           </div>
 
-          <ShareButton
-            textOnly
-            text={buildShareText({
-              puzzleNumber: number,
-              score,
-              title: puzzle.title,
-              url: `${BASE_URL}${sharedResultPath({ number, score: score.correct, playDate })}`,
-            })}
-            image={{
-              path: shareImagePath('square', {
-                number,
-                score: score.correct,
-                playDate,
-                period: sharedPeriod,
-                style,
-              }),
-              name: `stimmts-${number}.png`,
-            }}
-            onShared={(method) => trackResultShared('result', method, number)}
-            actions={<StyleButton />}
-          />
+          {sections.share && (
+            <ShareButton
+              textOnly
+              text={buildShareText({
+                puzzleNumber: number,
+                score,
+                title: puzzle.title,
+                url: `${BASE_URL}${sharedResultPath({ number, score: score.correct, playDate })}`,
+              })}
+              image={{
+                path: shareImagePath('square', {
+                  number,
+                  score: score.correct,
+                  playDate,
+                  period: sharedPeriod,
+                  style,
+                }),
+                name: `stimmts-${number}.png`,
+              }}
+              onShared={(method) => trackResultShared('result', method, number)}
+              actions={<StyleButton />}
+            />
+          )}
         </section>
 
-        <Button
-          asChild
-          variant="ghost"
-          size="lg"
-          className={cn(GHOST_BUTTON, 'w-full')}
-        >
-          <Link href="/">Zurück zu den News</Link>
+        <Button asChild variant="ghost" size="lg" className={BACK_LINK}>
+          <Link href="/">
+            <ArrowLeft aria-hidden strokeWidth={2.25} className="size-5" />
+            Zurück zu den News
+          </Link>
         </Button>
       </div>
     </StyleFrame>

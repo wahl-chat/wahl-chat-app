@@ -55,8 +55,9 @@ Wahlperiode, starting on the launch date.
    per party), which the player casts into the urn of this Wahlperiode, and
    the urn; the vote result card, which opens the vote again; the chat card
    (switched off, but shown in preview); and the Wahlperiode card with the
-   Wahlperiode as 30 seats, where a past day opens again, and under it the
-   "Ergebnis teilen" and "Stil ändern" buttons. The card leads so it is on
+   Wahlperiode as 30 seats, where a past day opens again (`/stimmts?tag=N`),
+   and under it the "Ergebnis teilen" and "Stil ändern" buttons. The card
+   leads so it is on
    screen when the result opens. Once it is cast, the countdown to the next
    puzzle takes its place and the Wahlperiode card gains the score row (score,
    date, the five verdicts) at its top, since the Stimmkarte no longer shows
@@ -69,6 +70,20 @@ Wahlperiode, starting on the launch date.
    Arbeit. Bleib dran!"
 
 ## Screens and states
+
+**Getting back to the game.** The main menu has a Stimmt's? entry under
+"News", with a check once today's game is done. It opens the deck page
+(`/stimmts/karten`): today's invite card until today is played, then the
+countdown ("Nächstes Quiz in"), and below it the finished Stimmkarten, newest
+first. The newest is open ("Ergebnis ansehen"), older ones are strips. After a
+device's first finished game the feed card flies into the menu button, which
+pulses and says "Stimmt’s? findest du jetzt im Menü" (with reduced motion the
+pulse is skipped and the message still shows); the next menu open makes the
+entry glow three times. A past day (`/stimmts?tag=N`, from the open card or the
+chamber) is the full result screen in a past mode: a static Stimmkarte instead
+of the urn, the vote, a fresh chat, the chamber, no share button, "Zurück zu
+den Karten" on top and "Zurück zu den News" at the bottom. A missed day says
+"Verpasst". A `tag` that names no past puzzle shows today.
 
 ```mermaid
 stateDiagram-v2
@@ -131,7 +146,7 @@ count.
 
 - One public-read Firestore doc, `system_status/stimmts`
   `{enabled, launch_date}`, read live. For the first paint of `/` (the feed
-  card and the header icon) it is also read on the server, cached for 5
+  card) and for the menu entry's first reading it is also read on the server, cached for 5
   minutes; a failed read counts as off and is not cached. The launch date is day 1, so the
   committed content holds no dates and the calendar starts whenever the game
   is switched on. Anything unclear (missing doc, `enabled` not exactly true, a
@@ -212,16 +227,19 @@ count.
     feed).
   - `stimmts_chat_asked` (kind: chip or typed; chip: reasons, or null for
     a typed question; day): once per question
-    asked in the chat card. Never the question's text.
+    asked in the chat card. Never the question's text. A question asked on a
+    past day is counted too; its `day` tells which day it was asked about.
 - `games_before` is how many games this device had finished before this one
   (0 is a first game ever). `played_yesterday` is true when a saved game was
   finished on the previous Berlin day, with the preview clock when it runs.
   Both leave out the puzzle itself, so start and completion agree.
 - `entry` is where the player came from: `shared_link` (opened with any valid
-  shared result link, from any day, whether or not the challenge banner shows), `feed_card` or `header_icon` (a click leaves a short-lived
-  marker in sessionStorage, read and cleared at the start; one older than ten
-  minutes counts as direct), otherwise `direct`. A shared link wins over a
-  marker.
+  shared result link, from any day, whether or not the challenge banner
+  shows), `feed_card` or `menu` (a click leaves a short-lived marker in
+  sessionStorage, read and cleared at the start; one older than ten minutes
+  counts as direct; an old `header_icon` marker reads as `direct`), otherwise
+  `direct`. A shared link wins over a marker. Opening a past day or a deck
+  strip is not counted as a start.
 - Feedback is one tap, asked once in the feed, as a small card at the bottom of
   the screen on a feed visit after the first finished puzzle (not on the visit
   where the fly-in plays): „Stimmt’s?
@@ -278,7 +296,7 @@ flowchart LR
     S[schedule.json]
   end
   F[("Firestore system_status/stimmts")] -- live --> ST["status: off / launch date"]
-  F -- "server read, cached 5 min" --> SR["first paint of /: feed card, header icon"]
+  F -- "server read, cached 5 min" --> SR["first paint of /: feed card; menu entry on open"]
   P --> V[validate]
   S --> V
   V --> C["content: PUZZLES, createSchedule"]
@@ -301,9 +319,9 @@ flowchart LR
   a newer version of the game is left alone rather than overwritten.
 - **Hydration-safe.** The server and the first browser render show the same
   loading state; saved progress, the time and the address are read after
-  mount. The feed card and the header icon sit on a shared, cached page: an
+  mount. The feed card sits on a shared, cached page: an
   inline script marks `<html>` with this device's presence before first
-  paint, CSS shows or hides them from that mark, and the card keeps fixed
+  paint, CSS shows or hides it from that mark, and the card keeps fixed
   empty slots for the name and countdown until mount, so the feed never
   moves.
 - **The Berlin clock.** "Today" is the Berlin calendar date, never the
@@ -320,7 +338,7 @@ flowchart LR
 | --- | --- |
 | Contract and content | `types.ts`, `validate.ts`, `content.ts`, `content/puzzles.json`, `content/schedule.json`; test fixtures in `fixtures/` |
 | Switch and launch | `status.ts`, `use-stimmts-status.ts`; the listener in `web/lib/firebase/firebase.ts`, the cached server read in `web/lib/firebase/firebase-server.ts` |
-| Feed and header | `feed-entry.ts` (what the feed card shows), `presence.ts` (the mark on `<html>`), `todays-result.ts`, `flip.ts` (the fly-in's transform); `web/components/daily/stimmts-feed-card.tsx`, `stimmts-feedback-card.tsx` (the one-time more-games question), `stimmts-header-icon.tsx`, `stimmts-fly-in.tsx` |
+| Feed and menu | `feed-entry.ts` (what the feed card shows), `presence.ts` (the mark on `<html>`), `todays-result.ts`, `flip.ts` (the fly-in's transform); `web/components/daily/stimmts-feed-card.tsx`, `stimmts-feedback-card.tsx` (the one-time more-games question), `stimmts-fly-in.tsx`; `web/components/navbar/stimmts-menu-entry.tsx`, `web/lib/stimmts/menu-hint.ts` (the one-time teaching), `use-todays-result.ts` (keeps the mark current) |
 | Time and schedule | `berlin-time.ts`, `schedule.ts`, `preview.ts`, `countdown.ts` |
 | Game rules | `score.ts`, `progress.ts`, `period.ts` (the Wahlperiode), `result-layout.ts` (which optional parts the result shows), `source.ts` (whether a source is Abgeordnetenwatch), `topic.ts` (a puzzle's topic as the feed's topic) |
 | State | `progress-store.ts`, `use-progress.ts` |
@@ -440,9 +458,10 @@ Checked in a browser: every switch state live, the share route (valid,
 redirected and refused URLs, a font outage), keyboard and screen-reader
 flows, 320 px and 375 px widths, two tabs, and a tab moved past midnight.
 On `/`: the feed card for a new reader and for a player, with no flash and no
-shift of the feed; the header icon and its check; the fly-in after a game,
-with and without reduced motion; and the switch flipped while the page is
-open.
+shift of the feed; and the switch flipped while the page is open. The menu
+entry and its check, the fly-in to the menu button after a game, the one-time
+pulse, message and glow, the deck page and the past days have not been
+checked in a browser yet.
 The logic that lives in components and hooks (which screen shows, a game
 finished in another tab, counting each event once, the new-day notice, the
 switch's 8-second timeout) has no automated test, since the web tests run
@@ -453,7 +472,7 @@ them after changing it.
 
 **Done:** the game, the switch, the status and closing screens, the intro,
 sharing, robustness, accessibility, analytics and the more-games question; the
-landing-page card on `/` and the header icon; the exporter; the 30 puzzles,
+landing-page card on `/`, the menu entry, the deck page and the past days; the exporter; the 30 puzzles,
 reviewed in three batches, and their running order (see
 [puzzle-selection.md](puzzle-selection.md) for why each vote was picked); the
 chat card, on the general chat. The game is switched off and stays `noindex`

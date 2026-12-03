@@ -193,6 +193,21 @@ export default {
           '0%, 49%': { opacity: '1' },
           '50%, 100%': { opacity: '0' },
         },
+        // The menu entry the first time it opens after a finished game: a
+        // soft ring and wash that swell and fade.
+        'stimmts-entry-glow': {
+          '0%, 100%': {
+            boxShadow:
+              '0 0 0 0 color-mix(in srgb, var(--daily-yes) 0%, transparent)',
+            backgroundColor: 'transparent',
+          },
+          '50%': {
+            boxShadow:
+              '0 0 0 4px color-mix(in srgb, var(--daily-yes) 35%, transparent)',
+            backgroundColor:
+              'color-mix(in srgb, var(--daily-yes) 12%, transparent)',
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -212,6 +227,7 @@ export default {
         'stimmts-stamp':
           'stimmts-stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.25s both',
         'stimmts-blink': 'stimmts-blink 1s step-end infinite',
+        'stimmts-entry-glow': 'stimmts-entry-glow 0.9s ease-in-out 3',
       },
     },
   },

@@ -7,6 +7,7 @@ import {
   summarizePeriod,
 } from '@/lib/stimmts/period';
 import { buildClosingShareText } from '@/lib/stimmts/share';
+import { RUN_OVER_TITLE, runOverText } from '@/lib/stimmts/status-copy';
 import PeriodChamber from './period-chamber';
 import ShareButton from './share-button';
 import StatusScreen from './status-screen';
@@ -32,10 +33,7 @@ function ClosingScreen({ days, onOpenDay }: Props) {
   const summary = summarizePeriod(days);
 
   return (
-    <StatusScreen
-      title="Die Wahlperiode ist vorbei"
-      text={`Alle ${last} Quizze dieser Runde sind gelaufen. Weitere Quizze sind in Arbeit. Bleib dran!`}
-    >
+    <StatusScreen title={RUN_OVER_TITLE} text={runOverText(last)}>
       {summary.played > 0 && (
         <div className="flex w-full flex-col items-center gap-8">
           <div className="flex w-full flex-col items-center gap-3">

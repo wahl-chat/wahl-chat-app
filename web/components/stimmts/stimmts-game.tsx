@@ -9,27 +9,32 @@ import {
 } from '@/lib/stimmts/berlin-time';
 import { isSharedLink, shareChallenge } from '@/lib/stimmts/challenge';
 import { PUZZLES, PUZZLE_COUNT, createSchedule } from '@/lib/stimmts/content';
-import { formatDate, weekdayName } from '@/lib/stimmts/labels';
+import { TAG_PARAM, parseTag, pastDayHref } from '@/lib/stimmts/past-day';
 import { dayRecords } from '@/lib/stimmts/period';
-import { resolveClock } from '@/lib/stimmts/preview';
+import { resolveClock, withPreviewDay } from '@/lib/stimmts/preview';
 import { getGame } from '@/lib/stimmts/progress';
 import { STORAGE_KEY } from '@/lib/stimmts/progress-store';
 import { getTodaysPuzzle, puzzleForDay } from '@/lib/stimmts/schedule';
 import { resolveLaunch } from '@/lib/stimmts/status';
+import {
+  BEFORE_LAUNCH_TITLE,
+  QUESTION,
+  beforeLaunchText,
+} from '@/lib/stimmts/status-copy';
 import { styleStore } from '@/lib/stimmts/style-store';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
-import { RotateCw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, RotateCw } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ClosingScreen from './closing-screen';
 import Countdown from './countdown';
 import NewDayNotice from './new-day-notice';
-import PastPuzzle from './past-puzzle';
 import PillButton, { OUTLINE_BUTTON } from './pill-button';
 import PuzzleGame from './puzzle-game';
+import { BACK_LINK } from './result';
 import StatusScreen, { LoadingScreen } from './status-screen';
-
-const QUESTION = 'Wie haben die Parteien im Bundestag abgestimmt?';
 
 function PreviewBar({ day, puzzleId }: { day: number; puzzleId?: string }) {
   const resetGame = useProgress((state) => state.resetGame);
@@ -86,6 +91,31 @@ function PreviewBar({ day, puzzleId }: { day: number; puzzleId?: string }) {
   );
 }
 
+/**
+ * Today's number in `?tag=` is today's page, which has its own address: it
+ * is replaced, so "back" does not return to it.
+ */
+function DropTag({ onDrop }: { onDrop: () => void }) {
+  // Once per mount: `onDrop` is a new function on every render, and the
+  // address is already fixed by the time the next one lands.
+  const dropped = useRef(false);
+  useEffect(() => {
+    if (!dropped.current) {
+      dropped.current = true;
+      onDrop();
+    }
+  }, [onDrop]);
+  return null;
+}
+
+/** The address without `?tag=`, keeping the preview's `?day=`. */
+function withoutTag(search: string): string {
+  const params = new URLSearchParams(search);
+  params.delete(TAG_PARAM);
+  const query = params.toString();
+  return query ? `/stimmts?${query}` : '/stimmts';
+}
+
 type Props = {
   /** Decided on the server (see isPreviewEnabled). */
   previewEnabled: boolean;
@@ -99,8 +129,7 @@ function StimmtsGame({ previewEnabled }: Props) {
   const { state: status, retry } = useStimmtsStatus();
   const [now, setNow] = useState<Date | null>(null);
   const [search, setSearch] = useState('');
-  // A past day of the Wahlperiode the player is looking at, if any.
-  const [pastDay, setPastDay] = useState<number | null>(null);
+  const router = useRouter();
 
   // Only a new Berlin day changes the game, so within a day the clock is
   // left as it is and nothing re-renders.
@@ -141,11 +170,15 @@ function StimmtsGame({ previewEnabled }: Props) {
     window.addEventListener('pageshow', catchUp);
     window.addEventListener('focus', catchUp);
     window.addEventListener('storage', refresh);
+    // Back and forward between past days change only the address, which
+    // this page reads itself.
+    window.addEventListener('popstate', refreshClock);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.removeEventListener('pageshow', catchUp);
       window.removeEventListener('focus', catchUp);
       window.removeEventListener('storage', refresh);
+      window.removeEventListener('popstate', refreshClock);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [refresh, refreshClock]);
@@ -208,25 +241,74 @@ function StimmtsGame({ previewEnabled }: Props) {
     puzzleForDay({ schedule, puzzles: PUZZLES, number });
   const scrollTop = () => window.scrollTo({ top: 0 });
 
-  const past = pastDay === null ? null : dayPuzzle(pastDay);
-  if (pastDay !== null && past) {
-    const game = getGame(progress, past.id);
+  // Before the launch there are no past days. Once the run is over, every
+  // puzzle is one, and the period is as complete as it will get.
+  const todayNumber =
+    today.status === 'active'
+      ? today.number
+      : today.status === 'finished'
+        ? PUZZLE_COUNT + 1
+        : null;
+  const todayCast =
+    today.status === 'active'
+      ? getGame(progress, today.puzzle.id).cast
+      : today.status === 'finished';
+  const target =
+    todayNumber === null
+      ? ({ kind: 'none' } as const)
+      : parseTag(search, todayNumber, PUZZLE_COUNT);
+  const pastPuzzle = target.kind === 'past' ? dayPuzzle(target.number) : null;
+
+  const openDay = (number: number) => {
+    // The day already on screen: another push would only add a duplicate
+    // step to "back".
+    if (target.kind === 'past' && target.number === number) {
+      return;
+    }
+    const href = withPreviewDay(pastDayHref(number), search, previewEnabled);
+    router.push(href);
+    // The page reads the address itself, so it follows the push at once
+    // rather than waiting for a focus or popstate to catch up.
+    setSearch(href.slice(href.indexOf('?')));
+    scrollTop();
+  };
+
+  if (target.kind === 'past' && pastPuzzle && todayNumber !== null) {
+    const playDate = addDays(schedule.startDate, target.number - 1);
     return (
-      <PastPuzzle
-        number={pastDay}
-        playDate={addDays(schedule.startDate, pastDay - 1)}
-        puzzle={past}
-        guesses={game.finishedOn === null ? null : game.guesses}
-        onBack={() => {
-          setPastDay(null);
-          scrollTop();
-        }}
+      <PuzzleGame
+        // Each day is its own game: its own view and its own conversation.
+        key={`past-${target.number}`}
+        number={target.number}
+        puzzle={pastPuzzle}
+        schedule={schedule}
+        preview={previewEnabled}
+        today={playDate}
+        past={{ todayNumber, todayCast }}
+        topLink={
+          <Button asChild variant="ghost" size="lg" className={BACK_LINK}>
+            <Link href="/stimmts/karten">
+              <ArrowLeft aria-hidden strokeWidth={2.25} className="size-5" />
+              Zurück zu den Karten
+            </Link>
+          </Button>
+        }
+        onOpenDay={openDay}
       />
     );
   }
 
   return (
     <>
+      {target.kind === 'today' && (
+        <DropTag
+          onDrop={() => {
+            const href = withoutTag(search);
+            router.replace(href);
+            setSearch(href.slice('/stimmts'.length));
+          }}
+        />
+      )}
       {today.status === 'active' && <NewDayNotice puzzleId={today.puzzle.id} />}
       {today.status === 'active' && (
         <PuzzleGame
@@ -244,16 +326,13 @@ function StimmtsGame({ previewEnabled }: Props) {
             today: berlinDate(clock.now),
             playedToday: getGame(progress, today.puzzle.id).finishedOn !== null,
           })}
-          onOpenDay={(number) => {
-            setPastDay(number);
-            scrollTop();
-          }}
+          onOpenDay={openDay}
         />
       )}
       {today.status === 'not-started' && (
         <StatusScreen
-          title="Bald geht’s los"
-          text={`Stimmt’s? startet am ${weekdayName(today.startsOn)}, ${formatDate(today.startsOn)}. Ab dann jeden Tag ein neues Quiz: ${QUESTION}`}
+          title={BEFORE_LAUNCH_TITLE}
+          text={beforeLaunchText(today.startsOn)}
         >
           {today.startsOn === addDays(berlinDate(clock.now), 1) && (
             <Countdown label="Stimmt’s? startet in" />
@@ -268,10 +347,7 @@ function StimmtsGame({ previewEnabled }: Props) {
             progress,
             throughNumber: PUZZLE_COUNT,
           })}
-          onOpenDay={(number) => {
-            setPastDay(number);
-            scrollTop();
-          }}
+          onOpenDay={openDay}
         />
       )}
       {previewEnabled && (

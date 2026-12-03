@@ -5,11 +5,11 @@ import { browserSession, clearJustPlayed } from '@/lib/stimmts/presence';
 import { useReducedMotion } from 'motion/react';
 import { type ReactNode, useEffect, useRef } from 'react';
 
-/** Marks the header icon, the flight's target. */
-export const ICON_TARGET_ATTRIBUTE = 'data-stimmts-icon';
+/** Marks the menu button, the flight's target. */
+export const FLY_TARGET_ATTRIBUTE = 'data-stimmts-fly-target';
 
-/** Fired on window when the card has reached the icon (or faded out). */
-export const ICON_LANDED_EVENT = 'stimmts:icon-landed';
+/** Fired on window when the card has reached the target (or faded out). */
+export const FLY_LANDED_EVENT = 'stimmts:fly-landed';
 
 /** How long the card shows the result before it leaves. */
 const HOLD_MS = 600;
@@ -18,9 +18,7 @@ const FADE_MS = 200;
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 function visibleIcon(): HTMLElement | null {
-  const icon = document.querySelector<HTMLElement>(
-    `[${ICON_TARGET_ATTRIBUTE}]`,
-  );
+  const icon = document.querySelector<HTMLElement>(`[${FLY_TARGET_ATTRIBUTE}]`);
   return icon && icon.getClientRects().length > 0 ? icon : null;
 }
 
@@ -63,9 +61,7 @@ async function fly(card: HTMLElement, slot: HTMLElement, icon: HTMLElement) {
     options,
   );
   collapse(slot, FLIGHT_MS);
-  const appear = icon.animate([{ opacity: 0 }, { opacity: 1 }], options);
   await flight.finished;
-  return appear;
 }
 
 /**
@@ -73,11 +69,7 @@ async function fly(card: HTMLElement, slot: HTMLElement, icon: HTMLElement) {
  * so the feed below does not snap up when the slot unmounts. The slot clips
  * the card while it closes, so the card itself never moves.
  */
-export async function fade(
-  card: HTMLElement,
-  slot: HTMLElement,
-  icon: HTMLElement | null,
-) {
+export async function fade(card: HTMLElement, slot: HTMLElement) {
   const options: KeyframeAnimationOptions = {
     duration: FADE_MS,
     fill: 'forwards',
@@ -85,14 +77,12 @@ export async function fade(
   slot.style.overflow = 'hidden';
   const out = card.animate([{ opacity: 1 }, { opacity: 0 }], options);
   collapse(slot, FADE_MS);
-  const appear = icon?.animate([{ opacity: 0 }, { opacity: 1 }], options);
   await out.finished;
-  return appear;
 }
 
 /**
  * Right after a game, the feed card shows the result for a moment and then
- * shrinks into the header icon, so the player learns where the result lives
+ * shrinks into the menu button, so the player learns where the result lives
  * from now on. Readers who asked for less motion see it fade instead. Either
  * way it plays once: the flag is cleared when it ends.
  */
@@ -120,29 +110,30 @@ function StimmtsFlyIn({
         return;
       }
       const icon = visibleIcon();
-      let appear: Animation | undefined;
       try {
-        appear =
-          settings.current.reduceMotion || !icon
-            ? await fade(card, box, icon)
-            : await fly(card, box, icon);
+        if (settings.current.reduceMotion || !icon) {
+          await fade(card, box);
+        } else {
+          await fly(card, box, icon);
+        }
       } catch {
         // An animation cancelled by leaving the page: nothing left to show.
       }
       if (cancelled) {
         return;
       }
+      // Clearing the flag lifts the `visibility: hidden` the feed card's
+      // invitation carries while it is set, so the swap to the played card
+      // never flashes the invitation.
       clearJustPlayed(browserSession(), document.documentElement);
-      // The icon's own style takes over now that the flag is gone.
-      appear?.cancel();
-      window.dispatchEvent(new Event(ICON_LANDED_EVENT));
+      window.dispatchEvent(new Event(FLY_LANDED_EVENT));
       settings.current.onDone();
     }, HOLD_MS);
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      // Left mid-flight: the mark would keep hiding the icon's check on the
-      // next page. The session flag stays, so a reload still shows the
+      // Left mid-flight: the mark would keep the feed card's invitation
+      // hidden on the next page. The session flag stays, so a reload still shows the
       // flight the player missed. The check runs once React has detached
       // the slot, so a development remount (the slot still in place) keeps
       // the mark.

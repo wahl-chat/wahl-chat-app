@@ -29,7 +29,7 @@ function browserSessionStorage(): Storage | null {
 }
 
 /** Where the game page was opened from; the next start reads it. */
-export function rememberEntry(source: 'feed_card' | 'header_icon') {
+export function rememberEntry(source: 'feed_card' | 'menu') {
   markEntry(source, browserSessionStorage(), Date.now());
 }
 

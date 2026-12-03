@@ -43,6 +43,24 @@ export function presenceOf(raw: string | null, today: string): Presence {
   }
 }
 
+/**
+ * The mark the page should carry once today's result is known. A device that
+ * never played stays unmarked, and a tab left open past Berlin midnight moves
+ * 'today' on to 'before'; on pages without the feed card nothing else does.
+ */
+export function presenceAfter(
+  current: string | undefined,
+  playedToday: boolean,
+): 'today' | 'before' | undefined {
+  if (playedToday) {
+    return 'today';
+  }
+  if (current === 'today') {
+    return 'before';
+  }
+  return current === 'before' ? 'before' : undefined;
+}
+
 type SessionLike = Pick<Storage, 'setItem' | 'removeItem'>;
 type RootLike = { dataset: DOMStringMap | Record<string, string | undefined> };
 

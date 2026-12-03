@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { fade } from './stimmts-fly-in';
+import { FLY_LANDED_EVENT, FLY_TARGET_ATTRIBUTE, fade } from './stimmts-fly-in';
 
 type Recorded = { frames: Keyframe[]; options: KeyframeAnimationOptions };
 
@@ -31,8 +31,7 @@ describe('fade', () => {
   it('closes the slot as the card fades, without moving the card', async () => {
     const card = fakeElement();
     const slot = fakeElement();
-    const icon = fakeElement();
-    await fade(card.element, slot.element, icon.element);
+    await fade(card.element, slot.element);
 
     expect(card.calls).toHaveLength(1);
     for (const frame of card.calls[0].frames) {
@@ -43,13 +42,12 @@ describe('fade', () => {
       { height: '100px', marginBottom: '0px' },
       { height: '0px', marginBottom: '-16px' },
     ]);
-    expect(icon.calls[0].frames).toEqual([{ opacity: 0 }, { opacity: 1 }]);
   });
+});
 
-  it('works without an icon to fade in', async () => {
-    const card = fakeElement();
-    const slot = fakeElement();
-    expect(await fade(card.element, slot.element, null)).toBeUndefined();
-    expect(slot.calls).toHaveLength(1);
+describe('fly-in names', () => {
+  it('name the flight, not the icon', () => {
+    expect(FLY_TARGET_ATTRIBUTE).toBe('data-stimmts-fly-target');
+    expect(FLY_LANDED_EVENT).toBe('stimmts:fly-landed');
   });
 });

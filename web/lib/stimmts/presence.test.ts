@@ -4,6 +4,7 @@ import {
   PRESENCE_SCRIPT,
   clearJustPlayed,
   markJustPlayed,
+  presenceAfter,
   presenceOf,
 } from './presence';
 import { PROGRESS_VERSION } from './progress';
@@ -175,5 +176,23 @@ describe('markJustPlayed / clearJustPlayed', () => {
     expect(root.dataset.stimmts).toBe('today');
     expect(() => clearJustPlayed(blocked, root)).not.toThrow();
     expect(() => markJustPlayed(today, null, root)).not.toThrow();
+  });
+});
+
+describe('presenceAfter', () => {
+  it('marks a game finished today', () => {
+    expect(presenceAfter(undefined, true)).toBe('today');
+  });
+
+  it('moves today to before once the day has turned', () => {
+    expect(presenceAfter('today', false)).toBe('before');
+  });
+
+  it('leaves a device that never played unmarked', () => {
+    expect(presenceAfter(undefined, false)).toBeUndefined();
+  });
+
+  it('keeps an older mark', () => {
+    expect(presenceAfter('before', false)).toBe('before');
   });
 });

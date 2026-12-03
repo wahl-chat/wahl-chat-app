@@ -214,8 +214,12 @@ body {
 }
 
 /* Theme of the parliament feed, scoped to its route group: wahl.chat's white
-   and zinc. Ink and muted text keep AA contrast on the canvas in both modes. */
-.daily-theme {
+   and zinc. Ink and muted text keep AA contrast on the canvas in both modes.
+   `.daily-vars` carries the variables alone, for what renders outside the
+   route group (the main menu sits in a portal under <body>) without painting
+   a background there. */
+.daily-theme,
+.daily-vars {
   --daily-canvas: #ffffff;
   --daily-surface: #f4f4f5;
   --daily-border: #e4e4e7;
@@ -241,6 +245,8 @@ body {
      the steps around it. */
   --daily-accent: #1d4ed8;
   --daily-accent-soft: #dbeafe;
+}
+.daily-theme {
   color: var(--daily-ink);
   background: var(--daily-canvas);
   font-family: var(--font-daily-body), Arial, Helvetica, sans-serif;
@@ -274,7 +280,8 @@ body {
   display: block;
 }
 
-.dark .daily-theme {
+.dark .daily-theme,
+.dark .daily-vars {
   --daily-canvas: #09090b;
   --daily-surface: #27272a;
   --daily-border: #3f3f46;
@@ -310,36 +317,10 @@ html[data-stimmts-fly] .stimmts-feed-card:not([data-variant="played"]) {
   visibility: hidden;
 }
 
-/* The header icon is for players only, known from the presence mark before
-   first paint; the check shows a game finished today. */
-.stimmts-header-icon,
-.stimmts-header-badge {
-  display: none;
-}
-
-html[data-stimmts] .stimmts-header-icon {
-  display: block;
-}
-
-html[data-stimmts="today"] .stimmts-header-badge {
-  display: inline-flex;
-}
-
-/* The icon appears as the card arrives: hidden until the flight fades it in,
-   and the check comes with the landing. Only on a page with the card to fly;
-   anywhere else the icon simply shows. */
-html[data-stimmts-fly]:has(.stimmts-feed-card) [data-stimmts-icon] {
-  opacity: 0;
-}
-
-html[data-stimmts-fly] .stimmts-header-badge {
-  display: none;
-}
-
 .stimmts-icon-pulse {
   position: absolute;
   inset: 0;
-  border-radius: 9999px;
+  border-radius: inherit;
   border: 2px solid color-mix(in srgb, var(--daily-yes) 50%, transparent);
   pointer-events: none;
   opacity: 0;

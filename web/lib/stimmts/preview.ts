@@ -62,3 +62,19 @@ export function resolveClock({
 
   return { now: calendarDay(addDays(launchDate, day - 1)) };
 }
+
+/**
+ * In preview the open day comes from `?day=`, so a link that stays inside the
+ * game keeps it; without it the clock would jump back to the real today.
+ */
+export function withPreviewDay(
+  href: string,
+  search: string,
+  preview: boolean,
+): string {
+  const day = preview ? new URLSearchParams(search).get('day') : null;
+  if (day === null) {
+    return href;
+  }
+  return `${href}${href.includes('?') ? '&' : '?'}day=${encodeURIComponent(day)}`;
+}

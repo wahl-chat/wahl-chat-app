@@ -36,13 +36,9 @@ export function retentionProps(
   };
 }
 
-export type EntrySource =
-  | 'feed_card'
-  | 'header_icon'
-  | 'shared_link'
-  | 'direct';
+export type EntrySource = 'feed_card' | 'menu' | 'shared_link' | 'direct';
 
-type MarkedSource = 'feed_card' | 'header_icon';
+type MarkedSource = 'feed_card' | 'menu';
 
 type MarkerStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -56,7 +52,7 @@ export const ENTRY_MARKER_KEY = 'stimmts:entry';
  */
 export const ENTRY_MARKER_MAX_AGE_MS = 10 * 60 * 1000;
 
-const MARKED_SOURCES: readonly string[] = ['feed_card', 'header_icon'];
+const MARKED_SOURCES: readonly string[] = ['feed_card', 'menu'];
 
 /** Per tab (sessionStorage), so another tab's click never claims this start. */
 export function markEntry(

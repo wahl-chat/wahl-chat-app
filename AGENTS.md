@@ -566,29 +566,47 @@ The game's analytics events and their props are listed in
   server read of the switch, `getStimmtsStatus()` in
   `web/lib/firebase/firebase-server.ts`, cached for 5 minutes under the tag
   `stimmts-status` (bust it via `/api/revalidate` with that tag). After a
-  flip, the feed card and the header icon can take up to 5 minutes to appear
-  in the HTML; until then they appear client-side, from the live listener. A
+  flip, the feed card can take up to 5 minutes to appear in the HTML; until
+  then it appears client-side, from the live listener. The menu entry is not
+  in the first HTML at all: it is drawn only when the menu opens. A
   failed server read counts as off and is not cached.
 - **Off is the default.** A missing doc, `enabled` not exactly `true`, or a
   `launch_date` that is not a real date all hide the game. Before the launch
   date it says when it starts. If Firestore cannot be reached (ad blocker,
   firewall), `/stimmts` offers a retry after 8 seconds; on `/` the feed card
-  and the header icon keep the server's reading.
+  and, once the menu opens, the menu entry keep the server's reading.
 - **Feed card.** Above the Hot Topic on `/`
   (`web/components/daily/stimmts-feed-card.tsx`), only while the switch is on
   and a puzzle runs today. The page is shared, so the server draws the card
   with empty slots and the browser fills in the name and countdown.
-- **Header icon.** Players (any finished game on this device) get the
-  Stimmt's? mark in the header of the `(wide)` pages
-  (`web/components/daily/stimmts-header-icon.tsx`), with a check once
-  today's game is done. Right after a game, the feed card shows the result
-  once and flies into the icon (`stimmts-fly-in.tsx`).
+- **Menu entry.** The main menu has a Stimmt's? entry right under "News"
+  (`web/components/navbar/stimmts-menu-entry.tsx`), while the switch is on. It
+  links to `/stimmts/karten` and shows a check once today's game is done. It
+  is drawn only when the menu opens, never in the page's first HTML. The
+  feed header uses the server reading; every other page uses the live status.
+  Right after a game, the feed card shows the result once and flies into the
+  menu button (`stimmts-fly-in.tsx`). On a device's first finished game only,
+  the button pulses (not with reduced motion; the message still shows) and
+  says "Stimmt’s? findest du jetzt im Menü"; the next menu open makes the
+  entry glow three times (`stimmts:menu-hint` in `localStorage`,
+  `web/lib/stimmts/menu-hint.ts`). Without storage there is no
+  message and no glow.
+- **Deck page.** `/stimmts/karten` (`web/components/stimmts/deck-page.tsx`):
+  today's invite card until today is played, then the countdown; below it the
+  finished Stimmkarten, newest first. The newest is open, older ones are strips.
+- **Past days.** `/stimmts?tag=N` shows that day's full result screen in a past
+  mode: a static Stimmkarte instead of the urn, the vote, a fresh chat, the
+  Wahlperiode chamber, no share button, "Zurück zu den Karten" on top and
+  "Zurück zu den News" at the bottom. A day the player missed says "Verpasst".
+  A bad `tag` falls back to today (`web/lib/stimmts/past-day.ts`). `?day=N`
+  stays the preview parameter.
 - **Presence mark.** Whether this device played is device state on a shared,
   cached page. An inline script in the root layout
   (`web/lib/stimmts/presence.ts`) sets `data-stimmts` (`today` / `before`) and
   `data-stimmts-fly` on `<html>` before first paint, and rules in
-  `web/app/globals.css` show or hide the card and the icon from those marks,
-  so neither flashes nor shifts the feed.
+  `web/app/globals.css` show or hide the card from those marks, so it neither
+  flashes nor shifts the feed. The menu keeps the mark current
+  (`web/lib/stimmts/use-todays-result.ts`).
 - **Chat card.** Follow-up questions on the result screen and under the
   vote opened from it, one conversation for both, answered inside the card
   (`web/components/stimmts/chat-card.tsx`) with the general chat's thinking

@@ -162,7 +162,14 @@ function StimmtsFeedCard({ initialStatus }: { initialStatus: StimmtsStatus }) {
     return null;
   }
   if (entry === null) {
-    return <Card entry={null} now={null} shine={false} />;
+    return (
+      <StimmtsInviteCard
+        entry={null}
+        now={null}
+        shine={false}
+        onOpen={rememberCardOpened}
+      />
+    );
   }
   if (result) {
     return (
@@ -171,12 +178,19 @@ function StimmtsFeedCard({ initialStatus }: { initialStatus: StimmtsStatus }) {
       </StimmtsFlyIn>
     );
   }
-  // Played today and already flown in (or never to): the header icon holds
+  // Played today and already flown in (or never to): the menu holds
   // the result, as the presence rule said before first paint.
   if (entry.kind !== 'play' || now === null) {
     return null;
   }
-  return <Card entry={entry} now={now} shine={shine} />;
+  return (
+    <StimmtsInviteCard
+      entry={entry}
+      now={now}
+      shine={shine}
+      onOpen={rememberCardOpened}
+    />
+  );
 }
 
 /**
@@ -216,7 +230,7 @@ function useFlyFlag(kind: FeedEntry['kind'] | undefined): {
 }
 
 /**
- * Today's result, shown only on the way into the header icon: what the
+ * Today's result, shown only on the way into the menu button: what the
  * player just finished, so they see it land where it now lives. It takes the
  * place of the hidden invitation the server rendered, so it keeps the
  * invitation's padding and row heights: the feed must not move before the
@@ -277,14 +291,29 @@ function PlayedCard({ result }: { result: TodaysResult }) {
   );
 }
 
-function Card({
+/**
+ * Today's invitation, the feed's unplayed card. The deck page shows the same
+ * card, so what a tap records is up to the page that draws it.
+ */
+export function StimmtsInviteCard({
   entry,
   now,
   shine,
+  onOpen,
+  inFeed = true,
+  href = '/stimmts',
 }: {
   entry: PlayEntry | null;
   now: Date | null;
   shine: boolean;
+  onOpen: () => void;
+  /**
+   * The feed's CSS hides this class by the presence mark, which is right
+   * there and wrong on a page that decides for itself whether to show it.
+   */
+  inFeed?: boolean;
+  /** Where the card leads; the deck page keeps a preview's `?day=`. */
+  href?: string;
 }) {
   const remaining =
     entry && now ? entry.endsAt.getTime() - now.getTime() : null;
@@ -292,14 +321,15 @@ function Card({
 
   return (
     <Link
-      href="/stimmts"
+      href={href}
       // A promotion on the busiest page: the game loads when it is chosen,
       // not for every reader who scrolls past.
       prefetch={false}
-      onClick={rememberCardOpened}
+      onClick={onOpen}
       aria-label={label ?? STATIC_LABEL}
       className={cn(
-        'stimmts-feed-card flex flex-col gap-1.5 px-3.5 pb-3 pt-2.5 text-[var(--daily-ink)] no-underline',
+        inFeed && 'stimmts-feed-card',
+        'flex flex-col gap-1.5 px-3.5 pb-3 pt-2.5 text-[var(--daily-ink)] no-underline',
         CARD_SURFACE,
         FOCUS_RING,
       )}
