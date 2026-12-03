@@ -134,7 +134,15 @@ describe('placeholderAnswer', () => {
     expect(sentence).not.toContain('  ');
     expect(events.at(-2)).toEqual({
       kind: 'sources',
-      sources: [{ label: puzzle.source.label, url: puzzle.source.url }],
+      sources: [
+        {
+          source: puzzle.source.label,
+          source_document: puzzle.source.label,
+          url: puzzle.source.url,
+          page: 0,
+          document_publish_date: '',
+        },
+      ],
     });
     expect(events.at(-1)).toEqual({ kind: 'done' });
   });
@@ -165,27 +173,51 @@ describe('CHAT_ANSWERS', () => {
 });
 
 describe('parseGeneralChatEvents', () => {
-  it('maps a whole turn: sources, party chunks as text, the checked answer on done', () => {
+  it('maps a whole turn: tool status, sources, party chunks as text, the checked answer on done', () => {
     expect(parseGeneralChatEvents(TURN_LINES)).toEqual([
+      {
+        kind: 'status',
+        status: {
+          call_id: 'anchor',
+          tool: 'get_vote',
+          label: 'Suche Abstimmung …',
+          state: 'running',
+        },
+      },
       {
         kind: 'sources',
         sources: [
           {
-            label: 'Plenarprotokoll 21/30',
+            source: 'Plenarprotokoll 21/30',
+            page: 4,
             url: 'https://dserver.bundestag.de/btp/21/21030.pdf',
-            index: 0,
+            source_document: 'Plenarprotokoll',
+            document_publish_date: '2025-09-25',
           },
           {
-            label: 'Abgeordnetenwatch',
+            source: '',
+            page: 0,
             url: 'https://www.abgeordnetenwatch.de/x',
-            index: 1,
+            source_document: 'Abgeordnetenwatch',
+            document_publish_date: '2025-09-25',
           },
-        ],
+          { source: 'Kaputt', page: 0, url: '' },
+          { source: 'Ohne Link', page: 0, url: '' },
+          // The last two arrive without every field; they pass as sent.
+        ] as never,
       },
       { kind: 'text', delta: 'Die Grünen ' },
       { kind: 'text', delta: 'lehnten ab [0].' },
       { kind: 'done', text: 'Die Grünen lehnten ab [1].' },
     ]);
+  });
+
+  it('skips a tool status line it cannot read, without failing the answer', () => {
+    expect(
+      parseGeneralChatEvents([
+        chatEvent({ type: 'tool_status', call_id: 'x', state: 'maybe' }),
+      ]),
+    ).toEqual([]);
   });
 
   it('counts text once: text-delta parts carry the same words as party_chunk', () => {
@@ -229,27 +261,35 @@ describe('parseGeneralChatEvents', () => {
     ).toEqual([{ kind: 'done' }]);
   });
 
-  it('keeps each source at its place in the chat list, skipping unusable ones', () => {
-    expect(
-      parseGeneralChatEvents([
-        chatEvent({
-          type: 'sources_ready',
-          sources: [
-            { source: 'Ohne Link', page: 0 },
-            { source: '', source_document: '', url: 'https://' },
-            { source: '', url: 'https://exa mple.de/x' },
-            { source: 'Drucksache', url: 'https://dip.bundestag.de/d' },
-          ],
-        }),
-      ]),
-    ).toEqual([
-      {
-        kind: 'sources',
+  it('empties links that are not web links rather than dropping the source, so "[n]" still points at the right one', () => {
+    const [event] = parseGeneralChatEvents([
+      chatEvent({
+        type: 'sources_ready',
         sources: [
-          { label: 'Drucksache', url: 'https://dip.bundestag.de/d', index: 3 },
+          { source: 'Skript', url: 'javascript:alert(1)' },
+          {
+            source: 'Rede',
+            url: 'https://op.tv/v',
+            video_url: 'data:text/html,x',
+            pdf_url: 'https://dserver.bundestag.de/p.pdf',
+          },
+          'kein Objekt',
+          { source: 'Drucksache', url: 'https://dip.bundestag.de/d' },
         ],
-      },
+      }),
     ]);
+    expect(event).toEqual({
+      kind: 'sources',
+      sources: [
+        { source: 'Skript', url: '' },
+        {
+          source: 'Rede',
+          url: 'https://op.tv/v',
+          pdf_url: 'https://dserver.bundestag.de/p.pdf',
+        },
+        { source: 'Drucksache', url: 'https://dip.bundestag.de/d' },
+      ] as never,
+    });
   });
 
   it('turns malformed lines into an error and never throws', () => {
@@ -369,6 +409,14 @@ describe('generalChatAnswer', () => {
       anchor: { poll_id: puzzle.pollId },
       language: 'de',
     });
+  });
+
+  it("sends a chip's preset with its question", async () => {
+    const { answer, calls } = answerWith(() => sseResponse(TURN_LINES));
+    await collect(
+      answer({ ...request, preset: 'why' }, new AbortController().signal),
+    );
+    expect(JSON.parse(String(calls[0].init.body)).preset).toBe('why');
   });
 
   it('streams the mapped events and stops at done', async () => {

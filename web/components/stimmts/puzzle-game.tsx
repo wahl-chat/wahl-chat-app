@@ -4,6 +4,8 @@ import {
   trackPuzzleCompleted,
   trackPuzzleStarted,
 } from '@/lib/stimmts/analytics';
+import { CHAT_ANSWERS } from '@/lib/stimmts/chat-answer';
+import { STIMMTS_CHAT_ENABLED } from '@/lib/stimmts/chat-chips';
 import {
   type Phase,
   allRevealed,
@@ -15,10 +17,13 @@ import {
 } from '@/lib/stimmts/game-view';
 import { browserSession, markJustPlayed } from '@/lib/stimmts/presence';
 import { getGame } from '@/lib/stimmts/progress';
+import { resultSections } from '@/lib/stimmts/result-layout';
 import { isComplete, scorePuzzle } from '@/lib/stimmts/score';
 import type { Puzzle, Schedule } from '@/lib/stimmts/types';
+import { useStimmtsChat } from '@/lib/stimmts/use-chat';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useReducedMotion } from 'motion/react';
+import dynamic from 'next/dynamic';
 import {
   useCallback,
   useEffect,
@@ -27,6 +32,8 @@ import {
   useState,
 } from 'react';
 import ChamberLegend from './chamber-legend';
+
+const ChatCard = dynamic(() => import('./chat-card'));
 import GuessStep from './guess-step';
 import Hemicycle from './hemicycle';
 import Result from './result';
@@ -81,6 +88,14 @@ function PuzzleGame({
   const [showResult, setShowResult] = useState(alreadyFinished);
   // Opened from the result's outcome card: the vote itself, without tips.
   const [votesOnly, setVotesOnly] = useState(false);
+  // One conversation for the result and the vote opened from it.
+  const chat = useStimmtsChat(number, puzzle);
+  const { chatCard } = resultSections({
+    cast: game.cast,
+    chatEnabled: STIMMTS_CHAT_ENABLED,
+    chatAnswersLive: CHAT_ANSWERS === 'general-chat',
+    preview,
+  });
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(
     () =>
       new Set(
@@ -282,7 +297,9 @@ function PuzzleGame({
 
   if (phase === 'result') {
     return (
-      <div className="py-6">
+      // No padding here: the style's panel reaches up to the header, and
+      // padding outside it would show the page's own background as a band.
+      <div>
         {heading('Dein Ergebnis')}
         <Result
           number={number}
@@ -292,6 +309,7 @@ function PuzzleGame({
           stamping={!stamped.current}
           onOpenDay={onOpenDay}
           preview={preview}
+          chat={chat}
           onReview={() => {
             setRevealed(new Set(puzzle.parties.map((party) => party.partyId)));
             setOpenParty(null);
@@ -379,6 +397,11 @@ function PuzzleGame({
           />
         )}
       </div>
+      {/* The vote opened from the result: questions come up here too, and
+          the conversation is the one the result's card holds. */}
+      {votesOnly && phase === 'reveal' && chatCard && (
+        <ChatCard puzzle={puzzle} chat={chat} />
+      )}
     </div>
   );
 }

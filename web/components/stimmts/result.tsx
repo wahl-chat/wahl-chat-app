@@ -1,4 +1,5 @@
 import { CARD_SURFACE } from '@/components/daily/card-styles';
+import { Button } from '@/components/ui/button';
 import { BASE_URL } from '@/lib/seo';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { CHAT_ANSWERS } from '@/lib/stimmts/chat-answer';
@@ -19,15 +20,18 @@ import { buildShareText } from '@/lib/stimmts/share';
 import { shareImagePath, sharedResultPath } from '@/lib/stimmts/share-image';
 import { useStimmtsStyle } from '@/lib/stimmts/style-store';
 import type { Puzzle, Schedule } from '@/lib/stimmts/types';
+import type { StimmtsChat } from '@/lib/stimmts/use-chat';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { cn } from '@/lib/utils';
 import { Pointer } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Countdown from './countdown';
 import PartyTile from './party-tile';
 import PeriodChamber from './period-chamber';
+import { GHOST_BUTTON } from './pill-button';
 import ShareButton from './share-button';
 import Stimmkarte from './stimmkarte';
 import StimmtsLogo from './stimmts-logo';
@@ -79,6 +83,8 @@ type Props = {
   onOpenDay: (number: number) => void;
   /** The page is in preview mode, which shows the chat card ahead of its switch. */
   preview: boolean;
+  /** The day's conversation, which the vote opened from here shows too. */
+  chat: StimmtsChat;
 };
 
 /**
@@ -99,6 +105,7 @@ function Result({
   onReview,
   onOpenDay,
   preview,
+  chat,
 }: Props) {
   const progress = useProgress((state) => state.progress);
   const castCard = useProgress((state) => state.cast);
@@ -282,9 +289,7 @@ function Result({
         <VoteResultCard puzzle={puzzle} onOpen={onReview} />
 
         {/* Right under the vote: questions come up while it is on screen. */}
-        {sections.chatCard && (
-          <ChatCard day={number} puzzle={puzzle} guesses={game.guesses} />
-        )}
+        {sections.chatCard && <ChatCard puzzle={puzzle} chat={chat} />}
 
         <section
           aria-label={sections.scoreRow ? 'Dein Ergebnis' : 'Deine Wahlperiode'}
@@ -377,15 +382,24 @@ function Result({
             actions={<StyleButton />}
           />
         </section>
+
+        <Button
+          asChild
+          variant="ghost"
+          size="lg"
+          className={cn(GHOST_BUTTON, 'w-full')}
+        >
+          <Link href="/">Zurück zu den News</Link>
+        </Button>
       </div>
     </StyleFrame>
   );
 }
 
 /**
- * Asks for the tap, once: it pops in under the card with a tapping finger,
- * points up at it, and fades after a few seconds, leaving the card's ripple
- * to keep asking.
+ * Asks for the tap: it pops in under the card with a tapping finger and
+ * points up at it until the card is cast. A hint that faded on its own left
+ * players who looked away with nothing telling them what to do.
  */
 function CastHint() {
   return (

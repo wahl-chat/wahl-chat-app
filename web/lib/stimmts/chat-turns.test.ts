@@ -2,15 +2,11 @@ import { describe, expect, it } from 'bun:test';
 import type { ChatChip } from './chat-chips';
 import {
   type ChatTurn,
-  answerText,
   appendTurn,
   applyEvent,
-  citedSources,
   finishTurn,
   isStreaming,
   remainingChips,
-  sourceNames,
-  sourcePills,
   toggleTurn,
   turnHistory,
 } from './chat-turns';
@@ -20,6 +16,7 @@ const turn = (overrides: Partial<ChatTurn> = {}): ChatTurn => ({
   question: 'Warum?',
   answer: '',
   sources: [],
+  toolStatus: [],
   status: 'streaming',
   open: true,
   ...overrides,
@@ -37,6 +34,11 @@ describe('appendTurn', () => {
       turn({ id: 1, question: 'Und dann?' }),
     ]);
   });
+
+  it('keeps a chip\'s preset on its turn, for "Im Chat weiter"', () => {
+    expect(appendTurn([], 0, 'Gründe?', 'why')[0].preset).toBe('why');
+    expect(appendTurn([], 0, 'Getippt?')[0]).not.toHaveProperty('preset');
+  });
 });
 
 describe('applyEvent', () => {
@@ -49,7 +51,13 @@ describe('applyEvent', () => {
   });
 
   it('replaces the sources, since a later list supersedes an earlier one', () => {
-    const source = { label: 'A', url: 'https://a' };
+    const source = {
+      source: 'A',
+      url: 'https://a',
+      page: 0,
+      source_document: 'A',
+      document_publish_date: '',
+    };
     const next = applyEvent(
       applyEvent(turn(), { kind: 'sources', sources: [source] }),
       { kind: 'sources', sources: [] },
@@ -70,6 +78,38 @@ describe('applyEvent', () => {
     );
   });
 
+  it('keeps each tool call on one line, updated in place', () => {
+    const running = {
+      call_id: 'anchor',
+      tool: 'get_vote',
+      label: 'Suche Abstimmung',
+      state: 'running' as const,
+    };
+    const next = [
+      { kind: 'status' as const, status: running },
+      {
+        kind: 'status' as const,
+        status: { ...running, call_id: 'c2', label: 'Suche Reden' },
+      },
+      {
+        kind: 'status' as const,
+        status: { ...running, state: 'done' as const },
+      },
+    ].reduce(applyEvent, turn());
+    expect(next.toolStatus).toEqual([
+      { ...running, state: 'done' },
+      { ...running, call_id: 'c2', label: 'Suche Reden' },
+    ]);
+  });
+
+  it('keeps every source on done, cited or not: "Quellen" lists both', () => {
+    const sources = turn({ answer: 'Text [1]' }).sources;
+    expect(
+      applyEvent(turn({ answer: 'Text [1]', sources }), { kind: 'done' })
+        .sources,
+    ).toBe(sources);
+  });
+
   it('ends on error', () => {
     expect(applyEvent(turn(), { kind: 'error' }).status).toBe('error');
   });
@@ -78,49 +118,6 @@ describe('applyEvent', () => {
     const done = turn({ status: 'done', answer: 'Fertig' });
     expect(applyEvent(done, { kind: 'text', delta: ' mehr' })).toBe(done);
     expect(applyEvent(done, { kind: 'error' })).toBe(done);
-  });
-});
-
-describe('citedSources', () => {
-  // As the general chat lists them: 0-based places in its source list, some
-  // dropped by the parser (no web link), so the places have gaps.
-  const p0 = { label: 'Protokoll', url: 'https://p', index: 0 };
-  const d2 = { label: 'Drucksache', url: 'https://d', index: 2 };
-  const w3 = { label: 'Web', url: 'https://w', index: 3 };
-  const v4 = { label: 'Video', url: 'https://v', index: 4 };
-
-  it('keeps only cited sources, in source order as the general chat lists them', () => {
-    expect(citedSources([p0, d2, w3, v4], 'Erst [4], dann [0, 2].')).toEqual([
-      p0,
-      d2,
-      v4,
-    ]);
-  });
-
-  it('skips a citation of a source the parser dropped, without shifting the others', () => {
-    expect(citedSources([p0, d2, w3], 'Ohne Link [1], mit [2].')).toEqual([d2]);
-  });
-
-  it('shows no sources for an answer without citations', () => {
-    expect(citedSources([p0, d2], 'Keine Quelle.')).toEqual([]);
-  });
-
-  it('keeps sources that carry no place, which are all meant to be shown', () => {
-    const placeholder = { label: 'Abgeordnetenwatch', url: 'https://a' };
-    expect(citedSources([placeholder], 'Kein Marker.')).toEqual([placeholder]);
-  });
-});
-
-describe('applyEvent on done with listed sources', () => {
-  const p0 = { label: 'Protokoll', url: 'https://p', index: 0 };
-  const d1 = { label: 'Drucksache', url: 'https://d', index: 1 };
-
-  it('narrows the sources to what the final answer cites', () => {
-    const streamed = turn({ answer: 'Entwurf [0]', sources: [p0, d1] });
-    expect(
-      applyEvent(streamed, { kind: 'done', text: 'Final [1].' }).sources,
-    ).toEqual([d1]);
-    expect(applyEvent(streamed, { kind: 'done' }).sources).toEqual([p0]);
   });
 });
 
@@ -153,14 +150,16 @@ describe('isStreaming', () => {
 
 describe('remainingChips', () => {
   const chips: ChatChip[] = [
-    { id: 'in_force', label: 'A', question: 'Frage A?' },
-    { id: 'next', label: 'B', question: 'Frage B?' },
+    { id: 'reasons', question: 'Frage A?', preset: 'why' },
   ];
 
-  it('drops chips whose question was asked, however it ended', () => {
+  it('drops a chip once its question was asked, however it ended', () => {
     expect(
       remainingChips(chips, [turn({ question: 'Frage A?', status: 'error' })]),
-    ).toEqual([chips[1]]);
+    ).toEqual([]);
+    expect(remainingChips(chips, [turn({ question: 'Anders?' })])).toEqual(
+      chips,
+    );
   });
 });
 
@@ -173,64 +172,5 @@ describe('turnHistory', () => {
         turn({ question: 'Drei', answer: '', status: 'done' }),
       ]),
     ).toEqual([{ question: 'Eins', answer: 'A' }]);
-  });
-});
-
-describe('answerText', () => {
-  it('drops citation markers, which the source pills stand for', () => {
-    expect(answerText('Die Grünen lehnten ab [0, 2]. Die SPD [1] nicht.')).toBe(
-      'Die Grünen lehnten ab. Die SPD nicht.',
-    );
-  });
-
-  it('hides a marker that is still arriving', () => {
-    expect(answerText('Die Grünen lehnten ab [1')).toBe(
-      'Die Grünen lehnten ab',
-    );
-    expect(answerText('Die Grünen lehnten ab [')).toBe('Die Grünen lehnten ab');
-  });
-
-  it('keeps brackets that are not citations', () => {
-    expect(answerText('Das Gesetz [BT-Drs.] gilt.')).toBe(
-      'Das Gesetz [BT-Drs.] gilt.',
-    );
-  });
-});
-
-describe('sourceNames', () => {
-  it('lists each label once, in order', () => {
-    expect(
-      sourceNames([
-        { label: 'Plenarprotokoll', url: 'https://a' },
-        { label: 'Abgeordnetenwatch', url: 'https://b' },
-        { label: 'Plenarprotokoll', url: 'https://c' },
-      ]),
-    ).toBe('Plenarprotokoll · Abgeordnetenwatch');
-  });
-});
-
-describe('sourcePills', () => {
-  const a = { label: 'Drucksache 21/8157', url: 'https://a' };
-  const b = { label: 'Abgeordnetenwatch', url: 'https://b' };
-
-  it('names a single source on its pill, with no names line', () => {
-    expect(sourcePills([a])).toEqual({
-      pills: [{ text: a.label, label: a.label, url: a.url }],
-      names: null,
-    });
-  });
-
-  it('numbers several sources and names them on a line', () => {
-    expect(sourcePills([a, b])).toEqual({
-      pills: [
-        { text: '1', label: `Quelle 1: ${a.label}`, url: a.url },
-        { text: '2', label: `Quelle 2: ${b.label}`, url: b.url },
-      ],
-      names: 'Drucksache 21/8157 · Abgeordnetenwatch',
-    });
-  });
-
-  it('has nothing to show without sources', () => {
-    expect(sourcePills([])).toEqual({ pills: [], names: null });
   });
 });

@@ -1,62 +1,46 @@
 'use client';
 
+import ChatMarkdown from '@/components/chat/chat-markdown';
+import ChatToolStatus from '@/components/chat/chat-tool-status';
+import SourcesButton from '@/components/chat/sources-button';
+import ThinkingMessage from '@/components/chat/thinking-message';
 import { CARD_SURFACE, FOCUS_RING } from '@/components/daily/card-styles';
-import { trackChatAsked } from '@/lib/stimmts/analytics';
-import { answerStream } from '@/lib/stimmts/chat-answer';
 import {
   type ChatChip,
   chatChips,
   stimmtsChatHref,
 } from '@/lib/stimmts/chat-chips';
-import {
-  type ChatTurn,
-  answerText,
-  appendTurn,
-  applyEvent,
-  finishTurn,
-  isStreaming,
-  remainingChips,
-  sourcePills,
-  toggleTurn,
-  turnHistory,
-} from '@/lib/stimmts/chat-turns';
-import type { Guesses, Puzzle } from '@/lib/stimmts/types';
-import { cn, generateUuid } from '@/lib/utils';
+import { type ChatTurn, remainingChips } from '@/lib/stimmts/chat-turns';
+import type { Puzzle } from '@/lib/stimmts/types';
+import type { StimmtsChat } from '@/lib/stimmts/use-chat';
+import { cn } from '@/lib/utils';
 import { ArrowRight, ArrowUp, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 type Props = {
-  /** The puzzle's number, which is the day the game runs on. */
-  day: number;
   puzzle: Puzzle;
-  guesses: Guesses;
+  /** The day's one conversation, shared with the other card that shows it. */
+  chat: StimmtsChat;
 };
 
 /**
- * Follow-up questions about the day's vote, answered inside the card. Only
- * the latest answer stays open; older ones fold away so the card does not
- * push the result off the screen. "Im Chat weiter" opens the full chat with the
- * latest question only: no session or history travels, so it starts fresh.
+ * Follow-up questions about the day's vote, answered inside the card the way
+ * the general chat answers them: its thinking lines, its Markdown and its
+ * "Quellen" button. Only the latest answer stays open; older ones fold away
+ * so the card does not push the result off the screen. "Im Chat weiter"
+ * opens the full chat with the latest question only: no session or history
+ * travels, so it starts fresh.
  */
-function ChatCard({ day, puzzle, guesses }: Props) {
+function ChatCard({ puzzle, chat }: Props) {
   const headingId = useId();
   const inputId = useId();
   const latestQuestionRef = useRef<HTMLParagraphElement>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const nextId = useRef(0);
   const focusQuestion = useRef(false);
-  // Set before the first render of a new turn, so a second tap in the same
-  // frame cannot start a second answer the way the rendered state would let.
-  const busyRef = useRef(false);
-  // One conversation per card, as the general chat keys it.
-  const [sessionId] = useState(generateUuid);
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [draft, setDraft] = useState('');
-  useEffect(() => () => abortRef.current?.abort(), []);
 
-  const streaming = isStreaming(turns);
-  const chips = remainingChips(chatChips(puzzle, guesses), turns);
+  const { turns, streaming } = chat;
+  const chips = remainingChips(chatChips(), turns);
   const latest = turns.at(-1);
   const older = turns.slice(0, -1);
 
@@ -66,51 +50,20 @@ function ChatCard({ day, puzzle, guesses }: Props) {
     latestQuestionRef.current?.focus();
   });
 
-  const ask = async (question: string, chip: ChatChip['id'] | null) => {
-    const text = question.trim();
-    if (!text || busyRef.current) return;
-    busyRef.current = true;
-    trackChatAsked(chip, day);
-    const controller = new AbortController();
-    abortRef.current = controller;
-    const id = nextId.current++;
-    const history = turnHistory(turns);
-    setTurns((current) => appendTurn(current, id, text));
-    const update = (change: (turn: ChatTurn) => ChatTurn) =>
-      setTurns((current) =>
-        current.map((turn) => (turn.id === id ? change(turn) : turn)),
-      );
-    try {
-      for await (const event of answerStream(
-        { puzzle, sessionId, question: text, history },
-        controller.signal,
-      )) {
-        if (controller.signal.aborted) return;
-        update((turn) => applyEvent(turn, event));
-      }
-    } catch {
-      // Falls through to finishTurn, which shows the error line.
-    } finally {
-      busyRef.current = false;
-    }
-    // Aborted means the card is gone: there is nothing left to update.
-    if (!controller.signal.aborted) update(finishTurn);
-  };
-
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (busyRef.current || !draft.trim()) return;
-    void ask(draft, null);
+    if (streaming || !draft.trim()) return;
+    chat.ask(draft);
     setDraft('');
   };
 
   const askChip = (chip: ChatChip) => {
-    if (busyRef.current) return;
+    if (streaming) return;
     // The chip disappears once asked, so focus goes to the question it
     // asked rather than falling back to the page. Not to the input: on a
     // phone that would open the keyboard over the answer.
     focusQuestion.current = true;
-    void ask(chip.question, chip.id);
+    chat.ask(chip.question, chip);
   };
 
   return (
@@ -127,7 +80,7 @@ function ChatCard({ day, puzzle, guesses }: Props) {
           <button
             type="button"
             aria-expanded={turn.open}
-            onClick={() => setTurns((current) => toggleTurn(current, turn.id))}
+            onClick={() => chat.toggle(turn.id)}
             className={cn(
               'flex min-h-11 w-full items-center gap-2.5 rounded-[10px] border border-[var(--daily-border)] px-3 py-1.5 text-left',
               FOCUS_RING,
@@ -172,15 +125,10 @@ function ChatCard({ day, puzzle, guesses }: Props) {
             className="flex flex-col gap-2"
           >
             <Answer turn={latest} puzzle={puzzle} />
-            {latest.status === 'streaming' && (
-              <span className="text-[13px] text-[var(--daily-muted)]">
-                wahl.chat schreibt …
-              </span>
-            )}
           </div>
           {latest.status === 'done' && (
             <Link
-              href={stimmtsChatHref(puzzle, latest.question)}
+              href={stimmtsChatHref(puzzle, latest.question, latest.preset)}
               className={cn(
                 'inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-sm font-semibold',
                 FOCUS_RING,
@@ -216,7 +164,7 @@ function ChatCard({ day, puzzle, guesses }: Props) {
                 FOCUS_RING,
               )}
             >
-              {chip.label}
+              {chip.question}
             </button>
           ))}
         </div>
@@ -259,57 +207,33 @@ function ChatCard({ day, puzzle, guesses }: Props) {
 }
 
 function Answer({ turn, puzzle }: { turn: ChatTurn; puzzle: Puzzle }) {
-  const text = answerText(turn.answer);
-  const { pills, names } = sourcePills(
-    turn.status === 'done' ? turn.sources : [],
-  );
+  // As in the general chat: what the agent looks up until the words come.
+  const waiting = turn.status === 'streaming' && !turn.answer;
   return (
-    <div className="flex flex-col gap-1.5">
-      {(text || turn.status === 'streaming') && (
-        <p className="text-[15px] leading-[23px] text-[var(--daily-body)]">
-          {text}
-          {turn.status === 'streaming' && (
-            <span
-              aria-hidden
-              className="ml-0.5 inline-block h-[17px] w-2 animate-stimmts-blink bg-[var(--daily-ink)] align-[-3px] motion-reduce:hidden"
-            />
-          )}
-        </p>
+    <div className="flex flex-col gap-2">
+      {waiting &&
+        (turn.toolStatus.length > 0 ? (
+          <ChatToolStatus lines={turn.toolStatus} />
+        ) : (
+          <ThinkingMessage />
+        ))}
+      {turn.answer && (
+        <div className="text-[15px] leading-[23px] text-[var(--daily-body)]">
+          <ChatMarkdown
+            message={{ content: turn.answer, sources: turn.sources }}
+          />
+        </div>
       )}
-      {pills.length > 0 && (
-        <ul aria-label="Quellen" className="flex flex-wrap gap-x-1">
-          {pills.map((pill) => (
-            <li key={pill.url + pill.text} className="max-w-full">
-              {/* The visible pill is small; the link around it is a full
-                  44 px tap target. */}
-              <a
-                href={pill.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={pill.label}
-                className={cn(
-                  'group inline-flex min-h-11 max-w-full items-center rounded-full',
-                  FOCUS_RING,
-                )}
-              >
-                <span className="truncate rounded-full bg-[var(--daily-surface)] px-2 py-0.5 text-xs font-medium text-[var(--daily-ink)] group-hover:bg-[var(--daily-border)]">
-                  {pill.text}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      {names && (
-        <p className="text-[13px] text-[var(--daily-muted)]">
-          Quellen: {names}
-        </p>
+      {turn.status === 'done' && turn.sources.length > 0 && (
+        <div className="self-start">
+          <SourcesButton sources={turn.sources} messageContent={turn.answer} />
+        </div>
       )}
       {turn.status === 'error' && (
         <p className="text-[13px] text-[var(--daily-muted)]">
           Das hat nicht geklappt.{' '}
           <Link
-            href={stimmtsChatHref(puzzle, turn.question)}
+            href={stimmtsChatHref(puzzle, turn.question, turn.preset)}
             className={cn(
               'inline-flex min-h-11 items-center rounded-sm font-semibold text-[var(--daily-ink)] underline-offset-2 hover:underline',
               FOCUS_RING,

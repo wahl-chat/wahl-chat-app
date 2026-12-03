@@ -589,10 +589,13 @@ The game's analytics events and their props are listed in
   `data-stimmts-fly` on `<html>` before first paint, and rules in
   `web/app/globals.css` show or hide the card and the icon from those marks,
   so neither flashes nor shifts the feed.
-- **Chat card.** Follow-up questions on the result screen, answered inside
-  the card (`web/components/stimmts/chat-card.tsx`); "Im Chat weiter" opens
+- **Chat card.** Follow-up questions on the result screen and under the
+  vote opened from it, one conversation for both, answered inside the card
+  (`web/components/stimmts/chat-card.tsx`) with the general chat's thinking
+  lines, Markdown and „Quellen“ button. Its one chip asks for the reasons
+  given, with the `why` preset. "Im Chat weiter" opens
   the general chat at `/chat?q=…&poll_id=…` (the question and the vote's
-  Abgeordnetenwatch poll id, no `party_id`), which `web/middleware.ts`
+  Abgeordnetenwatch poll id, no `party_id`; `preset` for the chip), which `web/middleware.ts`
   serves from the `bundestag-aktuell` context. The card asks the same
   general chat through `/api/chat`, anchored on the poll. Two switches go
   together: `STIMMTS_CHAT_ENABLED` in `web/lib/stimmts/chat-chips.ts` shows

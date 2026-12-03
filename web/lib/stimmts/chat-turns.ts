@@ -1,4 +1,7 @@
-import type { ChatAnswerEvent, ChatAnswerSource } from './chat-answer';
+import type { ChatPreset } from '@/lib/firebase/firebase.types';
+import { upsertToolStatus } from '@/lib/stores/actions/update-tool-status';
+import type { Source, ToolStatus } from '@/lib/stores/chat-store.types';
+import type { ChatAnswerEvent } from './chat-answer';
 import type { ChatChip } from './chat-chips';
 
 export type ChatTurn = {
@@ -6,7 +9,11 @@ export type ChatTurn = {
   id: number;
   question: string;
   answer: string;
-  sources: ChatAnswerSource[];
+  sources: Source[];
+  /** What the agent is looking up, shown until the answer's words arrive. */
+  toolStatus: ToolStatus[];
+  /** The chip's preset, which "Im Chat weiter" passes on. */
+  preset?: ChatPreset;
   status: 'streaming' | 'done' | 'error';
   /** Whether an older turn is unfolded; the latest is always shown open. */
   open: boolean;
@@ -20,6 +27,7 @@ export function appendTurn(
   turns: ChatTurn[],
   id: number,
   question: string,
+  preset?: ChatPreset,
 ): ChatTurn[] {
   return [
     ...turns.map((turn) => (turn.open ? { ...turn, open: false } : turn)),
@@ -28,6 +36,8 @@ export function appendTurn(
       question: question.trim(),
       answer: '',
       sources: [],
+      toolStatus: [],
+      ...(preset ? { preset } : {}),
       status: 'streaming',
       open: true,
     },
@@ -42,15 +52,17 @@ export function applyEvent(turn: ChatTurn, event: ChatAnswerEvent): ChatTurn {
     case 'sources':
       // A later list covers sources a tool found after the text began.
       return { ...turn, sources: event.sources };
-    case 'done': {
-      const answer = event.text ? event.text : turn.answer;
+    case 'status':
+      return {
+        ...turn,
+        toolStatus: upsertToolStatus(turn.toolStatus, event.status),
+      };
+    case 'done':
       return {
         ...turn,
         status: 'done',
-        answer,
-        sources: citedSources(turn.sources, answer),
+        answer: event.text ? event.text : turn.answer,
       };
-    }
     case 'error':
       return { ...turn, status: 'error' };
   }
@@ -87,71 +99,4 @@ export function turnHistory(
   return turns
     .filter((turn) => turn.status === 'done' && turn.answer)
     .map(({ question, answer }) => ({ question, answer }));
-}
-
-const CITATION = /\s?\[\d+(?:\s*,\s*\d+)*\]/g;
-const CITED_NUMBERS = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
-
-/**
- * The sources the answer cites, in source order, as the general chat lists
- * them: its source list holds everything the tools found, cited or not.
- * Sources without a place in that list (the placeholder's) are all shown.
- */
-export function citedSources(
-  sources: ChatAnswerSource[],
-  answer: string,
-): ChatAnswerSource[] {
-  if (sources.every((source) => source.index === undefined)) return sources;
-  const cited = new Set(
-    [...answer.matchAll(CITED_NUMBERS)].flatMap((match) =>
-      match[1].split(',').map((number) => Number.parseInt(number, 10)),
-    ),
-  );
-  return sources.filter(
-    (source) => source.index !== undefined && cited.has(source.index),
-  );
-}
-/** A marker cut off at the end of what has streamed so far. */
-const PARTIAL_CITATION = /\s?\[(?:\d+(?:\s*,\s*\d*)*)?$/;
-
-/**
- * The answer without its "[n]" citation markers: the card lists the sources
- * as pills under the answer instead of linking each sentence.
- */
-export function answerText(answer: string): string {
-  return answer.replace(CITATION, '').replace(PARTIAL_CITATION, '');
-}
-
-export function sourceNames(sources: ChatAnswerSource[]): string {
-  return [...new Set(sources.map((source) => source.label))].join(' · ');
-}
-
-export type SourcePill = {
-  /** What the pill shows. */
-  text: string;
-  /** What a screen reader hears. */
-  label: string;
-  url: string;
-};
-
-/**
- * One source is named on its pill. Several are numbered, so the row stays
- * short, and named together on a line below.
- */
-export function sourcePills(sources: ChatAnswerSource[]): {
-  pills: SourcePill[];
-  names: string | null;
-} {
-  if (sources.length === 1) {
-    const [{ label, url }] = sources;
-    return { pills: [{ text: label, label, url }], names: null };
-  }
-  return {
-    pills: sources.map(({ label, url }, i) => ({
-      text: String(i + 1),
-      label: `Quelle ${i + 1}: ${label}`,
-      url,
-    })),
-    names: sources.length > 0 ? sourceNames(sources) : null,
-  };
 }

@@ -53,7 +53,11 @@ function StyleFrame({
     <div
       className={cn(
         'relative -mx-4 px-4',
-        style !== 'standard' && ['overflow-hidden', PANEL_PADDING[style]],
+        // The frame owns the screen's vertical room, so a style's panel runs
+        // from the header down with no strip of page background around it.
+        style === 'standard'
+          ? 'py-6'
+          : ['overflow-hidden', PANEL_PADDING[style]],
         style !== 'standard' &&
           STYLE_THEMES[style].displayFont === 'document' &&
           DOCUMENT_HEADLINES,

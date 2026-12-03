@@ -19,9 +19,9 @@ const SEEN_KEY = 'stimmts:intro-seen';
 
 const STEPS = [
   'Jeden Tag eine echte namentliche Abstimmung des aktuellen Bundestags (seit 2025). Sie kann auch schon ein paar Monate zurückliegen.',
-  'Tippe für jede Fraktion: Ja, Nein oder Enthaltung, so wie die Mehrheit der Fraktion abgestimmt hat.',
-  'Dann siehst du, wie wirklich abgestimmt wurde und wie viele deiner Tipps stimmen.',
-  'Um Mitternacht kommt das nächste Quiz. 30 Tage sind eine Wahlperiode.',
+  'Tippe für jede Fraktion: Ja, Nein oder Enthaltung, so wie du denkst, dass die Mehrheit der Mitglieder abgestimmt hat.',
+  'Dann siehst du, wie wirklich abgestimmt wurde und wie viele deiner Tipps richtig waren.',
+  'Um Mitternacht kommt das nächste Quiz.',
 ];
 
 // Only a convenience: without storage the intro simply shows again.

@@ -1,21 +1,18 @@
 import { GENERAL_CONTEXT_ID, WAHL_CHAT_PARTY_ID } from '@/lib/constants';
+import type { ChatPreset } from '@/lib/firebase/firebase.types';
+import type { Source, ToolStatus } from '@/lib/stores/chat-store.types';
 import type { Puzzle } from './types';
-
-export type ChatAnswerSource = {
-  label: string;
-  url: string;
-  /**
-   * The source's 0-based place in the general chat's own list, which its
-   * "[n]" markers name. Kept because unusable entries are dropped, so a
-   * source's place in this list is not its citation number. Absent when the
-   * answer has no citation markers and every source is meant to be shown.
-   */
-  index?: number;
-};
 
 export type ChatAnswerEvent =
   | { kind: 'text'; delta: string }
-  | { kind: 'sources'; sources: ChatAnswerSource[] }
+  /**
+   * The general chat's own source list, in its order: its "[n]" markers are
+   * 0-based places in it, which the shared Markdown and "Quellen" components
+   * read the same way.
+   */
+  | { kind: 'sources'; sources: Source[] }
+  /** One line of what the agent is looking up, as the general chat shows it. */
+  | { kind: 'status'; status: ToolStatus }
   /**
    * `text` is the answer as finally checked, when the source sends one: the
    * general chat re-points or drops citations after streaming, so it can
@@ -31,6 +28,8 @@ export type ChatTurnRequest = {
   question: string;
   /** Earlier answered turns of this card, oldest first. */
   history: { question: string; answer: string }[];
+  /** Set when a chip asked: the general chat's fixed mode for its question. */
+  preset?: ChatPreset;
 };
 
 export type AnswerStream = (
@@ -57,7 +56,15 @@ export function createPlaceholderAnswer(delayMs: number): AnswerStream {
     if (signal.aborted) return;
     yield {
       kind: 'sources',
-      sources: [{ label: puzzle.source.label, url: puzzle.source.url }],
+      sources: [
+        {
+          source: puzzle.source.label,
+          source_document: puzzle.source.label,
+          url: puzzle.source.url,
+          page: 0,
+          document_publish_date: '',
+        },
+      ],
     };
     yield { kind: 'done' };
   };
@@ -70,28 +77,36 @@ type ParsedPart = Record<string, unknown>;
 const isRecord = (value: unknown): value is ParsedPart =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const WEB_LINK = /^https?:\/\//i;
+
 /**
- * Only web links: a source URL ends up in an href, and a `javascript:` one
- * would run on tap.
+ * The source as the general chat sends it, with any link that is not a web
+ * link emptied: links end up in an href, and a `javascript:` one would run on
+ * tap. Emptied rather than dropped, so every source keeps its place and the
+ * answer's "[n]" markers still point at the right one.
  */
-function toSource(entry: unknown, index: number): ChatAnswerSource | null {
+function toSource(entry: unknown): Source | null {
   if (!isRecord(entry)) return null;
-  const { url, source, source_document } = entry;
-  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null;
-  const label =
-    (typeof source === 'string' && source.trim()) ||
-    (typeof source_document === 'string' && source_document.trim()) ||
-    hostOf(url);
-  return label ? { label, url, index } : null;
+  const webLink = (value: unknown) =>
+    typeof value === 'string' && WEB_LINK.test(value) ? value : undefined;
+  return {
+    ...(entry as Source),
+    url: webLink(entry.url) ?? '',
+    video_url: webLink(entry.video_url),
+    pdf_url: webLink(entry.pdf_url),
+  };
 }
 
-/** Empty for a link the browser cannot read, which then is not shown. */
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return '';
+function toStatus(event: ParsedPart): ToolStatus | null {
+  const { call_id, tool, label, state } = event;
+  if (
+    typeof call_id !== 'string' ||
+    typeof label !== 'string' ||
+    (state !== 'running' && state !== 'done')
+  ) {
+    return null;
   }
+  return { call_id, tool: typeof tool === 'string' ? tool : '', label, state };
 }
 
 /**
@@ -112,8 +127,13 @@ function fromChatEvent(event: unknown): ChatAnswerEvent[] {
       if (!Array.isArray(event.sources)) return [{ kind: 'error' }];
       const sources = event.sources
         .map(toSource)
-        .filter((source): source is ChatAnswerSource => source !== null);
+        .filter((source): source is Source => source !== null);
       return [{ kind: 'sources', sources }];
+    }
+    case 'tool_status': {
+      // A line the card cannot read is skipped: the answer still comes.
+      const status = toStatus(event);
+      return status ? [{ kind: 'status', status }] : [];
     }
     case 'party_complete': {
       // An error completion carries a fallback apology, not an answer.
@@ -129,7 +149,7 @@ function fromChatEvent(event: unknown): ChatAnswerEvent[] {
     case 'error':
       return [{ kind: 'error' }];
     default:
-      // responding_parties, tool_status, anchor, quick_replies_title and any
+      // responding_parties, anchor, quick_replies_title and any
       // later addition: nothing the card shows.
       return [];
   }
@@ -191,15 +211,15 @@ type GeneralChatDeps = {
 /**
  * Asks the general chat through `/api/chat` with the body its own client
  * sends: the question as the last user message, the conversation so far
- * (current question included) as history, no party focus and no preset (the
- * chips are our own questions), anchored on the day's vote.
+ * (current question included) as history, no party focus, anchored on the
+ * day's vote, and a chip's preset when a chip asked.
  */
 export function createGeneralChatAnswer({
   fetch: fetchImpl = fetch,
   authHeader,
 }: GeneralChatDeps): AnswerStream {
   return async function* generalChat(request, signal) {
-    const { puzzle, sessionId, question, history } = request;
+    const { puzzle, sessionId, question, history, preset } = request;
     const body = {
       messages: [{ role: 'user', parts: [{ type: 'text', text: question }] }],
       session_id: sessionId,
@@ -217,6 +237,7 @@ export function createGeneralChatAnswer({
         { role: 'user', content: question },
       ],
       anchor: { poll_id: puzzle.pollId },
+      ...(preset ? { preset } : {}),
       language: 'de',
     };
 

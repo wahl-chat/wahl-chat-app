@@ -152,8 +152,7 @@ export default {
         },
         'stimmts-hint': {
           '0%': { opacity: '0', transform: 'translateY(6px) scale(0.92)' },
-          '8%, 82%': { opacity: '1', transform: 'none' },
-          '100%': { opacity: '0', transform: 'translateY(-4px)' },
+          '100%': { opacity: '1', transform: 'none' },
         },
         'stimmts-tap': {
           '0%, 100%': { transform: 'translateY(0) scale(1)' },
@@ -201,7 +200,7 @@ export default {
         'typing-dot': 'typing-dot 1.4s ease-in-out infinite',
         'stimmts-screen': 'stimmts-screen 0.25s ease both',
         'stimmts-pulse': 'stimmts-pulse 1.8s ease-out 1s infinite',
-        'stimmts-hint': 'stimmts-hint 4.5s ease 0.9s both',
+        'stimmts-hint': 'stimmts-hint 0.36s ease 0.9s both',
         'stimmts-tap': 'stimmts-tap 1.1s ease-in-out infinite',
         'stimmts-fly':
           'stimmts-fly 0.65s cubic-bezier(0.5, 0, 0.3, 1) forwards',

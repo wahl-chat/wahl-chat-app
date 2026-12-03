@@ -210,8 +210,8 @@ count.
     day, or null from the closing screen).
   - `stimmts_more_games` (answer: yes, no or dismissed; games; placement:
     feed).
-  - `stimmts_chat_asked` (kind: chip or typed; chip: why_party, surprise,
-    in_force, next, or null for a typed question; day): once per question
+  - `stimmts_chat_asked` (kind: chip or typed; chip: reasons, or null for
+    a typed question; day): once per question
     asked in the chat card. Never the question's text.
 - `games_before` is how many games this device had finished before this one
   (0 is a first game ever). `played_yesterday` is true when a saved game was
@@ -245,14 +245,18 @@ count.
 
 - The point of the game is to learn, and the natural next question is "why
   did this party vote that way?". The chat card on the result screen offers
-  three questions as chips (why a party voted as it did, whether the bill is
-  in force, what happens next) and a free question, shown while
-  `STIMMTS_CHAT_ENABLED` in `chat-chips.ts` is on. A chip or a typed question is answered inside the
-  card: the question as a bubble, the answer streaming under it, then its
-  sources as pills. Only the latest answer stays open; older ones fold into
-  a row that unfolds on tap, and a chip once asked disappears. "Im Chat
-  weiter" opens the general chat at `/chat?q&poll_id`, anchored on the
-  day's vote. The card's answers come from the same general chat through
+  one question as a chip, „Welche Gründe wurden für die Abstimmung
+  genannt?“, asked with the general chat's `why` preset so the answer gives
+  each Fraktion's reasons, and a free question, shown while
+  `STIMMTS_CHAT_ENABLED` in `chat-chips.ts` is on. The same card sits under
+  the vote opened from the result („So wurde abgestimmt“), and both show one
+  conversation (`use-chat.ts`). A chip or a typed question is answered inside
+  the card the way the general chat answers: its thinking lines while the
+  agent looks things up, its Markdown, and its „Quellen“ button. Only the
+  latest answer stays open; older ones fold into a row that unfolds on tap,
+  and a chip once asked disappears. "Im Chat weiter" opens the general chat
+  at `/chat?q&poll_id` (plus `preset` for the chip), anchored on the day's
+  vote. The card's answers come from the same general chat through
   `/api/chat` (`CHAT_ANSWERS = 'general-chat'` in `chat-answer.ts`; the
   local placeholder is only for trying the card without a backend, and a
   test refuses it with the card on). It must never open a study context.
@@ -322,7 +326,7 @@ flowchart LR
 | State | `progress-store.ts`, `use-progress.ts` |
 | Sharing | `share.ts`, `share-action.ts`, `share-image.ts`, `load-once.ts`, `challenge.ts` (the banner for a shared link); `web/components/stimmts/share-decor.tsx` (a style's dress on the image) |
 | Styles | `styles.ts` (the styles and their milestones), `style-store.ts`, `style-themes.ts`, `style-sheet-view.ts`; `web/components/stimmts/style-frame`, `style-decor`, `style-button`, `style-sheet` |
-| Start screen and chat | `start-view.ts`, `drucksache.ts` (PDF and source-page links), `chat-chips.ts`, `chat-question.ts`, `chat-answer.ts` (answer source), `chat-turns.ts` (the card's turns) |
+| Start screen and chat | `start-view.ts`, `drucksache.ts` (PDF and source-page links), `chat-chips.ts`, `chat-answer.ts` (answer source), `chat-turns.ts` (the card's turns), `use-chat.ts` (the day's conversation) |
 | Measuring | `analytics.ts`, `analytics-props.ts` (the properties each event carries), `claim-once.ts` (count an event once per browser), `feedback.ts` |
 | Look | `fonts.ts`, `parties.ts`, `hemicycle.ts`, `chamber-state.ts`, `game-view.ts`, `logo.ts`; logos in `web/public/images/stimmts/logos/` |
 | Wording | `labels.ts` |
@@ -457,7 +461,7 @@ until launch.
 
 **Launch checklist.** In this order.
 
-1. *The chat card.* On a preview deployment, ask one real question per chip
+1. *The chat card.* On a preview deployment, ask the chip and one typed question
    with a real `poll_id`, and open "Im Chat weiter". The general chat's
    anchor card shows a vote given only by its `poll_id` as
    "Abstimmung Nr. N".

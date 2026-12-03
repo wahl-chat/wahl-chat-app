@@ -170,9 +170,9 @@ describe('resolveEntry', () => {
 
 describe('chatAskedProps', () => {
   it('names the chip, not its text', () => {
-    expect(chatAskedProps({ chip: 'in_force' }, 4)).toEqual({
+    expect(chatAskedProps({ chip: 'reasons' }, 4)).toEqual({
       kind: 'chip',
-      chip: 'in_force',
+      chip: 'reasons',
       day: 4,
     });
   });
