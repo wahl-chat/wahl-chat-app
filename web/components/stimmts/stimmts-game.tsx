@@ -276,25 +276,35 @@ function StimmtsGame({ previewEnabled }: Props) {
   if (target.kind === 'past' && pastPuzzle && todayNumber !== null) {
     const playDate = addDays(schedule.startDate, target.number - 1);
     return (
-      <PuzzleGame
-        // Each day is its own game: its own view and its own conversation.
-        key={`past-${target.number}`}
-        number={target.number}
-        puzzle={pastPuzzle}
-        schedule={schedule}
-        preview={previewEnabled}
-        today={playDate}
-        past={{ todayNumber, todayCast }}
-        topLink={
-          <Button asChild variant="ghost" size="lg" className={BACK_LINK}>
-            <Link href="/stimmts/karten">
-              <ArrowLeft aria-hidden strokeWidth={2.25} className="size-5" />
-              Zurück zu den Karten
-            </Link>
-          </Button>
-        }
-        onOpenDay={openDay}
-      />
+      <>
+        <PuzzleGame
+          // Each day is its own game: its own view and its own conversation.
+          key={`past-${target.number}`}
+          number={target.number}
+          puzzle={pastPuzzle}
+          schedule={schedule}
+          preview={previewEnabled}
+          today={playDate}
+          past={{ todayNumber, todayCast }}
+          topLink={
+            <Button asChild variant="ghost" size="lg" className={BACK_LINK}>
+              <Link href="/stimmts/karten">
+                <ArrowLeft aria-hidden strokeWidth={2.25} className="size-5" />
+                Zurück zu den Karten
+              </Link>
+            </Button>
+          }
+          onOpenDay={openDay}
+        />
+        {previewEnabled && (
+          // Resetting the day on screen turns it into a missed day, which is
+          // how the "Verpasst" card is tried out.
+          <PreviewBar
+            day={daysBetween(schedule.startDate, berlinDate(clock.now)) + 1}
+            puzzleId={pastPuzzle.id}
+          />
+        )}
+      </>
     );
   }
 

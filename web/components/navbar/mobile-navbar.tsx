@@ -84,7 +84,7 @@ function MobileNavbar({
   const reduceMotion = useReducedMotion() ?? false;
   const { pulse, hint } = useLanding(reduceMotion);
   // Keeps the presence mark current on every page that has this menu.
-  const todaysGame = useTodaysResult();
+  useTodaysResult();
 
   const handleClose = () => {
     setIsOpen(false);
@@ -174,7 +174,6 @@ function MobileNavbar({
                 user?.feed_opinion_consent ? handleDeleteOpinions : undefined
               }
               stimmtsServerEnabled={stimmtsServerEnabled}
-              playedToday={todaysGame !== null}
             />
           </Dialog.Content>
         </Dialog.Portal>

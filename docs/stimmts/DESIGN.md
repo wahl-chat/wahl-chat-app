@@ -72,7 +72,7 @@ Wahlperiode, starting on the launch date.
 ## Screens and states
 
 **Getting back to the game.** The main menu has a Stimmt's? entry under
-"News", with a check once today's game is done. It opens the deck page
+"News". It opens the deck page
 (`/stimmts/karten`): today's invite card until today is played, then the
 countdown ("Nächstes Quiz in"), and below it the finished Stimmkarten, newest
 first. The newest is open ("Ergebnis ansehen"), older ones are strips. After a

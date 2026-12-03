@@ -581,7 +581,7 @@ The game's analytics events and their props are listed in
   with empty slots and the browser fills in the name and countdown.
 - **Menu entry.** The main menu has a Stimmt's? entry right under "News"
   (`web/components/navbar/stimmts-menu-entry.tsx`), while the switch is on. It
-  links to `/stimmts/karten` and shows a check once today's game is done. It
+  links to `/stimmts/karten`. It
   is drawn only when the menu opens, never in the page's first HTML. The
   feed header uses the server reading; every other page uses the live status.
   Right after a game, the feed card shows the result once and flies into the

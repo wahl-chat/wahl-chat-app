@@ -4,30 +4,18 @@ import { StimmtsMenuEntryLink, glowWhenShown } from './stimmts-menu-entry-link';
 
 describe('StimmtsMenuEntryLink', () => {
   it('links to the deck under the game’s name', () => {
-    const markup = renderToStaticMarkup(
-      <StimmtsMenuEntryLink playedToday={false} glow={false} />,
-    );
+    const markup = renderToStaticMarkup(<StimmtsMenuEntryLink glow={false} />);
     expect(markup).toContain('href="/stimmts/karten"');
     expect(markup).toContain('Stimmt’s?');
-    expect(markup).not.toContain('heute gespielt');
-  });
-
-  it('shows a labelled check once today is played', () => {
-    const markup = renderToStaticMarkup(
-      <StimmtsMenuEntryLink playedToday glow={false} />,
-    );
-    expect(markup).toContain('✓');
-    expect(markup).toContain('heute gespielt');
+    expect(markup).not.toContain('✓');
   });
 
   it('glows only when asked', () => {
+    expect(renderToStaticMarkup(<StimmtsMenuEntryLink glow />)).toContain(
+      'animate-stimmts-entry-glow',
+    );
     expect(
-      renderToStaticMarkup(<StimmtsMenuEntryLink playedToday={false} glow />),
-    ).toContain('animate-stimmts-entry-glow');
-    expect(
-      renderToStaticMarkup(
-        <StimmtsMenuEntryLink playedToday={false} glow={false} />,
-      ),
+      renderToStaticMarkup(<StimmtsMenuEntryLink glow={false} />),
     ).not.toContain('animate-stimmts-entry-glow');
   });
 });

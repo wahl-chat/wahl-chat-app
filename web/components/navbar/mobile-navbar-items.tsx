@@ -16,7 +16,6 @@ type Props = {
   /** Shown only to readers who consented to storing their opinions. */
   onDeleteOpinions?: () => void;
   stimmtsServerEnabled?: boolean;
-  playedToday?: boolean;
 };
 
 function MobileNavbarItems({
@@ -25,7 +24,6 @@ function MobileNavbarItems({
   onFeedback,
   onDeleteOpinions,
   stimmtsServerEnabled,
-  playedToday = false,
 }: Props) {
   const [news, ...rest] = [
     // The start page is the parliament feed, wahl.chat's News.
@@ -59,7 +57,6 @@ function MobileNavbarItems({
       <NavbarItem details={news} mobileClose={mobileClose} />
       <StimmtsMenuEntry
         serverEnabled={stimmtsServerEnabled}
-        playedToday={playedToday}
         mobileClose={mobileClose}
       />
       {rest.map((tab) => (

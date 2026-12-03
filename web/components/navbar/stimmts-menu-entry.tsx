@@ -8,7 +8,6 @@ import { StimmtsMenuEntryLink, glowWhenShown } from './stimmts-menu-entry-link';
 type Props = {
   /** The server's reading of the switch, for pages that have one. */
   serverEnabled?: boolean;
-  playedToday: boolean;
   mobileClose?: () => void;
 };
 
@@ -25,7 +24,7 @@ function browserLocalStorage(): Storage | null {
  * answers; while it loads or cannot be reached, the server's reading (or off,
  * on pages without one) holds, so a switched-off game never shows an entry.
  */
-function StimmtsMenuEntry({ serverEnabled, playedToday, mobileClose }: Props) {
+function StimmtsMenuEntry({ serverEnabled, mobileClose }: Props) {
   const { state } = useStimmtsStatus();
   const enabled =
     state.kind === 'known' ? state.status.enabled : (serverEnabled ?? false);
@@ -46,13 +45,7 @@ function StimmtsMenuEntry({ serverEnabled, playedToday, mobileClose }: Props) {
   if (!enabled) {
     return null;
   }
-  return (
-    <StimmtsMenuEntryLink
-      playedToday={playedToday}
-      glow={glow}
-      onNavigate={mobileClose}
-    />
-  );
+  return <StimmtsMenuEntryLink glow={glow} onNavigate={mobileClose} />;
 }
 
 export default StimmtsMenuEntry;
