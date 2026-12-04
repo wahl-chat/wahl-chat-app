@@ -31,6 +31,7 @@ from pydantic_ai.models.function import (
 
 import src.generic_chat.stream as stream
 from src.generic_chat import related
+from src.generic_chat.prompt import ANSWER_NOW
 from src.generic_chat.schemas import ProcessChoice, ProcessResult
 import src.services.chat.service as service
 from src.models.structured_outputs import GroupChatTitleQuickReplyGenerator
@@ -287,8 +288,14 @@ async def test_citation_numbers_index_sources_ready(
 async def test_request_limit_forces_an_answer(
     turn_io: FakeIO, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    hidden = 0
+
+    # Like Gemini: still calls a tool from the history once the tools are
+    # hidden, and answers on the retry.
     def greedy(_m: list[ModelMessage], info: AgentInfo) -> ModelResponse:
-        if info.function_tools:
+        nonlocal hidden
+        hidden += not info.function_tools
+        if hidden < 2:
             return ModelResponse(
                 parts=[ToolCallPart("search", {"query": "Mieten Berlin"})]
             )
@@ -299,13 +306,17 @@ async def test_request_limit_forces_an_answer(
     script = Script(greedy)
     parts = await _run(script, monkeypatch)
 
-    assert len(script.requests) == 4
     assert [bool(info.function_tools) for _m, info in script.requests] == [
         True,
         True,
         True,
         False,
+        False,
     ]
+    for messages, _info in script.requests[3:]:
+        reminder = messages[-1].parts[-1]
+        assert isinstance(reminder, UserPromptPart)
+        assert ANSWER_NOW in str(reminder.content)
     complete = _events(parts, "party_complete")[0]
     assert complete["status"]["indicator"] == "success"
     assert complete["complete_message"].startswith("Antwort")

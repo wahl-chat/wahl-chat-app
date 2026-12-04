@@ -187,9 +187,15 @@ LINK_RULE = (
 )
 
 
-def tool_result_reminder(language: AnswerLanguage) -> str:
+ANSWER_NOW = (
+    "No more tool calls in this turn: answer now from the sources you already have."
+)
+
+
+def tool_result_reminder(language: AnswerLanguage, *, answer_now: bool = False) -> str:
     """What ``agent.RepeatLanguageRule`` appends after tool results."""
-    return f"{language_rule(language)}\n{LINK_RULE}\n{FORMAT_REMINDER}"
+    rules = f"{language_rule(language)}\n{LINK_RULE}\n{FORMAT_REMINDER}"
+    return f"{rules}\n{ANSWER_NOW}" if answer_now else rules
 
 
 # The federal government's parties; changes with a new government.

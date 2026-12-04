@@ -118,26 +118,29 @@ def build_model() -> Model:
 # ---------------------------------------------------------------------------
 
 
+def _answer_now(ctx: RunContext[GenericChatDeps]) -> bool:
+    """The last allowed request, late in the turn, or open choices to ask about."""
+    out_of_requests = ctx.usage.requests >= MAX_MODEL_REQUESTS - 1
+    out_of_time = time.monotonic() - ctx.deps.started_at > _TOOLS_CUTOFF_S
+    return out_of_requests or out_of_time or bool(ctx.deps.choices)
+
+
 async def _within_budget(
     ctx: RunContext[GenericChatDeps], tool_def: ToolDefinition
 ) -> Optional[ToolDefinition]:
-    """Hide every tool on the last allowed request (or late in the turn), so the
-    model has to answer from what it already has."""
-    out_of_requests = ctx.usage.requests >= MAX_MODEL_REQUESTS - 1
-    out_of_time = time.monotonic() - ctx.deps.started_at > _TOOLS_CUTOFF_S
-    # Open choices: the next answer is the question which one.
-    asking = bool(ctx.deps.choices)
+    """Hide every tool when the model has to answer from what it already has."""
     # A feed button's answer is cached, so it stands on our data alone.
     off_web = tool_def.name == "web_search" and ctx.deps.preset is not None
-    return None if out_of_requests or out_of_time or asking or off_web else tool_def
-
+    return None if _answer_now(ctx) or off_web else tool_def
 
 
 @dataclass
 class RepeatLanguageRule(AbstractCapability[GenericChatDeps]):
     """Appends the language rule, the rule against linked events and the
     format reminder after tool results, for this request only, so long German
-    sources do not pull the answer into German or into narrative."""
+    sources do not pull the answer into German or into narrative. With the
+    tools hidden it also says to answer now: Gemini otherwise calls a tool from
+    the history, and ignores a forbidding tool_choice."""
 
     async def before_model_request(
         self,
@@ -149,7 +152,9 @@ class RepeatLanguageRule(AbstractCapability[GenericChatDeps]):
         if isinstance(last, ModelRequest) and any(
             isinstance(part, ToolReturnPart) for part in last.parts
         ):
-            reminder = UserPromptPart(tool_result_reminder(ctx.deps.language))
+            reminder = UserPromptPart(
+                tool_result_reminder(ctx.deps.language, answer_now=_answer_now(ctx))
+            )
             request_context.messages = [
                 *messages[:-1],
                 replace(last, parts=[*last.parts, reminder]),
@@ -191,7 +196,9 @@ async def _logged(
         return empty(note=_FAILED)  # type: ignore[call-arg]
     if learn:
         deps.learn(result)
-    hits = len(getattr(result, "documents", None) or getattr(result, "items", None) or [])
+    hits = len(
+        getattr(result, "documents", None) or getattr(result, "items", None) or []
+    )
     logger.info(
         "generic chat tool %s: %.2fs, %d hits", name, time.monotonic() - started, hits
     )
@@ -202,21 +209,30 @@ async def search(ctx: RunContext[GenericChatDeps], args: SearchInput) -> ToolRes
     """Search our corpus of Bundestag votes, plenary speeches and party
     manifestos (query in German). Example: query 'Bürgergeld Sanktionen',
     source_types ['vote_record', 'parliamentary_speech']."""
-    return await _logged("search", lambda: tools.search(ctx.deps, args), ctx.deps, ToolResult)
+    return await _logged(
+        "search", lambda: tools.search(ctx.deps, args), ctx.deps, ToolResult
+    )
 
 
-async def get_vote(ctx: RunContext[GenericChatDeps], args: GetVoteInput) -> DebateResult:
+async def get_vote(
+    ctx: RunContext[GenericChatDeps], args: GetVoteInput
+) -> DebateResult:
     """One roll-call vote by its poll_id (default: the chat's vote) with every
     party's tally, plus the debate on the same Drucksache when the feed has one.
     With party_ids, each party's statements and motions on the law, for 'why'
     questions."""
     poll_id = args.poll_id or ctx.deps.anchor_poll_id()
     if poll_id is None:
-        return DebateResult(note="This chat is not about one vote: pass the poll_id from a vote document.")
+        return DebateResult(
+            note="This chat is not about one vote: pass the poll_id from a vote document."
+        )
     if not ctx.deps.knows("poll_id", poll_id):
         return DebateResult(note=_unknown("poll_id", poll_id, "a vote document"))
     return await _logged(
-        "get_vote", lambda: tools.get_vote(ctx.deps, poll_id, args.party_ids), ctx.deps, DebateResult
+        "get_vote",
+        lambda: tools.get_vote(ctx.deps, poll_id, args.party_ids),
+        ctx.deps,
+        DebateResult,
     )
 
 
@@ -225,9 +241,14 @@ async def get_debate(
 ) -> DebateResult:
     """The speeches of one debate (or the vote) a feed item covers."""
     if not ctx.deps.knows("feed_item_id", args.feed_item_id):
-        return DebateResult(note=_unknown("feed_item_id", args.feed_item_id, "list_feed_items"))
+        return DebateResult(
+            note=_unknown("feed_item_id", args.feed_item_id, "list_feed_items")
+        )
     return await _logged(
-        "get_debate", lambda: tools.get_debate(ctx.deps, args.feed_item_id), ctx.deps, DebateResult
+        "get_debate",
+        lambda: tools.get_debate(ctx.deps, args.feed_item_id),
+        ctx.deps,
+        DebateResult,
     )
 
 
@@ -238,13 +259,34 @@ async def get_process(
     steps, decisions, and its votes, speeches and Drucksache passages. With
     party_ids, each party's statements and motions on it. An ambiguous name
     returns choices instead; then ask the user."""
-    if args.vorgang_id is not None and not ctx.deps.knows("vorgang_id", args.vorgang_id):
-        return ProcessResult(note=_unknown("vorgang_id", args.vorgang_id, "a search result's procedures, or pass the name"))
+    if args.vorgang_id is not None and not ctx.deps.knows(
+        "vorgang_id", args.vorgang_id
+    ):
+        return ProcessResult(
+            note=_unknown(
+                "vorgang_id",
+                args.vorgang_id,
+                "a search result's procedures, or pass the name",
+            )
+        )
     # A bare number as name is an id too.
-    if args.name and args.name.strip().isdigit() and not ctx.deps.knows("vorgang_id", args.name.strip()):
-        return ProcessResult(note=_unknown("vorgang_id", args.name.strip(), "a search result's procedures, or pass the name"))
+    if (
+        args.name
+        and args.name.strip().isdigit()
+        and not ctx.deps.knows("vorgang_id", args.name.strip())
+    ):
+        return ProcessResult(
+            note=_unknown(
+                "vorgang_id",
+                args.name.strip(),
+                "a search result's procedures, or pass the name",
+            )
+        )
     result = await _logged(
-        "get_process", lambda: process.get_process(ctx.deps, args), ctx.deps, ProcessResult
+        "get_process",
+        lambda: process.get_process(ctx.deps, args),
+        ctx.deps,
+        ProcessResult,
     )
     if result.procedure is not None:
         ctx.deps.choices = []
@@ -260,7 +302,10 @@ async def list_feed_items(
     """Published feed items (debates and votes) in a date window, for recaps.
     Not citable: fetch the items with get_debate / get_vote and cite those."""
     return await _logged(
-        "list_feed_items", lambda: tools.list_feed_items(ctx.deps, args), ctx.deps, FeedItemsResult
+        "list_feed_items",
+        lambda: tools.list_feed_items(ctx.deps, args),
+        ctx.deps,
+        FeedItemsResult,
     )
 
 
@@ -270,7 +315,11 @@ async def web_search(
     """Search the web: scope 'news' for current events, 'civic' for how German
     politics and its institutions work (official sites only)."""
     return await _logged(
-        "web_search", lambda: tools.web_search(ctx.deps, args), ctx.deps, ToolResult, learn=False
+        "web_search",
+        lambda: tools.web_search(ctx.deps, args),
+        ctx.deps,
+        ToolResult,
+        learn=False,
     )
 
 
@@ -300,4 +349,5 @@ def _instructions(ctx: RunContext[GenericChatDeps]) -> str:
     return build_system_prompt(ctx.deps)
 
 
-USAGE_LIMITS = UsageLimits(request_limit=MAX_MODEL_REQUESTS)
+# One more for a model that calls a hidden tool anyway and is told to answer.
+USAGE_LIMITS = UsageLimits(request_limit=MAX_MODEL_REQUESTS + 1)
