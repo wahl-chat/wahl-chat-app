@@ -1,5 +1,6 @@
 import { GENERAL_CONTEXT_ID, WAHL_CHAT_PARTY_ID } from '@/lib/constants';
 import type { ChatPreset } from '@/lib/firebase/firebase.types';
+import { safeExternalUrl } from '@/lib/pledge-tracker/pledges';
 import type { Source, ToolStatus } from '@/lib/stores/chat-store.types';
 import type { Puzzle } from './types';
 
@@ -77,8 +78,6 @@ type ParsedPart = Record<string, unknown>;
 const isRecord = (value: unknown): value is ParsedPart =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const WEB_LINK = /^https?:\/\//i;
-
 /**
  * The source as the general chat sends it, with any link that is not a web
  * link emptied: links end up in an href, and a `javascript:` one would run on
@@ -88,7 +87,7 @@ const WEB_LINK = /^https?:\/\//i;
 function toSource(entry: unknown): Source | null {
   if (!isRecord(entry)) return null;
   const webLink = (value: unknown) =>
-    typeof value === 'string' && WEB_LINK.test(value) ? value : undefined;
+    (typeof value === 'string' ? safeExternalUrl(value) : null) ?? undefined;
   return {
     ...(entry as Source),
     url: webLink(entry.url) ?? '',

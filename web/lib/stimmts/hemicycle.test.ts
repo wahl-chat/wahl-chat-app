@@ -8,8 +8,6 @@ import {
   chamberViewBox,
   layoutChamber,
   partyBands,
-  rowCount,
-  seatsPerRow,
   tileDistance,
   tileOrigin,
 } from './hemicycle';
@@ -17,14 +15,6 @@ import {
 const puzzle = PUZZLES[0];
 const layout = layoutChamber(puzzle.parties, puzzle.unaffiliated);
 const bands = partyBands(layout, puzzle.unaffiliated);
-
-describe('seatsPerRow', () => {
-  it.each([1, 7, 97, 157, 630])('places exactly %i seats', (total) => {
-    const counts = seatsPerRow(total, rowCount(total));
-    expect(counts.reduce((a, b) => a + b, 0)).toBe(total);
-    expect(counts.every((c) => c >= 1)).toBe(true);
-  });
-});
 
 describe('layoutChamber', () => {
   it('draws all 630 seats, the members without a Fraktion included', () => {

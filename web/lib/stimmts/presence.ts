@@ -64,10 +64,10 @@ export function presenceAfter(
 type SessionLike = Pick<Storage, 'setItem' | 'removeItem'>;
 type RootLike = { dataset: DOMStringMap | Record<string, string | undefined> };
 
-/** sessionStorage, or null where reading it throws (blocked site data). */
-export function browserSession(): SessionLike | null {
+/** sessionStorage, or null where it is missing or blocked. */
+export function browserSession(): Storage | null {
   try {
-    return window.sessionStorage;
+    return typeof window === 'undefined' ? null : window.sessionStorage;
   } catch {
     return null;
   }

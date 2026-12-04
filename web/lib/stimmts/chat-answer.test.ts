@@ -292,6 +292,19 @@ describe('parseGeneralChatEvents', () => {
     });
   });
 
+  it('empties a web link that does not parse', () => {
+    const [event] = parseGeneralChatEvents([
+      chatEvent({
+        type: 'sources_ready',
+        sources: [{ source: 'Kaputt', url: 'http://' }],
+      }),
+    ]);
+    expect(event).toEqual({
+      kind: 'sources',
+      sources: [{ source: 'Kaputt', url: '' }] as never,
+    });
+  });
+
   it('turns malformed lines into an error and never throws', () => {
     const malformed = [
       'data: {not json',

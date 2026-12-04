@@ -9,6 +9,7 @@ import {
 } from './analytics-props';
 import type { ChatChipId } from './chat-chips';
 import { claimOnce } from './claim-once';
+import { browserSession } from './presence';
 import type { Progress } from './progress';
 import { browserStorage } from './progress-store';
 
@@ -20,17 +21,9 @@ import { browserStorage } from './progress-store';
 // stable visitor id, so those facts are worked out on the device. The events
 // and their props are listed in docs/stimmts/DESIGN.md.
 
-function browserSessionStorage(): Storage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
 /** Where the game page was opened from; the next start reads it. */
 export function rememberEntry(source: 'feed_card' | 'menu') {
-  markEntry(source, browserSessionStorage(), Date.now());
+  markEntry(source, browserSession(), Date.now());
 }
 
 /** Once per puzzle and browser: not again after a reload or in another tab. */
@@ -45,7 +38,7 @@ export function trackPuzzleStarted(
   // stale marker behind for a later puzzle to claim.
   const entry: EntrySource = resolveEntry({
     sharedLink,
-    storage: browserSessionStorage(),
+    storage: browserSession(),
     now: Date.now(),
   });
   if (claimOnce(browserStorage(), `stimmts:started:${puzzleId}`)) {
