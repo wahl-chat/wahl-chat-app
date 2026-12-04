@@ -84,15 +84,17 @@ def language_rule(language: AnswerLanguage, *, detected: bool = False) -> str:
     the language was read off the user's own words."""
     name = LANGUAGE_NAMES[language]
     first = (
-        f"The user writes in {name}: answer in {name}, whatever the language of"
-        " the sources or of the chat's starting point."
+        f"The user writes in {name}. Write the whole answer in {name}, every"
+        " bullet and every paragraph, although the sources, the examples and"
+        " this chat's starting point are German."
         if detected
         else "Answer in the language of the user's last message; if it is unclear,"
         f" answer in {name}."
     )
     return (
         f"{first} Only when the answer is not in"
-        " German: quote German sources in the original German with a"
+        " German: say in that language what the German sources say; quote a"
+        " German phrase only now and then, in quotation marks with a"
         " translation in parentheses, and keep German institutional terms"
         " (e.g. Drucksache, Fraktion) with a short explanation the first time."
         " A German answer explains no such terms."

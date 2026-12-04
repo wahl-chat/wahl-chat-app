@@ -196,8 +196,9 @@ def tool_result_reminder(
     language: AnswerLanguage, *, detected: bool = False, answer_now: bool = False
 ) -> str:
     """What ``agent.RepeatLanguageRule`` appends after tool results."""
+    # The language last: closest to the answer, where German sources pull.
     rules = (
-        f"{language_rule(language, detected=detected)}\n{LINK_RULE}\n{FORMAT_REMINDER}"
+        f"{LINK_RULE}\n{FORMAT_REMINDER}\n{language_rule(language, detected=detected)}"
     )
     return f"{rules}\n{ANSWER_NOW}" if answer_now else rules
 
@@ -314,6 +315,8 @@ def build_system_prompt(deps: GenericChatDeps, today: Optional[date] = None) -> 
     context = deps.context
     press = PRESS_GUIDANCE if web_context.enabled() else ""
     return (
+        "## Language\n"
+        f"{language_rule(deps.language, detected=deps.language_detected)}\n\n"
         f"{VOICE_RULES}\n"
         "## Format\n"
         f"{FORMAT_RULES}\n\n"
@@ -328,8 +331,6 @@ def build_system_prompt(deps: GenericChatDeps, today: Optional[date] = None) -> 
         f"{_term_lines(today)}\n"
         "Parties we have data for:\n"
         f"{_party_lines(deps.parties, GOVERNMENT.get(context.context_id, frozenset()))}\n\n"
-        "## Language\n"
-        f"{language_rule(deps.language, detected=deps.language_detected)}"
         f"{_focus_block(deps.focus)}"
         f"{_anchor_block(deps.anchor)}"
     )
