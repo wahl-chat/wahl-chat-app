@@ -6,8 +6,9 @@ import { cn } from '@/lib/utils';
 import { ChevronRightIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import ChatFeedPicker, { usePickMeta } from './chat-feed-picker';
+import ChatFeedPicker from './chat-feed-picker';
 import FeedPickThumb from './feed-pick-thumb';
+import { usePickMeta } from './use-pick-meta';
 
 const SHOWN = 6;
 

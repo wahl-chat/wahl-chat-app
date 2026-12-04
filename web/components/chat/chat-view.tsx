@@ -14,6 +14,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import ChatAnchorCard from './chat-anchor-card';
 import ChatDynamicChatInput from './chat-dynamic-chat-input';
+import { ChatJumpBackPill, ChatJumpProvider } from './chat-jump';
 import ChatLiveElectionCard from './chat-live-election-card';
 import ChatScrollDownIndicator from './chat-scroll-down-indicator';
 import ChatViewSsr from './chat-view-ssr';
@@ -43,54 +44,57 @@ async function ChatView({
   const locale = await getLocale();
 
   return (
-    <section className="relative mx-auto flex size-full max-w-2xl flex-col overflow-hidden">
-      <ChatAnchorCard />
-      <Suspense
-        fallback={
-          <div className="flex grow flex-col items-center justify-center gap-2">
-            <LoadingSpinner />
-            <p className="text-center text-sm text-muted-foreground">
-              {t('loading')}
-            </p>
-          </div>
-        }
-      >
-        <ChatViewSsr
-          chatSessionId={sessionId}
-          partyIds={partyIds}
-          initialQuestion={initialQuestion}
-          prefilledQuestion={prefilledQuestion}
-          contextId={contextId}
-          anchor={anchor}
-          preset={preset}
-        />
-      </Suspense>
+    <ChatJumpProvider>
+      <section className="relative mx-auto flex size-full max-w-2xl flex-col overflow-hidden">
+        <ChatAnchorCard />
+        <Suspense
+          fallback={
+            <div className="flex grow flex-col items-center justify-center gap-2">
+              <LoadingSpinner />
+              <p className="text-center text-sm text-muted-foreground">
+                {t('loading')}
+              </p>
+            </div>
+          }
+        >
+          <ChatViewSsr
+            chatSessionId={sessionId}
+            partyIds={partyIds}
+            initialQuestion={initialQuestion}
+            prefilledQuestion={prefilledQuestion}
+            contextId={contextId}
+            anchor={anchor}
+            preset={preset}
+          />
+        </Suspense>
 
-      <div className="relative px-3 md:px-4">
-        <ChatProlificWrapper />
-        <ChatStudyWrapper />
-        <ChatScrollDownIndicator />
-        <ChatLiveElectionCard />
-        <ChatDynamicChatInput
-          initialSystemStatus={systemStatus}
-          hasValidServerUser={!user?.isAnonymous}
-        />
-        {/* The general chat answers in the reader's language from German
-            sources; the election chat answers in German whatever the UI
-            language, so readers of any other language are told before they
-            ask. */}
-        {contextId === GENERAL_CONTEXT_ID ? (
-          <TranslationNotice kind="answers" className="mt-2 text-center" />
-        ) : (
-          locale !== DEFAULT_LOCALE && (
-            <p className="mt-2 text-center text-xs text-muted-foreground">
-              {t('answerLanguageNote')}
-            </p>
-          )
-        )}
-        <AiDisclaimer />
-      </div>
-    </section>
+        <div className="relative px-3 md:px-4">
+          <ChatJumpBackPill />
+          <ChatProlificWrapper />
+          <ChatStudyWrapper />
+          <ChatScrollDownIndicator />
+          <ChatLiveElectionCard />
+          <ChatDynamicChatInput
+            initialSystemStatus={systemStatus}
+            hasValidServerUser={!user?.isAnonymous}
+          />
+          {/* The general chat answers in the reader's language from German
+              sources; the election chat answers in German whatever the UI
+              language, so readers of any other language are told before
+              they ask. */}
+          {contextId === GENERAL_CONTEXT_ID ? (
+            <TranslationNotice kind="answers" className="mt-2 text-center" />
+          ) : (
+            locale !== DEFAULT_LOCALE && (
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                {t('answerLanguageNote')}
+              </p>
+            )
+          )}
+          <AiDisclaimer />
+        </div>
+      </section>
+    </ChatJumpProvider>
   );
 }
 

@@ -48,8 +48,9 @@ const WeeklySignupButton = forwardRef<
       <MailIcon className="size-4" aria-hidden />
       {/* Narrow phones keep the icon, so the header's links fit. */}
       <span className="max-[430px]:sr-only">{t('button')}</span>
+      {/* Hidden under the open header ask field. */}
       {isNew && (
-        <span className="absolute -right-1 -top-1 flex size-2.5">
+        <span className="absolute -right-1 -top-1 flex size-2.5 [body:has([data-ask-open])_&]:hidden">
           <span
             aria-hidden
             className="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-75 motion-reduce:animate-none"

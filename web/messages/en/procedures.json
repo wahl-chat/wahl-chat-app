@@ -11,6 +11,7 @@
     "promulgated": "Promulgated",
     "promulgation": "Promulgation"
   },
+  "stepLabel": "{stage}{repeated, select, yes { (repeated)} other {}}{outcome, select, rejected {: rejected} settled {: declared settled} agreed {: approved} referredBack {: referred back} other {}}",
   "facts": {
     "introduced": {
       "byBundesrat": "The Bundesrat adopted the draft and submitted it to the Bundestag.",
@@ -31,12 +32,20 @@
       "deliberated": "The Bundesrat deliberated on the law passed by the Bundestag."
     },
     "promulgated": "The law was promulgated in the Federal Law Gazette.",
+    "regulation": {
+      "agreed": "The Bundestag approved the statutory instrument.",
+      "referredBack": "The Bundestag referred the statutory instrument back to the committee for further deliberation.",
+      "rejected": "The Bundestag rejected the statutory instrument."
+    },
     "vote": {
       "settled": "The Bundestag declared the draft settled.",
+      "held": "The Bundestag voted on the bill.",
+      "inquorate": "The Bundestag was inquorate; the vote was postponed.",
       "passed": "Passed{version, select, committee { as amended by the committee} other {}}{majority, select, twoThirds { by a two-thirds majority} absolute { by an absolute majority} other {}}{tally, select, none {} other {: {tally}}}.",
       "rejected": "Rejected{version, select, committee { as amended by the committee} other {}}{majority, select, twoThirds { by a two-thirds majority} absolute { by an absolute majority} other {}}{tally, select, none {} other {: {tally}}}.",
       "tally": "{yes} yes, {no} no, {abstain} abstentions{rollCall, select, yes { (roll-call vote)} other {}}",
       "deliberated": "The Bundestag held its final debate on the bill.",
+      "majorityUnsettled": "Whether the required {majority, select, twoThirds {two-thirds majority} other {absolute majority}} was reached was not established.",
       "amendmentsRejected": "{count, plural, one {One amendment was rejected.} other {# amendments were rejected.}}",
       "resolution": "A resolution was also adopted."
     }
@@ -51,12 +60,12 @@
   },
   "question": {
     "introduced": "What does the draft propose?",
-    "firstReading": "What was said in the first reading on {day}?",
+    "firstReading": "What was said in the first reading{day, select, none {} other { on {day}}}?",
     "bundesratOpinion": "What did the Bundesrat say about the draft?",
     "committeeRecommendation": "What did the committee change in the draft?",
     "promulgated": "When does the law take effect?",
     "vote": "How did the parliamentary groups vote on {day}?",
-    "other": "What happened on {day}?",
+    "other": "What happened{day, select, none {} other { on {day}}}?",
     "next": "What happens next?",
     "whatAbout": "What is the draft about?",
     "whatChanged": "What was changed in the draft?",
@@ -67,12 +76,14 @@
   "status": {
     "promulgated": "Promulgated on {day}",
     "passed": "Passed by the Bundestag on {day}",
+    "outcome": "{outcome, select, rejected {Rejected by the Bundestag} settled {Declared settled} agreed {Approved by the Bundestag} referredBack {Referred back to the committee} other {Debated in the Bundestag}} on {day}",
     "stage": "Status: {stage} on {day}",
     "withNext": "{where} · next: {next}"
   },
   "marker": {
     "law": "Bill",
     "amendment": "Amendment to the bill",
+    "regulation": "Statutory instrument",
     "stepOf": "Step {index} of {total}: {step}"
   },
   "feedLink": {
@@ -99,6 +110,7 @@
       "passed": "Passed"
     },
     "dateOpen": "open",
+    "dateRange": "{start}<until>to</until>{end}",
     "aiSummary": "AI summary of the Drucksache",
     "moreInChat": "More in the chat",
     "debatedMotions": "{count, plural, one {Debated: 1 motion} other {Debated: # motions}}",

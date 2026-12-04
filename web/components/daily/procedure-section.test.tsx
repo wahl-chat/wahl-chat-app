@@ -3,7 +3,11 @@ import type { ProcedureSummary } from '@/lib/firebase/firebase.types';
 import { withIntl } from '@/lib/testing/with-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { ProcedureMarkerLine, ProcedureSection } from './procedure-section';
+import {
+  ProcedureMarkerLine,
+  ProcedureSection,
+  ProcedureTimeline,
+} from './procedure-section';
 
 const LAW: ProcedureSummary = {
   vorgang_id: '338785',
@@ -60,17 +64,50 @@ describe('ProcedureMarkerLine', () => {
     const marker = {
       tag: 'Bill',
       states: ['done', 'here', 'next'] as const,
+      labels: ['Introduced', 'First reading', "Committee's recommendation"],
+      kinds: ['introduced', 'debate', 'committee'] as const,
       step: 'First reading',
     };
     expect(
       renderToStaticMarkup(
         withIntl(
           <ProcedureMarkerLine
-            marker={{ ...marker, states: [...marker.states] }}
+            marker={{
+              ...marker,
+              states: [...marker.states],
+              kinds: [...marker.kinds],
+            }}
           />,
           'en',
         ),
       ),
     ).toContain('Step 2 of 3: First reading');
+  });
+});
+
+describe('ProcedureTimeline', () => {
+  it('shows a step over several days as a range in the language', () => {
+    const markup = renderToStaticMarkup(
+      withIntl(
+        <ProcedureTimeline
+          procedure={{
+            ...LAW,
+            milestones: [
+              { date: '2026-09-08', chamber: 'BT', name: '1. Beratung' },
+              {
+                date: '2026-09-10',
+                chamber: 'BT',
+                name: '1. Beratung (Einzelpläne)',
+              },
+            ],
+          }}
+        />,
+        'en',
+      ),
+    );
+    expect(markup).toContain('First reading');
+    expect(markup).toContain('08/09/26');
+    expect(markup).toContain('<span class="sr-only">to</span>');
+    expect(markup).toContain('10/09/26');
   });
 });

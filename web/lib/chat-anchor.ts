@@ -86,8 +86,12 @@ export type AnchorCard = {
   /** A procedure's latest step ("2./3. Lesung"); null otherwise. */
   stage: string | null;
   outcome: 'angenommen' | 'abgelehnt' | null;
-  /** The item in the feed; null when there is none to go back to. */
-  feedHref: string | null;
+  /** The feed item the chat leads back to; null when there is none. */
+  back: {
+    itemId: string;
+    href: string;
+    kind: Exclude<AnchorKind, 'procedure'>;
+  } | null;
 };
 
 function longDay(day: string, locale: Locale): string {
@@ -101,6 +105,14 @@ function longDay(day: string, locale: Locale): string {
 
 function published(item: FeedItem | null | undefined): item is FeedItem {
   return item?.status === 'published';
+}
+
+function backTo(item: FeedItem): NonNullable<AnchorCard['back']> {
+  return {
+    itemId: item.id,
+    href: feedItemHref(item.id, item.region),
+    kind: item.kind === 'vote' ? 'vote' : 'debate',
+  };
 }
 
 /** What the chat's anchor card shows, in `locale`. A feed item that does not
@@ -135,7 +147,7 @@ export function anchorCard(
           : null,
       stage,
       outcome: null,
-      feedHref: published(from) ? feedItemHref(from.id, from.region) : null,
+      back: published(from) ? backTo(from) : null,
     };
   }
   if ('poll_id' in anchor) {
@@ -146,7 +158,7 @@ export function anchorCard(
       date: null,
       stage: null,
       outcome: null,
-      feedHref: null,
+      back: null,
     };
   }
   if (!published(item)) {
@@ -159,6 +171,6 @@ export function anchorCard(
     date: longDay(item.date, locale),
     stage: null,
     outcome: item.vote?.outcome ?? null,
-    feedHref: feedItemHref(item.id, item.region),
+    back: backTo(item),
   };
 }

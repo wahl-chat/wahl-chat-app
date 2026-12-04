@@ -13,7 +13,7 @@ import { useSwitchLocale } from './use-switch-locale';
  * - `content`: texts the jobs translated with AI (feed, procedures, puzzles).
  * - `sources`: next to a translated text's sources, which stay German.
  * - `glossary`: an explanation, whose official pages are German.
- * - `answers`: chat answers, written in the reader's language from German
+ * - `answers`: chat answers, written in the question's language from German
  *   sources rather than translated.
  */
 export type TranslationNoticeKind =

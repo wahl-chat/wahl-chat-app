@@ -192,11 +192,28 @@
     "open": "{name} – Profil öffnen"
   },
   "back": "Zurück",
-  "askAbout": "Frage zu: <bold>{title}</bold>",
   "whyVoted": "Warum haben die Fraktionen so abgestimmt?",
   "whyArgued": "Wie haben die Fraktionen argumentiert?",
   "inlineAnswers": {
     "heading": "Mehr wissen?",
     "askInChat": "Im Chat weiterfragen →"
+  },
+  "chat": {
+    "untitled": "Weitermachen",
+    "yourChat": "Dein Chat",
+    "yourChatNamed": "Dein Chat: {name}",
+    "yourChatRich": "Dein Chat: <bold>{name}</bold>",
+    "yourChatButton": "<muted>Dein Chat:</muted> <bold>{name}</bold>",
+    "yourChatAbout": "Dein Chat dazu",
+    "yourChatAboutNamed": "Dein Chat dazu: {title}",
+    "backToChat": "Zurück zum Chat",
+    "allChats": "Alle Chats",
+    "recentChats": "Letzte Chats",
+    "askPlaceholder": "Frag zur Politik im Bundestag …",
+    "askPlaceholderShort": "Frag zur Politik …",
+    "askLabel": "Frag zur Politik im Bundestag",
+    "send": "Frage senden",
+    "newChatAbout": "Neuer Chat zu diesem Beitrag",
+    "newChat": "Neuer Chat"
   }
 }

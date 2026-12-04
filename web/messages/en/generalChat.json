@@ -21,8 +21,11 @@
     "pollTitle": "Vote no. {id}",
     "stage": "Status: {stage}",
     "stageOn": "Status: {stage}, {date}",
+    "toItem": "{kind, select, vote {To the vote} other {To the debate}}",
+    "backToItem": "{kind, select, vote {Back to the vote} other {Back to the debate}}",
     "backToFeed": "Back to the feed",
-    "backToFeedShort": "Feed"
+    "back": "Back",
+    "details": "Details"
   },
   "feedRow": {
     "title": "On a topic from the feed",
@@ -36,6 +39,10 @@
     "loadFailed": "The feed could not be loaded.",
     "empty": "There is nothing in the feed right now.",
     "noMatch": "Nothing found."
+  },
+  "related": {
+    "previous": "Previous",
+    "next": "Next"
   },
   "thumb": {
     "minutes": "{minutes} min"
@@ -62,5 +69,6 @@
     "allElections": "All elections",
     "generalChat": "General chat",
     "generalShort": "General"
-  }
+  },
+  "yourChat": "Your chat"
 }

@@ -3,12 +3,11 @@
 import LoadingSpinner from '@/components/loading-spinner';
 import { useChatStore } from '@/components/providers/chat-store-provider';
 import { Input } from '@/components/ui/input';
-import { LOCALE_INFO } from '@/i18n/locales';
 import { type FeedPick, filterPicks } from '@/lib/chat-feed';
 import { getChatFeedPicks } from '@/lib/server-actions/chat-feed-picks';
 import { cn } from '@/lib/utils';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import FeedPickThumb from './feed-pick-thumb';
 import {
   ResponsiveDialog,
@@ -17,37 +16,12 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from './responsive-drawer-dialog';
+import { usePickMeta } from './use-pick-meta';
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
-
-/** "Abstimmung · 10. Juli · angenommen", in the reader's language. */
-export function usePickMeta(): (pick: FeedPick) => string {
-  const t = useTranslations('generalChat');
-  const locale = useLocale();
-  const shortDay = useMemo(
-    () =>
-      new Intl.DateTimeFormat(LOCALE_INFO[locale].intl, {
-        day: 'numeric',
-        month: 'short',
-        timeZone: 'UTC',
-      }),
-    [locale],
-  );
-  return useCallback(
-    (pick: FeedPick) =>
-      [
-        t(`kind.${pick.kind}`),
-        shortDay.format(new Date(`${pick.date}T00:00:00Z`)),
-        pick.outcome && t(`outcome.${pick.outcome}`),
-      ]
-        .filter(Boolean)
-        .join(' · '),
-    [t, shortDay],
-  );
-}
 
 /** Picks the feed item the general chat is about; replaces its anchor. */
 function ChatFeedPicker({ open, onOpenChange }: Props) {

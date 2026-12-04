@@ -192,11 +192,28 @@
     "open": "{name} – open profile"
   },
   "back": "Back",
-  "askAbout": "Question about: <bold>{title}</bold>",
   "whyVoted": "Why did the parliamentary groups vote this way?",
   "whyArgued": "How did the parliamentary groups argue?",
   "inlineAnswers": {
     "heading": "Want to know more?",
     "askInChat": "Keep asking in the chat →"
+  },
+  "chat": {
+    "untitled": "Continue",
+    "yourChat": "Your chat",
+    "yourChatNamed": "Your chat: {name}",
+    "yourChatRich": "Your chat: <bold>{name}</bold>",
+    "yourChatButton": "<muted>Your chat:</muted> <bold>{name}</bold>",
+    "yourChatAbout": "Your chat about this",
+    "yourChatAboutNamed": "Your chat about this: {title}",
+    "backToChat": "Back to the chat",
+    "allChats": "All chats",
+    "recentChats": "Recent chats",
+    "askPlaceholder": "Ask about politics in the Bundestag …",
+    "askPlaceholderShort": "Ask about politics …",
+    "askLabel": "Ask about politics in the Bundestag",
+    "send": "Send question",
+    "newChatAbout": "New chat about this item",
+    "newChat": "New chat"
   }
 }

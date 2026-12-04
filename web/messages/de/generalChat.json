@@ -21,8 +21,11 @@
     "pollTitle": "Abstimmung Nr. {id}",
     "stage": "Stand: {stage}",
     "stageOn": "Stand: {stage}, {date}",
+    "toItem": "{kind, select, vote {Zur Abstimmung} other {Zur Debatte}}",
+    "backToItem": "{kind, select, vote {Zurück zur Abstimmung} other {Zurück zur Debatte}}",
     "backToFeed": "Zurück zum Feed",
-    "backToFeedShort": "Feed"
+    "back": "Zurück",
+    "details": "Details"
   },
   "feedRow": {
     "title": "Über ein Thema aus dem Feed",
@@ -36,6 +39,10 @@
     "loadFailed": "Der Feed konnte nicht geladen werden.",
     "empty": "Im Feed ist gerade nichts.",
     "noMatch": "Nichts gefunden."
+  },
+  "related": {
+    "previous": "Zurück",
+    "next": "Weiter"
   },
   "thumb": {
     "minutes": "{minutes} Min."
@@ -62,5 +69,6 @@
     "allElections": "Alle Wahlen",
     "generalChat": "Allgemeiner Chat",
     "generalShort": "Allgemein"
-  }
+  },
+  "yourChat": "Dein Chat"
 }

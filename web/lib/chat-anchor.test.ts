@@ -91,7 +91,11 @@ describe('anchorCard', () => {
         date: '10. Juli 2026',
         stage: null,
         outcome: 'angenommen',
-        feedHref: '/?item=bundestag_2026-07-10_v7&land=de',
+        back: {
+          itemId: 'bundestag_2026-07-10_v7',
+          href: '/?item=bundestag_2026-07-10_v7&land=de',
+          kind: 'vote',
+        },
       },
     );
   });
@@ -121,6 +125,7 @@ describe('anchorCard', () => {
     });
     expect(card?.kind).toBe('debate');
     expect(card?.outcome).toBeNull();
+    expect(card?.back?.kind).toBe('debate');
   });
 
   it('shows nothing for a missing or retracted item', () => {
@@ -141,7 +146,7 @@ describe('anchorCard', () => {
       date: null,
       stage: null,
       outcome: null,
-      feedHref: null,
+      back: null,
     });
   });
 });
@@ -175,7 +180,7 @@ describe('procedure anchors', () => {
       date: '16. November 2026',
       stage: 'Ausschuss: Empfehlung',
       outcome: null,
-      feedHref: null,
+      back: null,
     });
   });
 
@@ -218,12 +223,14 @@ describe('procedure anchors', () => {
       {
         id: 'bundestag_2026-11-13_v6771',
         region: 'DE',
+        kind: 'vote',
         status: 'published',
       } as FeedItem,
     );
     expect(card?.stage).toBe('2./3. Lesung');
     expect(card?.date).toBe('13. November 2026');
-    expect(card?.feedHref).toContain('item=bundestag_2026-11-13_v6771');
+    expect(card?.back?.href).toContain('item=bundestag_2026-11-13_v6771');
+    expect(card?.back?.kind).toBe('vote');
   });
 });
 

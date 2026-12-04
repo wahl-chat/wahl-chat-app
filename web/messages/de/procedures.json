@@ -11,6 +11,7 @@
     "promulgated": "Verkündet",
     "promulgation": "Verkündung"
   },
+  "stepLabel": "{stage}{repeated, select, yes { (wiederholt)} other {}}{outcome, select, rejected {: abgelehnt} settled {: erledigt} agreed {: zugestimmt} referredBack {: zurückverwiesen} other {}}",
   "facts": {
     "introduced": {
       "byBundesrat": "Der Bundesrat hat den Entwurf beschlossen und dem Bundestag vorgelegt.",
@@ -31,12 +32,20 @@
       "deliberated": "Der Bundesrat hat über das beschlossene Gesetz beraten."
     },
     "promulgated": "Das Gesetz wurde im Bundesgesetzblatt verkündet.",
+    "regulation": {
+      "agreed": "Der Bundestag hat der Verordnung zugestimmt.",
+      "referredBack": "Der Bundestag hat die Verordnung zur weiteren Beratung an den Ausschuss zurückverwiesen.",
+      "rejected": "Der Bundestag hat die Verordnung abgelehnt."
+    },
     "vote": {
       "settled": "Der Bundestag hat den Entwurf für erledigt erklärt.",
+      "held": "Der Bundestag hat über das Gesetz abgestimmt.",
+      "inquorate": "Der Bundestag war nicht beschlussfähig, die Abstimmung wurde vertagt.",
       "passed": "Angenommen{version, select, committee { in der Fassung des Ausschusses} other {}}{majority, select, twoThirds { mit Zweidrittelmehrheit} absolute { mit absoluter Mehrheit} other {}}{tally, select, none {} other {: {tally}}}.",
       "rejected": "Abgelehnt{version, select, committee { in der Fassung des Ausschusses} other {}}{majority, select, twoThirds { mit Zweidrittelmehrheit} absolute { mit absoluter Mehrheit} other {}}{tally, select, none {} other {: {tally}}}.",
       "tally": "{yes} Ja, {no} Nein, {abstain} Enthaltungen{rollCall, select, yes { (namentliche Abstimmung)} other {}}",
       "deliberated": "Der Bundestag hat abschließend über das Gesetz beraten.",
+      "majorityUnsettled": "Ob {majority, select, twoThirds {die nötige Zweidrittelmehrheit} other {die nötige absolute Mehrheit}} erreicht war, wurde nicht festgestellt.",
       "amendmentsRejected": "{count, plural, one {Ein Änderungsantrag wurde abgelehnt.} other {# Änderungsanträge wurden abgelehnt.}}",
       "resolution": "Dazu wurde eine Entschließung angenommen."
     }
@@ -51,12 +60,12 @@
   },
   "question": {
     "introduced": "Was sieht der Entwurf vor?",
-    "firstReading": "Was wurde in der 1. Lesung am {day} gesagt?",
+    "firstReading": "Was wurde in der 1. Lesung{day, select, none {} other { am {day}}} gesagt?",
     "bundesratOpinion": "Was hat der Bundesrat zum Entwurf gesagt?",
     "committeeRecommendation": "Was hat der Ausschuss am Entwurf geändert?",
     "promulgated": "Ab wann gilt das Gesetz?",
     "vote": "Wie haben die Fraktionen am {day} abgestimmt?",
-    "other": "Was ist am {day} passiert?",
+    "other": "Was ist{day, select, none {} other { am {day}}} passiert?",
     "next": "Was passiert als Nächstes?",
     "whatAbout": "Worum geht es im Entwurf?",
     "whatChanged": "Was wurde am Entwurf geändert?",
@@ -67,12 +76,14 @@
   "status": {
     "promulgated": "Verkündet am {day}",
     "passed": "Im Bundestag beschlossen am {day}",
+    "outcome": "{outcome, select, rejected {Im Bundestag abgelehnt} settled {Für erledigt erklärt} agreed {Im Bundestag zugestimmt} referredBack {An den Ausschuss zurückverwiesen} other {Im Bundestag beraten}} am {day}",
     "stage": "Stand: {stage} am {day}",
     "withNext": "{where} · als Nächstes: {next}"
   },
   "marker": {
     "law": "Gesetz",
     "amendment": "Änderungsantrag zum Gesetz",
+    "regulation": "Verordnung",
     "stepOf": "Schritt {index} von {total}: {step}"
   },
   "feedLink": {
@@ -99,6 +110,7 @@
       "passed": "Beschlossen"
     },
     "dateOpen": "offen",
+    "dateRange": "{start}<until>bis</until>{end}",
     "aiSummary": "KI-Zusammenfassung der Drucksache",
     "moreInChat": "Mehr dazu im Chat",
     "debatedMotions": "{count, plural, one {Debattiert: 1 Antrag} other {Debattiert: # Anträge}}",

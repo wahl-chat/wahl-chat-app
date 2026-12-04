@@ -19,7 +19,9 @@ from wahlchat_common.answer_rules import AnswerLanguage
 
 # Feed item ids as the feed builder writes them:
 # "{parliament}_{YYYY-MM-DD}_v{poll_id}" or "..._d{session}-{agenda_slug}".
-FEED_ITEM_ID_PATTERN = r"^[a-z][a-z_]{0,40}_\d{4}-\d{2}-\d{2}_(v\d{1,9}|d\d{1,4}-[a-z0-9]{0,20})$"
+FEED_ITEM_ID_PATTERN = (
+    r"^[a-z][a-z_]{0,40}_\d{4}-\d{2}-\d{2}_(v\d{1,9}|d\d{1,4}-[a-z0-9]{0,20})$"
+)
 # DIP Vorgang ids are numeric.
 VORGANG_ID_PATTERN = r"^\d{1,12}$"
 
@@ -46,7 +48,9 @@ class Anchor(BaseModel):
     def _exactly_one(self) -> Anchor:
         given = [self.feed_item_id, self.poll_id, self.vorgang_id]
         if sum(value is not None for value in given) != 1:
-            raise ValueError("anchor needs exactly one of feed_item_id, poll_id, vorgang_id")
+            raise ValueError(
+                "anchor needs exactly one of feed_item_id, poll_id, vorgang_id"
+            )
         return self
 
 
@@ -74,7 +78,8 @@ class SearchInput(BaseModel):
         ),
     )
     since: Optional[date] = Field(
-        None, description="Earliest publish date; only when the question names a period."
+        None,
+        description="Earliest publish date; only when the question names a period.",
     )
     until: Optional[date] = Field(
         None, description="Latest publish date; only when the question names a period."
@@ -99,7 +104,9 @@ _PARTY_IDS_DESCRIPTION = (
 
 class GetVoteInput(BaseModel):
     poll_id: Optional[int] = Field(
-        None, ge=1, le=10**9,
+        None,
+        ge=1,
+        le=10**9,
         description="abgeordnetenwatch poll id; leave out for the vote this chat is about.",
     )
     party_ids: list[str] = Field(
@@ -234,7 +241,8 @@ class ProcessStep(BaseModel):
     document: Optional[str] = None
     decisions: list[str] = Field(default_factory=list)
     summary: Optional[str] = Field(
-        None, description="A checked summary of the step's Drucksache; cite the step's id"
+        None,
+        description="A checked summary of the step's Drucksache; cite the step's id",
     )
 
 
@@ -381,6 +389,8 @@ class GenericChatDeps:
     parties: list[ContextParty]
     language: AnswerLanguage
     session_id: str
+    # The language was read off the user's words, not taken from the request.
+    language_detected: bool = False
     sources: SourceRegistry = field(default_factory=SourceRegistry)
     anchor: Optional[AnchorContext] = None
     preset: Optional[Preset] = None
@@ -390,9 +400,6 @@ class GenericChatDeps:
     choices: list[ProcessChoice] = field(default_factory=list)
     # The procedures the chat is about: search also looks inside them.
     scope: list[str] = field(default_factory=list)
-    # The votes and laws this turn's tools settled on; one of them becomes
-    # the chat's anchor when it has none.
-    settled: list[Anchor] = field(default_factory=list)
     # Every id a tool or the anchor has shown this turn: the only ids a tool
     # call may name, so a made-up one never reaches the data.
     known_ids: set[str] = field(default_factory=set)
@@ -440,10 +447,6 @@ class GenericChatDeps:
 
     def add_scope(self, vorgang_ids: list[str]) -> None:
         self.scope = list(dict.fromkeys([*self.scope, *vorgang_ids]))
-
-    def settle(self, anchor: Anchor) -> None:
-        if anchor not in self.settled:
-            self.settled.append(anchor)
 
     def party_name(self, party_id: Optional[str]) -> Optional[str]:
         if party_id is None:
