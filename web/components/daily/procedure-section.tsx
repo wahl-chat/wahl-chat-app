@@ -50,18 +50,6 @@ function dayLabel(iso: string | null): string {
   return iso ? shortDay.format(new Date(`${iso}T00:00:00Z`)) : 'offen';
 }
 
-const dayMonth = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric',
-  month: 'numeric',
-  timeZone: 'UTC',
-});
-
-/** "4 Tage, bis 28.11." */
-function spanLabel(days: string[]): string {
-  const last = dayMonth.format(new Date(`${days.at(-1)}T00:00:00Z`));
-  return `${days.length} Tage, bis ${last}`;
-}
-
 const NOTE: Partial<Record<TimelineStep['state'], string>> = {
   latest: 'Aktueller Stand',
   next: 'Als Nächstes',
@@ -296,16 +284,29 @@ function Timeline({
               onClick={() => setOpen(isOpen ? null : i)}
               className={cn(
                 FOCUS_RING,
-                'grid w-full grid-cols-[20px_64px_minmax(0,1fr)_16px] items-start gap-x-2 rounded-md py-1.5 text-left',
+                'grid w-full grid-cols-[20px_72px_minmax(0,1fr)_16px] items-start gap-x-2 rounded-md py-1.5 text-left',
               )}
             >
               <span className="flex h-6 items-center justify-center">
                 <StepMark state={step.state} label={step.label} />
               </span>
               <span
-                className={cn('text-[13px] tabular-nums leading-6', MUTED_TEXT)}
+                className={cn(
+                  'flex flex-col text-[13px] tabular-nums leading-6',
+                  MUTED_TEXT,
+                )}
               >
                 {dayLabel(step.date)}
+                {step.days.length > 1 && (
+                  <>
+                    <span className="whitespace-nowrap leading-5">
+                      – {dayLabel(step.days.at(-1) ?? null)}
+                    </span>
+                    <span className="text-xs leading-5">
+                      {step.days.length} Tage
+                    </span>
+                  </>
+                )}
               </span>
               <span className="flex flex-col">
                 <span
@@ -319,11 +320,6 @@ function Timeline({
                 >
                   {step.label}
                 </span>
-                {step.days.length > 1 && (
-                  <span className={cn('text-xs', MUTED_TEXT)}>
-                    {spanLabel(step.days)}
-                  </span>
-                )}
                 {note && (
                   <span
                     className={cn(
