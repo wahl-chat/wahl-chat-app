@@ -1,11 +1,15 @@
 import DailyFeed from '@/components/daily/daily-feed';
 import JsonLd from '@/components/seo/json-ld';
-import type { Locale } from '@/i18n/locales';
+import { LOCALE_INFO, type Locale } from '@/i18n/locales';
 import { parseKindParam } from '@/lib/daily/filter';
 import { getLinkedItem } from '@/lib/daily/linked-item';
 import { getLocalPreviewDigests } from '@/lib/daily/local-preview';
 import { parseStateParam } from '@/lib/daily/region';
-import { itemShareMetadata } from '@/lib/daily/share-metadata';
+import { parseDayParam } from '@/lib/daily/share';
+import {
+  dayShareMetadata,
+  itemShareMetadata,
+} from '@/lib/daily/share-metadata';
 import { parseTopicsParam } from '@/lib/daily/topics';
 import {
   getEditionDates,
@@ -100,7 +104,20 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-/** A shared item's link previews as the item; the feed itself as the feed. */
+async function dayTitle(locale: Locale, day: string): Promise<string> {
+  const t = await getTranslations({ locale, namespace: 'feed' });
+  const date = new Intl.DateTimeFormat(LOCALE_INFO[locale].intl, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+  return t('dayTitle', { date });
+}
+
+/** A shared item's link previews as the item, a shared day as the day, the
+ * feed itself as the feed. */
 export async function generateMetadata({
   params,
   searchParams,
@@ -108,9 +125,16 @@ export async function generateMetadata({
   const locale = resolveLocale((await params).locale);
   const copy = await feedCopy(locale);
   const metadata = feedMetadata(locale, copy);
-  const { item: key } = await searchParams;
+  const { item: key, tag } = await searchParams;
   const item =
     typeof key === 'string' ? await getLinkedItem(key, locale) : undefined;
+  const day = parseDayParam(tag);
+  if (!item && day) {
+    return {
+      ...metadata,
+      ...dayShareMetadata(await dayTitle(locale, day), copy.description),
+    };
+  }
   if (!item) {
     return metadata;
   }
@@ -178,6 +202,7 @@ async function HomePage({ params, searchParams }: Props) {
           kinds: parseKindParam(query.inhalt),
         }}
         initialItem={item}
+        initialDay={parseDayParam(query.tag)}
         linkedDay={linkedDay}
         calendar={calendar}
         editionDates={editionDates}

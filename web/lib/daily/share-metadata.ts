@@ -70,3 +70,20 @@ export function itemShareMetadata(
     },
   };
 }
+
+/** What a messenger shows for a link to one sitting day: the day, and the
+ * feed's own description. No `og:url`, as for an item. */
+export function dayShareMetadata(title: string, description: string): Metadata {
+  return {
+    openGraph: {
+      title: { absolute: title },
+      description,
+      images: [LOGO_IMAGE_URL],
+    },
+    twitter: {
+      title,
+      description,
+      images: [LOGO_IMAGE_URL],
+    },
+  };
+}

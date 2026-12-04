@@ -3,10 +3,12 @@
 import { LOCALE_INFO } from '@/i18n/locales';
 import type { RankedDay } from '@/lib/daily/feed';
 import { type DetailItem, protocolLabel } from '@/lib/daily/items';
+import { shareDay } from '@/lib/daily/share';
 import type { DailyDigest } from '@/lib/firebase/firebase.types';
 import { cn } from '@/lib/utils';
+import { Share2Icon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { META_TEXT } from './card-styles';
+import { FOCUS_RING, META_TEXT, MUTED_TEXT } from './card-styles';
 import { useSnapCarousel } from './carousel';
 import { HeatInfo, PlenaryCard } from './plenary-card';
 import { ScrollRow, slideStep } from './scroll-row';
@@ -36,15 +38,50 @@ function utcDay(isoDay: string): Date {
   return new Date(`${isoDay}T00:00:00Z`);
 }
 
+/** "Donnerstag, 26. November 2026": a shared day stands on its own. */
+function fullDayFormat(intl: string) {
+  return new Intl.DateTimeFormat(intl, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+/** Shares a link that opens the feed scrolled to this day. */
+function ShareDayButton({ digest }: { digest: DailyDigest }) {
+  const t = useTranslations('feed');
+  const intl = LOCALE_INFO[useLocale()].intl;
+  const date = fullDayFormat(intl).format(utcDay(digest.date));
+  return (
+    <button
+      type="button"
+      aria-label={t('shareDay', { date })}
+      onClick={() => shareDay(digest, t('dayTitle', { date }), t('linkCopied'))}
+      className={cn(
+        FOCUS_RING,
+        '-my-1.5 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--daily-surface)] hover:text-[var(--daily-ink)]',
+        MUTED_TEXT,
+      )}
+    >
+      <Share2Icon className="size-5" aria-hidden />
+    </button>
+  );
+}
+
 /** "Plenarsitzung · Protokoll 21/91" over "Dienstag, 8. September". */
 function GroupHeader({
   kind,
   digest,
   count,
+  shareable = false,
 }: {
   kind: 'sitting' | 'vote';
   digest: DailyDigest;
   count?: string;
+  /** One header per day carries the day's share button. */
+  shareable?: boolean;
 }) {
   const t = useTranslations('feed');
   const intl = LOCALE_INFO[useLocale()].intl;
@@ -64,7 +101,12 @@ function GroupHeader({
           {dayFormat(intl).format(utcDay(digest.date))}
         </h3>
       </div>
-      {count && <span className={cn(META_TEXT, 'tabular-nums')}>{count}</span>}
+      <div className="flex items-center gap-2">
+        {count && (
+          <span className={cn(META_TEXT, 'tabular-nums')}>{count}</span>
+        )}
+        {shareable && <ShareDayButton digest={digest} />}
+      </div>
     </header>
   );
 }
@@ -89,6 +131,7 @@ function PlenaryRow({
         kind="sitting"
         digest={digest}
         count={items.length > 1 ? `${active + 1} / ${items.length}` : undefined}
+        shareable
       />
       <ScrollRow
         label={t('debates')}
@@ -132,6 +175,13 @@ function DailyDaySection({ day, onOpen }: Props) {
   const t = useTranslations('feed');
   const intl = LOCALE_INFO[useLocale()].intl;
   const { hot, match } = day;
+  // The day's share button sits on its parliament's sitting or vote header;
+  // the Hot Topic carries it only when it is all the day shows of it.
+  const hotHeaded = day.blocks.some(
+    (b) =>
+      b.digest.id === hot?.digest.id &&
+      (b.sections.length > 0 || b.votes.length > 0),
+  );
   return (
     <section
       id={`tag-${day.date}`}
@@ -150,12 +200,15 @@ function DailyDaySection({ day, onOpen }: Props) {
                 <HeatInfo heat={day.heat.get(hot.key) as number} />
               )}
             </div>
-            <span className={META_TEXT}>
-              {hot.digest.parliament === 'bundestag'
-                ? t('plenarySitting')
-                : hot.digest.parliament_name}{' '}
-              · {shortDayFormat(intl).format(utcDay(day.date))}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className={META_TEXT}>
+                {hot.digest.parliament === 'bundestag'
+                  ? t('plenarySitting')
+                  : hot.digest.parliament_name}{' '}
+                · {shortDayFormat(intl).format(utcDay(day.date))}
+              </span>
+              {!hotHeaded && <ShareDayButton digest={hot.digest} />}
+            </div>
           </header>
           {/* Its flames sit next to "Hot Topic" above, not on the card. */}
           <PlenaryCard item={hot} onOpen={() => onOpen(hot)} variant="hot" />
@@ -180,7 +233,11 @@ function DailyDaySection({ day, onOpen }: Props) {
           )}
           {votes.length > 0 && (
             <div className="flex flex-col gap-3">
-              <GroupHeader kind="vote" digest={digest} />
+              <GroupHeader
+                kind="vote"
+                digest={digest}
+                shareable={sections.length === 0}
+              />
               {votes.map((vote) => (
                 <VoteCard
                   key={vote.key}
