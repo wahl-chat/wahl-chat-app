@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/locales';
+import { stimmtsT } from './i18n';
 import type { KeyPointSource } from './types';
 
 const PDF_BASE = 'https://dserver.bundestag.de/btd';
@@ -18,8 +20,14 @@ export function keyPointSourceUrl(source: KeyPointSource): string {
   return `${drucksachePdfUrl(source.document)}#page=${source.page}`;
 }
 
-export function keyPointSourceLabel(source: KeyPointSource): string {
-  return `${source.document} · S. ${source.page}`;
+export function keyPointSourceLabel(
+  source: KeyPointSource,
+  locale: Locale,
+): string {
+  return stimmtsT(locale)('keyPoints.source', {
+    document: source.document,
+    page: source.page,
+  });
 }
 
 /**
@@ -27,6 +35,12 @@ export function keyPointSourceLabel(source: KeyPointSource): string {
  * has to start with the visible text so voice control finds the chip by
  * what it shows.
  */
-export function keyPointSourceContext(source: KeyPointSource): string {
-  return `, Quelle: Drucksache ${source.document}, Seite ${source.page}`;
+export function keyPointSourceContext(
+  source: KeyPointSource,
+  locale: Locale,
+): string {
+  return stimmtsT(locale)('keyPoints.sourceContext', {
+    document: source.document,
+    page: source.page,
+  });
 }

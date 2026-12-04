@@ -1,6 +1,7 @@
 'use client';
 
 import StimmtsLogo from '@/components/stimmts/stimmts-logo';
+import { Link } from '@/i18n/navigation';
 import { rememberEntry } from '@/lib/stimmts/analytics';
 import { berlinDate } from '@/lib/stimmts/berlin-time';
 import type { StimmtsContent } from '@/lib/stimmts/content';
@@ -14,21 +15,18 @@ import {
 import { browserSession, clearJustPlayed } from '@/lib/stimmts/presence';
 import type { StimmtsStatus } from '@/lib/stimmts/status';
 import { type TodaysResult, todaysResult } from '@/lib/stimmts/todays-result';
+import { localizedContent } from '@/lib/stimmts/translation';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
 import { cn } from '@/lib/utils';
 import { ArrowRight, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CARD_SURFACE, FOCUS_RING, MUTED_TEXT } from './card-styles';
 import StimmtsFlyIn from './stimmts-fly-in';
 
 // Set when the reader opens the card; from then on the shine is not needed.
 const CARD_OPENED_KEY = 'stimmts:card-opened';
-
-// Before mount the card shows no name or countdown, and below 360 px its
-// button has no visible text; this keeps "Los geht’s" in the link's name.
-const STATIC_LABEL = 'Stimmt’s?: Jeden Tag ein neues Quiz. Los geht’s';
 
 type PlayEntry = Extract<FeedEntry, { kind: 'play' }>;
 
@@ -82,11 +80,17 @@ function useShine(active: boolean): boolean {
  */
 function StimmtsFeedCard({
   initialStatus,
-  content,
+  content: germanContent,
 }: {
   initialStatus: StimmtsStatus;
   content: StimmtsContent;
 }) {
+  const locale = useLocale();
+  // "Heute: …" names the puzzle in the reader's language where it can.
+  const content = useMemo(
+    () => localizedContent(germanContent, locale),
+    [germanContent, locale],
+  );
   const { state } = useStimmtsStatus();
   // Loading or unreachable: the server's answer stands, so a blocked
   // Firestore leaves the feed exactly as it was rendered.
@@ -244,12 +248,16 @@ function useFlyFlag(kind: FeedEntry['kind'] | undefined): {
  * card leaves.
  */
 function PlayedCard({ result }: { result: TodaysResult }) {
+  const t = useTranslations('stimmts.feedCard');
   return (
     <Link
       href="/stimmts"
       prefetch={false}
       data-variant="played"
-      aria-label={`Stimmt’s? heute gespielt: ${result.correct} von ${result.total} richtig. Ergebnis ansehen`}
+      aria-label={t('playedLabel', {
+        correct: result.correct,
+        total: result.total,
+      })}
       className={cn(
         'stimmts-feed-card flex items-center gap-3 pb-3 pl-3.5 pr-2.5 pt-2.5 text-[var(--daily-ink)] no-underline',
         CARD_SURFACE,
@@ -264,7 +272,7 @@ function PlayedCard({ result }: { result: TodaysResult }) {
           )}
         >
           <StimmtsLogo className="flex-none gap-[5px] text-[15px] text-[var(--daily-ink)] [&>svg]:h-3" />
-          <span>· Heute gespielt</span>
+          <span>{t('played')}</span>
         </span>
         {/* The invitation's second row: room for a two-line name on a
             phone, the 40 px button from sm up. */}
@@ -322,9 +330,11 @@ export function StimmtsInviteCard({
   /** Where the card leads; the deck page keeps a preview's `?day=`. */
   href?: string;
 }) {
+  const t = useTranslations('stimmts.feedCard');
+  const locale = useLocale();
   const remaining =
     entry && now ? entry.endsAt.getTime() - now.getTime() : null;
-  const label = entry && now ? feedCardLabel(entry, now) : null;
+  const label = entry && now ? feedCardLabel(entry, now, locale) : null;
 
   return (
     <Link
@@ -333,7 +343,10 @@ export function StimmtsInviteCard({
       // not for every reader who scrolls past.
       prefetch={false}
       onClick={onOpen}
-      aria-label={label ?? STATIC_LABEL}
+      // Before mount the card shows no name or countdown, and below 360 px
+      // its button has no visible text; the static label keeps "Los geht’s"
+      // in the link's name.
+      aria-label={label ?? t('staticLabel')}
       className={cn(
         inFeed && 'stimmts-feed-card',
         'flex flex-col gap-1.5 px-3.5 pb-3 pt-2.5 text-[var(--daily-ink)] no-underline',
@@ -364,10 +377,10 @@ export function StimmtsInviteCard({
       <span className="flex min-h-[59px] items-center gap-3 sm:min-h-0">
         <span className="flex min-w-0 flex-1 flex-col gap-px">
           <span className="line-clamp-2 min-h-5 text-[15px] font-bold leading-5">
-            {entry ? `Heute: ${entry.shortName}` : null}
+            {entry ? t('today', { name: entry.shortName }) : null}
           </span>
           <span className={cn('text-[13px] leading-[18px]', MUTED_TEXT)}>
-            Jeden Tag ein neues Quiz
+            {t('everyDay')}
           </span>
         </span>
         {/* Below 360 px the labelled button leaves the name too little room
@@ -379,7 +392,7 @@ export function StimmtsInviteCard({
             shine && 'stimmts-shine',
           )}
         >
-          <span className="max-[359px]:hidden">Los geht’s</span>
+          <span className="max-[359px]:hidden">{t('go')}</span>
           <ArrowRight aria-hidden className="size-4" strokeWidth={2.25} />
         </span>
       </span>

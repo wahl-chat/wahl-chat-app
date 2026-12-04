@@ -2,6 +2,7 @@ import { GENERAL_CONTEXT_ID, WAHL_CHAT_PARTY_ID } from '@/lib/constants';
 import type { ChatPreset } from '@/lib/firebase/firebase.types';
 import { safeExternalUrl } from '@/lib/pledge-tracker/pledges';
 import type { Source, ToolStatus } from '@/lib/stores/chat-store.types';
+import { currentLocale } from '@/lib/stores/store-messages';
 import type { Puzzle } from './types';
 
 export type ChatAnswerEvent =
@@ -237,7 +238,7 @@ export function createGeneralChatAnswer({
       ],
       anchor: { poll_id: puzzle.pollId },
       ...(preset ? { preset } : {}),
-      language: 'de',
+      language: currentLocale(),
     };
 
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;

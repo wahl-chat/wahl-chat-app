@@ -1,12 +1,14 @@
 'use client';
 
 import { useChatStore } from '@/components/providers/chat-store-provider';
-import { type FeedPick, pickMeta } from '@/lib/chat-feed';
+import type { FeedPick } from '@/lib/chat-feed';
 import { cn } from '@/lib/utils';
 import { ChevronRightIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import ChatFeedPicker from './chat-feed-picker';
 import FeedPickThumb from './feed-pick-thumb';
+import { usePickMeta } from './use-pick-meta';
 
 const SHOWN = 6;
 
@@ -17,6 +19,8 @@ type Props = {
 /** The newest feed items as cards, so a chat about one is one tap away;
  * the rest sit behind "Alle". */
 function GeneralChatFeedRow({ picks }: Props) {
+  const t = useTranslations('generalChat.feedRow');
+  const pickMeta = usePickMeta();
   const anchor = useChatStore((state) => state.anchor);
   const setAnchor = useChatStore((state) => state.setAnchor);
   const anchorItemId =
@@ -28,13 +32,13 @@ function GeneralChatFeedRow({ picks }: Props) {
   return (
     <section className="flex w-full max-w-2xl flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold">Über ein Thema aus dem Feed</h2>
+        <h2 className="text-sm font-semibold">{t('title')}</h2>
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
           className="flex items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Alle
+          {t('all')}
           <ChevronRightIcon className="size-4" />
         </button>
       </div>

@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/locales';
+import { stimmtsT } from './i18n';
 import { STYLES, STYLE_MILESTONES, type StyleId } from './styles';
 
 /** The bar runs to the last milestone. */
@@ -16,12 +18,19 @@ export function isLocked(id: StyleId, daysPlayed: number): boolean {
 }
 
 /** The line under a thumb: when the style comes, or that it is always there. */
-export function thumbSubline(id: StyleId, daysPlayed: number): string {
+export function thumbSubline(
+  id: StyleId,
+  daysPlayed: number,
+  locale: Locale,
+): string {
+  const t = stimmtsT(locale);
   const { days } = definition(id);
   if (days === 0) {
-    return 'immer';
+    return t('style.always');
   }
-  return isLocked(id, daysPlayed) ? `ab ${days} Tagen` : `${days} Tage`;
+  return isLocked(id, daysPlayed)
+    ? t('style.fromDays', { days })
+    : t('style.days', { days });
 }
 
 /** What a screen reader says for a thumb; the visual badges say the same. */
@@ -29,12 +38,14 @@ export function thumbLabel(
   id: StyleId,
   daysPlayed: number,
   isFresh: boolean,
+  locale: Locale,
 ): string {
-  const { name, days } = definition(id);
+  const t = stimmtsT(locale);
+  const { days } = definition(id);
   return [
-    name,
-    isLocked(id, daysPlayed) ? `ab ${days} Tagen` : null,
-    isFresh ? 'neu' : null,
+    styleName(id, locale),
+    isLocked(id, daysPlayed) ? t('style.fromDays', { days }) : null,
+    isFresh ? t('style.newLower') : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -55,8 +66,13 @@ export function milestoneMarks(
   }));
 }
 
-export function barLabel(daysPlayed: number): string {
-  return `${daysPlayed} von ${BAR_DAYS} Tagen. Stile bei ${STYLE_MILESTONES.slice(0, -1).join(', ')} und ${BAR_DAYS} Tagen`;
+export function barLabel(daysPlayed: number, locale: Locale): string {
+  return stimmtsT(locale)('style.bar', {
+    days: daysPlayed,
+    total: BAR_DAYS,
+    milestones: STYLE_MILESTONES.slice(0, -1).join(', '),
+    last: BAR_DAYS,
+  });
 }
 
 /** Six thumbs (Festlich in season) would crowd five columns on a phone. */
@@ -137,10 +153,10 @@ export function confirmedStyle(state: SheetState): StyleId {
   return state.selected;
 }
 
-export function styleName(id: StyleId): string {
-  return definition(id).name;
+export function styleName(id: StyleId, locale: Locale): string {
+  return stimmtsT(locale)(`style.names.${definition(id).id}`);
 }
 
-export function styleButtonLabel(hasFresh: boolean): string {
-  return hasFresh ? 'Stil ändern. Neuer Stil freigeschaltet' : 'Stil ändern';
+export function styleButtonLabel(hasFresh: boolean, locale: Locale): string {
+  return stimmtsT(locale)(hasFresh ? 'style.changeFresh' : 'style.change');
 }

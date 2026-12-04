@@ -8,7 +8,6 @@ export type StyleId =
 
 export type StyleDefinition = {
   id: StyleId;
-  name: string;
   /** Days played that unlock the style. */
   days: number;
   /** Berlin months (1-12) in which the style exists at all. */
@@ -16,12 +15,12 @@ export type StyleDefinition = {
 };
 
 export const STYLES: readonly StyleDefinition[] = [
-  { id: 'standard', name: 'Standard', days: 0 },
-  { id: 'papier', name: 'Papier', days: 3 },
-  { id: 'kuppel', name: 'Kuppel', days: 5 },
-  { id: 'nacht', name: 'Nacht', days: 7 },
-  { id: 'gold', name: 'Gold', days: 15 },
-  { id: 'festlich', name: 'Festlich', days: 15, months: [12] },
+  { id: 'standard', days: 0 },
+  { id: 'papier', days: 3 },
+  { id: 'kuppel', days: 5 },
+  { id: 'nacht', days: 7 },
+  { id: 'gold', days: 15 },
+  { id: 'festlich', days: 15, months: [12] },
 ];
 
 /** Days played at which a new style is handed out. */

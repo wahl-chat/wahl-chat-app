@@ -5,6 +5,7 @@ import ChatToolStatus from '@/components/chat/chat-tool-status';
 import SourcesButton from '@/components/chat/sources-button';
 import ThinkingMessage from '@/components/chat/thinking-message';
 import { CARD_SURFACE, FOCUS_RING } from '@/components/daily/card-styles';
+import { Link } from '@/i18n/navigation';
 import {
   type ChatChip,
   chatChips,
@@ -15,7 +16,7 @@ import type { Puzzle } from '@/lib/stimmts/types';
 import type { StimmtsChat } from '@/lib/stimmts/use-chat';
 import { cn } from '@/lib/utils';
 import { ArrowRight, ArrowUp, ChevronDown } from 'lucide-react';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 type Props = {
@@ -33,6 +34,8 @@ type Props = {
  * travels, so it starts fresh.
  */
 function ChatCard({ puzzle, chat }: Props) {
+  const t = useTranslations('stimmts.chat');
+  const locale = useLocale();
   const headingId = useId();
   const inputId = useId();
   const latestQuestionRef = useRef<HTMLParagraphElement>(null);
@@ -40,7 +43,7 @@ function ChatCard({ puzzle, chat }: Props) {
   const [draft, setDraft] = useState('');
 
   const { turns, streaming } = chat;
-  const chips = remainingChips(chatChips(), turns);
+  const chips = remainingChips(chatChips(locale), turns);
   const latest = turns.at(-1);
   const older = turns.slice(0, -1);
 
@@ -72,7 +75,7 @@ function ChatCard({ puzzle, chat }: Props) {
       className={cn(CARD_SURFACE, 'flex flex-col gap-3 p-4')}
     >
       <h2 id={headingId} className="text-[15px] font-semibold">
-        Mehr über diese Abstimmung erfahren
+        {t('heading')}
       </h2>
 
       {older.map((turn) => (
@@ -91,9 +94,7 @@ function ChatCard({ puzzle, chat }: Props) {
                 {turn.question}
               </span>
               <span className="text-xs text-[var(--daily-muted)]">
-                {turn.open
-                  ? 'Antwort ausgeklappt · einklappen'
-                  : 'Antwort eingeklappt · anzeigen'}
+                {turn.open ? t('expanded') : t('collapsed')}
               </span>
             </span>
             <ChevronDown
@@ -134,7 +135,7 @@ function ChatCard({ puzzle, chat }: Props) {
                 FOCUS_RING,
               )}
             >
-              Im Chat weiter
+              {t('continue')}
               <ArrowRight
                 aria-hidden
                 strokeWidth={2.25}
@@ -148,7 +149,7 @@ function ChatCard({ puzzle, chat }: Props) {
       {chips.length > 0 && (
         <div
           role="group"
-          aria-label="Vorgeschlagene Fragen"
+          aria-label={t('suggestions')}
           className="mt-0.5 flex flex-wrap gap-2"
         >
           {chips.map((chip) => (
@@ -179,7 +180,7 @@ function ChatCard({ puzzle, chat }: Props) {
       >
         <ChatMark />
         <label htmlFor={inputId} className="sr-only">
-          Frage zu dieser Abstimmung
+          {t('inputLabel')}
         </label>
         {/* 16 px on phones: iOS zooms into any smaller field on focus. */}
         <input
@@ -187,12 +188,12 @@ function ChatCard({ puzzle, chat }: Props) {
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Frage zu dieser Abstimmung …"
+          placeholder={t('placeholder')}
           className="h-9 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--daily-muted)] md:text-[15px]"
         />
         <button
           type="submit"
-          aria-label="Frage senden"
+          aria-label={t('send')}
           aria-disabled={streaming}
           className={cn(
             "relative inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--daily-ink)] text-[var(--daily-canvas)] after:absolute after:-inset-[3px] after:content-[''] aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
@@ -207,6 +208,7 @@ function ChatCard({ puzzle, chat }: Props) {
 }
 
 function Answer({ turn, puzzle }: { turn: ChatTurn; puzzle: Puzzle }) {
+  const t = useTranslations('stimmts.chat');
   // As in the general chat: what the agent looks up until the words come.
   const waiting = turn.status === 'streaming' && !turn.answer;
   return (
@@ -231,7 +233,7 @@ function Answer({ turn, puzzle }: { turn: ChatTurn; puzzle: Puzzle }) {
       )}
       {turn.status === 'error' && (
         <p className="text-[13px] text-[var(--daily-muted)]">
-          Das hat nicht geklappt.{' '}
+          {t('failed')}{' '}
           <Link
             href={stimmtsChatHref(puzzle, turn.question, turn.preset)}
             className={cn(
@@ -239,7 +241,7 @@ function Answer({ turn, puzzle }: { turn: ChatTurn; puzzle: Puzzle }) {
               FOCUS_RING,
             )}
           >
-            Im Chat weiterfragen →
+            {t('askInChat')}
           </Link>
         </p>
       )}

@@ -1,7 +1,9 @@
 'use client';
 
+import { TranslationNotice } from '@/components/locale/translation-notice';
 import { useMediaViewer } from '@/components/providers/media-viewer-provider';
 import StickyInput from '@/components/sticky-input';
+import { LOCALE_INFO } from '@/i18n/locales';
 import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import { DAILY_THEME_CLASSES } from '@/lib/daily/fonts';
 import { itemQuestions } from '@/lib/daily/inline-answers';
@@ -29,6 +31,7 @@ import type {
 import { cn } from '@/lib/utils';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ChevronLeftIcon, MessageCircleIcon, ShareIcon } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { FOCUS_RING, MUTED_TEXT, SECTION_LABEL } from './card-styles';
 import { ItemChatSlot, ItemChatSlotSpace, useFeedChat } from './feed-chat';
@@ -52,23 +55,19 @@ import { TopicMeta } from './topic-chip';
 import { VoteOpinion } from './vote-opinion';
 import { PartyVoteTable, SourceLink } from './vote-panels';
 
-const longDayFormat = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+function longDayFormat(intl: string) {
+  return new Intl.DateTimeFormat(intl, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
 
 const ICON_BUTTON = cn(
   FOCUS_RING,
   'flex size-11 items-center justify-center rounded-full hover:bg-[var(--daily-surface)]',
 );
-
-function placeholderFor(item: DetailItem): string {
-  return item.kind === 'vote'
-    ? 'Frag zu dieser Abstimmung …'
-    : 'Frag zu dieser Debatte …';
-}
 
 function useAskChat(item: DetailItem, preset?: ChatPreset) {
   const { ask } = useFeedChat();
@@ -91,6 +90,7 @@ function AskPanel({
   item: DetailItem;
   className?: string;
 }) {
+  const t = useTranslations('feed');
   const ask = useAskChat(item);
   const suggestions = itemQuestions(item).chips;
   return (
@@ -98,7 +98,7 @@ function AskPanel({
       <ItemChatSlot item={item} />
       {suggestions.length > 0 && (
         <p className="px-4 pb-2 pt-3 text-[15px] font-semibold">
-          Mehr wissen? Frag nach.
+          {t('askMore')}
         </p>
       )}
       <StickyInput
@@ -106,7 +106,7 @@ function AskPanel({
         clearOnSubmit
         onSubmit={ask}
         quickReplies={suggestions}
-        placeholder={placeholderFor(item)}
+        placeholder={item.kind === 'vote' ? t('askVote') : t('askDebate')}
         className="relative mx-2 pb-3 md:pb-3"
       />
     </div>
@@ -124,10 +124,14 @@ function ItemAnswers({ item }: { item: DetailItem }) {
 }
 
 // The question a vote or debate raises most, one tap from the answer.
-const WHY_VOTED = 'Warum haben die Fraktionen so abgestimmt?';
-const WHY_ARGUED = 'Wie haben die Fraktionen argumentiert?';
-
-function WhyLink({ item, question }: { item: DetailItem; question: string }) {
+function WhyLink({
+  item,
+  question,
+}: {
+  item: DetailItem;
+  question: 'whyVoted' | 'whyArgued';
+}) {
+  const t = useTranslations('feed');
   const ask = useAskChat(item, 'why');
   if (!FEED_CHAT_ENABLED) {
     return null;
@@ -135,14 +139,14 @@ function WhyLink({ item, question }: { item: DetailItem; question: string }) {
   return (
     <button
       type="button"
-      onClick={() => ask(question)}
+      onClick={() => ask(t(question))}
       className={cn(
         FOCUS_RING,
         'mt-2 flex min-h-11 w-full items-center gap-2 rounded-2xl border border-[var(--daily-border)] bg-[var(--daily-surface)] px-4 py-2 text-left text-[15px] leading-snug font-semibold transition-colors hover:bg-[var(--daily-border)]',
       )}
     >
       <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
-      {question}
+      {t(question)}
     </button>
   );
 }
@@ -161,6 +165,7 @@ function SectionDetail({
   /** Unset where readers cannot rate; see `DailyDetailDialog`. */
   askConsent: AskConsent | undefined;
 }) {
+  const t = useTranslations('feed');
   const { section, digest } = item;
   // Local previews have no stored item to attach opinions to.
   const rateable = Boolean(section.item_id) && askConsent !== undefined;
@@ -169,7 +174,9 @@ function SectionDetail({
     askConsent,
   );
   const hasSpeakers = section.positions?.some((p) => p.speakers.length > 0);
-  const media = sectionMedia(section);
+  const media = sectionMedia(section, (speaker, time) =>
+    t('startsAt', { speaker, time }),
+  );
   const protocol = digest.session?.protocols[0];
   const points = section.key_points ?? [];
   const openedBy = openingParty(section);
@@ -198,7 +205,7 @@ function SectionDetail({
         )}
         {points.length > 0 && (
           <section className="flex flex-col gap-1.5">
-            <h3 className={SECTION_LABEL}>Kernpunkte</h3>
+            <h3 className={SECTION_LABEL}>{t('keyPoints')}</h3>
             <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">
               {points.map((point, i) => (
                 <li key={`${i}-${point}`}>
@@ -215,10 +222,10 @@ function SectionDetail({
         {section.positions && section.positions.length > 0 && (
           <section className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className={SECTION_LABEL}>Wer sagt was</h3>
+              <h3 className={SECTION_LABEL}>{t('whoSaysWhat')}</h3>
               {!rateable && hasSpeakers && (
                 <span className={cn('text-[13px] md:hidden', MUTED_TEXT)}>
-                  Tippe auf eine Person für mehr
+                  {t('tapPerson')}
                 </span>
               )}
             </div>
@@ -252,22 +259,23 @@ function SectionDetail({
             />
             {rateable && hasSpeakers && (
               <p className={cn('text-[13px] md:hidden', MUTED_TEXT)}>
-                Tippe auf eine Person für mehr
+                {t('tapPerson')}
               </p>
             )}
-            <WhyLink item={item} question={WHY_ARGUED} />
+            <WhyLink item={item} question="whyArgued" />
           </section>
         )}
         {protocol &&
           (protocol.pdf_url ? (
             <SourceLink href={protocol.pdf_url}>
-              Quelle: Plenarprotokoll {protocolLabel(digest)}
+              {t('source', { id: protocolLabel(digest) ?? '' })}
             </SourceLink>
           ) : (
             <p className={cn('text-[15px]', MUTED_TEXT)}>
-              Quelle: Plenarprotokoll {protocolLabel(digest)}
+              {t('source', { id: protocolLabel(digest) ?? '' })}
             </p>
           ))}
+        <TranslationNotice kind="sources" className="text-[13px]" />
       </div>
     </>
   );
@@ -280,6 +288,7 @@ function VoteDetail({
   item: VoteItem;
   askConsent: AskConsent | undefined;
 }) {
+  const t = useTranslations('feed');
   const { vote, digest } = item;
   const rateable = Boolean(vote.item_id) && askConsent !== undefined;
   const opinions = useFeedOpinions(
@@ -300,7 +309,7 @@ function VoteDetail({
       <div className="flex items-center justify-between gap-3">
         <TopicMeta
           topics={vote.topics}
-          suffix={protocol ? `Protokoll ${protocol}` : null}
+          suffix={protocol ? t('protocol', { id: protocol }) : null}
         />
         <OutcomeBadge outcome={vote.outcome} />
       </div>
@@ -319,7 +328,7 @@ function VoteDetail({
       )}
       {about && (
         <section className="rounded-xl bg-[var(--daily-surface)] p-4">
-          <h3 className={SECTION_LABEL}>Worum ging es?</h3>
+          <h3 className={SECTION_LABEL}>{t('whatAbout')}</h3>
           <p className="mt-1 text-[15px] leading-relaxed">
             <GlossaryText text={about} terms={vote.terms} />
           </p>
@@ -327,23 +336,22 @@ function VoteDetail({
       )}
       {rateable && <VoteOpinion opinions={opinions} />}
       <section className="flex flex-col gap-1">
-        <h3 className={SECTION_LABEL}>So haben die Fraktionen gestimmt</h3>
+        <h3 className={SECTION_LABEL}>{t('howGroupsVoted')}</h3>
         <PartyVoteTable
           vote={vote}
           selected={selected}
           onSelect={select}
           breakdownId={breakdownId}
         />
-        <WhyLink item={item} question={WHY_VOTED} />
+        <WhyLink item={item} question="whyVoted" />
       </section>
       <p className={cn('text-[13px]', MUTED_TEXT)}>
-        Originaltitel: {vote.title}
+        {t('originalTitle', { title: vote.title })}
       </p>
       {vote.citation_url && (
-        <SourceLink href={vote.citation_url}>
-          Abstimmung auf abgeordnetenwatch.de
-        </SourceLink>
+        <SourceLink href={vote.citation_url}>{t('voteOnAw')}</SourceLink>
       )}
+      <TranslationNotice kind="sources" className="text-[13px]" />
     </div>
   );
 }
@@ -381,6 +389,8 @@ export function DailyDetailDialog({
   backToItem = false,
   opinionsEnabled = true,
 }: Props) {
+  const t = useTranslations('feed');
+  const intl = LOCALE_INFO[useLocale()].intl;
   // The speaker sheet belongs to the item it was opened from, so another
   // item never opens with it.
   const [opened, setOpened] = useState<{
@@ -462,7 +472,7 @@ export function DailyDetailDialog({
     title?.focus({ preventScroll: true });
   }, [key]);
   const context = item
-    ? `${item.kind === 'vote' ? 'Abstimmung' : 'Plenarsitzung'} · ${longDayFormat.format(new Date(`${item.digest.date}T00:00:00Z`))}`
+    ? `${item.kind === 'vote' ? t('vote') : t('plenarySitting')} · ${longDayFormat(intl).format(new Date(`${item.digest.date}T00:00:00Z`))}`
     : '';
 
   return (
@@ -495,7 +505,7 @@ export function DailyDetailDialog({
             <>
               <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--daily-border)] px-2 py-1.5">
                 <DialogPrimitive.Close
-                  aria-label={backToItem ? 'Zurück' : 'Zurück zum Feed'}
+                  aria-label={backToItem ? t('back') : t('backToFeed')}
                   className={ICON_BUTTON}
                 >
                   <ChevronLeftIcon className="size-6" />
@@ -507,8 +517,8 @@ export function DailyDetailDialog({
                 </DialogPrimitive.Description>
                 <button
                   type="button"
-                  aria-label="Teilen"
-                  onClick={() => shareItem(item)}
+                  aria-label={t('share')}
+                  onClick={() => shareItem(item, t('linkCopied'))}
                   className={ICON_BUTTON}
                 >
                   <ShareIcon className="size-5" />

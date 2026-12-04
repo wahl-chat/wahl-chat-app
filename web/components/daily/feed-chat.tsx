@@ -10,6 +10,8 @@ import {
 } from '@/components/chat/responsive-drawer-dialog';
 import StickyInput from '@/components/sticky-input';
 import AutoGrowTextarea from '@/components/ui/auto-grow-textarea';
+import { LOCALE_INFO } from '@/i18n/locales';
+import { Link, useRouter } from '@/i18n/navigation';
 import {
   HEADER_ASK_SLOT,
   type ItemChat,
@@ -38,8 +40,7 @@ import {
   MessageCircleIcon,
   PlusIcon,
 } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   type ReactNode,
   createContext,
@@ -154,9 +155,9 @@ export function FeedChatProvider({ children, openItemId }: ProviderProps) {
   return <FeedChatApi.Provider value={api}>{children}</FeedChatApi.Provider>;
 }
 
-/** A chat's name in its resume buttons. */
-function chatName(title: string | undefined): string {
-  return title?.trim() || 'Weitermachen';
+/** A chat's name in its resume buttons; `untitled` for one without. */
+function chatName(title: string | undefined, untitled: string): string {
+  return title?.trim() || untitled;
 }
 
 /** Back into a saved chat, labelled by its title or `fallback`. */
@@ -175,12 +176,13 @@ function ChatBubble({
   onClick: () => void;
   className?: string;
 }) {
-  const name = chatName(title);
+  const t = useTranslations('feed.chat');
+  const name = chatName(title, t('untitled'));
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Dein Chat: ${name}`}
+      aria-label={t('yourChatNamed', { name })}
       className={cn(
         'mx-auto flex min-h-10 w-[80%] min-w-0 items-center justify-center gap-1.5 rounded-full border border-[var(--daily-border)] bg-[var(--daily-canvas)]/70 px-3 text-[13px] text-[var(--daily-muted)] shadow-sm backdrop-blur-md transition-colors hover:text-[var(--daily-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]',
         className,
@@ -188,8 +190,14 @@ function ChatBubble({
     >
       <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
       <span className="truncate">
-        Dein Chat:{' '}
-        <span className="font-medium text-[var(--daily-ink)]">{name}</span>
+        {t.rich('yourChatRich', {
+          name,
+          bold: (chunks) => (
+            <span className="font-medium text-[var(--daily-ink)]">
+              {chunks}
+            </span>
+          ),
+        })}
       </span>
       <ArrowRightIcon className="size-4 shrink-0" aria-hidden />
     </button>
@@ -214,6 +222,7 @@ export function ItemChatSlotSpace({ item }: { item: DetailItem }) {
  * item was opened from, else the reader's own chat about it. A new chat
  * starts in the ask bar itself. */
 export function ItemChatSlot({ item }: { item: DetailItem }) {
+  const t = useTranslations('feed.chat');
   const { ask } = useFeedChat();
   const { cameFrom, chat } = useItemChatSlot(item);
   if (!cameFrom && !chat) return null;
@@ -227,7 +236,7 @@ export function ItemChatSlot({ item }: { item: DetailItem }) {
           className="flex min-h-10 max-w-full items-center gap-1.5 rounded-full bg-[var(--daily-ink)] px-4 text-[14px] font-semibold text-[var(--daily-canvas)] shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)] focus-visible:ring-offset-2"
         >
           <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
-          <span className="truncate">Zurück zum Chat</span>
+          <span className="truncate">{t('backToChat')}</span>
           <ArrowRightIcon className="size-4 shrink-0" aria-hidden />
         </button>
       ) : (
@@ -242,10 +251,8 @@ export function ItemChatSlot({ item }: { item: DetailItem }) {
   );
 }
 
-const ago = new Intl.RelativeTimeFormat('de', { numeric: 'auto' });
-
-/** "vor 5 Minuten", "gestern", "vor 3 Wochen". */
-function sinceLabel(date: Date | null): string {
+/** "vor 5 Minuten", "gestern", "vor 3 Wochen", in the reader's language. */
+function sinceLabel(date: Date | null, ago: Intl.RelativeTimeFormat): string {
   if (!date) return '';
   const minutes = Math.round((date.getTime() - Date.now()) / 60_000);
   if (minutes > -60) return ago.format(Math.min(minutes, -1), 'minute');
@@ -258,6 +265,11 @@ function sinceLabel(date: Date | null): string {
 
 /** One saved chat in a list: its title and when it was last used. */
 function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
+  const t = useTranslations('feed.chat');
+  const locale = useLocale();
+  const ago = new Intl.RelativeTimeFormat(LOCALE_INFO[locale].intl, {
+    numeric: 'auto',
+  });
   const { ask } = useFeedChat();
   return (
     <li>
@@ -265,7 +277,7 @@ function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
         type="button"
         onClick={() => {
           onPick?.();
-          ask(resume(chat, 'Dein Chat'));
+          ask(resume(chat, t('yourChat')));
         }}
         className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -274,10 +286,10 @@ function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
           aria-hidden
         />
         <span className="min-w-0 grow truncate text-[15px] font-medium">
-          {chatName(chat.title)}
+          {chatName(chat.title, t('untitled'))}
         </span>
         <span className="shrink-0 text-xs text-muted-foreground">
-          {sinceLabel(chat.updatedAt)}
+          {sinceLabel(chat.updatedAt, ago)}
         </span>
       </button>
     </li>
@@ -286,13 +298,14 @@ function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
 
 /** The chat page, whose sidebar lists every chat. */
 function AllChatsLink({ onPick }: { onPick?: () => void }) {
+  const t = useTranslations('feed.chat');
   return (
     <Link
       href="/chat"
       onClick={onPick}
       className="mt-1 flex w-full items-center justify-between rounded-lg border-t border-[var(--daily-border)] px-3 pb-1.5 pt-2.5 text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      Alle Chats
+      {t('allChats')}
       <ArrowRightIcon className="size-4" aria-hidden />
     </Link>
   );
@@ -301,6 +314,7 @@ function AllChatsLink({ onPick }: { onPick?: () => void }) {
 /** The user's recent chats, one tap from the ask bar: a list from the
  * bottom on phones, a dialog on desktop. */
 function MyChats() {
+  const t = useTranslations('feed.chat');
   const { saved } = useFeedChat();
   const [open, setOpen] = useState(false);
   return (
@@ -308,8 +322,8 @@ function MyChats() {
       <ResponsiveDialogTrigger asChild>
         <button
           type="button"
-          aria-label="Letzte Chats"
-          title="Letzte Chats"
+          aria-label={t('recentChats')}
+          title={t('recentChats')}
           className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--daily-border)] bg-[var(--daily-canvas)]/70 text-[var(--daily-muted)] shadow-sm backdrop-blur-md transition-colors hover:text-[var(--daily-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]"
         >
           <HistoryIcon className="size-4" aria-hidden />
@@ -317,7 +331,7 @@ function MyChats() {
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent>
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>Letzte Chats</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t('recentChats')}</ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
         <ul className="flex flex-col pb-2">
           {saved.map((chat) => (
@@ -337,6 +351,7 @@ function MyChats() {
 /** The feed's ask bar: a question on its own, not about the card in view;
  * matching feed items come with the answer. */
 export function FeedAskBar({ className }: { className?: string }) {
+  const t = useTranslations('feed.chat');
   const { ask, general, saved } = useFeedChat();
   return (
     <div className={className}>
@@ -345,7 +360,7 @@ export function FeedAskBar({ className }: { className?: string }) {
           {general && (
             <ChatBubble
               title={general.title}
-              onClick={() => ask(resume(general, 'Dein Chat'))}
+              onClick={() => ask(resume(general, t('yourChat')))}
               className="mx-0 w-auto grow"
             />
           )}
@@ -358,7 +373,7 @@ export function FeedAskBar({ className }: { className?: string }) {
         onSubmit={(question) => {
           if (question.trim()) ask({ question });
         }}
-        placeholder="Frag zur Politik im Bundestag …"
+        placeholder={t('askPlaceholder')}
         className="relative mx-2 pb-3 md:pb-3"
       />
     </div>
@@ -381,6 +396,7 @@ function isSlashShortcut(event: KeyboardEvent): boolean {
  * focused with "/". Focused, it opens into a wider panel that grows with
  * the question and lists the reader's recent chats. */
 export function HeaderAsk() {
+  const t = useTranslations('feed.chat');
   const { ask, saved } = useFeedChat();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [question, setQuestion] = useState('');
@@ -410,7 +426,7 @@ export function HeaderAsk() {
     <div className="relative h-10 w-full max-w-sm">
       <div
         role="group"
-        aria-label="Frag zur Politik im Bundestag"
+        aria-label={t('askLabel')}
         data-ask-open={open || undefined}
         className={cn(
           'absolute left-1/2 top-0 -translate-x-1/2 transition-[width] duration-200 ease-out motion-reduce:transition-none',
@@ -449,10 +465,8 @@ export function HeaderAsk() {
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
             onSubmit={send}
-            placeholder={
-              open ? 'Frag zur Politik im Bundestag …' : 'Frag zur Politik …'
-            }
-            aria-label="Frag zur Politik im Bundestag"
+            placeholder={open ? t('askPlaceholder') : t('askPlaceholderShort')}
+            aria-label={t('askLabel')}
             maxLength={500}
             onBlur={(event) => {
               event.currentTarget.scrollTop = 0;
@@ -466,7 +480,7 @@ export function HeaderAsk() {
           {question ? (
             <button
               type="submit"
-              aria-label="Frage senden"
+              aria-label={t('send')}
               className="flex size-8 shrink-0 items-center justify-center self-end rounded-full bg-[var(--daily-ink)] text-[var(--daily-canvas)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)] focus-visible:ring-offset-2"
             >
               <ArrowUpIcon className="size-4" aria-hidden />
@@ -487,7 +501,7 @@ export function HeaderAsk() {
           // list closes.
           <div
             role="group"
-            aria-label="Letzte Chats"
+            aria-label={t('recentChats')}
             onMouseDown={(event) => event.preventDefault()}
             className="absolute inset-x-0 top-full mt-2 rounded-2xl border border-[var(--daily-border)] bg-popover p-2 text-popover-foreground shadow-lg"
           >
@@ -497,7 +511,7 @@ export function HeaderAsk() {
                   aria-hidden
                   className="px-3 pb-1 pt-1 text-xs font-semibold text-muted-foreground"
                 >
-                  Letzte Chats
+                  {t('recentChats')}
                 </p>
                 <ul className="flex flex-col">
                   {saved.map((chat) => (
@@ -524,6 +538,7 @@ export function ChatButtons({
   item: DetailItem;
   className?: string;
 }) {
+  const t = useTranslations('feed.chat');
   const { ask, chatFor } = useFeedChat();
   const chat = chatFor(item);
   if (!chat) return null;
@@ -540,21 +555,30 @@ export function ChatButtons({
         type="button"
         onClick={() => ask(resume(chat, itemTitle(item)))}
         title={chat.title}
-        aria-label={`Dein Chat dazu${chat.title ? `: ${chat.title}` : ''}`}
+        aria-label={
+          chat.title
+            ? t('yourChatAboutNamed', { title: chat.title })
+            : t('yourChatAbout')
+        }
         className={cn(segment, 'min-w-0 pl-3.5 pr-3')}
       >
         <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
         <span className="truncate">
-          <span className="text-[var(--daily-muted)]">Dein Chat:</span>{' '}
-          <span className="font-semibold">{chatName(chat.title)}</span>
+          {t.rich('yourChatButton', {
+            name: chatName(chat.title, t('untitled')),
+            muted: (chunks) => (
+              <span className="text-[var(--daily-muted)]">{chunks}</span>
+            ),
+            bold: (chunks) => <span className="font-semibold">{chunks}</span>,
+          })}
         </span>
       </button>
       <span aria-hidden className="w-px shrink-0 bg-[var(--daily-border)]" />
       <button
         type="button"
         onClick={() => ask({ newChatAbout: item })}
-        aria-label="Neuer Chat zu diesem Beitrag"
-        title="Neuer Chat"
+        aria-label={t('newChatAbout')}
+        title={t('newChat')}
         className={cn(segment, 'shrink-0 px-3')}
       >
         <PlusIcon className="size-4" aria-hidden />

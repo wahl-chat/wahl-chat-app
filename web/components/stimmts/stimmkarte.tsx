@@ -1,7 +1,9 @@
 import { CARD_SURFACE, FOCUS_RING } from '@/components/daily/card-styles';
 import { feedDate, voteDateShort } from '@/lib/stimmts/labels';
 import { MAX_SCORE } from '@/lib/stimmts/share-image';
+import { topicLabel } from '@/lib/stimmts/topic';
 import { cn } from '@/lib/utils';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import PartyTile from './party-tile';
 import StimmtsLogo from './stimmts-logo';
@@ -37,13 +39,15 @@ type Props = {
  */
 function Stimmkarte(props: Props) {
   const { playDate, score, missed = false, onCast, className, ref } = props;
-  const result =
+  const t = useTranslations('stimmts.card');
+  const locale = useLocale();
+  const date = voteDateShort(playDate, locale);
+  const label =
     score !== undefined
-      ? `, ${score} von ${MAX_SCORE} richtig`
+      ? t('labelScore', { date, score, max: MAX_SCORE })
       : missed
-        ? ', verpasst'
-        : '';
-  const label = `Stimmkarte vom ${voteDateShort(playDate)}${result}`;
+        ? t('labelMissed', { date })
+        : t('label', { date });
   const card = cn(
     CARD_SURFACE,
     'relative flex w-full flex-col gap-2.5 px-4 py-3.5 text-left text-[var(--daily-ink)]',
@@ -55,7 +59,7 @@ function Stimmkarte(props: Props) {
         ref={ref as Ref<HTMLButtonElement>}
         type="button"
         onClick={onCast}
-        aria-label={`${label}. In die Urne werfen`}
+        aria-label={t('cast', { label })}
         className={cn(card, 'cursor-pointer', FOCUS_RING, className)}
       >
         <CardFace {...props} />
@@ -88,11 +92,13 @@ function CardFace({
   verdicts,
   stamping = false,
 }: Props) {
+  const t = useTranslations('stimmts.card');
+  const locale = useLocale();
   const stamp =
     score !== undefined
-      ? `${score}/${MAX_SCORE} richtig`
+      ? t('stamp', { score, max: MAX_SCORE })
       : missed
-        ? 'Verpasst'
+        ? t('missed')
         : null;
   // The card's name is its aria-label; everything inside repeats it.
   return (
@@ -103,7 +109,7 @@ function CardFace({
       >
         <StimmtsLogo className="text-[13px]" />
         <span>·</span>
-        <span className="min-w-0 truncate">{feedDate(playDate)}</span>
+        <span className="min-w-0 truncate">{feedDate(playDate, locale)}</span>
       </span>
       <span aria-hidden className="flex items-start justify-between gap-3.5">
         <span className="min-w-0 flex-1 hyphens-auto break-words text-xl font-bold leading-[26px]">
@@ -139,7 +145,7 @@ function CardFace({
         </span>
       )}
       <span aria-hidden className="text-[13px] text-[var(--daily-muted)]">
-        {topic}
+        {topicLabel(topic, locale)}
       </span>
     </>
   );

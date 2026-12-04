@@ -8,11 +8,26 @@ const DEV = 'https://dev.wahl.chat';
 
 type Params = Record<string, string | string[] | undefined>;
 
+const TEXTS = {
+  title: 'Stimmt’s?',
+  description: 'Das tägliche Quiz von wahl.chat',
+  imageAlt: 'Stimmt’s?, das tägliche Quiz von wahl.chat',
+};
+
 const metadata = (
   params: Params,
   origin = DEV,
   puzzleCount: number | null = 30,
-) => stimmtsShareMetadata({ params, origin, puzzleCount, today: TODAY });
+  locale: 'de' | 'en' = 'de',
+) =>
+  stimmtsShareMetadata({
+    params,
+    origin,
+    puzzleCount,
+    today: TODAY,
+    locale,
+    texts: TEXTS,
+  });
 
 function firstUrl(images: unknown): string {
   const first = (Array.isArray(images) ? images : [images])[0];
@@ -64,5 +79,11 @@ describe('stimmtsShareMetadata', () => {
 
   it('stays out of search results', () => {
     expect(metadata(RESULT).robots).toBe('noindex');
+  });
+
+  it('draws an English page’s card in English', () => {
+    expect(ogImage(metadata(RESULT, DEV, 30, 'en'))).toBe(
+      `${DEV}/stimmts/share?f=link&n=5&s=4&d=2026-11-19&l=en`,
+    );
   });
 });

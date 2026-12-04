@@ -1,12 +1,13 @@
 'use client';
 
 import { CARD_SURFACE, FOCUS_RING } from '@/components/daily/card-styles';
+import { Link } from '@/i18n/navigation';
 import type { DeckCard } from '@/lib/stimmts/deck';
 import { shortFeedDate, voteDateShort } from '@/lib/stimmts/labels';
 import { MAX_SCORE } from '@/lib/stimmts/share-image';
 import { cn } from '@/lib/utils';
 import { ChevronRight } from 'lucide-react';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import Stimmkarte from './stimmkarte';
@@ -17,8 +18,14 @@ const STRIP_HEIGHT = 62;
 const OVERLAP = 6;
 const GAP = 12;
 
-function cardName(card: DeckCard): string {
-  return `Stimmkarte vom ${voteDateShort(card.playDate)}, ${card.score} von ${MAX_SCORE} richtig`;
+/** What a card's link or strip reads out: its day and its score. */
+function useCardValues(card: DeckCard) {
+  const locale = useLocale();
+  return {
+    date: voteDateShort(card.playDate, locale),
+    score: card.score,
+    max: MAX_SCORE,
+  };
 }
 
 function OpenCard({
@@ -28,12 +35,14 @@ function OpenCard({
   card: DeckCard;
   linkRef: Ref<HTMLAnchorElement>;
 }) {
+  const t = useTranslations('stimmts.deck');
+  const values = useCardValues(card);
   return (
     <Link
       ref={linkRef}
       href={card.href}
       prefetch={false}
-      aria-label={`${cardName(card)}. Ergebnis ansehen`}
+      aria-label={t('open', values)}
       className={cn(
         'block rounded-xl text-[var(--daily-ink)] no-underline shadow-[0_14px_30px_rgba(0,0,0,0.35)]',
         FOCUS_RING,
@@ -54,7 +63,7 @@ function OpenCard({
           'flex items-center justify-between gap-2 rounded-b-xl border border-[var(--daily-muted)] border-t-[var(--daily-border)] bg-[var(--daily-canvas)] px-4 py-3 text-[15px] font-semibold',
         )}
       >
-        Ergebnis ansehen
+        {t('viewResult')}
         <ChevronRight aria-hidden className="size-[18px]" strokeWidth={2} />
       </span>
     </Link>
@@ -62,11 +71,14 @@ function OpenCard({
 }
 
 function Strip({ card, onOpen }: { card: DeckCard; onOpen: () => void }) {
+  const t = useTranslations('stimmts.deck');
+  const locale = useLocale();
+  const values = useCardValues(card);
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${cardName(card)}. Aufklappen`}
+      aria-label={t('unfold', values)}
       style={{ height: STRIP_HEIGHT }}
       className={cn(
         CARD_SURFACE,
@@ -78,7 +90,7 @@ function Strip({ card, onOpen }: { card: DeckCard; onOpen: () => void }) {
         <span className="flex items-center gap-1.5 text-xs leading-4 text-[var(--daily-muted)]">
           <StimmtsMark className="flex-none text-[9px]" />
           <span className="min-w-0 truncate">
-            {shortFeedDate(card.playDate)}
+            {shortFeedDate(card.playDate, locale)}
           </span>
         </span>
         <span className="truncate text-[15px] font-bold leading-5">
@@ -101,6 +113,7 @@ function Strip({ card, onOpen }: { card: DeckCard; onOpen: () => void }) {
  * where it stands and the open one folds into a strip.
  */
 function CardDeck({ cards }: { cards: DeckCard[] }) {
+  const t = useTranslations('stimmts.deck');
   // By number, not position: a game finished in another tab adds a card at
   // the front, which must not change which one is open.
   const [openNumber, setOpenNumber] = useState<number | null>(null);
@@ -124,11 +137,11 @@ function CardDeck({ cards }: { cards: DeckCard[] }) {
         id="stimmts-deck"
         className="text-[15px] font-semibold text-[var(--daily-muted)]"
       >
-        Deine Stimmkarten
+        {t('heading')}
       </h1>
       {cards.length === 0 ? (
         <p className="rounded-xl border border-dashed border-[var(--daily-border)] px-4 py-6 text-center text-[15px] text-[var(--daily-muted)]">
-          Hier sammeln sich deine Stimmkarten
+          {t('empty')}
         </p>
       ) : (
         <ul

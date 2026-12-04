@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/accordion';
 import type { InlineAnswer } from '@/lib/daily/inline-answers';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 import { FOCUS_RING, SECTION_LABEL } from './card-styles';
 
 /** Precomputed answers to the item's suggested questions; a row opens in
@@ -21,12 +22,13 @@ export function InlineAnswers({
   /** Absent while the feed's chat is off. */
   onAsk?: (question: string) => void;
 }) {
+  const t = useTranslations('feed.inlineAnswers');
   if (answers.length === 0) {
     return null;
   }
   return (
     <section className="flex flex-col gap-2 px-4 pt-6">
-      <h3 className={SECTION_LABEL}>Mehr wissen?</h3>
+      <h3 className={SECTION_LABEL}>{t('heading')}</h3>
       <Accordion type="single" collapsible className="flex flex-col gap-2">
         {answers.map((answer) => (
           <AccordionItem
@@ -55,7 +57,7 @@ export function InlineAnswers({
                     'self-start rounded py-1 text-sm font-semibold hover:underline',
                   )}
                 >
-                  Im Chat weiterfragen →
+                  {t('askInChat')}
                 </button>
               )}
             </AccordionContent>

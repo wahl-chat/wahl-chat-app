@@ -3,7 +3,13 @@
 // with more than one child needs `display: flex`.
 
 import { CHECK_RED, LOGO_PATHS, LOGO_VIEWBOX } from '@/components/chat/logo';
-import { WEEKDAYS, shortDay } from '@/lib/stimmts/labels';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/i18n/locales';
+import {
+  type StimmtsTranslator,
+  stimmtsCatalog,
+  stimmtsT,
+} from '@/lib/stimmts/i18n';
+import { shortDay } from '@/lib/stimmts/labels';
 import {
   MARK_SEATS,
   MARK_SEAT_RADIUS,
@@ -41,8 +47,6 @@ export const SHARE_FONTS = {
   serif: 'Tinos',
 } as const;
 
-const QUESTION = 'Wie haben die Parteien im Bundestag abgestimmt?';
-
 const MARK_FILLS: Record<MarkTone, string> = {
   no: C.seatNo,
   abstain: C.seatAbstain,
@@ -70,21 +74,34 @@ const logoWidth = (height: number) => Math.round((height * 368) / 201);
  */
 export const TITLE_CHARACTERS =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß' +
-  '0123456789 .,:;!?()-–—/&%§+€₂\'’"„“';
+  '0123456789 .,:;!?()-–—/&%§+€₂\'’‘"„“”';
+
+/** Every word an image of `locale` draws besides the title and the numbers. */
+function imageWords(locale: Locale): string {
+  const catalog = stimmtsCatalog(locale);
+  // Sunday to Saturday, as the card's short day writes them.
+  const weekdays = Array.from({ length: 7 }, (_, day) =>
+    shortDay(`2026-11-${String(day + 1).padStart(2, '0')}`, locale),
+  );
+  return [
+    ...Object.values(catalog.shareImage),
+    catalog.share.invitationPerfect,
+    catalog.share.invitationMore,
+    catalog.question,
+    ...weekdays,
+  ].join(' ');
+}
 
 /**
  * Every character any image can show, once each, to cut the fonts down to.
- * The same for every image (all weekdays, all digits, any puzzle title), so
- * one set of fonts serves them all.
+ * The same for every image (every language, all weekdays, all digits, any
+ * puzzle title), so one set of fonts serves them all.
  */
 export const SHARE_IMAGE_TEXT = [
   ...new Set(
     [
-      "Stimmt's?’ STIMMKARTE Nr. · von richtig getippt Abgestimmt Tag",
-      `${shareInvitation({ correct: 0, total: MAX_SCORE })} ${shareInvitation({ correct: MAX_SCORE, total: MAX_SCORE })}`,
-      'Jeden Tag ein neues Quiz. wahl.chat/stimmts',
-      QUESTION,
-      WEEKDAYS.map((day) => day.slice(0, 2)).join(' '),
+      "Stimmt's?’ wahl.chat/stimmts",
+      ...LOCALES.map(imageWords),
       '0123456789 .',
       TITLE_CHARACTERS,
     ].join(''),
@@ -326,17 +343,24 @@ function Squares({
 
 type Result = NonNullable<ShareImageData['result']>;
 
-type CardPart = { result: Result; s: Sizes; t: ShareTheme };
+type CardPart = {
+  result: Result;
+  s: Sizes;
+  t: ShareTheme;
+  words: StimmtsTranslator;
+};
 
 /** Square and story: the score in one line under the title. */
-function ScoreLine({ result, s, t }: CardPart) {
+function ScoreLine({ result, s, t, words }: CardPart) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
       <Squares score={result.score} size={s.square} t={t} />
       <span style={{ fontSize: s.score, fontWeight: 700 }}>
-        {result.score} von {MAX_SCORE}
+        {words('shareImage.score', { score: result.score, max: MAX_SCORE })}
       </span>
-      <span style={{ fontSize: s.right, color: t.mid }}>richtig getippt</span>
+      <span style={{ fontSize: s.right, color: t.mid }}>
+        {words('shareImage.right')}
+      </span>
     </div>
   );
 }
@@ -346,7 +370,7 @@ function ScoreLine({ result, s, t }: CardPart) {
  * the plain face and smaller, so the title stays the main text. The squares
  * come first, keeping them clear of the stamp at the card's lower edge.
  */
-function ScoreColumn({ result, s, t }: CardPart) {
+function ScoreColumn({ result, s, t, words }: CardPart) {
   return (
     <div
       style={{
@@ -361,9 +385,11 @@ function ScoreColumn({ result, s, t }: CardPart) {
       <Squares score={result.score} size={s.square} t={t} />
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontSize: s.score, fontWeight: 700, lineHeight: 1.1 }}>
-          {result.score} von {MAX_SCORE}
+          {words('shareImage.score', { score: result.score, max: MAX_SCORE })}
         </span>
-        <span style={{ fontSize: s.right, color: t.mid }}>richtig getippt</span>
+        <span style={{ fontSize: s.right, color: t.mid }}>
+          {words('shareImage.right')}
+        </span>
       </div>
     </div>
   );
@@ -374,10 +400,13 @@ function Card({
   result,
   style,
   t,
+  locale,
 }: Pick<ShareImageData, 'format' | 'result'> & {
   style: StyleId;
   t: ShareTheme;
+  locale: Locale;
 }) {
+  const words = stimmtsT(locale);
   const s = SIZES[format];
   const link = format === 'link';
   return (
@@ -417,10 +446,13 @@ function Card({
           color: t.mid,
         }}
       >
-        <span>STIMMKARTE</span>
+        <span>{words('shareImage.card')}</span>
         {result && (
           <span style={{ letterSpacing: 0 }}>
-            Nr. {result.number} · {shortDay(result.playDate)}
+            {words('shareImage.number', {
+              number: result.number,
+              day: shortDay(result.playDate, locale),
+            })}
           </span>
         )}
       </div>
@@ -433,11 +465,15 @@ function Card({
             gap: link ? 36 : 32,
           }}
         >
-          <Title title={result.title ?? QUESTION} scale={s.titleScale} t={t} />
+          <Title
+            title={result.title ?? words('question')}
+            scale={s.titleScale}
+            t={t}
+          />
           {link ? (
-            <ScoreColumn result={result} s={s} t={t} />
+            <ScoreColumn result={result} s={s} t={t} words={words} />
           ) : (
-            <ScoreLine result={result} s={s} t={t} />
+            <ScoreLine result={result} s={s} t={t} words={words} />
           )}
         </div>
       ) : (
@@ -449,7 +485,7 @@ function Card({
             letterSpacing: -1.5,
           }}
         >
-          {QUESTION}
+          {words('question')}
         </span>
       )}
       {result && (
@@ -469,7 +505,7 @@ function Card({
             lineHeight: 1.2,
           }}
         >
-          Abgestimmt
+          {words('shareImage.stamp')}
         </span>
       )}
     </div>
@@ -483,7 +519,13 @@ function Card({
  * Without a result it is the preview of the plain game link, which asks the
  * game's question and shows no day.
  */
-function ShareImage({ format, result, style = 'standard' }: ShareImageData) {
+function ShareImage({
+  format,
+  result,
+  style = 'standard',
+  locale = DEFAULT_LOCALE,
+}: ShareImageData) {
+  const words = stimmtsT(locale);
   const s = SIZES[format];
   const story = format === 'story';
   const days = format === 'link' ? undefined : result?.days;
@@ -547,7 +589,13 @@ function ShareImage({ format, result, style = 'standard' }: ShareImageData) {
           </span>
         </div>
       </div>
-      <Card format={format} result={result} style={styleId} t={t} />
+      <Card
+        format={format}
+        result={result}
+        style={styleId}
+        t={t}
+        locale={locale}
+      />
       {days && (
         <div
           style={{
@@ -566,7 +614,10 @@ function ShareImage({ format, result, style = 'standard' }: ShareImageData) {
               letterSpacing: -1.5,
             }}
           >
-            Tag {days.length} von {PERIOD_LENGTH}
+            {words('shareImage.period', {
+              day: days.length,
+              total: PERIOD_LENGTH,
+            })}
           </span>
           {styleId === 'festlich' && !story && (
             <div style={{ display: 'flex', marginLeft: 'auto' }}>
@@ -586,8 +637,11 @@ function ShareImage({ format, result, style = 'standard' }: ShareImageData) {
       >
         <span style={{ ...headline(t), fontSize: s.cta, letterSpacing: -1.5 }}>
           {result
-            ? shareInvitation({ correct: result.score, total: MAX_SCORE })
-            : 'Jeden Tag ein neues Quiz.'}
+            ? shareInvitation(
+                { correct: result.score, total: MAX_SCORE },
+                locale,
+              )
+            : words('shareImage.everyDay')}
         </span>
         <span
           style={{ fontSize: s.url, color: t.muted, ...halo(styleId, t, k) }}

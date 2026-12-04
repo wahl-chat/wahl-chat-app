@@ -2,9 +2,9 @@ import LoginButton from '@/components/auth/login-button';
 import UserAvatar from '@/components/auth/user-avatar';
 import Logo from '@/components/chat/logo';
 import MobileNavbar from '@/components/navbar/mobile-navbar';
+import { Link } from '@/i18n/navigation';
 import { HEADER_ASK_SLOT } from '@/lib/daily/chat-handoff';
 import { IS_EMBEDDED, cn } from '@/lib/utils';
-import Link from 'next/link';
 import { FOCUS_RING } from './card-styles';
 import WeeklySignupButton from './weekly-signup-button';
 
@@ -14,8 +14,8 @@ import WeeklySignupButton from './weekly-signup-button';
  * to the brand. "Meine Woche" asks readers to sign up for the weekly digest.
  * Stimmt's? sits in the menu while the game is switched on
  * (`stimmtsEnabled`, the server's reading of the switch), with the rest
- * (Chat, Anleitung, Spenden, Feedback). The menu is shown at every width,
- * since the feed's column reads as the phone layout.
+ * (Chat, Anleitung, Spenden, Feedback, theme and language). The menu is shown
+ * at every width, since the feed's column reads as the phone layout.
  */
 function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
   return (

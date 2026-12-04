@@ -394,8 +394,15 @@ export type GlossaryEntry = {
   /** The official pages the definition was checked against; the first is
    * linked. */
   sources: GlossarySource[];
+  /** The term and its definition in other languages, translated from the
+   * verified German; absent until the feed job has translated it. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, { term: string; definition: string }>
+  >;
 };
 
+/** A German text as stored, and its translation. */
+export type TranslatedText = { source: string; text: string };
 /** A source of a precomputed answer, with the chat's source fields. */
 export type AnswerSource = {
   source: string;
@@ -428,9 +435,12 @@ export type LocalizedContent = {
   /** Other locales only: the verbatim German quote stays in `debate`. */
   quote_translation: string | null;
   origin: 'generated' | 'translated';
-  /** Expert terms the glossary explains; German only, absent until the
-   * feed job has looked. */
+  /** Expert terms the glossary explains, as this locale's text writes
+   * them; absent until the feed job has looked. */
   terms?: TermRef[];
+  /** Other locales only: the speakers' offices (`DigestSpeaker.role`, which
+   * stays German in `debate`), translated. */
+  speaker_roles?: TranslatedText[];
 };
 
 export type DebateFacts = {
@@ -518,6 +528,19 @@ export type ProcedureSummary = {
   stage_changed_on: string | null;
   milestones: ProcedureMilestone[];
   dip_url: string;
+  /** Model translations of the German prose, per locale; absent until the
+   * feed job has translated this procedure. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, ProcedureTranslation>
+  >;
+};
+
+/** One locale's translation of a procedure's prose
+ * (`wahlchat_common.procedures.ProcedureTexts`). */
+export type ProcedureTranslation = {
+  titel: string;
+  /** Step summaries, keyed by `ProcedureMilestone.document_number`. */
+  summaries: Record<string, string>;
 };
 
 /** What a chamber decided at a stage (`wahlchat_common.procedures.StageDecision`). */
@@ -554,6 +577,10 @@ export type StoredProcedure = {
   latest_stage: string | null;
   /** ISO day, `YYYY-MM-DD`. */
   latest_stage_on: string | null;
+  /** As on `ProcedureSummary`: the procedures job's translations. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, ProcedureTranslation>
+  >;
 };
 
 export type FeedEdition = {
@@ -654,6 +681,12 @@ export type Politician = {
   /** "roster" for a speaker from outside the Bundestag: only party and
    * office, kept by hand. Absent on records written before. */
   source?: 'bundestag' | 'roster';
+  /** The record's German texts (offices, Gremien and roles, Beruf, vote
+   * titles, disclosure headings) translated; names stay as published. A
+   * text without a pair is shown in German. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, { texts: TranslatedText[] }>
+  >;
 };
 
 /** One parliament's recent editions and their items. */

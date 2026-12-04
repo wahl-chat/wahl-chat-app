@@ -1,13 +1,15 @@
 'use client';
 
-import { type FeedPick, feedPicks, pickMeta } from '@/lib/chat-feed';
+import { type FeedPick, feedPicks } from '@/lib/chat-feed';
 import { ANSWER_LABELS, type AnswerLanguage } from '@/lib/chat-language';
 import { getFeedItem } from '@/lib/firebase/firebase';
 import type { FeedItem } from '@/lib/firebase/firebase.types';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import FeedPickThumb from './feed-pick-thumb';
 import { useLeaveForFeed } from './use-leave-for-feed';
+import { usePickMeta } from './use-pick-meta';
 
 type Related = { item: FeedItem; pick: FeedPick };
 
@@ -54,7 +56,8 @@ const ARROW =
   'absolute top-[calc(50%-0.25rem)] z-10 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:fine)]:flex';
 
 /** Feed items matching a question, as a row under its answer. The answer
- * does not draw on them; they are a way into the feed. */
+ * does not draw on them; they are a way into the feed. The heading follows
+ * the answer's language, the cards and controls the page's. */
 function RelatedFeedItems({
   ids,
   language = 'de',
@@ -62,6 +65,9 @@ function RelatedFeedItems({
   ids?: string[];
   language?: AnswerLanguage;
 }) {
+  const t = useTranslations('generalChat.related');
+  const locale = useLocale();
+  const pickMeta = usePickMeta();
   const [related, setRelated] = useState<Related[]>([]);
   const leave = useLeaveForFeed();
   const row = useScrollEnds(related.length);
@@ -78,14 +84,14 @@ function RelatedFeedItems({
       // order stays.
       setRelated(
         found.flatMap((item) =>
-          item ? feedPicks([item]).map((pick) => ({ item, pick })) : [],
+          item ? feedPicks([item], locale).map((pick) => ({ item, pick })) : [],
         ),
       );
     });
     return () => {
       cancelled = true;
     };
-  }, [key]);
+  }, [key, locale]);
 
   if (related.length === 0) return null;
 
@@ -101,7 +107,7 @@ function RelatedFeedItems({
         {!row.ends.start && (
           <button
             type="button"
-            aria-label="Zurück"
+            aria-label={t('previous')}
             onClick={() => row.step(-1)}
             className={`${ARROW} -left-3`}
           >
@@ -135,7 +141,7 @@ function RelatedFeedItems({
         {!row.ends.end && (
           <button
             type="button"
-            aria-label="Weiter"
+            aria-label={t('next')}
             onClick={() => row.step(1)}
             className={`${ARROW} -right-3`}
           >

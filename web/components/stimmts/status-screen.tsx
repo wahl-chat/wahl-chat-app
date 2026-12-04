@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import StimmtsLogo from './stimmts-logo';
 
@@ -25,10 +26,11 @@ function StatusScreen({ title, text, children }: Props) {
 
 /** While the switch is read: the logo alone, so nothing flashes past. */
 export function LoadingScreen() {
+  const t = useTranslations('stimmts.status');
   return (
     <div role="status" className="flex justify-center py-14">
       <StimmtsLogo className="animate-pulse text-[32px] motion-reduce:animate-none" />
-      <span className="sr-only">Lädt …</span>
+      <span className="sr-only">{t('loading')}</span>
     </div>
   );
 }

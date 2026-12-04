@@ -36,6 +36,7 @@ describe('chamberLabel', () => {
         gruene: { mode: 'active' },
       },
       puzzle.unaffiliated,
+      'de',
     );
     expect(label).toContain('630 Sitze');
     expect(label).toContain(
@@ -45,5 +46,17 @@ describe('chamberLabel', () => {
     expect(label).toContain('Bündnis 90/Die Grünen: wird gerade gefragt');
     expect(label).toContain('AfD: noch offen');
     expect(label).toContain('3 fraktionslose Abgeordnete');
+  });
+
+  it('reads it out in English on the English site', () => {
+    const label = chamberLabel(
+      puzzle.parties,
+      { spd: { mode: 'guessed', guess: 'abstain' } },
+      puzzle.unaffiliated,
+      'en',
+    );
+    expect(label).toStartWith('Seats in the Bundestag, 630 seats.');
+    expect(label).toContain('SPD: your guess: Abstained');
+    expect(label).toContain('3 members without a parliamentary group');
   });
 });

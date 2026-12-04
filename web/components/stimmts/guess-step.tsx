@@ -1,15 +1,11 @@
 import { Button } from '@/components/ui/button';
 import { askedIndex } from '@/lib/stimmts/game-view';
 import { seatCount } from '@/lib/stimmts/hemicycle';
-import {
-  ANSWER_LABELS,
-  ANSWER_ORDER,
-  partyLabel,
-  yesMeaning,
-} from '@/lib/stimmts/labels';
+import { ANSWER_ORDER, partyLabel, yesMeaning } from '@/lib/stimmts/labels';
 import type { Guesses, Puzzle, VoteAnswer } from '@/lib/stimmts/types';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PartyTile from './party-tile';
 import { OUTLINE_BUTTON } from './pill-button';
@@ -48,6 +44,7 @@ function GuessStep({
   onEdit,
   onAnswered,
 }: Props) {
+  const t = useTranslations('stimmts');
   const saveAnswer = useProgress((state) => state.answer);
   const index = askedIndex(puzzle, guesses, editing);
   const next = index >= 0 ? puzzle.parties[index] : undefined;
@@ -118,15 +115,21 @@ function GuessStep({
         onEdit={onEdit}
       />
       <p aria-live="polite" className="sr-only">
-        Partei {index + 1} von {puzzle.parties.length}:{' '}
-        {partyLabel(next.partyId)}
+        {t('guess.announce', {
+          current: index + 1,
+          total: puzzle.parties.length,
+          party: partyLabel(next.partyId),
+        })}
       </p>
       <div className="flex items-center gap-3">
         <PartyTile partyId={next.partyId} />
         <div>
           <p className="text-sm text-[var(--daily-muted)]">
-            Partei {index + 1} von {puzzle.parties.length} · {seatCount(next)}{' '}
-            Sitze
+            {t('guess.progress', {
+              current: index + 1,
+              total: puzzle.parties.length,
+              seats: seatCount(next),
+            })}
           </p>
           <h2
             ref={partyHeading}
@@ -137,7 +140,7 @@ function GuessStep({
           </h2>
         </div>
       </div>
-      <p className="text-lg font-semibold">Wie hat die Partei abgestimmt?</p>
+      <p className="text-lg font-semibold">{t('guess.question')}</p>
       <div className="grid gap-2">
         {ANSWER_ORDER.map((option) => (
           <Button
@@ -158,13 +161,15 @@ function GuessStep({
             )}
           >
             <VoteDot kind={option} />
-            {ANSWER_LABELS[option]}
+            {t(`answers.${option}`)}
           </Button>
         ))}
       </div>
       <p className="flex items-baseline gap-2 text-[13px] leading-[18px] text-[var(--daily-muted)]">
         <VoteDot kind="yes" className="size-2 -translate-y-px" />
-        <span>Ja bedeutet: {yesMeaning(puzzle.yesMeans)}</span>
+        <span>
+          {t('yesMeans.full', { meaning: yesMeaning(puzzle.yesMeans) })}
+        </span>
       </p>
     </section>
   );

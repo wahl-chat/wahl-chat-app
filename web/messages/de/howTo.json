@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "So funktioniert wahl.chat",
+    "description": "Erfahre, wie du wahl.chat nutzen kannst: den Parlaments-Feed lesen, im Chat nachfragen, Parteien vergleichen und quellengestützte Antworten erhalten."
+  },
+  "heading": "So funktioniert <underline>wahl.chat</underline>",
+  "dialogDescription": "Tipps und Tricks, wie du wahl.chat am besten nutzen kannst.",
+  "positionButton": {
+    "tooltip": "Ordne die Position in Pro oder Contra ein",
+    "label": "Position einordnen"
+  },
+  "votingBehaviorButton": {
+    "tooltip": "Analysiere das Abstimmungsverhalten der Partei",
+    "label": "Abstimmungsverhalten"
+  },
+  "exportPdf": {
+    "idle": "Als PDF exportieren",
+    "busy": "Erstelle PDF..."
+  },
+  "aboutHeading": "Über <underline>wahl.chat</underline>"
+}

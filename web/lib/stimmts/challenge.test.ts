@@ -9,9 +9,22 @@ const challenge = (search: string, playedToday = false) =>
     puzzleCount: PUZZLE_COUNT,
     today: TODAY,
     playedToday,
+    locale: 'de',
   });
 
 describe('shareChallenge', () => {
+  it('challenges in the reader’s language', () => {
+    const shared = {
+      search: '?n=5&s=4&d=2026-11-19',
+      puzzleCount: PUZZLE_COUNT,
+      today: TODAY,
+      playedToday: false,
+    };
+    expect(shareChallenge({ ...shared, locale: 'en' })?.text).toBe(
+      'Can you beat 4/5?',
+    );
+  });
+
   it('challenges the friend to beat the shared score', () => {
     expect(challenge('?n=5&s=4&d=2026-11-19')).toEqual({
       score: 4,

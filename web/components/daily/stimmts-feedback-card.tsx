@@ -13,6 +13,7 @@ import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CARD_SURFACE, FOCUS_RING } from './card-styles';
 
@@ -33,6 +34,7 @@ const ANSWER_BUTTON = cn(
  * page the reader came to read.
  */
 function StimmtsFeedbackCard() {
+  const t = useTranslations('stimmts.feedback');
   const studyRunning = useStudyRunning();
   const { state } = useStimmtsStatus();
   const gameOn = state.kind === 'known' ? state.status.enabled : null;
@@ -113,7 +115,7 @@ function StimmtsFeedbackCard() {
     // the card, so closing another dialog never dismisses a question the
     // reader has not seen.
     <section
-      aria-label="Kurze Frage zu Stimmt’s?"
+      aria-label={t('label')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           close();
@@ -127,19 +129,22 @@ function StimmtsFeedbackCard() {
       <div className="flex items-start justify-between gap-2">
         {answered ? (
           <p role="status" className="pt-2.5 font-semibold">
-            Danke dir!
+            {t('thanks')}
           </p>
         ) : (
           <p className="text-balance pt-2.5 text-[15px]">
-            <strong className="font-semibold">Stimmt’s? ist neu.</strong> Sollen
-            wir mehr kleine Spiele machen?
+            {t.rich('question', {
+              b: (chunks) => (
+                <strong className="font-semibold">{chunks}</strong>
+              ),
+            })}
           </p>
         )}
         <button
           type="button"
           ref={closeButton}
           onClick={close}
-          aria-label="Schließen"
+          aria-label={t('close')}
           className={cn(
             'grid size-11 shrink-0 place-items-center rounded-md text-[var(--daily-muted)] hover:text-[var(--daily-ink)]',
             FOCUS_RING,
@@ -155,14 +160,14 @@ function StimmtsFeedbackCard() {
             className={ANSWER_BUTTON}
             onClick={() => answer('yes')}
           >
-            Ja, gern
+            {t('yes')}
           </button>
           <button
             type="button"
             className={ANSWER_BUTTON}
             onClick={() => answer('no')}
           >
-            Eher nicht
+            {t('no')}
           </button>
         </div>
       )}

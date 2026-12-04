@@ -1,6 +1,7 @@
 import type { DigestVote } from '@/lib/firebase/firebase.types';
 import { cn } from '@/lib/utils';
 import { CheckIcon, XIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 // On its own, apart from the vote card, so Stimmt's? can show the badge
 // without loading the card's footer and the Firebase client behind it.
@@ -11,6 +12,7 @@ export function OutcomeBadge({
   outcome: DigestVote['outcome'];
   className?: string;
 }) {
+  const t = useTranslations('feed');
   if (!outcome) {
     return null;
   }
@@ -27,7 +29,7 @@ export function OutcomeBadge({
       )}
     >
       <Icon className="size-3.5" strokeWidth={3} aria-hidden />
-      {passed ? 'Angenommen' : 'Abgelehnt'}
+      {passed ? t('passed') : t('rejected')}
     </span>
   );
 }

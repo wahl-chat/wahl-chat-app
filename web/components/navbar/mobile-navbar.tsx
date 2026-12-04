@@ -13,6 +13,7 @@ import { type UserDetails, cn } from '@/lib/utils';
 import * as Dialog from '@radix-ui/react-dialog';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { useReducedMotion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import MobileNavbarItems from './mobile-navbar-items';
 
@@ -77,6 +78,7 @@ function MobileNavbar({
   alwaysVisible = false,
   stimmtsServerEnabled,
 }: Props) {
+  const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isDeleteOpinionsOpen, setIsDeleteOpinionsOpen] = useState(false);
@@ -114,7 +116,7 @@ function MobileNavbar({
                 hiddenOnDesktop,
               )}
               type="button"
-              aria-label="Open menu"
+              aria-label={t('openMenu')}
             >
               <div className="h-[2px] w-4 rounded-full bg-foreground transition-all duration-300 group-data-[state=open]:translate-y-[3px] group-data-[state=open]:rotate-45" />
               <div className="h-[2px] w-5 rounded-full bg-foreground transition-all duration-300 group-data-[state=open]:w-4 group-data-[state=open]:-translate-y-[3px] group-data-[state=open]:-rotate-45" />
@@ -140,7 +142,7 @@ function MobileNavbar({
                   className="mr-[9px] size-0 border-x-[7px] border-b-[7px] border-x-transparent border-b-[var(--daily-ink)]"
                 />
                 <span className="whitespace-nowrap rounded-lg bg-[var(--daily-ink)] px-2.5 py-[7px] text-[13px] font-semibold text-[var(--daily-canvas)]">
-                  Stimmt’s? findest du jetzt im Menü
+                  {t('stimmtsHint')}
                 </span>
               </>
             )}
@@ -162,8 +164,8 @@ function MobileNavbar({
             )}
           >
             <VisuallyHidden>
-              <Dialog.Title>Dialog Title</Dialog.Title>
-              <Dialog.Description>Dialog Description</Dialog.Description>
+              <Dialog.Title>{t('menuTitle')}</Dialog.Title>
+              <Dialog.Description>{t('menuDescription')}</Dialog.Description>
             </VisuallyHidden>
 
             <MobileNavbarItems

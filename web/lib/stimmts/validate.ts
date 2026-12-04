@@ -2,6 +2,7 @@ import { safeExternalUrl } from '@/lib/pledge-tracker/pledges';
 import { isIsoDate } from './berlin-time';
 import { SEATING_ORDER } from './parties';
 import { feedTopicFor } from './topic';
+import { TRANSLATED_LOCALES, puzzleSourceHash } from './translation';
 import type {
   BillDocument,
   DocumentSubmitter,
@@ -10,6 +11,7 @@ import type {
   PartyResult,
   Puzzle,
   PuzzleOutcome,
+  PuzzleTranslation,
   SourceLink,
   VoteAnswer,
   VotedInDocument,
@@ -302,6 +304,67 @@ function readShortName(record: Json, id: string): string {
   return name;
 }
 
+function readTranslation(
+  value: unknown,
+  locale: string,
+  id: string,
+): PuzzleTranslation {
+  const where = `translations.${locale}`;
+  if (!isRecord(value)) {
+    return fail(id, `"${where}" must be an object`);
+  }
+  const field = (key: string) => {
+    const text = value[key];
+    if (typeof text !== 'string' || text.trim() === '') {
+      return fail(id, `"${where}.${key}" must be a non-empty string`);
+    }
+    return text;
+  };
+  const translation: PuzzleTranslation = {
+    title: field('title'),
+    shortName: field('shortName'),
+    briefing: field('briefing'),
+    yesMeans: field('yesMeans'),
+    sourceHash: field('sourceHash'),
+  };
+  if (value.keyPoints === undefined) {
+    return translation;
+  }
+  const keyPoints = value.keyPoints;
+  if (
+    !Array.isArray(keyPoints) ||
+    keyPoints.length !== KEY_POINT_COUNT ||
+    !keyPoints.every((text) => typeof text === 'string' && text.trim() !== '')
+  ) {
+    return fail(
+      id,
+      `"${where}.keyPoints" must list exactly ${KEY_POINT_COUNT} texts`,
+    );
+  }
+  const [first, second, third] = keyPoints as string[];
+  return { ...translation, keyPoints: [first, second, third] };
+}
+
+/**
+ * Only the shape is checked here: a translation that no longer matches the
+ * German is ignored when shown, so a German edit never breaks the game. What
+ * a translation must say is checked before upload (validateTranslations).
+ */
+function readTranslations(value: unknown, id: string): Puzzle['translations'] {
+  if (!isRecord(value)) {
+    return fail(id, '"translations" must be an object');
+  }
+  const translations: NonNullable<Puzzle['translations']> = {};
+  for (const [locale, translation] of Object.entries(value)) {
+    if (!(TRANSLATED_LOCALES as readonly string[]).includes(locale)) {
+      return fail(id, `"translations" has an unknown language "${locale}"`);
+    }
+    translations[locale as (typeof TRANSLATED_LOCALES)[number]] =
+      readTranslation(translation, locale, id);
+  }
+  return translations;
+}
+
 function readParty(value: unknown, id: string): PartyResult {
   if (!isRecord(value)) {
     return fail(id, 'each party must be an object');
@@ -386,6 +449,9 @@ export function validatePuzzle(data: unknown): Puzzle {
     unaffiliated: readCount(data, 'unaffiliated', id),
     ...(document ? { document } : {}),
     source: readLink(data.source, 'source', id),
+    ...(data.translations === undefined
+      ? {}
+      : { translations: readTranslations(data.translations, id) }),
   };
 }
 
@@ -430,5 +496,88 @@ export function validatePollIds(puzzles: Puzzle[]): void {
       );
     }
     owners.set(puzzle.pollId, puzzle.id);
+  }
+}
+
+/** Every run of digits, so "14,04 Cent" yields 14 and 04 ("14.04 cents" too). */
+function numbersIn(text: string): string[] {
+  return text.match(/\d+/g) ?? [];
+}
+
+/**
+ * The English prose must carry every number of the German: a figure lost
+ * or changed in translation would make a fact untrue.
+ */
+function checkNumbers(
+  german: string,
+  english: string,
+  field: string,
+  id: string,
+): void {
+  const found = new Set(numbersIn(english));
+  const missing = numbersIn(german).filter((number) => !found.has(number));
+  if (missing.length > 0) {
+    fail(
+      id,
+      `"translations.en.${field}" is missing the number(s) ${[...new Set(missing)].join(', ')} of the German text`,
+    );
+  }
+}
+
+/** It follows "Today: " on the feed card, as the German follows "Heute: ". */
+const ENGLISH_SHORT_NAME_PATTERN = /^The \S/;
+
+function checkEnglish(puzzle: Puzzle, english: PuzzleTranslation): void {
+  const { id } = puzzle;
+  if (!ENGLISH_SHORT_NAME_PATTERN.test(english.shortName)) {
+    fail(id, '"translations.en.shortName" must start with "The "');
+  }
+  const germanPoints = puzzle.keyPoints?.map((point) => point.text) ?? [];
+  const englishPoints = english.keyPoints ?? [];
+  if (germanPoints.length !== englishPoints.length) {
+    fail(
+      id,
+      `"translations.en.keyPoints" has ${englishPoints.length} points, the German has ${germanPoints.length}`,
+    );
+  }
+  checkNumbers(puzzle.title, english.title, 'title', id);
+  checkNumbers(puzzle.shortName, english.shortName, 'shortName', id);
+  checkNumbers(puzzle.briefing, english.briefing, 'briefing', id);
+  checkNumbers(puzzle.yesMeans, english.yesMeans, 'yesMeans', id);
+  germanPoints.forEach((text, index) => {
+    checkNumbers(text, englishPoints[index], `keyPoints[${index}]`, id);
+  });
+}
+
+/**
+ * Run before an upload: every scheduled puzzle needs an English translation
+ * of its current German texts, or English readers would get German on the
+ * day. A translation is current when its `sourceHash` is the hash of the
+ * German it was made from (puzzleSourceHash); only current translations are
+ * checked further, since a stale one is never shown.
+ */
+export function validateTranslations(
+  puzzles: Puzzle[],
+  puzzleIds: string[],
+): void {
+  const scheduled = new Set(puzzleIds);
+  for (const puzzle of puzzles) {
+    const english = puzzle.translations?.en;
+    const current =
+      english !== undefined && english.sourceHash === puzzleSourceHash(puzzle);
+    if (scheduled.has(puzzle.id)) {
+      if (!english) {
+        fail(puzzle.id, 'is scheduled but has no "translations.en"');
+      }
+      if (!current) {
+        fail(
+          puzzle.id,
+          '"translations.en.sourceHash" does not match the German texts; translate the puzzle again',
+        );
+      }
+    }
+    if (english && current) {
+      checkEnglish(puzzle, english);
+    }
   }
 }

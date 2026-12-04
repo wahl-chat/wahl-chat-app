@@ -7,6 +7,7 @@ import {
 } from '@/lib/stimmts/share-action';
 import { cn } from '@/lib/utils';
 import { Share } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import PillButton from './pill-button';
 
@@ -38,6 +39,7 @@ function ShareButton({
   textOnly = false,
   actions,
 }: Props) {
+  const t = useTranslations('stimmts.share');
   const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
   // What was last shared, for the player to copy by hand if that failed.
   const [shared, setShared] = useState('');
@@ -77,11 +79,11 @@ function ShareButton({
           )}
         >
           {outcome === 'copied' ? (
-            'Kopiert ✓'
+            t('copied')
           ) : (
             <>
               {!textOnly && <Share aria-hidden strokeWidth={2.25} />}
-              Ergebnis teilen
+              {t('button')}
             </>
           )}
         </PillButton>
@@ -89,14 +91,11 @@ function ShareButton({
       </div>
       {/* The button's new label alone is not announced. */}
       <p role="status" className="sr-only">
-        {outcome === 'copied' ? 'Ergebnis kopiert' : ''}
+        {outcome === 'copied' ? t('copiedStatus') : ''}
       </p>
       {outcome === 'failed' && (
         <>
-          <p className="text-sm text-[var(--daily-muted)]">
-            Das Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn
-            selbst:
-          </p>
+          <p className="text-sm text-[var(--daily-muted)]">{t('copyFailed')}</p>
           <textarea
             readOnly
             value={shared}

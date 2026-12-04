@@ -1,0 +1,290 @@
+{
+  "meta": {
+    "title": "Stimmt’s?",
+    "description": "The daily quiz from wahl.chat: how did the parties in the Bundestag vote?",
+    "imageAlt": "Stimmt’s?, the daily quiz from wahl.chat",
+    "deckTitle": "Your ballot cards · Stimmt’s?"
+  },
+  "question": "How did the parties in the Bundestag vote?",
+  "answers": {
+    "yes": "Yes",
+    "no": "No",
+    "abstain": "Abstained",
+    "abstainShort": "Abst.",
+    "absent": "Absent"
+  },
+  "outcome": {
+    "accepted": "passed",
+    "rejected": "rejected"
+  },
+  "dates": {
+    "shortDay": "{weekday} {day}/{month}",
+    "pastResult": "Result for {date}"
+  },
+  "topics": {
+    "energy": "Energy",
+    "environment": "Environment",
+    "migration": "Migration",
+    "asylum": "Asylum",
+    "transport": "Transport",
+    "health": "Health",
+    "taxes": "Taxes",
+    "budget": "Budget",
+    "consumerProtection": "Consumer protection",
+    "housing": "Housing",
+    "pensions": "Pensions",
+    "social": "Social affairs",
+    "labour": "Work",
+    "law": "Law",
+    "internalSecurity": "Internal security",
+    "education": "Education",
+    "foreignPolicy": "Foreign policy",
+    "defence": "Defence",
+    "sport": "Sport"
+  },
+  "status": {
+    "loading": "Loading …",
+    "unreachableTitle": "Can’t be reached right now",
+    "unreachableReload": "Stimmt’s? can’t be loaded at the moment. Please try again shortly.",
+    "unreachableCheck": "Stimmt’s? can’t be loaded at the moment. Check your connection and try again.",
+    "retry": "Try again",
+    "comingSoonTitle": "Coming soon",
+    "comingSoonText": "The daily quiz from wahl.chat: how did the parties in the Bundestag vote? Check back soon.",
+    "runOverTitle": "The term is over",
+    "runOverText": "{count, plural, one {The one quiz of this round has run. More quizzes are on the way. Stay tuned!} other {All # quizzes of this round have run. More quizzes are on the way. Stay tuned!}}",
+    "beforeLaunchTitle": "Starting soon",
+    "beforeLaunchText": "Stimmt’s? starts on {date}. From then on, a new quiz every day: how did the parties in the Bundestag vote?",
+    "startsIn": "Stimmt’s? starts in",
+    "nextIn": "Next quiz in"
+  },
+  "preview": {
+    "bar": "Preview mode · Day {day} · open another day with ?day=N",
+    "resetPuzzle": "Reset this quiz",
+    "resetAll": "Reset everything"
+  },
+  "newDay": {
+    "leftOpen": "<b>New day, new quiz.</b> Yesterday’s quiz ended at midnight, so the guesses you had started don’t count, sorry.",
+    "ended": "<b>New day, new quiz.</b> Yesterday’s quiz ended at midnight.",
+    "close": "Close notice"
+  },
+  "howTo": {
+    "title": "How it works",
+    "step1": "Every day, a real roll-call vote of the current Bundestag (since 2025). It may have taken place a few months ago.",
+    "step2": "Guess for each parliamentary group: Yes, No or Abstained, depending on how you think most of its members voted.",
+    "step3": "Then you see how they really voted and how many of your guesses were right.",
+    "step4": "The next quiz arrives at midnight (German time).",
+    "ok": "Got it"
+  },
+  "start": {
+    "task": "Guess how the 5 parliamentary groups voted.",
+    "parties": "Five parliamentary groups, not guessed yet",
+    "daily": "Daily quiz",
+    "yesIs": "means: {meaning}",
+    "more": "More info",
+    "less": "Show less",
+    "go": "Let’s go"
+  },
+  "moreInfo": {
+    "back": "Back to the key points",
+    "documentHeading": "Drucksache {number} of {date}",
+    "voteHeading": "Roll-call vote of {date}",
+    "document": "The document",
+    "kind": "Type",
+    "documentKind": "{type} {submitter}, {period, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} Bundestag",
+    "submitterFraktion": "der Fraktion {fraktion}",
+    "officialTitle": "Official title (German)",
+    "voted": "Voted on",
+    "votedOn": "{date}, by roll call",
+    "votedOnIn": "{date}, by roll call, in the version of the {label}",
+    "pdf": "Drucksache {number} (PDF, German)",
+    "votedInPdf": "{number} (PDF, German)",
+    "summaryBy": "Summary by wahl.chat"
+  },
+  "keyPoints": {
+    "label": "Key points",
+    "source": "{document} · p. {page}",
+    "sourceContext": ", source: Drucksache {document} (German), page {page}"
+  },
+  "yesMeans": {
+    "means": "means: {meaning}",
+    "full": "Yes means: {meaning}"
+  },
+  "screens": {
+    "heading": "Stimmt’s? No. {number}: {screen}",
+    "result": "Your result",
+    "answering": "Make your guesses",
+    "review": "Your guesses",
+    "votes": "How they voted",
+    "reveal": "The answer"
+  },
+  "guess": {
+    "announce": "Party {current} of {total}: {party}",
+    "progress": "Party {current} of {total} · {seats} seats",
+    "question": "How did the party vote?",
+    "edit": "{party}: {answer}. Change"
+  },
+  "review": {
+    "title": "Your guesses",
+    "hint": "Tap a party to change your guess.",
+    "reveal": "Reveal"
+  },
+  "reveal": {
+    "outcome": "{outcome, select, accepted {The Bundestag passed it.} other {The Bundestag rejected it.}}",
+    "tips": "Your guesses",
+    "votes": "How they voted",
+    "revealAll": "Reveal",
+    "orTap": "Or tap a party.",
+    "backToResult": "Back to the result",
+    "correct": "Right",
+    "wrong": "Wrong",
+    "rowHidden": "{party}, reveal",
+    "rowHiddenTip": "{party}, your guess {tip}, reveal",
+    "rowShown": "{party}, voted {vote}",
+    "rowRight": "{party}, voted {vote}, right",
+    "rowWrong": "{party}, voted {vote}, wrong",
+    "rowTipRight": "{party}, your guess {tip}, voted {vote}, right",
+    "rowTipWrong": "{party}, your guess {tip}, voted {vote}, wrong"
+  },
+  "legend": {
+    "tipYes": "Guess Yes",
+    "tipNo": "Guess No",
+    "tipAbstain": "Guess Abstained",
+    "unaffiliated": "no group"
+  },
+  "chamber": {
+    "summary": "Seats in the Bundestag, {total} seats.",
+    "party": "{party}: {state}",
+    "revealed": "{yes} yes, {no} no, {abstain} abstained, {absent} absent",
+    "guessed": "your guess: {answer}",
+    "active": "being asked now",
+    "pending": "still open",
+    "unaffiliated": "{count, plural, one {# member without a parliamentary group on the far right.} other {# members without a parliamentary group on the far right.}}",
+    "seats": "seats",
+    "parties": "parties",
+    "yesNo": "Yes : No"
+  },
+  "voteCard": {
+    "kind": "{topic} · Roll-call vote",
+    "votes": "Votes",
+    "yes": "{count} Yes",
+    "no": "{count} No",
+    "abstain": "{count} Abstained",
+    "noShow": "{count} Did not vote",
+    "source": "Source",
+    "sourceLabel": "Source: {label}"
+  },
+  "result": {
+    "region": "Your result",
+    "regionPeriod": "Your term",
+    "score": "{correct} of {total} <label>right</label>",
+    "tipsPerParty": "Your guesses by party",
+    "cardsCast": "<num>{count}/{total}</num> ballot cards cast",
+    "day": "Day {day}",
+    "ofDays": "of {total}",
+    "castHint": "Cast your ballot card",
+    "backToNews": "Back to the news",
+    "backToDeck": "Back to the cards"
+  },
+  "closing": {
+    "summary": "<num>{played}/{days}</num> days played · <num>{correct}/{possible}</num> right"
+  },
+  "card": {
+    "label": "Ballot card for {date}",
+    "labelScore": "Ballot card for {date}, {score} of {max} right",
+    "labelMissed": "Ballot card for {date}, missed",
+    "cast": "{label}. Cast it into the ballot box",
+    "stamp": "{score}/{max} right",
+    "missed": "Missed"
+  },
+  "deck": {
+    "heading": "Your ballot cards",
+    "empty": "Your ballot cards will collect here",
+    "open": "Ballot card for {date}, {score} of {max} right. See result",
+    "unfold": "Ballot card for {date}, {score} of {max} right. Unfold",
+    "viewResult": "See result"
+  },
+  "period": {
+    "played": "No. {number}, {score} of {max} right",
+    "missed": "No. {number}, missed",
+    "future": "Not played yet",
+    "open": "{label}. See quiz"
+  },
+  "share": {
+    "button": "Share result",
+    "copied": "Copied ✓",
+    "copiedStatus": "Result copied",
+    "copyFailed": "Copying didn’t work. Select the text and copy it yourself:",
+    "invitationPerfect": "Can you do it too?",
+    "invitationMore": "Can you beat that?",
+    "resultText": "{title}: how did the parliamentary groups vote? I got {correct} of {total}. {invitation}",
+    "closingLine": "Stimmt's? · {played} of {days} days played · {correct}/{possible} right",
+    "closingText": "The quiz from wahl.chat: how did the parties in the Bundestag vote?",
+    "challengePerfect": "Can you get {score}/{max} too?",
+    "challengeMore": "Can you beat {score}/{max}?"
+  },
+  "shareImage": {
+    "card": "BALLOT CARD",
+    "number": "No. {number} · {day}",
+    "score": "{score} of {max}",
+    "right": "guessed right",
+    "stamp": "Voted",
+    "everyDay": "A new quiz every day.",
+    "period": "Day {day} of {total}"
+  },
+  "chat": {
+    "heading": "Find out more about this vote",
+    "expanded": "Answer expanded · collapse",
+    "collapsed": "Answer collapsed · show",
+    "continue": "Continue in the chat",
+    "suggestions": "Suggested questions",
+    "inputLabel": "Question about this vote",
+    "placeholder": "Question about this vote …",
+    "send": "Send question",
+    "failed": "That didn’t work.",
+    "askInChat": "Ask in the chat →",
+    "reasons": "What reasons were given for the vote?"
+  },
+  "style": {
+    "change": "Change style",
+    "changeFresh": "Change style. New style unlocked",
+    "close": "Close",
+    "description": "Choose the style for your result and the image you share.",
+    "daysPlayed": "{count, plural, one {<b>#</b> day played} other {<b>#</b> days played}}",
+    "group": "Style for result and share image",
+    "use": "Use {style}",
+    "new": "New",
+    "newLower": "new",
+    "always": "always",
+    "fromDays": "from {days} days",
+    "days": "{days} days",
+    "bar": "{days} of {total} days. Styles at {milestones} and {last} days",
+    "names": {
+      "standard": "Standard",
+      "papier": "Paper",
+      "kuppel": "Dome",
+      "nacht": "Night",
+      "festlich": "Festive",
+      "gold": "Gold"
+    }
+  },
+  "feedCard": {
+    "staticLabel": "Stimmt’s?: A new quiz every day. Let’s go",
+    "label": "Stimmt’s?: Today: {name}. A new quiz every day. {remaining} left. Let’s go",
+    "today": "Today: {name}",
+    "everyDay": "A new quiz every day",
+    "go": "Let’s go",
+    "playedLabel": "Stimmt’s? played today: {correct} of {total} right. See result",
+    "played": "· Played today",
+    "lessThanMinute": "less than 1 minute",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}"
+  },
+  "feedback": {
+    "label": "Quick question about Stimmt’s?",
+    "thanks": "Thank you!",
+    "question": "<b>Stimmt’s? is new.</b> Should we make more small games?",
+    "yes": "Yes, please",
+    "no": "Not really",
+    "close": "Close"
+  }
+}

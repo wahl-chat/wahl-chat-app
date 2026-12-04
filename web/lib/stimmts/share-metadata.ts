@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/locales';
 import type { Metadata } from 'next';
 import {
   SHARE_FORMATS,
@@ -5,10 +6,6 @@ import {
   parseShareStyle,
   shareImagePath,
 } from './share-image';
-
-const TITLE = 'Stimmt’s?';
-const DESCRIPTION =
-  'Das tägliche Quiz von wahl.chat: Wie haben die Parteien im Bundestag abgestimmt?';
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -28,13 +25,15 @@ function single(params: Params, key: string): string | null {
  * link shared from dev previews with dev's image. The title is absolute, or
  * the root layout's template appends the site's name. There is no `og:url`:
  * chat apps re-read the page at that address, and the root layout's is the
- * bare home page.
+ * bare home page. The texts and the card speak the page's language.
  */
 export function stimmtsShareMetadata({
   params,
   origin,
   puzzleCount,
   today,
+  locale,
+  texts,
 }: {
   params: Params;
   /** The address the request came in on. */
@@ -42,6 +41,9 @@ export function stimmtsShareMetadata({
   /** How many puzzles exist; null when they could not be read. */
   puzzleCount: number | null;
   today: string;
+  locale: Locale;
+  /** The `stimmts.meta` catalog's title, description and image alt text. */
+  texts: { title: string; description: string; imageAlt: string };
 }): Metadata {
   const query = new URLSearchParams({ f: 'link' });
   for (const key of ['n', 's', 'd']) {
@@ -56,21 +58,21 @@ export function stimmtsShareMetadata({
       ? undefined
       : parseShareParams(query, puzzleCount, today)?.result;
   const style = parseShareStyle(single(params, 't'));
-  const path = shareImagePath('link', result && { ...result, style });
+  const path = shareImagePath('link', result && { ...result, style }, locale);
   const image = {
     url: new URL(path, origin).toString(),
     ...SHARE_FORMATS.link,
-    alt: 'Stimmt’s?, das tägliche Quiz von wahl.chat',
+    alt: texts.imageAlt,
   };
 
   return {
-    title: TITLE,
-    description: DESCRIPTION,
+    title: texts.title,
+    description: texts.description,
     // Stays out of search results until the game is released.
     robots: 'noindex',
     openGraph: {
-      title: { absolute: TITLE },
-      description: DESCRIPTION,
+      title: { absolute: texts.title },
+      description: texts.description,
       images: [image],
     },
     twitter: { card: 'summary_large_image', images: [image] },

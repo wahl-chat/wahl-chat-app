@@ -1,5 +1,6 @@
 import { CARD_SURFACE } from '@/components/daily/card-styles';
 import { Button } from '@/components/ui/button';
+import { Link } from '@/i18n/navigation';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { CHAT_ANSWERS } from '@/lib/stimmts/chat-answer';
 import { STIMMTS_CHAT_ENABLED } from '@/lib/stimmts/chat-chips';
@@ -22,8 +23,8 @@ import { useProgress } from '@/lib/stimmts/use-progress';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, Pointer } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import Countdown from './countdown';
 import PartyTile from './party-tile';
@@ -133,6 +134,8 @@ function Result({
   past,
   topLink,
 }: Props) {
+  const t = useTranslations('stimmts.result');
+  const locale = useLocale();
   const progress = useProgress((state) => state.progress);
   const castCard = useProgress((state) => state.cast);
   const reduceMotion = useReducedMotion() ?? false;
@@ -337,10 +340,15 @@ function Result({
                       'animate-stimmts-screen [animation-delay:0.5s] motion-reduce:animate-none',
                   )}
                 >
-                  <span className="font-display text-2xl font-extrabold tabular-nums text-[var(--daily-ink)]">
-                    {cards}/{PERIOD_LENGTH}
-                  </span>{' '}
-                  Stimmkarten abgegeben
+                  {t.rich('cardsCast', {
+                    count: cards,
+                    total: PERIOD_LENGTH,
+                    num: (chunks) => (
+                      <span className="font-display text-2xl font-extrabold tabular-nums text-[var(--daily-ink)]">
+                        {chunks}
+                      </span>
+                    ),
+                  })}
                 </p>
               )}
             </div>
@@ -353,7 +361,7 @@ function Result({
         {sections.chatCard && <ChatCard puzzle={puzzle} chat={chat} />}
 
         <section
-          aria-label={sections.scoreRow ? 'Dein Ergebnis' : 'Deine Wahlperiode'}
+          aria-label={sections.scoreRow ? t('region') : t('regionPeriod')}
           className={cn(CARD_SURFACE, 'flex flex-col gap-4 px-4 py-4')}
         >
           {sections.scoreRow && (
@@ -373,17 +381,22 @@ function Result({
                 className="flex items-baseline justify-between gap-2"
               >
                 <span className="font-display text-2xl font-extrabold tabular-nums leading-7 tracking-[-0.02em]">
-                  {score.correct} von {score.total}{' '}
-                  <span className="font-sans text-[15px] font-semibold tracking-normal text-[var(--daily-muted)]">
-                    richtig
-                  </span>
+                  {t.rich('score', {
+                    correct: score.correct,
+                    total: score.total,
+                    label: (chunks) => (
+                      <span className="font-sans text-[15px] font-semibold tracking-normal text-[var(--daily-muted)]">
+                        {chunks}
+                      </span>
+                    ),
+                  })}
                 </span>
                 <span className="text-[13px] text-[var(--daily-muted)]">
-                  {feedDate(playDate)}
+                  {feedDate(playDate, locale)}
                 </span>
               </p>
               <ul
-                aria-label="Deine Tipps je Partei"
+                aria-label={t('tipsPerParty')}
                 className="grid grid-cols-5 gap-1"
               >
                 {score.parties.map((entry) => (
@@ -413,10 +426,10 @@ function Result({
             />
             <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center whitespace-nowrap">
               <span className="font-display text-[30px] font-extrabold tabular-nums leading-[34px] tracking-[-0.02em]">
-                Tag {period.day}
+                {t('day', { day: period.day })}
               </span>
               <span className="text-xs font-medium text-[var(--daily-muted)]">
-                von {PERIOD_LENGTH}
+                {t('ofDays', { total: PERIOD_LENGTH })}
               </span>
             </div>
           </div>
@@ -430,6 +443,7 @@ function Result({
                   score,
                   title: puzzle.title,
                   url,
+                  locale,
                 })
               }
               query={sharedResultQuery({
@@ -447,7 +461,7 @@ function Result({
         <Button asChild variant="ghost" size="lg" className={BACK_LINK}>
           <Link href="/">
             <ArrowLeft aria-hidden strokeWidth={2.25} className="size-5" />
-            Zurück zu den News
+            {t('backToNews')}
           </Link>
         </Button>
       </div>
@@ -461,6 +475,7 @@ function Result({
  * players who looked away with nothing telling them what to do.
  */
 function CastHint() {
+  const t = useTranslations('stimmts.result');
   return (
     <p
       aria-hidden
@@ -475,7 +490,7 @@ function CastHint() {
             className="size-5 animate-stimmts-tap motion-reduce:animate-none"
           />
         </span>
-        Stimmkarte einwerfen
+        {t('castHint')}
       </span>
     </p>
   );

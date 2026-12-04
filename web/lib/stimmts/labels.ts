@@ -1,30 +1,37 @@
+import { LOCALE_INFO, type Locale } from '@/i18n/locales';
 import { TIME_ZONE, calendarDay } from './berlin-time';
-import type { PuzzleOutcome, VoteAnswer } from './types';
+import { stimmtsT } from './i18n';
+import type { VoteAnswer } from './types';
 
-export const ANSWER_LABELS: Record<VoteAnswer, string> = {
-  yes: 'Ja',
-  no: 'Nein',
-  abstain: 'Enthaltung',
-};
+/** "Ja", "Nein", "Enthaltung" in the reader's language. */
+export function answerLabel(answer: VoteAnswer, locale: Locale): string {
+  return stimmtsT(locale)(`answers.${answer}`);
+}
 
-export const OUTCOME_LABELS: Record<PuzzleOutcome, string> = {
-  accepted: 'angenommen',
-  rejected: 'abgelehnt',
-};
+function format(
+  isoDate: string,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  return new Intl.DateTimeFormat(LOCALE_INFO[locale].intl, {
+    ...options,
+    timeZone: TIME_ZONE,
+  }).format(calendarDay(isoDate));
+}
 
-/** 2026-07-10 becomes "10. Juli 2026". */
-export function formatDate(isoDate: string): string {
-  return calendarDay(isoDate).toLocaleDateString('de-DE', {
+/** 2026-07-10 becomes "10. Juli 2026" ("10 July 2026"). */
+export function formatDate(isoDate: string, locale: Locale): string {
+  return format(isoDate, locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: TIME_ZONE,
   });
 }
 
 /** The order the answer buttons are shown in. */
 export const ANSWER_ORDER: VoteAnswer[] = ['yes', 'no', 'abstain'];
 
+// Party names are names: they read the same in every language.
 const PARTY_LABELS: Record<string, string> = {
   linke: 'Die Linke',
   spd: 'SPD',
@@ -38,65 +45,68 @@ export function partyLabel(partyId: string): string {
   return PARTY_LABELS[partyId] ?? partyId;
 }
 
-export const WEEKDAYS = [
-  'Sonntag',
-  'Montag',
-  'Dienstag',
-  'Mittwoch',
-  'Donnerstag',
-  'Freitag',
-  'Samstag',
-];
-
-export function weekdayName(isoDate: string): string {
-  return WEEKDAYS[calendarDay(isoDate).getUTCDay()];
+export function weekdayName(isoDate: string, locale: Locale): string {
+  return format(isoDate, locale, { weekday: 'long' });
 }
 
 /** 2026-09-25 becomes "25. September": the year is implied by the game's day. */
-export function voteDateShort(isoDate: string): string {
-  return formatDate(isoDate).replace(/\s\d{4}$/, '');
+export function voteDateShort(isoDate: string, locale: Locale): string {
+  return format(isoDate, locale, { day: 'numeric', month: 'long' });
 }
 
 /** 2026-11-15 becomes "Sonntag, 15. November", as the feed heads its days. */
-export function feedDate(isoDate: string): string {
-  return `${weekdayName(isoDate)}, ${voteDateShort(isoDate)}`;
+export function feedDate(isoDate: string, locale: Locale): string {
+  return format(isoDate, locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+/** 2026-11-15 becomes "Sonntag, 15. November 2026": a launch date. */
+export function fullDate(isoDate: string, locale: Locale): string {
+  return format(isoDate, locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
 /** 2026-11-15 becomes "Ergebnis vom 15. November": a past day's screen heading. */
-export function pastResultHeading(isoDate: string): string {
-  return `Ergebnis vom ${voteDateShort(isoDate)}`;
+export function pastResultHeading(isoDate: string, locale: Locale): string {
+  return stimmtsT(locale)('dates.pastResult', {
+    date: voteDateShort(isoDate, locale),
+  });
 }
 
-// Three letters and a dot, except the months that are already short.
-const MONTH_ABBREVIATIONS = [
-  'Jan.',
-  'Feb.',
-  'Mär.',
-  'Apr.',
-  'Mai',
-  'Juni',
-  'Juli',
-  'Aug.',
-  'Sep.',
-  'Okt.',
-  'Nov.',
-  'Dez.',
-];
+// On its own, the short weekday has no dot in German ("Mo"), which is the
+// form the cards are drawn with.
+function shortWeekday(isoDate: string, locale: Locale): string {
+  return format(isoDate, locale, { weekday: 'short' });
+}
 
-/** 2026-11-30 becomes "Mo, 30. Nov.": the deck strips' short feedDate. */
-export function shortFeedDate(isoDate: string): string {
+/** 2026-11-30 becomes "Mo, 30. Nov." ("Mon, 30 Nov"): the deck strips' date. */
+export function shortFeedDate(isoDate: string, locale: Locale): string {
+  const dayMonth = format(isoDate, locale, { day: 'numeric', month: 'short' });
+  return `${shortWeekday(isoDate, locale)}, ${dayMonth}`;
+}
+
+/** 2026-11-01 becomes "So 1.11." ("Sun 1/11"), as on a Stimmkarte. */
+export function shortDay(isoDate: string, locale: Locale): string {
   const day = calendarDay(isoDate);
-  const month = MONTH_ABBREVIATIONS[day.getUTCMonth()];
-  return `${weekdayName(isoDate).slice(0, 2)}, ${day.getUTCDate()}. ${month}`;
+  return stimmtsT(locale)('dates.shortDay', {
+    weekday: shortWeekday(isoDate, locale),
+    day: String(day.getUTCDate()),
+    month: String(day.getUTCMonth() + 1),
+  });
 }
 
-/** 2026-11-01 becomes "So 1.11.", as on a Stimmkarte. */
-export function shortDay(isoDate: string): string {
-  const day = calendarDay(isoDate);
-  return `${weekdayName(isoDate).slice(0, 2)} ${day.getUTCDate()}.${day.getUTCMonth() + 1}.`;
-}
-
-/** "Ja bedeutet: dem … zustimmen." becomes "dem … zustimmen." */
+/**
+ * "Ja bedeutet: dem … zustimmen." becomes "dem … zustimmen.", and "Yes
+ * means: approve …" becomes "approve …": the screens set the "Ja" key
+ * themselves.
+ */
 export function yesMeaning(yesMeans: string): string {
-  return yesMeans.replace(/^\s*Ja bedeutet:\s*/, '');
+  return yesMeans.replace(/^\s*(Ja bedeutet|Yes means):\s*/i, '');
 }

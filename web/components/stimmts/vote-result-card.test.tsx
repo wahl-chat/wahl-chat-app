@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import { TANKRABATT_PUZZLE } from '@/lib/stimmts/fixtures';
+import { withIntl } from '@/lib/testing/with-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import VoteResultCard from './vote-result-card';
 
 const markup = renderToStaticMarkup(
-  <VoteResultCard puzzle={TANKRABATT_PUZZLE} onOpen={() => {}} />,
+  withIntl(<VoteResultCard puzzle={TANKRABATT_PUZZLE} onOpen={() => {}} />),
 );
 
 describe('VoteResultCard', () => {
@@ -41,15 +42,36 @@ describe('VoteResultCard', () => {
 
   it('names any other source', () => {
     const other = renderToStaticMarkup(
-      <VoteResultCard
-        puzzle={{
-          ...TANKRABATT_PUZZLE,
-          source: { label: 'Bundestag', url: 'https://www.bundestag.de/x' },
-        }}
-        onOpen={() => {}}
-      />,
+      withIntl(
+        <VoteResultCard
+          puzzle={{
+            ...TANKRABATT_PUZZLE,
+            source: { label: 'Bundestag', url: 'https://www.bundestag.de/x' },
+          }}
+          onOpen={() => {}}
+        />,
+      ),
     );
     expect(other).toContain('Quelle: Bundestag');
     expect(other).not.toContain('abgeordnetenwatch.png');
+  });
+
+  it('speaks English on the English site, numbers and title as given', () => {
+    const english = renderToStaticMarkup(
+      withIntl(
+        <VoteResultCard puzzle={TANKRABATT_PUZZLE} onOpen={() => {}} />,
+        'en',
+      ),
+    );
+    expect(english).toContain('Energy · Roll-call vote');
+    expect(english).toContain('Passed');
+    for (const label of [
+      '433 Yes',
+      '127 No',
+      '0 Abstained',
+      '67 Did not vote',
+    ]) {
+      expect(english).toContain(label);
+    }
   });
 });

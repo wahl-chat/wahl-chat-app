@@ -1,3 +1,5 @@
+import { LOCALE_INFO, type Locale } from '@/i18n/locales';
+import { localized } from '@/lib/daily/editions';
 import type { DigestVoteParty, FeedItem } from '@/lib/firebase/firebase.types';
 
 /** A feed item as the general chat offers it: in the "Aus dem Feed" picker
@@ -26,15 +28,6 @@ export type StarterQuestion = {
   feedItemId?: string;
 };
 
-export const WEEK_QUESTION = 'Was ist diese Woche im Bundestag passiert?';
-
-const FALLBACK_QUESTIONS = [
-  WEEK_QUESTION,
-  'Worüber wird im Bundestag gerade diskutiert?',
-  'Wie entsteht ein Gesetz im Bundestag?',
-  'Welche Abstimmungen gab es zuletzt im Bundestag?',
-];
-
 const FEED_STARTERS = 3;
 
 function heat(item: FeedItem): number | null {
@@ -43,25 +36,30 @@ function heat(item: FeedItem): number | null {
   return minutes && interjections != null ? interjections / minutes : null;
 }
 
-/** Published items, newest day first, agenda order within a day. */
-export function feedPicks(items: readonly FeedItem[]): FeedPick[] {
+/** Published items in `locale`, newest day first, agenda order within a
+ * day. An item not yet translated offers its German text. */
+export function feedPicks(
+  items: readonly FeedItem[],
+  locale: Locale,
+): FeedPick[] {
   return items
     .filter((item) => item.status === 'published')
-    .map((item) => ({
-      id: item.id,
-      kind: item.kind,
-      date: item.date,
-      rank: item.rank,
-      headline: item.content.de.headline,
-      questions: (item.content.de.suggested_questions ?? []).filter((q) =>
-        q.trim(),
-      ),
-      heat: heat(item),
-      parties: item.vote?.parties ?? [],
-      outcome: item.vote?.outcome ?? null,
-      poster: item.debate?.card_video?.poster_url ?? null,
-      minutes: item.debate?.debate_minutes ?? null,
-    }))
+    .map((item) => {
+      const content = localized(item, locale);
+      return {
+        id: item.id,
+        kind: item.kind,
+        date: item.date,
+        rank: item.rank,
+        headline: content.headline,
+        questions: (content.suggested_questions ?? []).filter((q) => q.trim()),
+        heat: heat(item),
+        parties: item.vote?.parties ?? [],
+        outcome: item.vote?.outcome ?? null,
+        poster: item.debate?.card_video?.poster_url ?? null,
+        minutes: item.debate?.debate_minutes ?? null,
+      };
+    })
     .sort((a, b) => b.date.localeCompare(a.date) || a.rank - b.rank);
 }
 
@@ -69,13 +67,15 @@ export function feedPicks(items: readonly FeedItem[]): FeedPick[] {
 export function filterPicks(
   picks: readonly FeedPick[],
   query: string,
+  locale: Locale,
 ): FeedPick[] {
-  const terms = query.toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
+  const lang = LOCALE_INFO[locale].intl;
+  const terms = query.toLocaleLowerCase(lang).split(/\s+/).filter(Boolean);
   if (terms.length === 0) {
     return [...picks];
   }
   return picks.filter((pick) => {
-    const headline = pick.headline.toLocaleLowerCase('de');
+    const headline = pick.headline.toLocaleLowerCase(lang);
     return terms.every((term) => headline.includes(term));
   });
 }
@@ -83,10 +83,13 @@ export function filterPicks(
 /**
  * A new general chat's opening questions. Anchored on a known item: that
  * item's own questions. Otherwise the week question plus one question from
- * each of the newest day's liveliest items, or a fixed list without a feed.
+ * each of the newest day's liveliest items, or the general questions without
+ * a feed. `general` is in the reader's language and leads with the week
+ * question.
  */
 export function starterQuestions(
   picks: readonly FeedPick[],
+  general: readonly string[],
   anchorFeedItemId?: string,
 ): StarterQuestion[] {
   const anchored = picks.find((pick) => pick.id === anchorFeedItemId);
@@ -101,27 +104,13 @@ export function starterQuestions(
     .sort((a, b) => (b.heat ?? -1) - (a.heat ?? -1) || a.rank - b.rank)
     .slice(0, FEED_STARTERS);
   if (top.length === 0) {
-    return FALLBACK_QUESTIONS.map((question) => ({ question }));
+    return general.map((question) => ({ question }));
   }
   return [
-    { question: WEEK_QUESTION },
+    ...general.slice(0, 1).map((question) => ({ question })),
     ...top.map((pick) => ({
       question: pick.questions[0],
       feedItemId: pick.id,
     })),
   ];
-}
-
-const shortDay = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-
-/** "Abstimmung · 13. Nov. · angenommen". */
-export function pickMeta(pick: FeedPick): string {
-  const day = shortDay.format(new Date(`${pick.date}T00:00:00Z`));
-  return [pick.kind === 'vote' ? 'Abstimmung' : 'Debatte', day, pick.outcome]
-    .filter(Boolean)
-    .join(' · ');
 }

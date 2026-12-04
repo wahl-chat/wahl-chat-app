@@ -14,17 +14,13 @@ import { resolveClock, withPreviewDay } from '@/lib/stimmts/preview';
 import { getGame } from '@/lib/stimmts/progress';
 import { getTodaysPuzzle } from '@/lib/stimmts/schedule';
 import { resolveLaunch } from '@/lib/stimmts/status';
-import {
-  BEFORE_LAUNCH_TITLE,
-  QUESTION,
-  RUN_OVER_TITLE,
-  beforeLaunchText,
-  runOverText,
-} from '@/lib/stimmts/status-copy';
+import { beforeLaunchText, runOverText } from '@/lib/stimmts/status-copy';
 import { styleStore, useStimmtsStyle } from '@/lib/stimmts/style-store';
+import { localizedContent } from '@/lib/stimmts/translation';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
 import { RotateCw } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   type ReactNode,
   useCallback,
@@ -104,7 +100,14 @@ function Page({ children }: { children: ReactNode }) {
   return <StyleFrame style={style}>{children}</StyleFrame>;
 }
 
-function DeckPage({ previewEnabled, content }: Props) {
+function DeckPage({ previewEnabled, content: germanContent }: Props) {
+  const t = useTranslations('stimmts');
+  const locale = useLocale();
+  // The cards name each day's vote in the reader's language where they can.
+  const content = useMemo(
+    () => germanContent && localizedContent(germanContent, locale),
+    [germanContent, locale],
+  );
   const hydrate = useProgress((state) => state.hydrate);
   const hydrated = useProgress((state) => state.hydrated);
   const refresh = useProgress((state) => state.refresh);
@@ -188,8 +191,8 @@ function DeckPage({ previewEnabled, content }: Props) {
     return (
       <Page>
         <StatusScreen
-          title="Gerade nicht erreichbar"
-          text="Stimmt’s? lässt sich im Moment nicht laden. Prüf deine Verbindung und versuch es noch einmal."
+          title={t('status.unreachableTitle')}
+          text={t('status.unreachableCheck')}
         >
           <PillButton
             onClick={
@@ -199,7 +202,7 @@ function DeckPage({ previewEnabled, content }: Props) {
             }
           >
             <RotateCw aria-hidden strokeWidth={2.25} />
-            Erneut versuchen
+            {t('status.retry')}
           </PillButton>
         </StatusScreen>
       </Page>
@@ -209,8 +212,8 @@ function DeckPage({ previewEnabled, content }: Props) {
     return (
       <Page>
         <StatusScreen
-          title="Kommt bald"
-          text={`Das tägliche Quiz von wahl.chat: ${QUESTION} Schau bald wieder vorbei.`}
+          title={t('status.comingSoonTitle')}
+          text={t('status.comingSoonText')}
         />
       </Page>
     );
@@ -263,15 +266,18 @@ function DeckPage({ previewEnabled, content }: Props) {
               />
             </div>
           )}
-          {played && <Countdown label="Nächstes Quiz in" size="compact" />}
+          {played && <Countdown size="compact" />}
           {today.status === 'not-started' && (
             <StatusLine
-              title={BEFORE_LAUNCH_TITLE}
-              text={beforeLaunchText(today.startsOn)}
+              title={t('status.beforeLaunchTitle')}
+              text={beforeLaunchText(today.startsOn, locale)}
             />
           )}
           {today.status === 'finished' && (
-            <StatusLine title={RUN_OVER_TITLE} text={runOverText(count)} />
+            <StatusLine
+              title={t('status.runOverTitle')}
+              text={runOverText(count, locale)}
+            />
           )}
         </div>
         <CardDeck cards={cards} />
