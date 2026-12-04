@@ -10,5 +10,12 @@
   "thesis": "Es besteht auch die Möglichkeit, eine Bachelor- oder Masterarbeit bei uns zu schreiben. Melde dich hierfür am besten mit einem Themenvorschlag direkt bei <email>robin@wahl.chat</email>",
   "supportTitle": "Unterstütze uns",
   "supportDescription": "Hilf uns, laufende Kosten für die KI zu decken!",
-  "donate": "Spenden"
+  "donate": "Spenden",
+  "sections": {
+    "about": "Was ist wahl.chat?",
+    "reception": "Rezeption",
+    "data": "Welche Daten werden verwendet?",
+    "faq": "Häufige Fragen",
+    "support": "wahl.chat unterstützen"
+  }
 }

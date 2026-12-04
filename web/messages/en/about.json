@@ -10,5 +10,12 @@
   "thesis": "You can also write a bachelor's or master's thesis with us. The best way is to get in touch with a topic suggestion directly at <email>robin@wahl.chat</email>",
   "supportTitle": "Support us",
   "supportDescription": "Help us cover the running costs of the AI!",
-  "donate": "Donate"
+  "donate": "Donate",
+  "sections": {
+    "about": "What is wahl.chat?",
+    "reception": "Reception",
+    "data": "What data is used?",
+    "faq": "Frequently asked questions",
+    "support": "Support wahl.chat"
+  }
 }

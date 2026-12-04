@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 /**
  * Cards render an h2 by default, which is right on the election home page
  * where each card is a top-level block. Under a section heading on the
- * landing page they must be h3 so the outline does not flatten.
+ * how-to and about pages they must be h3 so the outline does not flatten.
  */
 type CardTitleProps = {
   titleAs?: 'h2' | 'h3';

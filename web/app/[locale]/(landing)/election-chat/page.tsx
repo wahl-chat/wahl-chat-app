@@ -1,10 +1,4 @@
-import ContactCard from '@/components/home/contact-card';
-import GitHubCard from '@/components/home/github-card';
-import KnownFrom from '@/components/home/known-from';
-import SupportUsCard from '@/components/home/support-us-card';
-import HowToIntro from '@/components/how-to-intro';
 import BrandBlurBackdrop from '@/components/landing/brand-blur-backdrop';
-import DataSources from '@/components/landing/data-sources';
 import ElectionLinks from '@/components/landing/election-links';
 import ExampleQuestions, {
   type QuestionGroup,
@@ -12,9 +6,7 @@ import ExampleQuestions, {
 import HeaderFade from '@/components/landing/header-fade';
 import HeroElection from '@/components/landing/hero-election';
 import HeroLogo from '@/components/landing/hero-logo';
-import LandingFaq from '@/components/landing/landing-faq';
 import LandingSection from '@/components/landing/landing-section';
-import LandingStats from '@/components/landing/landing-stats';
 import ScreenshotWheel from '@/components/landing/screenshot-wheel';
 import ScrollCue from '@/components/landing/scroll-cue';
 import JsonLd from '@/components/seo/json-ld';
@@ -26,18 +18,12 @@ import {
   getPartiesForContext,
 } from '@/lib/firebase/firebase-server';
 import {
-  flattenAccordionContentToText,
-  getLandingFaqItems,
-} from '@/lib/how-to-content';
-import {
   BASE_URL,
   WEBSITE_ID,
-  buildFaqPageMainEntity,
   localeAlternates,
   localizedPath,
   productionRobots,
 } from '@/lib/seo';
-import { IS_EMBEDDED } from '@/lib/utils';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -65,9 +51,6 @@ async function resolveLocale(params: Props['params']): Promise<Locale> {
 
 const ELECTIONS_ANCHOR = 'andere-wahlen';
 const QUESTIONS_ANCHOR = 'beispielfragen';
-// Always rendered, so it is the scroll cue's last resort when neither of the
-// election-dependent sections above it has anything to show.
-const ABOUT_ANCHOR = 'was-ist-wahl-chat';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -140,31 +123,22 @@ export default async function Landing({ params }: Props) {
   const hasOtherElections = otherUpcoming.length > 0 || otherPast.length > 0;
 
   // The cue points at whatever section actually comes first, so it never lands
-  // on an anchor that an empty election list has removed.
+  // on an anchor that an empty election list has removed. With neither, the
+  // hero is the whole page and there is nothing to point at.
   const firstSectionAnchor = hasOtherElections
     ? ELECTIONS_ANCHOR
     : questionGroups.length > 0
       ? QUESTIONS_ANCHOR
-      : ABOUT_ANCHOR;
+      : null;
 
-  const faqItems = getLandingFaqItems(locale);
-
-  // One node for one URL: FAQPage is a WebPage subtype, so a second node
-  // claiming the same URL would read as a duplicate page entity.
   const webPage = {
-    '@type': ['WebPage', 'FAQPage'],
+    '@type': 'WebPage',
     '@id': `${chatUrl}#webpage`,
     name: t('meta.title'),
     description: t('meta.description'),
     url: chatUrl,
     inLanguage: locale,
     isPartOf: { '@id': WEBSITE_ID },
-    mainEntity: buildFaqPageMainEntity(
-      faqItems.map((item) => ({
-        question: item.title,
-        answer: flattenAccordionContentToText(item.content),
-      })),
-    ),
   };
 
   // Every election the page links to — the hero's featured one plus the
@@ -247,7 +221,7 @@ export default async function Landing({ params }: Props) {
           </div>
         </div>
 
-        <ScrollCue href={`#${firstSectionAnchor}`} />
+        {firstSectionAnchor && <ScrollCue href={`#${firstSectionAnchor}`} />}
       </section>
 
       {hasOtherElections && (
@@ -259,63 +233,12 @@ export default async function Landing({ params }: Props) {
         </LandingSection>
       )}
 
-      {/* Press coverage and usage figures are the same claim from two sides —
-          how wahl.chat has been received — so they share one heading. Each band
-          keeps its own labelled divider under it. KnownFrom's own margins are
-          dropped here: the h2 already provides the gap above "Bekannt aus:",
-          and the two together left a hole big enough to read as a missing
-          heading. */}
-      {!IS_EMBEDDED && (
-        <LandingSection
-          title={t('sections.reception')}
-          className="py-8 md:py-10"
-          contentClassName="max-w-3xl"
-        >
-          <div className="flex flex-col gap-10">
-            <KnownFrom className="my-0 md:mt-0" trailingSeparator={false} />
-            <LandingStats electionCount={contexts.length} />
-          </div>
-        </LandingSection>
-      )}
-
       {questionGroups.length > 0 && (
         <LandingSection
           id={QUESTIONS_ANCHOR}
           title={t('sections.exampleQuestions')}
         >
           <ExampleQuestions groups={questionGroups} />
-        </LandingSection>
-      )}
-
-      <LandingSection
-        id={ABOUT_ANCHOR}
-        title={t('sections.about')}
-        className="bg-muted/30"
-      >
-        <div className="text-muted-foreground">
-          <HowToIntro />
-        </div>
-      </LandingSection>
-
-      {featuredElection && (
-        <LandingSection title={t('sections.data')} className="bg-muted/30">
-          <DataSources
-            sourcesHref={`/${featuredElection.context_id}/sources`}
-          />
-        </LandingSection>
-      )}
-
-      <LandingSection title={t('sections.faq')}>
-        <LandingFaq />
-      </LandingSection>
-
-      {!IS_EMBEDDED && (
-        <LandingSection title={t('sections.support')}>
-          <div className="grid gap-4 md:grid-cols-3">
-            <SupportUsCard titleAs="h3" />
-            <GitHubCard titleAs="h3" />
-            <ContactCard titleAs="h3" />
-          </div>
         </LandingSection>
       )}
     </>

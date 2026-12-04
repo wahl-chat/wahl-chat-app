@@ -14,6 +14,7 @@ import {
   openingParty,
   protocolLabel,
   sectionTopics,
+  videoSourceUrl,
 } from '@/lib/daily/items';
 import { scoreOf } from '@/lib/daily/opinions';
 import { speakerIds } from '@/lib/daily/politicians';
@@ -178,6 +179,7 @@ function SectionDetail({
     t('startsAt', { speaker, time }),
   );
   const protocol = digest.session?.protocols[0];
+  const videoSource = videoSourceUrl(section, digest);
   const points = section.key_points ?? [];
   const openedBy = openingParty(section);
   const sources = numberedSources(
@@ -265,16 +267,23 @@ function SectionDetail({
             <WhyLink item={item} question="whyArgued" />
           </section>
         )}
-        {protocol &&
-          (protocol.pdf_url ? (
-            <SourceLink href={protocol.pdf_url}>
-              {t('source', { id: protocolLabel(digest) ?? '' })}
-            </SourceLink>
-          ) : (
-            <p className={cn('text-[15px]', MUTED_TEXT)}>
-              {t('source', { id: protocolLabel(digest) ?? '' })}
-            </p>
-          ))}
+        {(protocol || videoSource) && (
+          <div className="flex flex-col items-start">
+            {protocol &&
+              (protocol.pdf_url ? (
+                <SourceLink href={protocol.pdf_url}>
+                  {t('source', { id: protocolLabel(digest) ?? '' })}
+                </SourceLink>
+              ) : (
+                <p className={cn('text-[15px]', MUTED_TEXT)}>
+                  {t('source', { id: protocolLabel(digest) ?? '' })}
+                </p>
+              ))}
+            {videoSource && (
+              <SourceLink href={videoSource}>{t('videoSource')}</SourceLink>
+            )}
+          </div>
+        )}
         <TranslationNotice kind="sources" className="text-[13px]" />
       </div>
     </>

@@ -101,6 +101,7 @@ from ingestion.feed.glossary import (
     read_glossary,
     write_glossary,
 )
+from ingestion.feed.op_links import apply_video_sources
 from ingestion.feed.protocol_pages import apply_protocols
 from ingestion.feed.speaker_parties import PartyResolver
 from ingestion.feed.reader import (
@@ -280,6 +281,13 @@ def load_sources(
                 ordered,
                 len(sitting.agenda_items),
             )
+            linked = apply_video_sources(sitting)
+            logger.info(
+                "%s: %d of %d agenda items linked to openparliament.tv",
+                sitting.day,
+                linked,
+                len(sitting.agenda_items),
+            )
     return WindowSources(window, votes, sitting_days)
 
 
@@ -302,7 +310,8 @@ def attach_source_facts(
     procedures: Optional[ProcedureFacts] = None,
 ) -> tuple[list[FeedItem], set[str]]:
     """Give each item the facts read from its source: a debate its
-    Drucksachen, interjections, speech ids and who its speakers are, a vote
+    Drucksachen, interjections, speech ids, who its speakers are and its page
+    on openparliament.tv, a vote
     its Drucksachen. Returns the items
     and the ids that changed. Facts from the source, not the model: a stored
     item gets them without being rebuilt, and its texts and translation stay
@@ -326,6 +335,7 @@ def attach_source_facts(
                     ("drucksachen", agenda.drucksachen),
                     ("interjections", agenda.interjections),
                     ("speech_ids", speech_ids(agenda) if current else None),
+                    ("video_source_url", agenda.video_source_url),
                 )
                 if found is not None and found != getattr(item.debate, field)
             }

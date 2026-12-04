@@ -61,6 +61,33 @@ export function protocolLabel(digest: DailyDigest): string | null {
   return ids.length > 0 ? ids.join(', ') : null;
 }
 
+const OP_BASE = 'https://de.openparliament.tv';
+
+/**
+ * Where a debate's videos and aligned transcripts come from: its own page on
+ * openparliament.tv, or, for an item the feed job has not linked yet, the
+ * sitting's page there. A day spanning two protocols cannot tell which sitting
+ * the debate belongs to, and a debate without video has nothing to credit.
+ */
+export function videoSourceUrl(
+  section: DigestSessionSection,
+  digest: DailyDigest,
+): string | null {
+  if (section.video_source_url) {
+    return section.video_source_url;
+  }
+  const protocols = digest.session?.protocols ?? [];
+  const match = /^(\d+)\/(\d+)$/.exec(protocols[0]?.protocol_id ?? '');
+  if (!match || protocols.length !== 1) {
+    return null;
+  }
+  if (!section.video_url && !section.card_video) {
+    return null;
+  }
+  const [, period, sitting] = match;
+  return `${OP_BASE}/session/DE-${period.padStart(3, '0')}${sitting.padStart(4, '0')}`;
+}
+
 // Speech citations carry the speaker's own party; positions are per Fraktion.
 const FRAKTION_OF: Record<string, string> = { csu: 'cdu' };
 

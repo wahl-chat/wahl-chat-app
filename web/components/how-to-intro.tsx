@@ -19,9 +19,9 @@ const PROCESS_STEP_ICONS = [
 /**
  * What wahl.chat is, plus the five steps of how an answer comes about.
  *
- * Shared by /how-to and the landing page so the explanation exists once. No
+ * Shared by /how-to and /about-us so the explanation exists once. No
  * 'use client' and only next-intl's `useLocale`, which works on both sides, so
- * it server-renders on the landing page while still being usable from the
+ * it server-renders on /about-us while still being usable from the
  * client HowTo component.
  */
 function HowToIntro() {

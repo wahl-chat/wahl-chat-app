@@ -683,6 +683,14 @@ reuse the same item: the feed now, later briefings and social posts.
   (`feed/passages.py`). It links the video time when openparliament.tv has it,
   else the protocol page. The sources are facts (`debate.key_point_sources`,
   `parties[].position_sources`). They are the same in all languages.
+- **Video source.** Each debate links its page on openparliament.tv, where
+  its videos and aligned transcripts come from (`debate.video_source_url`,
+  `feed/op_links.py`). The bulk files name no agenda item, so the job looks
+  it up once per sitting in openparliament.tv's media search by each
+  speech's `origin_media_id`. A failed lookup keeps the stored link. Until
+  an item has one, the web links the sitting's page there.
+- **Sharing a day.** Each sitting header shares `/?tag=YYYY-MM-DD`; the feed
+  loads older slices until that day is there and scrolls to it.
 - **Answers.** One call per item answers its suggested questions
   (`feed/answers.py`, `suggested_answers`) with the chat's own rules and
   sources; a question without a valid answer stays a plain question, and

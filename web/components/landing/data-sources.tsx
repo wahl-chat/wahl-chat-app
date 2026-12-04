@@ -33,7 +33,7 @@ function DataSources({ sourcesHref }: Props) {
     <div className="flex flex-col gap-6">
       <p className="text-muted-foreground">{item.content.intro}</p>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-4 sm:grid-cols-2">
         {sources.map((source) => {
           const { label, text } = parseLabeledListItem(source);
 

@@ -37,6 +37,7 @@ import {
   parliamentsFor,
   parseStateParam,
 } from '@/lib/daily/region';
+import { landingDay } from '@/lib/daily/share';
 import { TOPICS_PARAM } from '@/lib/daily/topics';
 import {
   getLinkedFeedDay,
@@ -78,6 +79,8 @@ type Props = {
   initialStates: StateSelection | undefined;
   initialFilter: FeedFilter;
   initialItem: string | undefined;
+  /** A shared day (`?tag=`), scrolled to once the feed is there. */
+  initialDay?: string;
   /** The day of a shared item, which may be older than the first slice. */
   linkedDay?: ParliamentFeed | null;
   /** The Bundestag's sitting weeks, for the parliament field. */
@@ -191,6 +194,7 @@ function DailyFeed({
   initialStates,
   initialFilter,
   initialItem,
+  initialDay,
   linkedDay,
   calendar = null,
   editionDates = [],
@@ -429,6 +433,20 @@ function DailyFeed({
     }
     setJumpTarget(date);
   };
+
+  // A shared day, once. It runs in the first commit, before the scroll
+  // observer can report, so its load holds `busy` rather than losing to it.
+  // A shared item wins: the link opens that instead.
+  const jumpRef = useRef(jumpToDay);
+  jumpRef.current = jumpToDay;
+  const sharedDayJumped = useRef(false);
+  useEffect(() => {
+    if (sharedDayJumped.current || !initialDay || initialItem) {
+      return;
+    }
+    sharedDayJumped.current = true;
+    void jumpRef.current(landingDay(initialDay, editionDates) ?? initialDay);
+  }, [initialDay, initialItem, editionDates]);
 
   const changeFilter = (next: FeedFilter) => {
     setFilter(next);
