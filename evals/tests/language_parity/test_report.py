@@ -7,7 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from wahlchat_evals.language_parity.__main__ import QUESTIONS, load_questions
+from wahlchat_evals.language_parity.__main__ import (
+    OUT_DIR,
+    QUESTIONS,
+    load_questions,
+    parse_args,
+)
 from wahlchat_evals.language_parity.report import render
 from wahlchat_evals.language_parity.results import (
     Answer,
@@ -98,3 +103,18 @@ def test_the_question_pairs_load_and_unknown_ids_are_refused() -> None:
     assert [q.id for q in load_questions(QUESTIONS, ["mercosur"])] == ["mercosur"]
     with pytest.raises(SystemExit):
         load_questions(QUESTIONS, ["nope"])
+
+
+def test_output_goes_to_the_results_folder_unless_named() -> None:
+    assert parse_args([]).out_dir == OUT_DIR
+    assert OUT_DIR.parts[-2:] == ("results", "language_parity")
+    assert parse_args(["--out-dir", "/tmp/lp"]).out_dir == Path("/tmp/lp")
+
+
+def test_a_report_from_results_reads_the_output_folder_by_default() -> None:
+    args = parse_args(["--out-dir", "/tmp/lp", "--from-results", "--report"])
+    assert args.from_results == Path("/tmp/lp/results.json")
+    args = parse_args(["--from-results", "/tmp/x.json", "--report"])
+    assert args.from_results == Path("/tmp/x.json")
+    with pytest.raises(SystemExit):
+        parse_args(["--from-results"])

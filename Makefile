@@ -396,10 +396,13 @@ eval-citation-check:
 # The general chat in German and English, per question pair: related feed
 # items, both answers through the chat's own turn, the sources they cite, and
 # a judge on facts and grounding (chat and judge model calls; writes nothing
-# to the stores). results.json always, report.md with --report:
-#   make eval-language-parity ARGS="--out-dir /tmp/language-parity --report"
-#   make eval-language-parity ARGS="--out-dir DIR --ids mercosur,eeg --skip-judge"
-#   make eval-language-parity ARGS="--out-dir DIR --from-results DIR/results.json --report"
+# to the stores). Writes results.json, and report.md with --report, to
+# evals/results/language_parity/ unless --out-dir names another folder
+# (a relative path starts from ai-backend/):
+#   make eval-language-parity
+#   make eval-language-parity ARGS="--report"
+#   make eval-language-parity ARGS="--out-dir /tmp/lp --ids mercosur,eeg --skip-judge"
+#   make eval-language-parity ARGS="--from-results --report"   # report from the last run, no calls
 eval-language-parity:
 	cd ai-backend && $(QDRANT_ENV) FIRESTORE_EMULATOR_HOST=$${FIRESTORE_EMULATOR_HOST:-localhost:8081} \
 		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) PYTHONPATH=.:../evals/src \

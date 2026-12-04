@@ -7,12 +7,12 @@
 Imports the backend as ``src``, so it runs from ai-backend (make
 eval-language-parity):
 
-    PYTHONPATH=.:../evals/src python -m wahlchat_evals.language_parity \\
-        --out-dir DIR --report
+    PYTHONPATH=.:../evals/src python -m wahlchat_evals.language_parity --report
 
-``DIR/results.json`` is written after every pair, so a stopped run keeps what
-it measured. ``--from-results DIR/results.json --report`` renders the report
-again without running anything.
+Output goes to ``evals/results/language_parity/`` unless ``--out-dir`` names
+another folder. ``results.json`` is written after every pair, so a stopped run
+keeps what it measured. ``--from-results --report`` renders the report again
+from it without running anything.
 """
 
 from __future__ import annotations
@@ -40,9 +40,12 @@ from wahlchat_evals.language_parity.results import (
     write,
 )
 
-QUESTIONS = (
-    Path(__file__).resolve().parents[3] / "data" / "language_parity" / "questions.json"
-)
+_EVALS = Path(__file__).resolve().parents[3]
+QUESTIONS = _EVALS / "data" / "language_parity" / "questions.json"
+# Inputs live under data/, what a run produces under results/.
+OUT_DIR = _EVALS / "results" / "language_parity"
+# --from-results without a path: the results.json in --out-dir.
+_LAST_RUN = Path("results.json")
 TOP_K = 10
 
 
@@ -196,14 +199,17 @@ def parse_args(argv: Optional[list[str]]) -> argparse.Namespace:
     parser.add_argument(
         "--out-dir",
         type=Path,
-        required=True,
-        help="where results.json and report.md go",
+        default=OUT_DIR,
+        help="where results.json and report.md go (default: %(default)s)",
     )
     parser.add_argument("--report", action="store_true", help="also write report.md")
     parser.add_argument(
         "--from-results",
         type=Path,
-        help="render the report from this results.json, running nothing",
+        nargs="?",
+        const=_LAST_RUN,
+        help="render the report from this results.json, running nothing; "
+        "without a path, the one in --out-dir",
     )
     parser.add_argument(
         "--questions", type=Path, default=QUESTIONS, help="question pairs (JSON)"
@@ -223,6 +229,8 @@ def parse_args(argv: Optional[list[str]]) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.from_results and not args.report:
         parser.error("--from-results only renders a report: add --report")
+    if args.from_results == _LAST_RUN:
+        args.from_results = args.out_dir / "results.json"
     return args
 
 
