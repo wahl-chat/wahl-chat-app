@@ -55,6 +55,7 @@ from src.generic_chat.citations import drop_unknown_citations
 from src.generic_chat import agent as agent_module
 from src.generic_chat import presets, prompt, related
 from src.generic_chat import tools
+from src.generic_chat.language import answer_language
 from src.generic_chat.schemas import GenericChatDeps, NumberedDocument, ProcessStep
 from src.models.chat import Message, Role
 from src.models.context import Context
@@ -68,14 +69,13 @@ from src.models.dtos import (
 from src.models.party import WAHL_CHAT_PARTY
 from src.services.chat.chatbot_async import generate_chat_title_and_chick_replies
 from src.services.firebase_service import aget_parties_for_context
+from wahlchat_common.answer_rules import AnswerLanguage
 
 logger = logging.getLogger(__name__)
 
 PARTY_ID = WAHL_CHAT_PARTY.party_id
 _MAX_HISTORY_TURNS = 20
-_ERROR_ANSWER = (
-    "Es tut mir Leid, leider ist ein Fehler aufgetreten. Bitte versuche es später erneut."
-)
+_ERROR_ANSWER = "Es tut mir Leid, leider ist ein Fehler aufgetreten. Bitte versuche es später erneut."
 # Earlier answers cite an earlier turn's sources; those numbers do not apply here.
 _CITATION_RE = re.compile(r"\s?\[\d+(?:\s*,\s*\d+)*\]")
 
@@ -194,7 +194,11 @@ def _text_of(event: object) -> Optional[str]:
 
 
 async def _quick_replies(
-    body: Any, answer: str, replies: Optional[list[str]] = None, guidelines: Optional[str] = None
+    body: Any,
+    answer: str,
+    replies: Optional[list[str]] = None,
+    guidelines: Optional[str] = None,
+    language: AnswerLanguage = "de",
 ) -> Optional[QuickRepliesAndTitleDto]:
     turns = [
         Message(role=t.role, content=t.content, party_id=t.party_id)
@@ -210,6 +214,7 @@ async def _quick_replies(
             parties_in_chat=[],
             wahl_chat_assistant_last_responded=True,
             quick_reply_guidelines=guidelines or prompt.quick_reply_guidelines([]),
+            reply_language=prompt.REPLY_LANGUAGE[language],
         )
     except Exception as exc:  # noqa: BLE001 (quick replies are optional)
         logger.error("generic chat: quick replies failed: %s", exc, exc_info=True)
@@ -263,7 +268,14 @@ def _step_documents(result: Any) -> list[NumberedDocument]:
             text=" ".join(
                 filter(
                     None,
-                    [step.date, step.chamber, step.name, step.document, *step.decisions, step.summary],
+                    [
+                        step.date,
+                        step.chamber,
+                        step.name,
+                        step.document,
+                        *step.decisions,
+                        step.summary,
+                    ],
                 )
             ),
         )
@@ -286,8 +298,11 @@ async def _checked(
     sources = [
         citation_check.Source(
             # The date is in metadata only for votes, steps and web results.
-            id=d.id, title=" · ".join(filter(None, [d.date, d.title])), text=d.text,
-            voice=_voice(deps, d.id), speaker=_speaker(deps, d.id),
+            id=d.id,
+            title=" · ".join(filter(None, [d.date, d.title])),
+            text=d.text,
+            voice=_voice(deps, d.id),
+            speaker=_speaker(deps, d.id),
         )
         for d in documents
     ]
@@ -295,8 +310,12 @@ async def _checked(
     keep = frozenset(range(len(deps.sources.entries))) - {s.id for s in sources}
     stats = citation_check.RepairStats()
     try:
-        result = await asyncio.wait_for(citation_check.check(answer, sources), _CHECK_TIMEOUT_S)
-        repaired = citation_check.repair(answer, result.verdicts, sources, keep=keep, stats=stats)
+        result = await asyncio.wait_for(
+            citation_check.check(answer, sources), _CHECK_TIMEOUT_S
+        )
+        repaired = citation_check.repair(
+            answer, result.verdicts, sources, keep=keep, stats=stats
+        )
     except Exception as exc:  # noqa: BLE001 (the unchecked answer still stands)
         deps.degraded = True
         logger.warning("citation check failed, answer kept: %r", exc)
@@ -355,7 +374,9 @@ def _replay(session_id: str, turn: presets.CachedTurn) -> list[str]:
         replies = QuickRepliesAndTitleDto(
             session_id=session_id, quick_replies=turn.quick_replies, title=turn.title
         )
-        events.append(data_event({"type": "quick_replies_title", **replies.model_dump()}))
+        events.append(
+            data_event({"type": "quick_replies_title", **replies.model_dump()})
+        )
     return [*events, finish_step(), finish(), DONE]
 
 
@@ -366,11 +387,20 @@ async def stream_generic_chat(
 ) -> AsyncGenerator[str, None]:
     """SSE payloads for one turn in a general context (see module docstring)."""
     session_id: str = body.session_id
-    language: str = getattr(body, "language", "de") or "de"
+    earlier = [t.content for t in reversed(body.chat_history) if t.role == Role.USER]
+    language, detected = answer_language(
+        body.user_message,
+        earlier,
+        "en" if getattr(body, "language", None) == "en" else "de",
+    )
     for part in start_message(str(uuid.uuid4())):
         yield part
     yield data_event(
-        {"type": "responding_parties", "session_id": session_id, "party_ids": [PARTY_ID]}
+        {
+            "type": "responding_parties",
+            "session_id": session_id,
+            "party_ids": [PARTY_ID],
+        }
     )
 
     text_id: Optional[str] = None
@@ -383,17 +413,20 @@ async def stream_generic_chat(
         deps = GenericChatDeps(
             context=context,
             parties=await aget_parties_for_context(context.context_id),
-            language="en" if language == "en" else "de",
+            language=language,
             session_id=session_id,
+            language_detected=detected,
         )
         deps.set_focus(list(getattr(body, "party_ids", None) or []))
-        guidelines = prompt.quick_reply_guidelines(deps.parties)
+        guidelines = prompt.quick_reply_guidelines(deps.parties, language)
 
         anchor = getattr(body, "anchor", None)
         history = message_history(body)
         parliament = tools.parliament_for(deps)
-        if anchor is None and parliament is not None and related.wanted(
-            parliament, body.user_message, bool(history)
+        if (
+            anchor is None
+            and parliament is not None
+            and related.wanted(parliament, body.user_message, bool(history))
         ):
             related_task = asyncio.create_task(
                 related.safe_find(body.user_message, parliament)
@@ -405,20 +438,26 @@ async def stream_generic_chat(
             anchor_tool = (
                 "get_process"
                 if anchor.vorgang_id
-                else "get_debate" if anchor.feed_item_id else "get_vote"
+                else "get_debate"
+                if anchor.feed_item_id
+                else "get_vote"
             )
             yield _tool_status(session_id, "anchor", anchor_tool, "running", language)
             try:
                 deps.anchor = await asyncio.wait_for(
                     tools.resolve_anchor(
-                        deps, anchor, deps.fraktionen() if deps.preset == "why" else None
+                        deps,
+                        anchor,
+                        deps.fraktionen() if deps.preset == "why" else None,
                     ),
                     _ANCHOR_TIMEOUT_S,
                 )
             except Exception as exc:  # noqa: BLE001 (the turn goes on without its Bezug)
                 deps.degraded = True
                 logger.warning(
-                    "generic chat: anchor %s failed: %r", anchor.model_dump(exclude_none=True), exc
+                    "generic chat: anchor %s failed: %r",
+                    anchor.model_dump(exclude_none=True),
+                    exc,
                 )
             yield _tool_status(session_id, "anchor", anchor_tool, "done", language)
 
@@ -447,13 +486,21 @@ async def stream_generic_chat(
             async for event in events:
                 if isinstance(event, FunctionToolCallEvent):
                     yield _tool_status(
-                        session_id, event.tool_call_id, event.part.tool_name, "running", language
+                        session_id,
+                        event.tool_call_id,
+                        event.part.tool_name,
+                        "running",
+                        language,
                     )
                 elif isinstance(event, FunctionToolResultEvent):
                     returned = _documents_of(getattr(event.part, "content", None))
                     seen.update({d.id: d for d in returned})
                     yield _tool_status(
-                        session_id, event.tool_call_id, event.part.tool_name, "done", language
+                        session_id,
+                        event.tool_call_id,
+                        event.part.tool_name,
+                        "done",
+                        language,
                     )
                 elif isinstance(event, AgentRunResultEvent):
                     output = str(event.result.output or "")
@@ -462,7 +509,7 @@ async def stream_generic_chat(
                         event.result.usage.requests,
                         len(deps.sources.entries),
                     )
-                elif (delta := _text_of(event)):
+                elif delta := _text_of(event):
                     if text_id is None:
                         yield _sources_ready(session_id, deps)
                         sources_sent = len(deps.sources.entries)
@@ -491,13 +538,21 @@ async def stream_generic_chat(
         # The final response alone: text a model wrote before a tool call is
         # not part of the answer.
         answer = output or answer
-        answer = drop_unknown_citations(sanitize_references(answer), len(deps.sources.entries))
+        answer = drop_unknown_citations(
+            sanitize_references(answer), len(deps.sources.entries)
+        )
         # A name left several procedures open: the choices replace the
         # generated replies; tapping one sends its exact title.
         choices = [choice.label for choice in deps.choices]
         replies_task = asyncio.create_task(
             asyncio.wait_for(
-                _quick_replies(body, answer, replies=choices or None, guidelines=guidelines),
+                _quick_replies(
+                    body,
+                    answer,
+                    replies=choices or None,
+                    guidelines=guidelines,
+                    language=language,
+                ),
                 _QUICK_REPLIES_TIMEOUT_S,
             )
         )
@@ -533,8 +588,11 @@ async def stream_generic_chat(
     items = await _related_items(related_task)
     if items:
         yield data_event(
-            {"type": "related_items", "session_id": session_id,
-             "items": [{"id": item_id} for item_id in items]}
+            {
+                "type": "related_items",
+                "session_id": session_id,
+                "items": [{"id": item_id} for item_id in items],
+            }
         )
     try:
         quick_replies = await replies_task if replies_task is not None else None
@@ -559,6 +617,8 @@ async def stream_generic_chat(
             expire_at=stored_at + presets.MAX_AGE,
         )
         try:
-            await asyncio.wait_for(presets.astore(cache_key, turn), _CACHE_WRITE_TIMEOUT_S)
+            await asyncio.wait_for(
+                presets.astore(cache_key, turn), _CACHE_WRITE_TIMEOUT_S
+            )
         except TimeoutError:
             logger.warning("preset cache write timed out")

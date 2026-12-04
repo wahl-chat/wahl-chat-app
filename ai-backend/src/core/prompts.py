@@ -653,7 +653,7 @@ generate_chat_title_and_quick_replies_user_prompt_str = """
 ## Konversationsverlauf
 {conversation_history}
 
-## Deine Quick Replies auf Deutsch
+## Deine Quick Replies auf {reply_language}
 """
 
 generate_chat_title_and_quick_replies_user_prompt = PromptTemplate.from_template(

@@ -192,9 +192,13 @@ ANSWER_NOW = (
 )
 
 
-def tool_result_reminder(language: AnswerLanguage, *, answer_now: bool = False) -> str:
+def tool_result_reminder(
+    language: AnswerLanguage, *, detected: bool = False, answer_now: bool = False
+) -> str:
     """What ``agent.RepeatLanguageRule`` appends after tool results."""
-    rules = f"{language_rule(language)}\n{LINK_RULE}\n{FORMAT_REMINDER}"
+    rules = (
+        f"{language_rule(language, detected=detected)}\n{LINK_RULE}\n{FORMAT_REMINDER}"
+    )
     return f"{rules}\n{ANSWER_NOW}" if answer_now else rules
 
 
@@ -325,7 +329,7 @@ def build_system_prompt(deps: GenericChatDeps, today: Optional[date] = None) -> 
         "Parties we have data for:\n"
         f"{_party_lines(deps.parties, GOVERNMENT.get(context.context_id, frozenset()))}\n\n"
         "## Language\n"
-        f"{language_rule(deps.language)}"
+        f"{language_rule(deps.language, detected=deps.language_detected)}"
         f"{_focus_block(deps.focus)}"
         f"{_anchor_block(deps.anchor)}"
     )
@@ -334,7 +338,12 @@ def build_system_prompt(deps: GenericChatDeps, today: Optional[date] = None) -> 
 # Follow-ups for an answer about current politics: they stay on its topic.
 # The election chat's set (electoral system, how wahl.chat works) suits a
 # fresh election chat, not the turn after an answer about a law.
-def quick_reply_guidelines(parties: list[ContextParty]) -> str:
+REPLY_LANGUAGE: dict[AnswerLanguage, str] = {"de": "Deutsch", "en": "Englisch"}
+
+
+def quick_reply_guidelines(
+    parties: list[ContextParty], language: AnswerLanguage = "de"
+) -> str:
     in_parliament = ", ".join(p.name for p in parties if p.is_already_in_parliament)
     who = (
         f" Nenne nur Fraktionen des aktuellen Bundestags: {in_parliament}."
@@ -349,4 +358,5 @@ Generiere 3 Quick Replies, mit denen der Nutzer an die letzte Antwort anknüpfen
 Stelle dabei sicher, dass:
 - die Quick Replies kurz und prägnant sind. Quick Replies dürfen maximal sieben Wörter lang sein.
 - sie sich nur auf Themen beziehen, die in der Antwort vorkommen.
+- die Quick Replies und der Titel auf {REPLY_LANGUAGE[language]} formuliert sind.
 """

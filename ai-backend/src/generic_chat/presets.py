@@ -45,7 +45,7 @@ def cache_key(deps: GenericChatDeps, question: str, model: Any) -> str:
         deps.language,
         question.strip(),
         build_system_prompt(deps, today=_KEY_DAY),
-        tool_result_reminder(deps.language),
+        tool_result_reminder(deps.language, detected=deps.language_detected),
     ]
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
 

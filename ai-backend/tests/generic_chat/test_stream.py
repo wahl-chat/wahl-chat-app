@@ -330,24 +330,88 @@ async def test_language_rule_follows_tool_results_without_piling_up(
         call(("search", {"query": "Mietpreisbremse"})),
         say("The SPD voted yes [0]."),
     )
-    await _run(script, monkeypatch, language="en")
+    # An English question in the German web app.
+    await _run(
+        script, monkeypatch, user_message="How did the SPD vote on the rent cap?"
+    )
 
     for messages, info in script.requests[1:]:
         last = messages[-1]
         assert isinstance(last, ModelRequest)
         assert isinstance(last.parts[-1], UserPromptPart)
-        assert "answer in English" in str(last.parts[-1].content)
+        assert "The user writes in English" in str(last.parts[-1].content)
         assert "Kurz gesagt" in str(last.parts[-1].content)
         reminders = [
             p
             for m in messages
             if isinstance(m, ModelRequest)
             for p in m.parts
-            if isinstance(p, UserPromptPart)
-            and "Answer in the language" in str(p.content)
+            if isinstance(p, UserPromptPart) and "The user writes in" in str(p.content)
         ]
         assert len(reminders) == 1
-    assert "answer in English" in (script.requests[0][1].instructions or "")
+    assert "The user writes in English" in (script.requests[0][1].instructions or "")
+
+
+@pytest.mark.parametrize(
+    ("message", "history", "request_language", "expected", "reply_language"),
+    [
+        (
+            "Wie hat die SPD abgestimmt?",
+            [],
+            "en",
+            "The user writes in German",
+            "Deutsch",
+        ),
+        (
+            "ok",
+            ["Why did the Greens vote no?"],
+            "de",
+            "The user writes in English",
+            "Englisch",
+        ),
+        (
+            "ok",
+            [],
+            "de",
+            "Answer in the language of the user's last message",
+            "Deutsch",
+        ),
+    ],
+)
+async def test_the_answer_and_its_quick_replies_follow_the_users_language(
+    turn_io: FakeIO,
+    monkeypatch: pytest.MonkeyPatch,
+    message: str,
+    history: list[str],
+    request_language: str,
+    expected: str,
+    reply_language: str,
+) -> None:
+    seen: dict[str, Any] = {}
+
+    async def _quick_replies(**kwargs: Any) -> GroupChatTitleQuickReplyGenerator:
+        seen.update(kwargs)
+        return GroupChatTitleQuickReplyGenerator(chat_title="t", quick_replies=[])
+
+    monkeypatch.setattr(stream, "generate_chat_title_and_chick_replies", _quick_replies)
+    turns: list[dict[str, str]] = []
+    for question in history:
+        turns += [
+            {"role": "user", "content": question},
+            {"role": "assistant", "content": "…", "party_id": "wahl-chat"},
+        ]
+    script = Script(say("Antwort."))
+    await _run(
+        script,
+        monkeypatch,
+        user_message=message,
+        chat_history=turns,
+        language=request_language,
+    )
+
+    assert expected in (script.requests[0][1].instructions or "")
+    assert seen["reply_language"] == reply_language
+    assert reply_language in seen["quick_reply_guidelines"]
 
 
 async def test_anchor_sources_come_first(
