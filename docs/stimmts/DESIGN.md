@@ -175,16 +175,20 @@ count.
   nothing per party, so it gives nothing away to someone who has not played:
   the title is public on the start screen anyway. Two games of the same day
   with the same score share identical text (tested).
-- On phones the share sheet gets the text and the image together; elsewhere
-  the text is copied and the image can be saved; if copying fails, the text is
-  shown to copy by hand.
+- On phones the share sheet gets the text; elsewhere the text is copied; if
+  copying fails, the text is shown to copy by hand. No image file goes with
+  it: the link at the end of the text is built from the page's own address
+  (so a share from dev opens dev) and carries the chosen style as `t`, and
+  the chat app draws the preview from the page's `og:image`, which names the
+  host the request came in on (`lib/stimmts/share-metadata.ts`).
 - The share image (`/stimmts/share`, square, story and link preview) is drawn
   from its URL: format, number, score, the day it was played, and the
   player's period as one character per day. It shows the vote's title too,
   looked up in the stored puzzles by the number (`n`), never read from the
   URL, so nobody can put words on it. It still shows no per-party result.
   Nothing is stored, and the image needs no launch date.
-- A shared result links to `/stimmts?n=…&s=…&d=…`. A visitor who opens it
+- A shared result links to `/stimmts?n=…&s=…&d=…`, plus `&t=…` for a style
+  other than Standard, which only the link preview reads. A visitor who opens it
   sees a challenge banner above the start screen ("Schaffst du mehr als
   3/5?"), but only when `d` is today, since another day's score is a
   different quiz, and only while the visitor has not finished today's

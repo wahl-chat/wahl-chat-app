@@ -17,6 +17,7 @@ import {
   getStimmtsStatus,
 } from '@/lib/firebase/firebase-server';
 import type { FeedPage } from '@/lib/firebase/firebase.types';
+import { requestOrigin } from '@/lib/request-origin';
 import {
   BASE_URL,
   LOGO_IMAGE_URL,
@@ -33,7 +34,6 @@ import type { StimmtsStatus } from '@/lib/stimmts/status';
 import { IS_EMBEDDED } from '@/lib/utils';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { headers } from 'next/headers';
 
 type FeedCopy = { title: string; description: string; keywords: string };
 
@@ -93,20 +93,6 @@ function feedMetadata(locale: Locale, copy: FeedCopy): Metadata {
       images: [LOGO_IMAGE_URL],
     },
   };
-}
-
-/** The address this request reached, so a link shared from a preview
- * deployment previews with that deployment's own image. */
-async function requestOrigin(): Promise<string> {
-  const headersList = await headers();
-  const host = headersList.get('x-forwarded-host') ?? headersList.get('host');
-  if (!host) {
-    return BASE_URL;
-  }
-  const proto =
-    headersList.get('x-forwarded-proto') ??
-    (host.startsWith('localhost') ? 'http' : 'https');
-  return `${proto}://${host}`;
 }
 
 type Props = {
