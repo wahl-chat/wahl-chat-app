@@ -2,15 +2,18 @@
 #
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+import re
 from datetime import date
 from functools import partial
 
 import pytest
 
+from ingestion.feed.prompts import TranslatedSegment, TranslationBatch
 from ingestion.procedures import bulk
 from ingestion.procedures.bulk import _clear_as_read, known_empty, run
 from ingestion.procedures.drucksachen import CHUNK_RULES, ingest_drucksachen
 from ingestion.procedures.link_apply import Linker
+from ingestion.procedures.step_summaries import SummaryCheck, WrittenSummary
 from ingestion.procedures.store import ProcedureStore
 
 from .conftest import load
@@ -270,3 +273,51 @@ def test_a_run_killed_while_reading_keeps_what_it_read(
         _run(dip, db, qdrant)
     # 341758's only document was written before the end; 338366's was not
     assert db.data["procedures_meta"]["sync"]["pending_drucksachen"] == ["338366"]
+
+
+class _Writer:
+    """Writes and confirms every step summary, and translates by prefixing."""
+
+    async def __call__(self, messages, schema):
+        if schema is WrittenSummary:
+            return WrittenSummary(
+                summary="Die Bundesregierung will 2 Dinge ändern."
+            ), "m"
+        if schema is SummaryCheck:
+            return SummaryCheck(supported=True), "m"
+        assert schema is TranslationBatch
+        lines = re.findall(r"^\[(S\d+)\] (.*)$", messages[0].content, re.M)
+        return TranslationBatch(
+            segments=[
+                TranslatedSegment(ref=ref, text=f"EN {text}") for ref, text in lines
+            ]
+        ), "m"
+
+
+def test_the_feed_shows_a_law_with_its_english_title_and_summaries(
+    vorgaenge, positions, capsys
+) -> None:
+    db, qdrant = FakeFirestore(), FakeQdrant()
+    _speeches(qdrant)
+    db.collection("feed_items").document("d").set(
+        {"parliament": "bundestag", "debate": {"drucksachen": ["21/7860"]}}
+    )
+    code = _run(
+        _dip(vorgaenge, positions),
+        db,
+        qdrant,
+        link=True,
+        feed=True,
+        summary_call=_Writer(),
+    )
+    out = capsys.readouterr().out
+    assert code == 0, out
+    english = db.data["procedures"]["338366"]["translations"]["en"]
+    assert english["titel"].startswith("EN ")
+    assert english["summaries"] and all(
+        t == "EN Die Bundesregierung will 2 Dinge ändern."
+        for t in english["summaries"].values()
+    )
+    shown = db.data["feed_items"]["d"]["procedures"][0]["translations"]["en"]
+    assert shown == {"titel": english["titel"], "summaries": english["summaries"]}
+    assert "procedure translations: written=" in out

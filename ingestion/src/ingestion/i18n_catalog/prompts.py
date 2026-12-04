@@ -63,3 +63,42 @@ def format_catalog_prompt(locale: str, segments_block: str) -> str:
     return CATALOG_TRANSLATION_PROMPT.format(
         language=LANGUAGE_NAMES_DE.get(locale, locale), segments=segments_block
     )
+
+
+# Stimmt's? puzzles (``translate_stimmts``): bumping it re-translates them.
+STIMMTS_PROMPT_VERSION = "1"
+
+STIMMTS_TRANSLATION_PROMPT = f"""\
+Du übersetzt ein Rätsel aus „Stimmt’s?“, dem täglichen Quiz von wahl.chat, \
+ins {{language}}. Wer spielt, tippt, wie die Fraktionen im Bundestag über \
+eine Vorlage abgestimmt haben; die Texte erklären die Vorlage vorher, ohne \
+das Ergebnis zu verraten. Jeder Abschnitt ist ein eigener Text: Titel, \
+Kurzname, Erklärung, drei Kernpunkte und was „Ja“ bei dieser Abstimmung \
+bedeutet.
+
+Regeln:
+- Übersetze treu: nichts hinzufügen, nichts weglassen, nichts abschwächen \
+oder zuspitzen, und nichts, was das Ergebnis verrät.
+- {_NEUTRALITY_RULE}
+- Schreibe zu, wer etwas will: „Die Bundesregierung will …“ → „The Federal \
+Government wants to …“.
+- Der Kurzname beginnt im Englischen mit „The “, wie der deutsche mit seinem \
+Artikel („Der Tankrabatt“ → „The fuel discount“).
+- Der Text zu „Ja“ beginnt wie im Deutschen: „Ja bedeutet: …“ → \
+„Yes means: …“.
+- Zahlen, Beträge, Daten, Namen und Drucksachennummern unverändert \
+übernehmen. Eigennamen deutscher Institutionen (Bundestag, Bundesrat) \
+bleiben deutsch.
+- Jeder Abschnitt wird für sich übersetzt: genau ein Eintrag je Abschnitt, \
+mit seiner Kennung, und nur der übersetzte Text, ohne Anmerkungen.
+- Die Kennungen (S1, S2, …) gehören NUR in ref, nie in die übersetzten Texte.
+
+Abschnitte:
+{{segments}}
+"""
+
+
+def format_stimmts_prompt(locale: str, segments_block: str) -> str:
+    return STIMMTS_TRANSLATION_PROMPT.format(
+        language=LANGUAGE_NAMES_DE.get(locale, locale), segments=segments_block
+    )

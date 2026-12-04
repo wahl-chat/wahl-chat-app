@@ -35,6 +35,8 @@ TERM_MAPPING_PROMPT_VERSION = "1"
 # Stored on each politician's translation: bumping it re-translates offices,
 # Gremien, roll-call titles and the other display texts of every record.
 POLITICIAN_TRANSLATION_PROMPT_VERSION = "1"
+# Procedure titles and step summaries (``ingestion.procedures.translate``).
+PROCEDURE_TRANSLATION_PROMPT_VERSION = "1"
 
 # The shared rulebook.
 _AUDIENCE = "eine tägliche, neutrale Übersicht"
@@ -384,6 +386,36 @@ und Stiftungen unverändert übernehmen; nur die Wörter um sie herum \
 Abschnitte:
 {{segments}}
 """
+
+
+PROCEDURE_TRANSLATION_PROMPT = f"""\
+Du übersetzt Angaben zu Verfahren im {{parliament}} ins Englische: den \
+amtlichen Titel eines Verfahrens, wie die Datenbank des {{parliament}}es ihn \
+führt, und kurze, geprüfte Zusammenfassungen seiner Drucksachen für \
+Bürgerinnen und Bürger ohne Fachwissen. Jede Angabe steht für sich in einem \
+eigenen Abschnitt.
+
+Regeln:
+- {_FIDELITY_RULE}
+- {_ATTRIBUTION_RULE} Wer etwas will oder empfiehlt, bleibt genannt \
+(„Die Bundesregierung will …“ → „The Federal Government wants to …“).
+- {_INSTITUTIONS_RULE}
+- Titel bleiben Titel: knapp, ohne Erklärungen, in der Form, die englische \
+Seiten des {{parliament}}es für Gesetzentwürfe verwenden („Entwurf eines \
+Gesetzes zur …“ → „Draft Act on …“). Abkürzungen von Gesetzen bleiben stehen.
+- {_NUMBERS_RULE}
+- {_NEUTRALITY_RULE}
+- {_SEGMENT_RULE}
+
+Abschnitte:
+{{segments}}
+"""
+
+
+def format_procedure_translation_prompt(parliament: str, segments_block: str) -> str:
+    return PROCEDURE_TRANSLATION_PROMPT.format(
+        parliament=parliament, segments=segments_block
+    )
 
 
 def format_vote_prompt(parliament: str, votes_block: str) -> str:

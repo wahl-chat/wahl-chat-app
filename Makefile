@@ -12,7 +12,7 @@
         build-feed setup-feed-collection backfill-feed eval-feed \
         run-procedures procedures-report eval-procedure-documents \
         eval-procedure-chat eval-web-context eval-citation-check \
-        translate-messages
+        translate-messages translate-stimmts
 
 # --- Install dependencies ---
 
@@ -145,12 +145,14 @@ seed-stimmts:
 		read -r -p "This uploads the puzzles to PRODUCTION Firestore (project wahl-chat). Continue? [y/N] " confirm < /dev/tty; \
 		case "$$confirm" in [yY]|[yY][eE][sS]) ;; *) echo "Aborted." && exit 1;; esac; \
 	fi
+	$(MAKE) translate-stimmts
 	cd web && bun test lib/stimmts/local-content.test.ts
 	cd ai-backend && ENV=$(ENV) uv run python ../firebase/scripts/seed_stimmts.py
 
 # Seeds the local working copy, or the test fixtures without one.
 seed-stimmts-local:
 	@test -n "$(FIRESTORE_EMULATOR_HOST)" || (echo "ERROR: FIRESTORE_EMULATOR_HOST not set — set it to localhost:8081 before seeding" && exit 1)
+	@if [ -f web/lib/stimmts/content/puzzles.json ]; then $(MAKE) translate-stimmts; fi
 	cd web && bun test lib/stimmts/local-content.test.ts
 	cd ai-backend && FIRESTORE_EMULATOR_HOST=$(FIRESTORE_EMULATOR_HOST) \
 		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) \
@@ -406,6 +408,14 @@ eval-web-context:
 translate-messages:
 	@test -n "$(LOCALE)" || (echo "ERROR: set LOCALE, e.g. make translate-messages LOCALE=fr" && exit 1)
 	cd ingestion && uv run python -m ingestion.i18n_catalog.translate_messages --locale $(LOCALE) $(ARGS)
+
+# Stimmt's? puzzles: translate the prose of every puzzle in the gitignored
+# web/lib/stimmts/content/puzzles.json whose translation is missing or whose
+# German changed, into that file. seed-stimmts runs it first, and the web's
+# validator refuses a scheduled puzzle without a current translation.
+#   make translate-stimmts ARGS="--dry-run"
+translate-stimmts:
+	cd ingestion && uv run python -m ingestion.i18n_catalog.translate_stimmts $(ARGS)
 
 # Uploaded manifestos: party PDFs supplied directly, for elections with no AW
 # coverage. Metadata comes from the object path + Firestore seed fixtures.

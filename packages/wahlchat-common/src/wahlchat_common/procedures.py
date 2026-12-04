@@ -129,6 +129,20 @@ class StepSummary(BaseModel):
     written_on: Date
 
 
+class ProcedureTexts(BaseModel):
+    """A procedure's prose in another language: its title and its step
+    summaries by Drucksache number. Everything else a reader sees of a
+    procedure is DIP's fixed vocabulary, which the web translates itself."""
+
+    model_config = ConfigDict(frozen=True, extra="ignore")
+
+    titel: str
+    summaries: dict[str, str] = Field(default_factory=dict)
+    source_hash: str = Field(..., description="procedure_texts_hash of the German")
+    prompt_version: str
+    model: str
+
+
 class ProcedureRecord(BaseModel):
     """The stored procedure: Firestore ``procedures/{vorgang_id}``."""
 
@@ -163,6 +177,9 @@ class ProcedureRecord(BaseModel):
     step_summaries: dict[str, StepSummary] = Field(
         default_factory=dict, description="By Drucksache number; kept across DIP syncs"
     )
+    translations: dict[str, ProcedureTexts] = Field(
+        default_factory=dict, description="By locale; German is the record itself"
+    )
     dip_url: str
     dip_updated_at: str = Field(..., description="DIP 'aktualisiert' of the Vorgang")
     content_hash: str
@@ -179,6 +196,10 @@ class ProcedureRecord(BaseModel):
             latest_stage_on=self.latest_stage_on,
             stage_changed_on=self.stage_changed_on,
             milestones=milestones(self.stages, self.step_summaries),
+            translations={
+                locale: ProcedureSummaryTexts(titel=t.titel, summaries=t.summaries)
+                for locale, t in self.translations.items()
+            },
             dip_url=self.dip_url,
         )
 
@@ -199,6 +220,15 @@ class Milestone(BaseModel):
     )
 
 
+class ProcedureSummaryTexts(BaseModel):
+    """``ProcedureTexts`` as a summary carries them: what the web shows."""
+
+    model_config = ConfigDict(frozen=True, extra="ignore")
+
+    titel: str
+    summaries: dict[str, str] = Field(default_factory=dict)
+
+
 class ProcedureSummary(BaseModel):
     """A procedure as feed items and search results carry it."""
 
@@ -215,6 +245,8 @@ class ProcedureSummary(BaseModel):
     latest_stage_on: Optional[Date] = None
     stage_changed_on: Optional[Date] = None
     milestones: list[Milestone] = Field(default_factory=list)
+    # By locale: the title and step summaries the procedures job translated.
+    translations: dict[str, ProcedureSummaryTexts] = Field(default_factory=dict)
     dip_url: str
 
 
