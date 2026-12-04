@@ -22,12 +22,7 @@
   "scrollCue": "Mehr erfahren",
   "sections": {
     "otherElections": "Weitere Wahlen auf wahl.chat",
-    "reception": "Rezeption",
-    "exampleQuestions": "Beispielfragen an die Parteien",
-    "about": "Was ist wahl.chat?",
-    "data": "Welche Daten werden verwendet?",
-    "faq": "Häufige Fragen",
-    "support": "wahl.chat unterstützen"
+    "exampleQuestions": "Beispielfragen an die Parteien"
   },
   "electionLinks": {
     "navLabel": "Alle Wahlen",

@@ -41,7 +41,7 @@ type Props = {
   className?: string;
   /**
    * Closes the band off at the bottom. Wanted on the context home page, where
-   * the cards follow straight after; dropped on the landing page, where the
+   * the cards follow straight after; dropped on the about page, where the
    * stats bring their own labelled divider and two rules would stack up.
    */
   trailingSeparator?: boolean;

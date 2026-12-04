@@ -22,12 +22,7 @@
   "scrollCue": "Learn more",
   "sections": {
     "otherElections": "More elections on wahl.chat",
-    "reception": "Reception",
-    "exampleQuestions": "Example questions for the parties",
-    "about": "What is wahl.chat?",
-    "data": "What data is used?",
-    "faq": "Frequently asked questions",
-    "support": "Support wahl.chat"
+    "exampleQuestions": "Example questions for the parties"
   },
   "electionLinks": {
     "navLabel": "All elections",
