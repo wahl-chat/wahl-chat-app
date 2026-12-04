@@ -19,8 +19,8 @@ export type SectionItem = Extract<DetailItem, { kind: 'section' }>;
 export type VoteItem = Extract<DetailItem, { kind: 'vote' }>;
 
 // Feed items carry their own stable id. A local preview has none, so its key
-// is derived; `~` never occurs in digest ids, so such a key stays readable in a
-// shared `?item=` link.
+// is derived; `~` never occurs in digest ids, so such a key stays readable in
+// an item's URL.
 export function sectionItems(digest: DailyDigest): SectionItem[] {
   return (digest.session?.sections ?? []).map((section, i) => ({
     kind: 'section',

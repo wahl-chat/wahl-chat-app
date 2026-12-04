@@ -30,8 +30,8 @@ export const HEADLINE_POP =
   'inline-block origin-left transition-transform duration-200 motion-safe:[@media(hover:hover)]:group-hover:scale-[1.02]';
 
 /**
- * The headline's button stretched over the whole card, so a click anywhere
- * opens the detail while the button stays the one tab stop. Its focus ring
+ * The headline's link stretched over the whole card, so a click anywhere
+ * opens the detail while the link stays the one tab stop. Its focus ring
  * outlines the card. Controls inside the card sit above it with
  * ABOVE_CARD_LINK.
  */

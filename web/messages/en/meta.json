@@ -9,6 +9,9 @@
     "description": "Understand what happens in the German Bundestag: debates and votes summarised day by day, filtered by topic and backed by sources.",
     "keywords": "Bundestag, German parliament, plenary sitting, debates, votes, plenary record, party positions"
   },
+  "news": {
+    "title": "{headline} – wahl.chat News"
+  },
   "context": {
     "title": "{name} – compare party positions in the chat",
     "pageTitle": "{page} – {name}",

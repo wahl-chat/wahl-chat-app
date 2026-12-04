@@ -9,6 +9,9 @@
     "description": "Verstehe, was im Bundestag passiert: Debatten und Abstimmungen Tag für Tag kompakt zusammengefasst, nach Themen gefiltert und mit Quellen belegt.",
     "keywords": "Bundestag, Plenarsitzung, Debatten, Abstimmungen, Plenarprotokoll, Parteipositionen"
   },
+  "news": {
+    "title": "{headline} – wahl.chat News"
+  },
   "context": {
     "title": "{name} – Parteipositionen im Chat vergleichen",
     "pageTitle": "{page} – {name}",

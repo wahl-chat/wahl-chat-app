@@ -8,6 +8,7 @@ import {
   HEADLINE_POP,
   HEMICYCLE_POP,
 } from './card-styles';
+import { FeedItemLink } from './feed-nav';
 import { Hemicycle, SeatLegend } from './hemicycle';
 import HotTopicTrail from './hot-topic-trail';
 import { OutcomeBadge } from './outcome-badge';
@@ -38,9 +39,16 @@ function VoteCard({ item, onOpen, hot = false }: Props) {
         <OutcomeBadge outcome={vote.outcome} />
       </div>
       <h3 className="hyphens-auto break-words text-[19px] font-bold leading-snug">
-        <button type="button" onClick={onOpen} className={CARD_LINK}>
+        <FeedItemLink
+          itemKey={item.key}
+          onOpen={() => {
+            onOpen();
+            return true;
+          }}
+          className={CARD_LINK}
+        >
           <span className={HEADLINE_POP}>{vote.short_title}</span>
-        </button>
+        </FeedItemLink>
       </h3>
       {/* Its hover transform lifts it above the card's stretched link, so it
           lets clicks through to open the detail. */}

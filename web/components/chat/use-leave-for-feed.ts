@@ -3,7 +3,7 @@
 import { useChatStore } from '@/components/providers/chat-store-provider';
 import { useRouter } from '@/i18n/navigation';
 import { markReturnChat } from '@/lib/daily/chat-handoff';
-import { feedItemHref } from '@/lib/daily/share';
+import { newsItemPath } from '@/lib/daily/news-path';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
@@ -28,7 +28,7 @@ export function useLeaveForFeed() {
           itemId: item.id,
         });
       }
-      router.push(feedItemHref(item.id, item.region));
+      router.push(newsItemPath(item.id));
     },
     [sessionId, title, question, router, t],
   );

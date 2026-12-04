@@ -1122,6 +1122,45 @@ export async function getEditionDates(
   );
 }
 
+async function getEditionItemIdsImpl(
+  parliament: DigestParliamentId,
+): Promise<EditionItemIds[]> {
+  const serverDb = await getServerFirestore({ useHeaders: false });
+  const editions = await getDocs(
+    query(
+      collection(serverDb, 'feed_editions'),
+      where('parliament', '==', parliament),
+      orderBy('date', 'desc'),
+    ),
+  );
+  return rejectEmpty(
+    editions.docs
+      .map((d) => d.data() as FeedEdition)
+      .filter((edition) => edition.item_ids.length > 0)
+      .map((edition) => ({ date: edition.date, itemIds: edition.item_ids })),
+  );
+}
+
+export type EditionItemIds = { date: string; itemIds: string[] };
+
+/** Every item the parliament's feed has published, by day, newest first: each
+ * has its own page. The same few dozen small documents a year as
+ * `getEditionDates`; the items themselves are not read. */
+export async function getEditionItemIds(
+  parliament: DigestParliamentId,
+): Promise<EditionItemIds[]> {
+  return uncachedFallback(
+    () =>
+      cachedRead(
+        getEditionItemIdsImpl,
+        ['getEditionItemIds', 'v1', parliament],
+        [CacheTags.FEED],
+      )(parliament),
+    [],
+    `FAILED to fetch the edition item ids for "${parliament}"`,
+  );
+}
+
 export async function getSystemStatus() {
   const path = '/system_status/llm_status';
   try {

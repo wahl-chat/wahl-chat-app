@@ -23,6 +23,7 @@ const STATIC_PAGES = [
   '/donate',
   '/topics',
   '/aktuell',
+  '/news',
   '/election-chat',
   '/stimmts',
   '/api',

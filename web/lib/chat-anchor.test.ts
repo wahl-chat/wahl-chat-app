@@ -93,7 +93,7 @@ describe('anchorCard', () => {
         outcome: 'angenommen',
         back: {
           itemId: 'bundestag_2026-07-10_v7',
-          href: '/?item=bundestag_2026-07-10_v7&land=de',
+          href: '/news/bundestag_2026-07-10_v7',
           kind: 'vote',
         },
       },
@@ -229,7 +229,7 @@ describe('procedure anchors', () => {
     );
     expect(card?.stage).toBe('2./3. Lesung');
     expect(card?.date).toBe('13. November 2026');
-    expect(card?.back?.href).toContain('item=bundestag_2026-11-13_v6771');
+    expect(card?.back?.href).toBe('/news/bundestag_2026-11-13_v6771');
     expect(card?.back?.kind).toBe('vote');
   });
 });

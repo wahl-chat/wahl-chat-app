@@ -1,7 +1,7 @@
 import { LOCALE_INFO, type Locale } from '@/i18n/locales';
 import { localized } from '@/lib/daily/editions';
+import { newsItemPath } from '@/lib/daily/news-path';
 import { plainStageName } from '@/lib/daily/procedures';
-import { feedItemHref } from '@/lib/daily/share';
 import type {
   ChatAnchor,
   ChatPreset,
@@ -110,7 +110,7 @@ function published(item: FeedItem | null | undefined): item is FeedItem {
 function backTo(item: FeedItem): NonNullable<AnchorCard['back']> {
   return {
     itemId: item.id,
-    href: feedItemHref(item.id, item.region),
+    href: newsItemPath(item.id),
     kind: item.kind === 'vote' ? 'vote' : 'debate',
   };
 }

@@ -103,8 +103,12 @@ type View = {
   item: string | null;
 };
 
-/** Mirror the view into the URL without a server round-trip, so a shared
- * link reproduces it, down to an opened item. */
+/**
+ * Mirror the view into the URL without a server round-trip, so a shared
+ * link reproduces it, down to an opened item. The item stays a query on the
+ * feed, not its own page's address: the router may ask the server for this
+ * URL (Back and Forward do), and the feed's own route answers with the feed.
+ */
 function syncUrl({ states, filter, item }: View) {
   const url = new URL(window.location.href);
   const set = (key: string, value: string | null) =>
@@ -486,6 +490,9 @@ function DailyFeed({
       <FeedChatProvider openItemId={openKey}>
         <OpenFeedItemContext.Provider value={openFromItem}>
           <div className="flex flex-col gap-4 pt-4">
+            {/* The page's one h1, for search engines and screen readers; on
+                screen the header names the page. */}
+            <h1 className="sr-only">{t('pageHeading')}</h1>
             <FilterBar>
               {(onOpenChange) => (
                 <>

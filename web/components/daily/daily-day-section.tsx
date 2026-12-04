@@ -97,9 +97,10 @@ function GroupHeader({
     <header className="flex items-start justify-between gap-3">
       <div>
         <p className={META_TEXT}>{meta}</p>
-        <h3 className="text-[19px] font-bold">
+        {/* The day's heading is its section's; this repeats it per group. */}
+        <p className="text-[19px] font-bold">
           {dayFormat(intl).format(utcDay(digest.date))}
-        </h3>
+        </p>
       </div>
       <div className="flex items-center gap-2">
         {count && (
@@ -191,13 +192,18 @@ function DailyDaySection({ day, onOpen }: Props) {
       // jump stops below the header and the sticky filter bar (4.5rem).
       tabIndex={-1}
       className="flex scroll-mt-[calc(var(--header-height,4rem)+4.5rem+1rem)] flex-col gap-8 outline-none"
-      aria-label={dayFormat(intl).format(utcDay(day.date))}
+      aria-labelledby={`tag-${day.date}-heading`}
     >
+      {/* The page's outline: the feed's h1, a day, its items. On screen the
+          group headers below name the day. */}
+      <h2 id={`tag-${day.date}-heading`} className="sr-only">
+        {fullDayFormat(intl).format(utcDay(day.date))}
+      </h2>
       {hot && (
         <div className="flex flex-col gap-3">
           <header className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold">{t('hotTopic')}</h2>
+              <p className="text-lg font-bold">{t('hotTopic')}</p>
               {day.heat.has(hot.key) && (
                 <HeatInfo heat={day.heat.get(hot.key) as number} />
               )}
@@ -216,7 +222,7 @@ function DailyDaySection({ day, onOpen }: Props) {
           <PlenaryCard item={hot} onOpen={() => onOpen(hot)} variant="hot" />
           {match && (
             <div className="flex flex-col gap-2 pt-3">
-              <h3 className={META_TEXT}>{t('voteOnDebate')}</h3>
+              <p className={META_TEXT}>{t('voteOnDebate')}</p>
               <VoteCard item={match} onOpen={() => onOpen(match)} hot />
             </div>
           )}
