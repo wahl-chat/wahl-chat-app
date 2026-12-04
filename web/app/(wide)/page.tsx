@@ -16,6 +16,7 @@ import {
   getStimmtsStatus,
 } from '@/lib/firebase/firebase-server';
 import type { FeedPage } from '@/lib/firebase/firebase.types';
+import { requestOrigin } from '@/lib/request-origin';
 import {
   BASE_URL,
   LOGO_IMAGE_URL,
@@ -27,7 +28,6 @@ import { hasPuzzleToday } from '@/lib/stimmts/feed-entry';
 import type { StimmtsStatus } from '@/lib/stimmts/status';
 import { IS_EMBEDDED } from '@/lib/utils';
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 
 // The search terms lead the title, the product name closes it. A results
 // page shows about 60 characters of a title and 155 of a description, so
@@ -80,20 +80,6 @@ const FEED_METADATA: Metadata = {
     images: [LOGO_IMAGE_URL],
   },
 };
-
-/** The address this request reached, so a link shared from a preview
- * deployment previews with that deployment's own image. */
-async function requestOrigin(): Promise<string> {
-  const headersList = await headers();
-  const host = headersList.get('x-forwarded-host') ?? headersList.get('host');
-  if (!host) {
-    return BASE_URL;
-  }
-  const proto =
-    headersList.get('x-forwarded-proto') ??
-    (host.startsWith('localhost') ? 'http' : 'https');
-  return `${proto}://${host}`;
-}
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
