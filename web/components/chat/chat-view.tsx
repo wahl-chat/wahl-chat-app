@@ -2,8 +2,9 @@ import ChatProlificWrapper from '@/components/chat/chat-prolific-wrapper';
 import ChatStudyWrapper from '@/components/chat/chat-study-wrapper';
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
 import LoadingSpinner from '@/components/loading-spinner';
+import { TranslationNotice } from '@/components/locale/translation-notice';
 import { DEFAULT_LOCALE } from '@/i18n/locales';
-import { DEFAULT_CONTEXT_ID } from '@/lib/constants';
+import { DEFAULT_CONTEXT_ID, GENERAL_CONTEXT_ID } from '@/lib/constants';
 import {
   getCurrentUser,
   getSystemStatus,
@@ -74,12 +75,18 @@ async function ChatView({
           initialSystemStatus={systemStatus}
           hasValidServerUser={!user?.isAnonymous}
         />
-        {/* The model answers in German whatever the UI language, so readers of
-            any other UI language are told before they ask. */}
-        {locale !== DEFAULT_LOCALE && (
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            {t('answerLanguageNote')}
-          </p>
+        {/* The general chat answers in the reader's language from German
+            sources; the election chat answers in German whatever the UI
+            language, so readers of any other language are told before they
+            ask. */}
+        {contextId === GENERAL_CONTEXT_ID ? (
+          <TranslationNotice kind="answers" className="mt-2 text-center" />
+        ) : (
+          locale !== DEFAULT_LOCALE && (
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              {t('answerLanguageNote')}
+            </p>
+          )
         )}
         <AiDisclaimer />
       </div>

@@ -1,9 +1,9 @@
+import { TranslationNotice } from '@/components/locale/translation-notice';
 import { Markdown } from '@/components/markdown';
 import { DEFAULT_LOCALE, type Locale, isLocale } from '@/i18n/locales';
 import { localeAlternates } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { CourtesyTranslationBanner } from './courtesy-translation-banner';
 import { IMPRESSUM_DE } from './impressum.de';
 import { IMPRESSUM_EN } from './impressum.en';
 
@@ -38,9 +38,7 @@ async function Impressum({ params }: Props) {
 
   return (
     <div className="mx-auto w-full">
-      {locale !== DEFAULT_LOCALE && (
-        <CourtesyTranslationBanner locale={locale} href="/impressum" />
-      )}
+      <TranslationNotice kind="legal" display="banner" className="mt-6" />
       <Markdown onReferenceClick={() => {}}>{IMPRESSUM[locale]}</Markdown>
     </div>
   );

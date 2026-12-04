@@ -4354,7 +4354,21 @@
           "source_hash": "f67e4321313c6eb92ba99fd638b45dfb35a0942f019ff9e211146de333278b85",
           "prompt_version": "10",
           "generated_by": "vertex-gemini-3.6-flash-high",
-          "generated_at": "2026-11-05T11:04:46.355278Z"
+          "generated_at": "2026-11-05T11:04:46.355278Z",
+          "suggested_answers": [
+            {
+              "text": "Ja. Die Pflicht, dass neue Heizungen zu mindestens 65 Prozent mit erneuerbaren Energien betrieben werden, entfällt; Eigentümer:innen können auch eine Ölheizung einbauen [1]. Neue Gas- und Ölheizungen müssen aber schrittweise mit klimafreundlicheren Brennstoffen betrieben werden [1].",
+              "sources": [
+                {
+                  "source": "Gebäudemodernisierungsgesetz – abgeordnetenwatch.de",
+                  "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gebaeudemodernisierungsgesetz",
+                  "source_type": "vote_record"
+                }
+              ]
+            },
+            null,
+            null
+          ]
         },
         "en": {
           "headline": "Amendment of the Building Energy Act for the installation of new heating systems",
@@ -4371,7 +4385,21 @@
           "source_hash": "f67e4321313c6eb92ba99fd638b45dfb35a0942f019ff9e211146de333278b85",
           "prompt_version": "1",
           "generated_by": "vertex-gemini-3.6-flash-high",
-          "generated_at": "2026-11-05T11:07:42.523888Z"
+          "generated_at": "2026-11-05T11:07:42.523888Z",
+          "suggested_answers": [
+            {
+              "text": "Yes. The requirement that new heating systems run on at least 65 percent renewable energy is dropped; owners can also install an oil heating system [1]. New gas and oil heating systems will, however, have to run step by step on more climate-friendly fuels [1].",
+              "sources": [
+                {
+                  "source": "Gebäudemodernisierungsgesetz – abgeordnetenwatch.de",
+                  "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/gebaeudemodernisierungsgesetz",
+                  "source_type": "vote_record"
+                }
+              ]
+            },
+            null,
+            null
+          ]
         }
       },
       "input_hash": "bf5a8f992c5e6cb2fdb106105253f80c935897b83ebf70d8ab2c2034d374111a",

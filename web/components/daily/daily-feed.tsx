@@ -1,6 +1,7 @@
 'use client';
 
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
+import { TranslationNotice } from '@/components/locale/translation-notice';
 import type { Locale } from '@/i18n/locales';
 import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import { feedToDigests } from '@/lib/daily/editions';
@@ -493,6 +494,10 @@ function DailyFeed({
           <AiDisclaimer
             variant="feed"
             className={cn('-mt-2 mb-0 text-left text-[13px]', MUTED_TEXT)}
+          />
+          <TranslationNotice
+            kind="content"
+            className={cn('-mt-2 text-[13px]', MUTED_TEXT)}
           />
 
           {stimmtsContent && (

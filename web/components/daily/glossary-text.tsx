@@ -1,5 +1,6 @@
 'use client';
 
+import { TranslationNotice } from '@/components/locale/translation-notice';
 import {
   type GlossaryIndex,
   type TextPart,
@@ -71,6 +72,7 @@ function Term({ text, entry }: { text: string; entry: GlossaryEntry }) {
               </a>
             </p>
           )}
+          <TranslationNotice kind="glossary" className="mt-1.5 text-inherit" />
         </>
       }
     >

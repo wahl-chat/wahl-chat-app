@@ -1,5 +1,6 @@
 'use client';
 
+import { TranslationNotice } from '@/components/locale/translation-notice';
 import { useMediaViewer } from '@/components/providers/media-viewer-provider';
 import StickyInput from '@/components/sticky-input';
 import { LOCALE_INFO } from '@/i18n/locales';
@@ -303,6 +304,7 @@ function SectionDetail({
               {t('source', { id: protocolLabel(digest) ?? '' })}
             </p>
           ))}
+        <TranslationNotice kind="sources" className="text-[13px]" />
       </div>
     </>
   );
@@ -378,6 +380,7 @@ function VoteDetail({
       {vote.citation_url && (
         <SourceLink href={vote.citation_url}>{t('voteOnAw')}</SourceLink>
       )}
+      <TranslationNotice kind="sources" className="text-[13px]" />
     </div>
   );
 }

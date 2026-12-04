@@ -154,8 +154,10 @@ Outside the registry (bespoke runner, like the manifesto bulk CLIs):
   procedure summaries to feed items (`--revalidate` then clears the web cache
   tag `feed`: the feed build finds those items unchanged and would not). For
   laws in the feed or with a recent stage it writes checked step summaries of
-  their Drucksachen (`step_summaries`, one LLM call per law; `--no-summaries`
-  skips them). What a synced change still needs from the later steps is kept
+  their Drucksachen (`step_summaries`, one LLM call per law), then translates
+  each such procedure's title and summaries (`translations`, one call per
+  language when the German changed; see "Languages"). `--no-summaries` skips
+  both. What a synced change still needs from the later steps is kept
   in `procedures_meta/sync` (`pending_*`) until that step succeeds, so a
   failed or stopped run leaves it to the next one. Runs after the speech and
   vote ingestion (it links what they wrote) and before the feed build.
@@ -1041,24 +1043,53 @@ The site speaks German and English. German is the default and keeps its URLs
     pages): per-locale modules with one shared shape (`*.de.ts` / `*.en.ts`),
     picked by locale.
   - Links: `Link`, `useRouter`, `redirect` from `@/i18n/navigation`, so internal
-    links keep the language. Dates: `formatDate(value, locale)`.
+    links keep the language. ESLint refuses `next/link` and the redirecting
+    parts of `next/navigation` outside `web/i18n/`. Absolute URLs:
+    `localizedUrl(path, locale)`. Dates: `formatDate(value, locale)`.
+  - Render tests wrap components in `withIntl` (`web/lib/testing/with-intl.tsx`).
 - **German is the source and the compiler checks it.** `messages/de` types every
   key (`i18n/global.d.ts`), so a missing or mistyped key fails `tsc`.
   `messages/catalogs.test.ts` checks that every locale has exactly the German
   keys and placeholders.
-- **Stays German for now.** Chat and other LLM answers, Firestore content
-  (election and party names, proposed questions, swiper theses) and the Fillout
-  forms. English readers see a note that answers are in German. Before chat
-  answers follow the reader's language, the language must also enter the answer
-  cache key (`ai-backend/src/answer_cache.py`), or cached German answers would
-  be served to English readers. The parliament feed already stores its texts
-  per locale, including the glossary, speakers' offices and politician
-  records (see "The parliament feed"). `manifest.json` stays German: there is
-  one per site.
+- **Content the jobs translate.** Each job writes its own languages, so new
+  content reaches English readers without a manual step:
+  - The feed stores its texts per locale, including the suggested answers, the
+    glossary, speakers' offices and politician records (see "The parliament
+    feed").
+  - The procedures job translates each procedure's title and step summaries
+    right after writing the summaries (`procedures/translate.py`,
+    `ProcedureRecord.translations`), for the procedures it summarises. The
+    web labels DIP's fixed vocabulary (stage names, Vorgangstypen) from the
+    `procedures` catalog; `lib/daily/procedure-messages.test.ts` fails on a
+    value without a label.
+  - Stimmt's? puzzles carry `translations.en` (`docs/stimmts/CONTENT.md`).
+    `make seed-stimmts` runs `make translate-stimmts` first, and the validator
+    refuses a scheduled puzzle without a current translation.
+- **Chat answers.** The web sends the page's language. The general chat
+  answers in it, and its preset cache key includes it. The election chat
+  answers in German, and English readers see a note saying so; before it
+  follows the language, the language must enter its answer cache key
+  (`ai-backend/src/services/chat/answer_cache.py`).
+- **Stays German.** Firestore content (election and party names, proposed
+  questions, swiper theses), the Fillout forms, quotes and sources.
+  `manifest.json` stays German: there is one per site.
+- **German is the reliable version, and readers are told.**
+  `TranslationNotice` (`web/components/locale/translation-notice.tsx`) renders
+  nothing in German. Elsewhere it says that the text is translated and that
+  German is the reliable version, with a "Read in German" switch. It appears
+  in the site's footers, on the legal pages, under the feed's header, next to
+  a feed item's sources, in glossary explanations, on Stimmt's? puzzles and
+  under the general chat's input; translated procedure prose carries a
+  "Translated" tag. A new surface that shows translated content needs it too.
+  "Read in German" goes through the language selector's own switch
+  (`useSwitchLocale`): a plain link to the prefix-less German page would be
+  sent back to the remembered language by the middleware.
 - **The opinions consent** (`opinions.consent`) is a courtesy translation of
-  an Art. 9 consent text, like the legal pages. Have changes to it reviewed.
-- **The legal pages** have English courtesy translations behind a banner saying
-  only the German version is binding. Have changes to them reviewed.
+  an Art. 9 consent text, like the legal pages. Have changes to it, and to the
+  `translation` notices, reviewed.
+- **The legal pages** have English courtesy translations behind the `legal`
+  notice saying only the German version is binding. Have changes to them
+  reviewed.
 
 ### Adding a language
 
@@ -1072,8 +1103,14 @@ The site speaks German and English. German is the default and keeps its URLs
    to `messages/catalogs.test.ts`.
 4. Translate the per-locale prose modules (`*.de.ts` siblings) and decide on the
    legal pages.
-5. For the feed, add the code to `TRANSLATED_LOCALES` in
-   `ingestion/src/ingestion/feed/models.py` and run `make build-feed` with translation.
+5. For the feed and the procedures, add the code to `TRANSLATED_LOCALES` in
+   `ingestion/src/ingestion/feed/models.py` and run `make build-feed` with
+   translation; the next `make run-procedures` translates the procedures.
+6. For Stimmt's?, add the code to `LOCALES` (and its short-name start to
+   `SHORT_NAME_START`) in `ingestion/src/ingestion/i18n_catalog/translate_stimmts.py`
+   and to the puzzle types and validator in `web/lib/stimmts/`, then run
+   `make translate-stimmts`.
+7. Check the `translation` notices read right in the new language.
 
 Hand-written catalogs are recorded as current with
 `make translate-messages LOCALE=xx ARGS="--adopt"`, so later runs only touch

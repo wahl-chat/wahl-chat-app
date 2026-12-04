@@ -1,4 +1,4 @@
-import { CourtesyTranslationBanner } from '@/app/[locale]/(with-header)/impressum/courtesy-translation-banner';
+import { TranslationNotice } from '@/components/locale/translation-notice';
 import { DEFAULT_LOCALE, type Locale, isLocale } from '@/i18n/locales';
 import { localeAlternates } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -39,9 +39,7 @@ async function Datenschutz({ params }: Props) {
 
   return (
     <>
-      {locale !== DEFAULT_LOCALE && (
-        <CourtesyTranslationBanner locale={locale} href="/datenschutz" />
-      )}
+      <TranslationNotice kind="legal" display="banner" className="mt-6" />
       <Content />
     </>
   );
