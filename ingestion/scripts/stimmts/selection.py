@@ -2,7 +2,7 @@
 
 The reasons appear in docs/stimmts/puzzle-selection.md, so the choice can be
 defended as neutral. Changing a pick here only changes what is drafted; the
-game plays what is committed in web/lib/stimmts/content/.
+game plays what is uploaded from web/lib/stimmts/content/ to Firestore.
 """
 
 PICKS: dict[int, str] = {

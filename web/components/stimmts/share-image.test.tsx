@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { PUZZLES, PUZZLE_COUNT, puzzleTitle } from '@/lib/stimmts/content';
+import {
+  type StimmtsContent,
+  puzzleCount,
+  puzzleTitle,
+} from '@/lib/stimmts/content';
+import { FIXTURE_PUZZLES, TANKRABATT_PUZZLE } from '@/lib/stimmts/fixtures';
 import { parseShareParams } from '@/lib/stimmts/share-image';
 import { STYLES, type StyleId } from '@/lib/stimmts/styles';
 import {
@@ -9,13 +14,24 @@ import {
   isValidElement,
 } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import ShareImage, { SHARE_IMAGE_TEXT } from './share-image';
+import ShareImage, { SHARE_IMAGE_TEXT, TITLE_CHARACTERS } from './share-image';
+
+// The first two days as they ran, so the snapshots keep their titles.
+const WEHRDIENST = {
+  ...FIXTURE_PUZZLES[0],
+  id: 'wehrdienst-modernisierung',
+  title: 'Modernisierung des Wehrdienstes',
+};
+const CONTENT: StimmtsContent = {
+  puzzles: [TANKRABATT_PUZZLE, WEHRDIENST],
+  puzzleIds: [TANKRABATT_PUZZLE.id, WEHRDIENST.id],
+};
 
 /** The image for a request, with the title looked up as the route does. */
 function image(query: string, style?: StyleId): ReactElement {
   const data = parseShareParams(
     new URLSearchParams(query),
-    PUZZLE_COUNT,
+    puzzleCount(CONTENT),
     '2026-11-19',
   );
   if (!data) {
@@ -23,7 +39,7 @@ function image(query: string, style?: StyleId): ReactElement {
   }
   const result = data.result && {
     ...data.result,
-    title: puzzleTitle(data.result.number) ?? undefined,
+    title: puzzleTitle(CONTENT, data.result.number) ?? undefined,
   };
   return <ShareImage format={data.format} result={result} style={style} />;
 }
@@ -146,12 +162,10 @@ describe('the standard style', () => {
 });
 
 describe('SHARE_IMAGE_TEXT', () => {
-  it('holds every character of every puzzle title, so the fonts can draw it', () => {
-    const missing = new Set(
-      PUZZLES.flatMap((puzzle) => [...puzzle.title]).filter(
-        (char) => !SHARE_IMAGE_TEXT.includes(char),
-      ),
+  it('holds every character a title may use, so the fonts can draw it', () => {
+    const missing = [...TITLE_CHARACTERS].filter(
+      (char) => !SHARE_IMAGE_TEXT.includes(char),
     );
-    expect([...missing]).toEqual([]);
+    expect(missing).toEqual([]);
   });
 });

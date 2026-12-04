@@ -14,6 +14,16 @@ service cloud.firestore {
     	allow read;
     }
 
+    // Stimmt's? puzzles and their running order; written only by the content
+    // seed (firebase/scripts/seed_stimmts.py) via the admin SDK.
+    match /stimmts_puzzles/{puzzle_id} {
+      allow read;
+    }
+
+    match /stimmts_schedule/{id} {
+      allow read;
+    }
+
     // The parliament feed: editions (one per parliament and sitting day) and
     // their items. Written only by the feed builder via the admin SDK, which
     // bypasses rules.

@@ -46,6 +46,7 @@ import type {
   ParliamentFeed,
   SittingCalendar,
 } from '@/lib/firebase/firebase.types';
+import type { StimmtsContent } from '@/lib/stimmts/content';
 import type { StimmtsStatus } from '@/lib/stimmts/status';
 import { cn } from '@/lib/utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -83,6 +84,8 @@ type Props = {
   opinionsEnabled?: boolean;
   /** The Stimmt's? switch as the server read it; the card follows it live. */
   stimmtsStatus?: StimmtsStatus;
+  /** The puzzles, read on the server; without them there is no card. */
+  stimmtsContent?: StimmtsContent | null;
 };
 
 type View = {
@@ -203,6 +206,7 @@ function DailyFeed({
   glossary = [],
   opinionsEnabled = true,
   stimmtsStatus = { enabled: false },
+  stimmtsContent = null,
 }: Props) {
   const [states, setStates] = useState<StateSelection>(
     initialStates ?? DEFAULT_SELECTION,
@@ -480,7 +484,12 @@ function DailyFeed({
             className={cn('-mt-2 mb-0 text-left text-[13px]', MUTED_TEXT)}
           />
 
-          <StimmtsFeedCard initialStatus={stimmtsStatus} />
+          {stimmtsContent && (
+            <StimmtsFeedCard
+              initialStatus={stimmtsStatus}
+              content={stimmtsContent}
+            />
+          )}
           <StimmtsFeedbackCard />
 
           <div className="flex flex-col gap-12 pt-2">

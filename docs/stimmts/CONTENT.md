@@ -6,21 +6,40 @@ switch, see the Stimmt's? section in [AGENTS.md](../../AGENTS.md).
 
 ## Where the puzzles live
 
-Two files in `web/lib/stimmts/content/`:
+The game reads the puzzles from Firestore, not from the repository:
 
-- **`puzzles.json`** is the library: every reviewed puzzle, including spares
-  that are not scheduled. Each one is identified by its `id`.
-- **`schedule.json`** is the running order: a list of puzzle ids. The first id
-  is day 1, the second day 2, and so on. The game lasts as many days as the
-  list is long.
+- **`stimmts_puzzles/{id}`** is the library: every reviewed puzzle, including
+  spares that are not scheduled. Each one is identified by its `id`.
+- **`stimmts_schedule/current`** is the running order: `puzzleIds`, a list of
+  puzzle ids. The first id is day 1, the second day 2, and so on. The game
+  lasts as many days as the list is long.
+
+You edit them in a working copy, two files in `web/lib/stimmts/content/`
+(gitignored, never committed): `puzzles.json` (the library, a list of
+puzzles) and `schedule.json` (`{"puzzleIds": [...]}`). Upload them with:
+
+```bash
+REVALIDATE_SECRET=... make seed-stimmts            # dev (wahl-chat-dev)
+REVALIDATE_SECRET=... make seed-stimmts ENV=prod   # production, asks first
+```
+
+It runs the checks (below) first and uploads nothing if they fail. It sets
+every puzzle and the running order, and then clears the site's cache so
+players see the change at once. Without `REVALIDATE_SECRET` the site picks it
+up within an hour. It never deletes a puzzle from Firestore; remove one in
+the console if you really must (see the rule below).
+
+Firestore is the source of truth. If your working copy is missing or out of
+date, rebuild it from the console or an export before editing, or the next
+upload overwrites newer puzzles with older ones.
 
 Day 1 is the launch date set in Firestore (`system_status/stimmts`), so day N
-is the launch date plus N − 1 days, counted in Berlin time. The files contain
+is the launch date plus N − 1 days, counted in Berlin time. The puzzles contain
 no dates at all.
 
-**Committed means approved.** Everything in `puzzles.json` ships with the next
-deploy, answers included, so only commit a puzzle once a person has reviewed
-it (see the checklist below).
+**Uploaded means approved.** Everything in the library reaches players,
+answers included, so only upload a puzzle once a person has reviewed it (see
+the checklist below).
 
 ## The one rule after launch
 
@@ -35,7 +54,9 @@ today are history:
 - Removing a shown puzzle from `puzzles.json` breaks the history the same way.
 
 Everything after today can be swapped, reordered or removed freely. Before the
-launch, everything can change.
+launch, everything can change. An upload takes effect at once, with no review
+or deploy in between, so this rule is the only safeguard: check today's day
+number before you upload.
 
 ## Swap a puzzle for a spare
 
@@ -43,7 +64,7 @@ launch, everything can change.
    `schedule.json`.
 2. In `schedule.json`, replace the id you want to drop with the spare's id, at
    the same position.
-3. Run the checks (below) and commit.
+3. Upload with `make seed-stimmts`.
 
 The dropped puzzle can stay in `puzzles.json` as a spare.
 
@@ -93,7 +114,7 @@ The dropped puzzle can stay in `puzzles.json` as a spare.
      out if it cannot be verified; the briefing then uses the plain layout.
    - `source`: the vote's Abgeordnetenwatch page.
 4. Add its id to `schedule.json` (or leave it out as a spare).
-5. Run the checks and commit.
+5. Upload with `make seed-stimmts`.
 
 ## Topics
 
@@ -149,7 +170,7 @@ Words are counted at the spaces, so a dash between spaces counts:
 
 ## Review checklist
 
-Before a puzzle is committed, a person checks:
+Before a puzzle is uploaded, a person checks:
 
 - [ ] The counts and answers match the vote's page, and every Fraktion's answer
       holds at least 80 percent of its votes cast (the validator enforces this).
@@ -171,21 +192,28 @@ Before a puzzle is committed, a person checks:
 ## Checks
 
 ```bash
-cd web && bun test lib/stimmts
+cd web && bun test lib/stimmts/local-content.test.ts
 ```
 
-The tests load the real content through the validator and fail on a puzzle
+`make seed-stimmts` runs this first. The test loads the working copy through
+the validator (skipped when there is none, as in CI) and fails on a puzzle
 that breaks the contract: an answer the counts do not support, parties missing
 or out of order, seats that do not add up to all 630 members, a topic word
 with no feed topic, key points that break the rules, unknown or duplicate ids
-in the schedule.
+in the schedule, a title the share image cannot draw.
 
-To see a puzzle as players will, run `bun run dev` in `web/` and open
-`http://localhost:3000/stimmts?day=N`. Locally, preview mode is always on, and
-`?day=N` opens day N.
+To see a puzzle as players will, upload it to the emulator
+(`FIRESTORE_EMULATOR_HOST=localhost:8081 make seed-stimmts-local`; without a
+working copy it seeds the test fixtures), run `bun run dev` in `web/` with the
+emulators on and open `http://localhost:3000/stimmts?day=N`. Locally, preview
+mode is always on, and `?day=N` opens day N.
 
 ## Going live with a change
 
-Content ships with the web app: a change reaches players with the next
-deploy. If it has to land before a particular day's puzzle opens (at midnight
-Berlin time), deploy it the day before.
+A change reaches players when it is uploaded, with no deploy: upload to dev
+first, check it there, then upload to production. If it has to land before a
+particular day's puzzle opens (at midnight Berlin time), upload it the day
+before.
+
+Share images are cached by URL for a year, so an image already drawn keeps
+its old title. Another reason not to change a day that has been shown.

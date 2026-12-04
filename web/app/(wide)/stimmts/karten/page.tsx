@@ -1,4 +1,5 @@
 import DeckPage from '@/components/stimmts/deck-page';
+import { getStimmtsContent } from '@/lib/firebase/firebase-server';
 import { STIMMTS_FONT_CLASSES } from '@/lib/stimmts/fonts';
 import { isPreviewEnabled } from '@/lib/stimmts/preview';
 import type { Metadata } from 'next';
@@ -9,15 +10,16 @@ export const metadata: Metadata = {
   robots: 'noindex',
 };
 
-function DeckRoute() {
+async function DeckRoute() {
   const previewEnabled = isPreviewEnabled({
     vercelEnv: process.env.VERCEL_ENV,
     nodeEnv: process.env.NODE_ENV,
     flag: process.env.NEXT_PUBLIC_STIMMTS_PREVIEW,
   });
+  const content = await getStimmtsContent();
   return (
     <div className={STIMMTS_FONT_CLASSES}>
-      <DeckPage previewEnabled={previewEnabled} />
+      <DeckPage previewEnabled={previewEnabled} content={content} />
     </div>
   );
 }

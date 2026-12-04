@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
-import { PUZZLES } from './content';
 import {
   drucksachePdfUrl,
   keyPointSourceContext,
   keyPointSourceLabel,
   keyPointSourceUrl,
 } from './drucksache';
+import { FIXTURE_PUZZLES as PUZZLES } from './fixtures';
 
 describe('drucksachePdfUrl', () => {
   it('pads the number to five digits and files it by its first three', () => {
@@ -20,7 +20,7 @@ describe('drucksachePdfUrl', () => {
     );
   });
 
-  it('reproduces every Drucksache URL in the shipped puzzles', () => {
+  it('reproduces every Drucksache URL in the fixture puzzles', () => {
     let checked = 0;
     for (const { document } of PUZZLES) {
       if (!document) continue;

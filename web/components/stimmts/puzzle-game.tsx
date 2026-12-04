@@ -51,6 +51,8 @@ const REVEAL_ALL_STEP_MS = 450;
 type Props = {
   number: number;
   puzzle: Puzzle;
+  /** The whole library, for the result's Wahlperiode. */
+  puzzles: Puzzle[];
   schedule: Schedule;
   /** Today's Berlin date: the puzzle's day, and the day answers are saved on. */
   today: string;
@@ -79,6 +81,7 @@ type Props = {
 function PuzzleGame({
   number,
   puzzle,
+  puzzles,
   schedule,
   today,
   challenge,
@@ -338,6 +341,7 @@ function PuzzleGame({
           number={number}
           playDate={today}
           puzzle={puzzle}
+          puzzles={puzzles}
           schedule={schedule}
           stamping={!past && !stamped.current}
           onOpenDay={onOpenDay}

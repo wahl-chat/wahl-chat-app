@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { PUZZLES, PUZZLE_COUNT, createSchedule } from './content';
-import puzzlesJson from './content/puzzles.json';
-import { FIXTURE_PUZZLES } from './fixtures';
+import { FIXTURE_PUZZLES as PUZZLES } from './fixtures';
 import fixturesJson from './fixtures/puzzles.json';
 import type { KeyPoint } from './types';
 import {
@@ -30,33 +28,6 @@ type RawPuzzle = {
 function firstPuzzle(): RawPuzzle {
   return structuredClone(fixturesJson[0]) as RawPuzzle;
 }
-
-describe('the shipped content', () => {
-  it('loads and satisfies the puzzle contract', () => {
-    expect(PUZZLES.length).toBe(puzzlesJson.length);
-  });
-
-  it('seats every member of the 21st Bundestag, Fraktion or not', () => {
-    for (const puzzle of PUZZLES) {
-      const members = puzzle.parties.reduce(
-        (sum, party) =>
-          sum + party.yes + party.no + party.abstain + party.noShow,
-        puzzle.unaffiliated,
-      );
-      expect(members).toBe(630);
-    }
-  });
-
-  it('schedules only puzzles that exist, from the launch date on', () => {
-    const schedule = createSchedule('2026-11-15');
-    expect(schedule.startDate).toBe('2026-11-15');
-    expect(schedule.puzzleIds).toHaveLength(PUZZLE_COUNT);
-    const ids = PUZZLES.map((puzzle) => puzzle.id);
-    for (const id of schedule.puzzleIds) {
-      expect(ids).toContain(id);
-    }
-  });
-});
 
 describe('validatePuzzle', () => {
   it('rejects an answer that does not match the vote counts', () => {
@@ -422,7 +393,7 @@ describe('validatePuzzle: poll id', () => {
   });
 
   it('rejects two puzzles with the same pollId', () => {
-    const [first, second] = FIXTURE_PUZZLES;
+    const [first, second] = PUZZLES;
     expect(() =>
       validatePollIds([first, { ...second, pollId: first.pollId }]),
     ).toThrow('pollId');

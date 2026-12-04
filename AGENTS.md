@@ -558,7 +558,10 @@ The game's analytics events and their props are listed in
   `{enabled: true, launch_date: "2026-11-15"}` (`launch_date` is a string,
   `YYYY-MM-DD`). The launch date is day 1 in Berlin time, day N is
   `launch_date + N − 1`, and the game runs for as many days as
-  `web/lib/stimmts/content/schedule.json` lists puzzles (changing them:
+  `stimmts_schedule/current` lists puzzles. The puzzles live in Firestore
+  (`stimmts_puzzles/{id}`), not in the repo: they are uploaded from the
+  gitignored `web/lib/stimmts/content/` with `make seed-stimmts`, which
+  clears the web cache tag `stimmts-content` (changing them:
   `docs/stimmts/CONTENT.md`). The doc is public-read
   under the existing `system_status/{id}` rule; edit it in the console, no
   deploy. Open pages follow it live.

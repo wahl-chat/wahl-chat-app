@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { PUZZLES } from './content';
+import type { StimmtsContent } from './content';
 import {
   type FeedEntry,
   feedCardLabel,
@@ -8,15 +8,17 @@ import {
   nextFeedTick,
   remainingLabel,
 } from './feed-entry';
+import { FIXTURE_PUZZLES, TANKRABATT_PUZZLE } from './fixtures';
 import { EMPTY_PROGRESS, type Progress } from './progress';
 import { type StimmtsStatus, readStimmtsStatus } from './status';
 
 const on: StimmtsStatus = { enabled: true, launchDate: '2026-11-15' };
-const found = PUZZLES.find((puzzle) => puzzle.id === 'tankrabatt-2026');
-if (!found) {
-  throw new Error('fixture puzzle missing');
-}
-const first = found;
+const first = TANKRABATT_PUZZLE;
+const PUZZLES = [first, ...FIXTURE_PUZZLES];
+const content: StimmtsContent = {
+  puzzles: PUZZLES,
+  puzzleIds: PUZZLES.map((puzzle) => puzzle.id),
+};
 
 /** A finished game of the first puzzle with `right` correct answers. */
 function finished(finishedOn: string, right: number): Progress {
@@ -36,7 +38,7 @@ const day1 = new Date('2026-11-15T22:59:59Z');
 
 describe('feedEntry', () => {
   it('is hidden when off, before launch and after the last puzzle', () => {
-    const base = { now: day1, progress: EMPTY_PROGRESS };
+    const base = { content, now: day1, progress: EMPTY_PROGRESS };
     expect(feedEntry({ ...base, status: { enabled: false } }).kind).toBe(
       'hidden',
     );
@@ -51,7 +53,7 @@ describe('feedEntry', () => {
   });
 
   it('offers day 1 until Berlin midnight, then day 2', () => {
-    const base = { status: on, progress: EMPTY_PROGRESS };
+    const base = { status: on, content, progress: EMPTY_PROGRESS };
     const one = feedEntry({ ...base, now: day1 });
     expect(one).toMatchObject({
       kind: 'play',
@@ -70,6 +72,7 @@ describe('feedEntry', () => {
     const now = new Date('2026-11-15T10:00:00Z');
     const play = feedEntry({
       status: on,
+      content,
       now,
       progress: finished('2026-11-14', 3),
     });
@@ -77,6 +80,7 @@ describe('feedEntry', () => {
     expect(
       feedEntry({
         status: on,
+        content,
         now,
         progress: finished('2026-11-15', 3),
       }),
@@ -155,24 +159,29 @@ describe('feedCardLabel', () => {
 
 describe('hasPuzzleToday', () => {
   it('is false while the switch is off', () => {
-    expect(hasPuzzleToday({ enabled: false }, day1)).toBe(false);
+    expect(hasPuzzleToday({ enabled: false }, content, day1)).toBe(false);
   });
 
   it('is false on the eve of the launch', () => {
     expect(
       hasPuzzleToday(
         { enabled: true, launchDate: '2026-11-16' },
+        content,
         new Date('2026-11-15T12:00:00Z'),
       ),
     ).toBe(false);
   });
 
   it('is true on day 1', () => {
-    expect(hasPuzzleToday(on, new Date('2026-11-15T12:00:00Z'))).toBe(true);
+    expect(hasPuzzleToday(on, content, new Date('2026-11-15T12:00:00Z'))).toBe(
+      true,
+    );
   });
 
   it('is false once the last puzzle has run', () => {
-    expect(hasPuzzleToday(on, new Date('2030-01-01T12:00:00Z'))).toBe(false);
+    expect(hasPuzzleToday(on, content, new Date('2030-01-01T12:00:00Z'))).toBe(
+      false,
+    );
   });
 });
 

@@ -3,18 +3,18 @@
 import { berlinDate } from '@/lib/stimmts/berlin-time';
 import { nextFeedTick } from '@/lib/stimmts/feed-entry';
 import { presenceAfter } from '@/lib/stimmts/presence';
-import { type TodaysResult, todaysResult } from '@/lib/stimmts/todays-result';
+import { playedOn } from '@/lib/stimmts/todays-result';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useEffect, useState } from 'react';
 
 /**
- * Today's result on this device, kept current: a tab left open past Berlin
- * midnight drops yesterday's score, and a game finished in another tab
- * counts on return. Null on the server and in the first browser render, so
+ * Whether this device played today, kept current: a tab left open past
+ * Berlin midnight drops yesterday's game, and a game finished in another tab
+ * counts on return. False on the server and in the first browser render, so
  * both agree. It also keeps the presence mark on <html> current, which the
  * feed card's CSS reads, on pages without the feed card to do it.
  */
-export function useTodaysResult(): TodaysResult | null {
+export function usePlayedToday(): boolean {
   const hydrate = useProgress((s) => s.hydrate);
   const hydrated = useProgress((s) => s.hydrated);
   const refresh = useProgress((s) => s.refresh);
@@ -46,9 +46,8 @@ export function useTodaysResult(): TodaysResult | null {
     return () => clearTimeout(timer);
   }, [now]);
 
-  const result =
-    hydrated && now ? todaysResult(progress, berlinDate(now)) : null;
-  const playedToday = result !== null;
+  const playedToday =
+    hydrated && now !== null && playedOn(progress, berlinDate(now));
 
   useEffect(() => {
     if (!hydrated || !now) {
@@ -61,5 +60,5 @@ export function useTodaysResult(): TodaysResult | null {
     }
   }, [hydrated, now, playedToday]);
 
-  return result;
+  return playedToday;
 }

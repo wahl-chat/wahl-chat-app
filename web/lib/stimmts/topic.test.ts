@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import { DAILY_TOPIC_KEYS } from '@/lib/daily/topics';
-import puzzlesJson from './content/puzzles.json';
 import { FEED_TOPIC_BY_STIMMTS_TOPIC, feedTopicFor } from './topic';
 
 describe('feedTopicFor', () => {
@@ -17,12 +16,5 @@ describe('feedTopicFor', () => {
     for (const feedTopic of Object.values(FEED_TOPIC_BY_STIMMTS_TOPIC)) {
       expect(DAILY_TOPIC_KEYS).toContain(feedTopic);
     }
-  });
-
-  it('maps every topic in the shipped puzzles', () => {
-    const unmapped = puzzlesJson
-      .map((puzzle) => puzzle.topic)
-      .filter((topic) => feedTopicFor(topic) === undefined);
-    expect(unmapped).toEqual([]);
   });
 });

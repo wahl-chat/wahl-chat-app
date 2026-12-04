@@ -4,7 +4,6 @@ import { BASE_URL } from '@/lib/seo';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { CHAT_ANSWERS } from '@/lib/stimmts/chat-answer';
 import { STIMMTS_CHAT_ENABLED } from '@/lib/stimmts/chat-chips';
-import { PUZZLES, PUZZLE_COUNT } from '@/lib/stimmts/content';
 import { feedDate, partyLabel } from '@/lib/stimmts/labels';
 import { periodSeats } from '@/lib/stimmts/logo';
 import {
@@ -85,6 +84,8 @@ type Props = {
   number: number;
   playDate: string;
   puzzle: Puzzle;
+  /** The whole library, for the Wahlperiode's other days. */
+  puzzles: Puzzle[];
   schedule: Schedule;
   /** Stamp the score on with a little bounce (the first time only). */
   stamping: boolean;
@@ -124,6 +125,7 @@ function Result({
   number,
   playDate,
   puzzle,
+  puzzles,
   schedule,
   stamping,
   onReview,
@@ -153,13 +155,14 @@ function Result({
   const casting = sections.urn && !game.cast;
   // The chamber's day: this one, or today's for a past day. Once the run is
   // over there is no today, and the last day's period is the one to show.
-  const chamberDay = past ? Math.min(past.todayNumber, PUZZLE_COUNT) : number;
+  const puzzleCount = schedule.puzzleIds.length;
+  const chamberDay = past ? Math.min(past.todayNumber, puzzleCount) : number;
   const chamberCast = past ? past.todayCast : game.cast;
 
   const { cards, period, sharedPeriod } = useMemo(() => {
     const records = dayRecords({
       schedule,
-      puzzles: PUZZLES,
+      puzzles,
       progress,
       throughNumber: chamberDay,
     });
@@ -176,7 +179,7 @@ function Result({
       period: shown,
       sharedPeriod: encodePeriod(shown.days),
     };
-  }, [schedule, progress, chamberDay, chamberCast, past]);
+  }, [schedule, puzzles, progress, chamberDay, chamberCast, past]);
 
   const cardRef = useRef<HTMLElement>(null);
   const slotRef = useRef<SVGPolygonElement>(null);
@@ -288,7 +291,7 @@ function Result({
             <div className="flex flex-col items-center gap-1">
               <StimmtsLogo className="text-[19px]" />
               {/* Once the run is over no quiz follows to count down to. */}
-              {(!past || past.todayNumber <= PUZZLE_COUNT) && (
+              {(!past || past.todayNumber <= puzzleCount) && (
                 <Countdown size="compact" />
               )}
             </div>

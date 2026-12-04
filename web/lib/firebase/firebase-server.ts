@@ -13,6 +13,10 @@ import { speakerPhotos } from '@/lib/daily/politicians';
 import { editionIdOf, pageStart } from '@/lib/daily/window';
 import type { PartyDetails } from '@/lib/party-details';
 import {
+  type StimmtsContent,
+  parseStimmtsContent,
+} from '@/lib/stimmts/content';
+import {
   type StimmtsStatus,
   parseStimmtsStatus,
   readStimmtsStatus,
@@ -1167,6 +1171,47 @@ export async function getStimmtsStatus(): Promise<StimmtsStatus> {
       error,
     ),
   );
+}
+
+const STIMMTS_CONTENT_REVALIDATE_SECONDS = 60 * 60;
+
+// The content seed busts the tag, so the hour only bounds how long a missed
+// bust can go unnoticed. Parsed inside the cache: a bad or failed read throws
+// there and is never stored.
+const getStimmtsContentCached = cache(
+  async (): Promise<StimmtsContent> => {
+    const serverDb = await getServerFirestore({ useHeaders: false });
+    const [puzzles, schedule] = await Promise.all([
+      getDocs(collection(serverDb, 'stimmts_puzzles')),
+      getDoc(doc(serverDb, 'stimmts_schedule', 'current')),
+    ]);
+    return parseStimmtsContent(
+      puzzles.docs.map((snapshot) => snapshot.data()),
+      schedule.data(),
+    );
+  },
+  ['getStimmtsContent', 'v1'],
+  {
+    revalidate: STIMMTS_CONTENT_REVALIDATE_SECONDS,
+    tags: [CacheTags.STIMMTS_CONTENT],
+  },
+);
+
+/**
+ * The puzzles and their running order, or null when they cannot be read.
+ * Callers treat null like the switch being off: no game is better than a
+ * broken one.
+ */
+export async function getStimmtsContent(): Promise<StimmtsContent | null> {
+  try {
+    return await getStimmtsContentCached();
+  } catch (error) {
+    console.error(
+      "[Firestore] FAILED to fetch the Stimmt's? content (stimmts_puzzles, stimmts_schedule):",
+      error,
+    );
+    return null;
+  }
 }
 
 export async function getWahlSwiperHistory(resultId: string) {

@@ -3,7 +3,11 @@
 import { StimmtsInviteCard } from '@/components/daily/stimmts-feed-card';
 import { rememberEntry } from '@/lib/stimmts/analytics';
 import { berlinDate, nextPuzzleAt } from '@/lib/stimmts/berlin-time';
-import { PUZZLES, PUZZLE_COUNT, createSchedule } from '@/lib/stimmts/content';
+import {
+  type StimmtsContent,
+  createSchedule,
+  puzzleCount,
+} from '@/lib/stimmts/content';
 import { deckCards } from '@/lib/stimmts/deck';
 import { type FeedEntry, nextFeedTick } from '@/lib/stimmts/feed-entry';
 import { resolveClock, withPreviewDay } from '@/lib/stimmts/preview';
@@ -38,6 +42,8 @@ import StyleFrame from './style-frame';
 type Props = {
   /** Decided on the server (see isPreviewEnabled). */
   previewEnabled: boolean;
+  /** Read on the server; null when Firestore could not be read. */
+  content: StimmtsContent | null;
 };
 
 type PlayEntry = Extract<FeedEntry, { kind: 'play' }>;
@@ -98,7 +104,7 @@ function Page({ children }: { children: ReactNode }) {
   return <StyleFrame style={style}>{children}</StyleFrame>;
 }
 
-function DeckPage({ previewEnabled }: Props) {
+function DeckPage({ previewEnabled, content }: Props) {
   const hydrate = useProgress((state) => state.hydrate);
   const hydrated = useProgress((state) => state.hydrated);
   const refresh = useProgress((state) => state.refresh);
@@ -163,8 +169,11 @@ function DeckPage({ previewEnabled }: Props) {
     : null;
   const launchDate = launch?.kind === 'on' ? launch.launchDate : null;
   const schedule = useMemo(
-    () => (launchDate === null ? null : createSchedule(launchDate)),
-    [launchDate],
+    () =>
+      launchDate === null || content === null
+        ? null
+        : createSchedule(content, launchDate),
+    [content, launchDate],
   );
 
   if (!now || !hydrated || !launch || launch.kind === 'loading') {
@@ -174,14 +183,21 @@ function DeckPage({ previewEnabled }: Props) {
       </Page>
     );
   }
-  if (launch.kind === 'unreachable') {
+  // The puzzles are read on the server, so only a reload reads them again.
+  if (launch.kind === 'unreachable' || (launch.kind === 'on' && !content)) {
     return (
       <Page>
         <StatusScreen
           title="Gerade nicht erreichbar"
           text="Stimmt’s? lässt sich im Moment nicht laden. Prüf deine Verbindung und versuch es noch einmal."
         >
-          <PillButton onClick={retry}>
+          <PillButton
+            onClick={
+              launch.kind === 'unreachable'
+                ? retry
+                : () => window.location.reload()
+            }
+          >
             <RotateCw aria-hidden strokeWidth={2.25} />
             Erneut versuchen
           </PillButton>
@@ -189,7 +205,7 @@ function DeckPage({ previewEnabled }: Props) {
       </Page>
     );
   }
-  if (launch.kind === 'off' || !schedule) {
+  if (launch.kind === 'off' || !schedule || !content) {
     return (
       <Page>
         <StatusScreen
@@ -200,29 +216,30 @@ function DeckPage({ previewEnabled }: Props) {
     );
   }
 
+  const { puzzles } = content;
+  const count = puzzleCount(content);
   const clock = resolveClock({
     previewEnabled,
     search,
     launchDate: schedule.startDate,
-    puzzleCount: PUZZLE_COUNT,
+    puzzleCount: count,
     now,
   });
-  const today = getTodaysPuzzle({ schedule, puzzles: PUZZLES, now: clock.now });
+  const today = getTodaysPuzzle({ schedule, puzzles, now: clock.now });
   const played =
     today.status === 'active' &&
     getGame(progress, today.puzzle.id).finishedOn !== null;
   // Once the run is over every puzzle is a past day.
-  const todayNumber =
-    today.status === 'active' ? today.number : PUZZLE_COUNT + 1;
+  const todayNumber = today.status === 'active' ? today.number : count + 1;
   const cards = deckCards({
     schedule,
-    puzzles: PUZZLES,
+    puzzles,
     progress,
     throughNumber:
       today.status === 'active'
         ? today.number
         : today.status === 'finished'
-          ? PUZZLE_COUNT
+          ? count
           : 0,
     todayNumber,
   }).map((card) => ({
@@ -254,10 +271,7 @@ function DeckPage({ previewEnabled }: Props) {
             />
           )}
           {today.status === 'finished' && (
-            <StatusLine
-              title={RUN_OVER_TITLE}
-              text={runOverText(PUZZLE_COUNT)}
-            />
+            <StatusLine title={RUN_OVER_TITLE} text={runOverText(count)} />
           )}
         </div>
         <CardDeck cards={cards} />

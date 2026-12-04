@@ -2,8 +2,14 @@ import { describe, expect, it } from 'bun:test';
 import { isSharedLink, shareChallenge } from './challenge';
 
 const TODAY = '2026-11-19';
+const PUZZLE_COUNT = 30;
 const challenge = (search: string, playedToday = false) =>
-  shareChallenge({ search, today: TODAY, playedToday });
+  shareChallenge({
+    search,
+    puzzleCount: PUZZLE_COUNT,
+    today: TODAY,
+    playedToday,
+  });
 
 describe('shareChallenge', () => {
   it('challenges the friend to beat the shared score', () => {
@@ -43,7 +49,7 @@ describe('shareChallenge', () => {
 });
 
 describe('isSharedLink', () => {
-  const shared = (search: string) => isSharedLink(search, TODAY);
+  const shared = (search: string) => isSharedLink(search, TODAY, PUZZLE_COUNT);
 
   it('counts a valid link from today', () => {
     expect(shared('?n=5&s=4&d=2026-11-19')).toBe(true);

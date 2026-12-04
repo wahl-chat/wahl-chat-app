@@ -1,6 +1,7 @@
 import StimmtsGame from '@/components/stimmts/stimmts-game';
+import { getStimmtsContent } from '@/lib/firebase/firebase-server';
 import { berlinDate } from '@/lib/stimmts/berlin-time';
-import { PUZZLE_COUNT } from '@/lib/stimmts/content';
+import { puzzleCount } from '@/lib/stimmts/content';
 import { STIMMTS_FONT_CLASSES } from '@/lib/stimmts/fonts';
 import { isPreviewEnabled } from '@/lib/stimmts/preview';
 import {
@@ -25,7 +26,10 @@ type Props = {
 export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
-  const params = await searchParams;
+  const [params, content] = await Promise.all([
+    searchParams,
+    getStimmtsContent(),
+  ]);
   const query = new URLSearchParams({ f: 'link' });
   for (const key of ['n', 's', 'd']) {
     const value = params[key];
@@ -33,11 +37,11 @@ export async function generateMetadata({
       query.set(key, value);
     }
   }
-  const result = parseShareParams(
-    query,
-    PUZZLE_COUNT,
-    berlinDate(new Date()),
-  )?.result;
+  // Without the puzzles no number can be checked, so the plain card shows.
+  const result = content
+    ? parseShareParams(query, puzzleCount(content), berlinDate(new Date()))
+        ?.result
+    : undefined;
   const image = {
     url: shareImagePath('link', result),
     ...SHARE_FORMATS.link,
@@ -58,15 +62,16 @@ export async function generateMetadata({
   };
 }
 
-function StimmtsPage() {
+async function StimmtsPage() {
   const previewEnabled = isPreviewEnabled({
     vercelEnv: process.env.VERCEL_ENV,
     nodeEnv: process.env.NODE_ENV,
     flag: process.env.NEXT_PUBLIC_STIMMTS_PREVIEW,
   });
+  const content = await getStimmtsContent();
   return (
     <div className={STIMMTS_FONT_CLASSES}>
-      <StimmtsGame previewEnabled={previewEnabled} />
+      <StimmtsGame previewEnabled={previewEnabled} content={content} />
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import { PUZZLE_COUNT } from './content';
 import { MAX_SCORE, parseShareParams } from './share-image';
 
 /**
@@ -6,10 +5,14 @@ import { MAX_SCORE, parseShareParams } from './share-image';
  * Unlike the challenge this has no day check: a friend who opens a link
  * shared yesterday was still brought by it, even though no banner shows.
  */
-export function isSharedLink(search: string, today: string): boolean {
+export function isSharedLink(
+  search: string,
+  today: string,
+  puzzleCount: number,
+): boolean {
   return (
-    parseShareParams(new URLSearchParams(search), PUZZLE_COUNT, today)
-      ?.result != null
+    parseShareParams(new URLSearchParams(search), puzzleCount, today)?.result !=
+    null
   );
 }
 
@@ -22,10 +25,12 @@ export function isSharedLink(search: string, today: string): boolean {
  */
 export function shareChallenge({
   search,
+  puzzleCount,
   today,
   playedToday,
 }: {
   search: string;
+  puzzleCount: number;
   today: string;
   playedToday: boolean;
 }): { score: number; text: string } | null {
@@ -34,7 +39,7 @@ export function shareChallenge({
   }
   const shared = parseShareParams(
     new URLSearchParams(search),
-    PUZZLE_COUNT,
+    puzzleCount,
     today,
   )?.result;
   if (!shared || shared.playDate !== today) {

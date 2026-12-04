@@ -3,6 +3,7 @@
 import StimmtsLogo from '@/components/stimmts/stimmts-logo';
 import { rememberEntry } from '@/lib/stimmts/analytics';
 import { berlinDate } from '@/lib/stimmts/berlin-time';
+import type { StimmtsContent } from '@/lib/stimmts/content';
 import { formatCountdown } from '@/lib/stimmts/countdown';
 import {
   type FeedEntry,
@@ -79,7 +80,13 @@ function useShine(active: boolean): boolean {
  * marks <html> before first paint and globals.css hides the card, so it never
  * flashes for someone who already played.
  */
-function StimmtsFeedCard({ initialStatus }: { initialStatus: StimmtsStatus }) {
+function StimmtsFeedCard({
+  initialStatus,
+  content,
+}: {
+  initialStatus: StimmtsStatus;
+  content: StimmtsContent;
+}) {
   const { state } = useStimmtsStatus();
   // Loading or unreachable: the server's answer stands, so a blocked
   // Firestore leaves the feed exactly as it was rendered.
@@ -113,7 +120,7 @@ function StimmtsFeedCard({ initialStatus }: { initialStatus: StimmtsStatus }) {
 
   const ready = now !== null && hydrated;
 
-  const entry = ready ? feedEntry({ status, now, progress }) : null;
+  const entry = ready ? feedEntry({ status, content, now, progress }) : null;
   const kind = entry?.kind;
   const shine = useShine(kind === 'play');
 
@@ -155,7 +162,7 @@ function StimmtsFeedCard({ initialStatus }: { initialStatus: StimmtsStatus }) {
   const flying = useFlyFlag(kind);
   const result =
     flying.active && kind === 'played' && now
-      ? todaysResult(progress, berlinDate(now))
+      ? todaysResult(content.puzzles, progress, berlinDate(now))
       : null;
 
   if (!status.enabled) {

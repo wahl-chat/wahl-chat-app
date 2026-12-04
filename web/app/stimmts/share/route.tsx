@@ -2,9 +2,10 @@ import ShareImage, {
   SHARE_FONTS,
   SHARE_IMAGE_TEXT,
 } from '@/components/stimmts/share-image';
+import { getStimmtsContent } from '@/lib/firebase/firebase-server';
 import { loadGoogleFont } from '@/lib/og/google-font';
 import { berlinDate } from '@/lib/stimmts/berlin-time';
-import { PUZZLE_COUNT, puzzleTitle } from '@/lib/stimmts/content';
+import { puzzleCount, puzzleTitle } from '@/lib/stimmts/content';
 import { createLoadOnce } from '@/lib/stimmts/load-once';
 import {
   SHARE_FORMATS,
@@ -47,15 +48,23 @@ const loadSerif = createLoadOnce(async () => ({
 
 /**
  * The Stimmt's? share image, for the share sheet and for link previews. Its
- * parameters and the committed puzzles say everything it shows (number and
+ * parameters and the stored puzzles say everything it shows (number and
  * its vote's title, score, day, the player's period), so nothing is stored on
  * a server.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const content = await getStimmtsContent();
+  // Not cached, so the CDN never keeps an image that could not be checked.
+  if (!content) {
+    return new Response('Puzzles unavailable', {
+      status: 503,
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
   const parsed = parseShareParams(
     url.searchParams,
-    PUZZLE_COUNT,
+    puzzleCount(content),
     berlinDate(new Date()),
   );
   if (!parsed) {
@@ -74,7 +83,7 @@ export async function GET(request: Request) {
   // their own words on an image that carries the site's logo.
   const result = data.result && {
     ...data.result,
-    title: puzzleTitle(data.result.number) ?? undefined,
+    title: puzzleTitle(content, data.result.number) ?? undefined,
   };
 
   // Without the fonts the image still draws, in next/og's own face, and is

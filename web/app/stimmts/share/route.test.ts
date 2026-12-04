@@ -7,6 +7,8 @@ import {
   spyOn,
   test,
 } from 'bun:test';
+import type { StimmtsContent } from '@/lib/stimmts/content';
+import { FIXTURE_PUZZLES } from '@/lib/stimmts/fixtures';
 
 // No test reaches the network: each font loads, or fails, as the test says.
 const failing = new Set<string>();
@@ -19,6 +21,15 @@ mock.module('@/lib/og/google-font', () => ({
       ? Promise.reject(new Error('offline'))
       : Promise.resolve(new ArrayBuffer(8));
   },
+}));
+
+// The puzzles come from Firestore; the fixtures stand in, or nothing at all.
+let content: StimmtsContent | null = {
+  puzzles: FIXTURE_PUZZLES,
+  puzzleIds: FIXTURE_PUZZLES.map((puzzle) => puzzle.id),
+};
+mock.module('@/lib/firebase/firebase-server', () => ({
+  getStimmtsContent: async () => content,
 }));
 
 type Route = typeof import('./route');
@@ -97,5 +108,19 @@ describe('share image route: fonts', () => {
     failing.add('Tinos');
     const response = await request(await freshRoute(), '&t=nacht');
     expect(response.headers.get('cache-control')).not.toBe('no-store');
+  });
+});
+
+describe('share image route: puzzles', () => {
+  test('without the puzzles it answers 503 and nothing is cached', async () => {
+    const stored = content;
+    content = null;
+    try {
+      const response = await request(await freshRoute());
+      expect(response.status).toBe(503);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+    } finally {
+      content = stored;
+    }
   });
 });

@@ -3,7 +3,6 @@
 // with more than one child needs `display: flex`.
 
 import { CHECK_RED, LOGO_PATHS, LOGO_VIEWBOX } from '@/components/chat/logo';
-import { PUZZLES } from '@/lib/stimmts/content';
 import { WEEKDAYS, shortDay } from '@/lib/stimmts/labels';
 import {
   MARK_SEATS,
@@ -65,8 +64,17 @@ const markHeight = (width: number) => Math.round((width * 1.2) / 2.2);
 const logoWidth = (height: number) => Math.round((height * 368) / 201);
 
 /**
+ * Every character a puzzle title may use. The puzzles live in Firestore and
+ * can change while a server keeps its fonts, so the subset covers German
+ * text in general rather than the titles of the moment.
+ */
+export const TITLE_CHARACTERS =
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß' +
+  '0123456789 .,:;!?()-–—/&%§+€₂\'’"„“';
+
+/**
  * Every character any image can show, once each, to cut the fonts down to.
- * The same for every image (all weekdays, all digits, every puzzle title), so
+ * The same for every image (all weekdays, all digits, any puzzle title), so
  * one set of fonts serves them all.
  */
 export const SHARE_IMAGE_TEXT = [
@@ -78,7 +86,7 @@ export const SHARE_IMAGE_TEXT = [
       QUESTION,
       WEEKDAYS.map((day) => day.slice(0, 2)).join(' '),
       '0123456789 .',
-      ...PUZZLES.map((puzzle) => puzzle.title),
+      TITLE_CHARACTERS,
     ].join(''),
   ),
 ].join('');

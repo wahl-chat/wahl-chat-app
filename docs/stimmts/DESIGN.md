@@ -148,7 +148,7 @@ count.
   `{enabled, launch_date}`, read live. For the first paint of `/` (the feed
   card) and for the menu entry's first reading it is also read on the server, cached for 5
   minutes; a failed read counts as off and is not cached. The launch date is day 1, so the
-  committed content holds no dates and the calendar starts whenever the game
+  stored content holds no dates and the calendar starts whenever the game
   is switched on. Anything unclear (missing doc, `enabled` not exactly true, a
   date that does not exist) means off, so a typo can hide the game but never
   start it on the wrong day.
@@ -157,14 +157,16 @@ count.
 
 **Content**
 
-- Puzzles are data in the repository: `puzzles.json` is the library (every
-  reviewed puzzle, spares included), `schedule.json` the running order.
-  Swapping a puzzle is a one-line edit; [CONTENT.md](CONTENT.md) is the guide.
-- **Committed means approved.** There is no draft status: the whole file ships
-  to the browser, so a draft could not be kept out anyway. A batch is reviewed
-  before it is committed.
-- Future days' answers are in the bundle too. They are public facts about past
-  votes; the switch hides the game, not the data.
+- Puzzles are data in Firestore, not in the repository:
+  `stimmts_puzzles/{id}` is the library (every reviewed puzzle, spares
+  included), `stimmts_schedule/current` the running order. They are uploaded
+  from a gitignored working copy with `make seed-stimmts`;
+  [CONTENT.md](CONTENT.md) is the guide.
+- **Uploaded means approved.** There is no draft status: the pages pass the
+  whole library to the browser, so a draft could not be kept out anyway. A
+  batch is reviewed before it is uploaded.
+- Future days' answers reach the browser too. They are public facts about
+  past votes; the switch hides the game, not the data.
 - After launch, only days not yet shown may change.
 
 **Sharing**
@@ -179,10 +181,9 @@ count.
 - The share image (`/stimmts/share`, square, story and link preview) is drawn
   from its URL: format, number, score, the day it was played, and the
   player's period as one character per day. It shows the vote's title too,
-  looked up in the committed content by the number (`n`), never read from the
+  looked up in the stored puzzles by the number (`n`), never read from the
   URL, so nobody can put words on it. It still shows no per-party result.
-  Nothing is stored, and the image needs neither the launch date nor a
-  database.
+  Nothing is stored, and the image needs no launch date.
 - A shared result links to `/stimmts?n=…&s=…&d=…`. A visitor who opens it
   sees a challenge banner above the start screen ("Schaffst du mehr als
   3/5?"), but only when `d` is today, since another day's score is a
@@ -285,21 +286,22 @@ count.
   nothing about the player is stored on the server.
 - The rules are plain functions without a browser, tested directly; the
   components display state and forward taps. Firestore is only touched by the
-  switch listener, so the rules stay testable with `bun test`.
+  switch listener and the server read of the puzzles, which hands them to the
+  rules as plain data, so the rules stay testable with `bun test`.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Repo["Content in the repo"]
-    P[puzzles.json]
-    S[schedule.json]
+  subgraph Store["Content in Firestore"]
+    P[stimmts_puzzles]
+    S[stimmts_schedule]
   end
   F[("Firestore system_status/stimmts")] -- live --> ST["status: off / launch date"]
   F -- "server read, cached 5 min" --> SR["first paint of /: feed card; menu entry on open"]
-  P --> V[validate]
-  S --> V
-  V --> C["content: PUZZLES, createSchedule"]
+  P -- "server read, cached 1 h" --> V[validate]
+  S -- "server read, cached 1 h" --> V
+  V --> C["content: puzzles, createSchedule"]
   ST --> L["launch date (or today, in preview)"]
   L --> C
   K["clock: real, or preview ?day=N"] --> T["today's puzzle"]
@@ -313,8 +315,9 @@ flowchart LR
 
 ### Principles
 
-- **Parse, don't cast.** Puzzle files, the switch doc and saved progress are
-  checked when read. A broken puzzle file fails the tests and the build;
+- **Parse, don't cast.** Puzzles, the switch doc and saved progress are
+  checked when read. A broken puzzle fails the check before upload, and one
+  that slips through hides the game rather than showing it broken;
   damaged saved data is dropped instead of breaking the page, and a save from
   a newer version of the game is left alone rather than overwritten.
 - **Hydration-safe.** The server and the first browser render show the same
@@ -336,7 +339,7 @@ flowchart LR
 
 | Area | Files (in `web/lib/stimmts/` unless noted) |
 | --- | --- |
-| Contract and content | `types.ts`, `validate.ts`, `content.ts`, `content/puzzles.json`, `content/schedule.json`; test fixtures in `fixtures/` |
+| Contract and content | `types.ts`, `validate.ts`, `content.ts`, `local-content.test.ts` (checks the working copy); the server read in `web/lib/firebase/firebase-server.ts`; the upload in `firebase/scripts/seed_stimmts.py`; test fixtures in `fixtures/` |
 | Switch and launch | `status.ts`, `use-stimmts-status.ts`; the listener in `web/lib/firebase/firebase.ts`, the cached server read in `web/lib/firebase/firebase-server.ts` |
 | Feed and menu | `feed-entry.ts` (what the feed card shows), `presence.ts` (the mark on `<html>`), `todays-result.ts`, `flip.ts` (the fly-in's transform); `web/components/daily/stimmts-feed-card.tsx`, `stimmts-feedback-card.tsx` (the one-time more-games question), `stimmts-fly-in.tsx`; `web/components/navbar/stimmts-menu-entry.tsx`, `web/lib/stimmts/menu-hint.ts` (the one-time teaching), `use-todays-result.ts` (keeps the mark current) |
 | Time and schedule | `berlin-time.ts`, `schedule.ts`, `preview.ts`, `countdown.ts` |
@@ -417,7 +420,7 @@ links the bill sheet needs. DIP names the first signers of a motion and their
 total, hence the optional `memberCount`. The exporter leaves the text to a
 person and notes what it cannot word with certainty (a motion of several
 Fraktionen, several linked bills). The game never calls these APIs at runtime;
-everything is prepared offline and committed.
+everything is prepared offline and uploaded.
 
 ### Choosing the votes
 

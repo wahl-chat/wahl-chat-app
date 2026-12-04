@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { PUZZLES } from './content';
+import { FIXTURE_PUZZLES as PUZZLES } from './fixtures';
 import { partyFillClass, partyLogo, partyTileClass } from './parties';
 
 const PUBLIC_DIR = join(import.meta.dir, '../../public');

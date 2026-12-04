@@ -1,5 +1,5 @@
 import { berlinDate, nextPuzzleAt } from './berlin-time';
-import { PUZZLES, createSchedule } from './content';
+import { type StimmtsContent, createSchedule } from './content';
 import { EMPTY_PROGRESS, type Progress, getGame } from './progress';
 import { getTodaysPuzzle } from './schedule';
 import { scorePuzzle } from './score';
@@ -17,17 +17,18 @@ export type FeedEntry =
 
 type Args = {
   status: StimmtsStatus;
+  content: StimmtsContent;
   now: Date;
   progress: Progress;
 };
 
-export function feedEntry({ status, now, progress }: Args): FeedEntry {
+export function feedEntry({ status, content, now, progress }: Args): FeedEntry {
   if (!status.enabled) {
     return { kind: 'hidden' };
   }
   const today = getTodaysPuzzle({
-    schedule: createSchedule(status.launchDate),
-    puzzles: PUZZLES,
+    schedule: createSchedule(content, status.launchDate),
+    puzzles: content.puzzles,
     now,
   });
   if (today.status !== 'active') {
@@ -55,8 +56,15 @@ export function feedEntry({ status, now, progress }: Args): FeedEntry {
  * played. The server renders the feed card from this, so the card is not
  * drawn before the launch or after the last puzzle only to vanish on mount.
  */
-export function hasPuzzleToday(status: StimmtsStatus, now: Date): boolean {
-  return feedEntry({ status, now, progress: EMPTY_PROGRESS }).kind !== 'hidden';
+export function hasPuzzleToday(
+  status: StimmtsStatus,
+  content: StimmtsContent,
+  now: Date,
+): boolean {
+  return (
+    feedEntry({ status, content, now, progress: EMPTY_PROGRESS }).kind !==
+    'hidden'
+  );
 }
 
 /** Past midnight by this much, so the wake-up lands safely on the new day. */

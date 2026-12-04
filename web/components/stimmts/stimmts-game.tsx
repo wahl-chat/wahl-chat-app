@@ -8,7 +8,11 @@ import {
   nextPuzzleAt,
 } from '@/lib/stimmts/berlin-time';
 import { isSharedLink, shareChallenge } from '@/lib/stimmts/challenge';
-import { PUZZLES, PUZZLE_COUNT, createSchedule } from '@/lib/stimmts/content';
+import {
+  type StimmtsContent,
+  createSchedule,
+  puzzleCount,
+} from '@/lib/stimmts/content';
 import { TAG_PARAM, parseTag, pastDayHref } from '@/lib/stimmts/past-day';
 import { dayRecords } from '@/lib/stimmts/period';
 import { resolveClock, withPreviewDay } from '@/lib/stimmts/preview';
@@ -119,9 +123,11 @@ function withoutTag(search: string): string {
 type Props = {
   /** Decided on the server (see isPreviewEnabled). */
   previewEnabled: boolean;
+  /** Read on the server; null when Firestore could not be read. */
+  content: StimmtsContent | null;
 };
 
-function StimmtsGame({ previewEnabled }: Props) {
+function StimmtsGame({ previewEnabled, content }: Props) {
   const hydrate = useProgress((state) => state.hydrate);
   const hydrated = useProgress((state) => state.hydrated);
   const refresh = useProgress((state) => state.refresh);
@@ -200,12 +206,29 @@ function StimmtsGame({ previewEnabled }: Props) {
     : null;
   const launchDate = launch?.kind === 'on' ? launch.launchDate : null;
   const schedule = useMemo(
-    () => (launchDate === null ? null : createSchedule(launchDate)),
-    [launchDate],
+    () =>
+      launchDate === null || content === null
+        ? null
+        : createSchedule(content, launchDate),
+    [content, launchDate],
   );
 
   if (!now || !hydrated || !launch || launch.kind === 'loading') {
     return <LoadingScreen />;
+  }
+  // The puzzles are read on the server, so only a reload reads them again.
+  if (launch.kind === 'on' && content === null) {
+    return (
+      <StatusScreen
+        title="Gerade nicht erreichbar"
+        text="Stimmt’s? lässt sich im Moment nicht laden. Versuch es gleich noch einmal."
+      >
+        <PillButton onClick={() => window.location.reload()}>
+          <RotateCw aria-hidden strokeWidth={2.25} />
+          Erneut versuchen
+        </PillButton>
+      </StatusScreen>
+    );
   }
   if (launch.kind === 'unreachable') {
     return (
@@ -220,7 +243,7 @@ function StimmtsGame({ previewEnabled }: Props) {
       </StatusScreen>
     );
   }
-  if (launch.kind === 'off' || !schedule) {
+  if (launch.kind === 'off' || !schedule || !content) {
     return (
       <StatusScreen
         title="Kommt bald"
@@ -229,16 +252,18 @@ function StimmtsGame({ previewEnabled }: Props) {
     );
   }
 
+  const { puzzles } = content;
+  const count = puzzleCount(content);
   const clock = resolveClock({
     previewEnabled,
     search,
     launchDate: schedule.startDate,
-    puzzleCount: PUZZLE_COUNT,
+    puzzleCount: count,
     now,
   });
-  const today = getTodaysPuzzle({ schedule, puzzles: PUZZLES, now: clock.now });
+  const today = getTodaysPuzzle({ schedule, puzzles, now: clock.now });
   const dayPuzzle = (number: number) =>
-    puzzleForDay({ schedule, puzzles: PUZZLES, number });
+    puzzleForDay({ schedule, puzzles, number });
   const scrollTop = () => window.scrollTo({ top: 0 });
 
   // Before the launch there are no past days. Once the run is over, every
@@ -247,7 +272,7 @@ function StimmtsGame({ previewEnabled }: Props) {
     today.status === 'active'
       ? today.number
       : today.status === 'finished'
-        ? PUZZLE_COUNT + 1
+        ? count + 1
         : null;
   const todayCast =
     today.status === 'active'
@@ -256,7 +281,7 @@ function StimmtsGame({ previewEnabled }: Props) {
   const target =
     todayNumber === null
       ? ({ kind: 'none' } as const)
-      : parseTag(search, todayNumber, PUZZLE_COUNT);
+      : parseTag(search, todayNumber, count);
   const pastPuzzle = target.kind === 'past' ? dayPuzzle(target.number) : null;
 
   const openDay = (number: number) => {
@@ -282,6 +307,7 @@ function StimmtsGame({ previewEnabled }: Props) {
           key={`past-${target.number}`}
           number={target.number}
           puzzle={pastPuzzle}
+          puzzles={puzzles}
           schedule={schedule}
           preview={previewEnabled}
           today={playDate}
@@ -327,12 +353,14 @@ function StimmtsGame({ previewEnabled }: Props) {
           key={today.puzzle.id}
           number={today.number}
           puzzle={today.puzzle}
+          puzzles={puzzles}
           schedule={schedule}
           preview={previewEnabled}
           today={berlinDate(clock.now)}
-          sharedLink={isSharedLink(search, berlinDate(clock.now))}
+          sharedLink={isSharedLink(search, berlinDate(clock.now), count)}
           challenge={shareChallenge({
             search,
+            puzzleCount: count,
             today: berlinDate(clock.now),
             playedToday: getGame(progress, today.puzzle.id).finishedOn !== null,
           })}
@@ -353,9 +381,9 @@ function StimmtsGame({ previewEnabled }: Props) {
         <ClosingScreen
           days={dayRecords({
             schedule,
-            puzzles: PUZZLES,
+            puzzles,
             progress,
-            throughNumber: PUZZLE_COUNT,
+            throughNumber: count,
           })}
           onOpenDay={openDay}
         />

@@ -12,6 +12,7 @@ import {
   getLinkedFeedDay,
   getParliamentFeed,
   getSittingCalendar,
+  getStimmtsContent,
   getStimmtsStatus,
 } from '@/lib/firebase/firebase-server';
 import type { FeedPage } from '@/lib/firebase/firebase.types';
@@ -133,6 +134,7 @@ async function HomePage({ searchParams }: Props) {
     editionDates,
     glossary,
     stimmtsStatus,
+    stimmtsContent,
   ] = await Promise.all([
     getParliamentFeed('bundestag'),
     getLocalPreviewDigests(),
@@ -141,16 +143,15 @@ async function HomePage({ searchParams }: Props) {
     getEditionDates('bundestag'),
     getGlossary(),
     getStimmtsStatus(),
+    getStimmtsContent(),
   ]);
   // The page renders per request, so it can tell whether a puzzle runs
   // today. With none (before the launch, after the last puzzle) the server
   // draws no card, rather than one the browser would then remove.
-  const stimmtsCardStatus: StimmtsStatus = hasPuzzleToday(
-    stimmtsStatus,
-    new Date(),
-  )
-    ? stimmtsStatus
-    : { enabled: false };
+  const stimmtsCardStatus: StimmtsStatus =
+    stimmtsContent && hasPuzzleToday(stimmtsStatus, stimmtsContent, new Date())
+      ? stimmtsStatus
+      : { enabled: false };
 
   return (
     <>
@@ -174,6 +175,7 @@ async function HomePage({ searchParams }: Props) {
         glossary={glossary}
         opinionsEnabled={!IS_EMBEDDED}
         stimmtsStatus={stimmtsCardStatus}
+        stimmtsContent={stimmtsContent}
       />
     </>
   );

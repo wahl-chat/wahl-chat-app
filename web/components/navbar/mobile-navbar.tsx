@@ -8,7 +8,7 @@ import {
 import DeleteOpinionsDialog from '@/components/delete-opinions-dialog';
 import FeedbackDialog from '@/components/feedback-dialog';
 import { claimButtonHint } from '@/lib/stimmts/menu-hint';
-import { useTodaysResult } from '@/lib/stimmts/use-todays-result';
+import { usePlayedToday } from '@/lib/stimmts/use-todays-result';
 import { type UserDetails, cn } from '@/lib/utils';
 import * as Dialog from '@radix-ui/react-dialog';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
@@ -84,7 +84,7 @@ function MobileNavbar({
   const reduceMotion = useReducedMotion() ?? false;
   const { pulse, hint } = useLanding(reduceMotion);
   // Keeps the presence mark current on every page that has this menu.
-  useTodaysResult();
+  usePlayedToday();
 
   const handleClose = () => {
     setIsOpen(false);

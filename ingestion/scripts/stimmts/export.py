@@ -16,8 +16,9 @@ It writes, in scripts/stimmts/output/ (gitignored):
 and regenerates docs/stimmts/puzzle-selection.md.
 
 The game never reads any of this: a draft becomes a puzzle only once a person
-has written its text, checked it, and committed it to
-web/lib/stimmts/content/puzzles.json (see docs/stimmts/CONTENT.md).
+has written its text, checked it, added it to the gitignored working copy
+web/lib/stimmts/content/puzzles.json and uploaded it to Firestore (see
+docs/stimmts/CONTENT.md).
 """
 
 from __future__ import annotations
