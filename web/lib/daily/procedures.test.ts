@@ -224,6 +224,86 @@ describe('a stage over several days', () => {
   });
 });
 
+describe('a step named by its outcome', () => {
+  const ms = (date: string, name: string, tenor?: string) => ({
+    date,
+    chamber: 'BT' as const,
+    name,
+    decisions: tenor
+      ? [
+          {
+            document_numbers: [],
+            vote_kind: null,
+            tenor,
+            result: null,
+            majority: null,
+            page: null,
+          },
+        ]
+      : undefined,
+  });
+
+  // Tempolimit: rejected in the 2nd reading, DIP lists that day twice.
+  const REJECTED_BILL = law('333696', [], {
+    beratungsstand: 'Abgelehnt',
+    milestones: [
+      ms('2026-04-14', 'Gesetzentwurf'),
+      ms('2026-04-16', '1. Beratung', 'Überweisung'),
+      ms('2026-06-25', 'Beschlussempfehlung und Bericht'),
+      ms('2026-07-09', '2. Beratung', 'Ablehnung der Vorlage'),
+      ms('2026-07-09', '2. Beratung'),
+    ],
+  });
+
+  it('says a reading rejected the bill, and nothing follows', () => {
+    const section = procedureSection('2026-07-09', [REJECTED_BILL]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.map((s) => [s.label, s.state])).toEqual([
+      ['Eingebracht', 'done'],
+      ['1. Lesung', 'done'],
+      ['Ausschuss: Empfehlung', 'done'],
+      ['2. Lesung: abgelehnt', 'here'],
+    ]);
+    expect(section.status).toBe('Im Bundestag abgelehnt am 09.07.26');
+  });
+
+  it('ignores a rejected amendment', () => {
+    const steps = timelineSteps([
+      ms('2026-11-12', '2. Beratung', 'Ablehnung des Änderungsantrags'),
+      ms('2026-11-12', '3. Beratung', 'Annahme der Vorlage'),
+    ]);
+    expect(steps.map((s) => s.label)).toEqual(['2./3. Lesung']);
+  });
+
+  // Biomasseverordnung: sent back to the committee, then agreed to.
+  const REGULATION = law('336796', [], {
+    vorgangstyp: 'Rechtsverordnung',
+    milestones: [
+      ms('2026-11-05', 'Beratung', 'Zurückverweisung'),
+      ms('2026-11-11', 'Beschlussempfehlung und Bericht'),
+      ms('2026-11-12', 'Beratung', 'Zustimmung mit Änderungsmaßgaben'),
+    ],
+  });
+
+  it("names a regulation's debates by what the Bundestag decided", () => {
+    const section = procedureSection('2026-11-05', [REGULATION]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.map((s) => [s.label, s.facts])).toEqual([
+      [
+        'Beratung: zurückverwiesen',
+        'Der Bundestag hat die Verordnung zur weiteren Beratung an den Ausschuss zurückverwiesen.',
+      ],
+      [
+        'Ausschuss: Empfehlung',
+        'Der zuständige Ausschuss hat beraten und dem Bundestag empfohlen, wie er abstimmen soll.',
+      ],
+      ['Beratung: zugestimmt', 'Der Bundestag hat der Verordnung zugestimmt.'],
+    ]);
+    expect(section.status).toBe('Im Bundestag zugestimmt am 12.11.26');
+    expect(procedureMarker('2026-11-05', [REGULATION])?.tag).toBe('Verordnung');
+  });
+});
+
 describe('procedureSection', () => {
   it('highlights the vote and expects the Bundesrat next', () => {
     const section = procedureSection('2026-11-12', [PASSED]);

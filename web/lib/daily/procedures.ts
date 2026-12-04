@@ -197,7 +197,33 @@ export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
     if (!into.days.includes(milestone.date)) into.days.push(milestone.date);
     if (isVote(label) && into.label !== label) into.label = '2./3. Lesung';
   }
+  for (const step of steps) {
+    const result = outcome(step);
+    if (result) step.label = `${step.label}: ${result}`;
+  }
   return steps;
+}
+
+// The rejected bill itself, not an amendment or a motion on the procedure.
+const REJECTED = /^Ablehnung (der Vorlagen?|in Ausschussfassung)/;
+
+/** What a step decided, when its name alone does not say: a reading that
+ * ended the bill, and the plain "Beratung" a regulation gets. */
+function outcome(step: PlainStep): string | null {
+  const tenors = step.milestones
+    .flatMap((m) => m.decisions ?? [])
+    .map((d) => d.tenor);
+  const decided = (pattern: RegExp) => tenors.some((t) => pattern.test(t));
+  if (isVote(step.label)) {
+    if (decided(REJECTED)) return 'abgelehnt';
+    if (decided(/^Erklärung der Vorlage für erledigt/)) return 'erledigt';
+    return null;
+  }
+  if (step.label !== 'Beratung') return null;
+  if (decided(/^Zustimmung/)) return 'zugestimmt';
+  if (decided(/^Zurückverweisung/)) return 'zurückverwiesen';
+  if (decided(/^Ablehnung/)) return 'abgelehnt';
+  return null;
 }
 
 function plainAuthors(initiative: string[] | undefined): string[] {
@@ -352,6 +378,12 @@ function stepFacts(step: PlainStep, procedure: ProcedureSummary): string {
       }
     case 'Verkündet':
       return 'Das Gesetz wurde im Bundesgesetzblatt verkündet.';
+    case 'Beratung: zugestimmt':
+      return 'Der Bundestag hat der Verordnung zugestimmt.';
+    case 'Beratung: zurückverwiesen':
+      return 'Der Bundestag hat die Verordnung zur weiteren Beratung an den Ausschuss zurückverwiesen.';
+    case 'Beratung: abgelehnt':
+      return 'Der Bundestag hat die Verordnung abgelehnt.';
     default:
       return isVote(step.label) ? voteFacts(step) : '';
   }
@@ -499,6 +531,14 @@ export function passedVote(
   );
 }
 
+// A step named by its outcome says it plainly in the status line.
+const OUTCOME_STATUS: Record<string, string> = {
+  abgelehnt: 'Im Bundestag abgelehnt',
+  erledigt: 'Für erledigt erklärt',
+  zugestimmt: 'Im Bundestag zugestimmt',
+  zurückverwiesen: 'An den Ausschuss zurückverwiesen',
+};
+
 function statusLine(
   steps: TimelineStep[],
   procedure: ProcedureSummary,
@@ -508,12 +548,13 @@ function statusLine(
   const lastDay = last?.days.at(-1);
   if (!last || !lastDay) return '';
   const day = statusDay.format(new Date(`${lastDay}T00:00:00Z`));
+  const said = OUTCOME_STATUS[last.label.split(': ')[1] ?? ''];
   const where =
     last.label === 'Verkündet'
       ? `Verkündet am ${day}`
       : passedVote(last, procedure)
         ? `Im Bundestag beschlossen am ${day}`
-        : `Stand: ${last.label} am ${day}`;
+        : `${said ?? `Stand: ${last.label}`} am ${day}`;
   return next ? `${where} · als Nächstes: ${next.label}` : where;
 }
 
@@ -639,7 +680,11 @@ export function procedureMarker(
     steps.findLast((s) => s.state !== 'next');
   if (!current) return null;
   return {
-    tag: votedOnAmendment(voteTitle) ? 'Änderungsantrag zum Gesetz' : 'Gesetz',
+    tag: votedOnAmendment(voteTitle)
+      ? 'Änderungsantrag zum Gesetz'
+      : section.main.vorgangstyp.startsWith('Rechtsverordnung')
+        ? 'Verordnung'
+        : 'Gesetz',
     states: steps.map((s) => s.state),
     labels: steps.map((s) => s.label),
     step: current.label,
