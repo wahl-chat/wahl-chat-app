@@ -1,9 +1,11 @@
 import DailyFeed from '@/components/daily/daily-feed';
 import JsonLd from '@/components/seo/json-ld';
 import { LOCALE_INFO, type Locale } from '@/i18n/locales';
+import { feedToDigests } from '@/lib/daily/editions';
 import { parseKindParam } from '@/lib/daily/filter';
 import { getLinkedItem } from '@/lib/daily/linked-item';
 import { getLocalPreviewDigests } from '@/lib/daily/local-preview';
+import { BUNDESTAG_ENTITY, feedItemListJsonLd } from '@/lib/daily/news-jsonld';
 import { parseStateParam } from '@/lib/daily/region';
 import { parseDayParam } from '@/lib/daily/share';
 import {
@@ -20,7 +22,7 @@ import {
   getStimmtsContent,
   getStimmtsStatus,
 } from '@/lib/firebase/firebase-server';
-import type { FeedPage } from '@/lib/firebase/firebase.types';
+import type { DailyDigest, FeedPage } from '@/lib/firebase/firebase.types';
 import { requestOrigin } from '@/lib/request-origin';
 import {
   BASE_URL,
@@ -54,8 +56,13 @@ async function feedCopy(locale: Locale): Promise<FeedCopy> {
 }
 
 // What the page is about, as entities: a regularly updated collection of the
-// Bundestag's debates and votes, published by wahl.chat.
-function pageJsonLd(locale: Locale, copy: FeedCopy) {
+// Bundestag's debates and votes, published by wahl.chat, and the items it
+// shows right now.
+function pageJsonLd(
+  locale: Locale,
+  copy: FeedCopy,
+  digests: readonly DailyDigest[],
+) {
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -66,13 +73,9 @@ function pageJsonLd(locale: Locale, copy: FeedCopy) {
     inLanguage: locale,
     isPartOf: { '@id': WEBSITE_ID },
     publisher: { '@id': ORGANIZATION_ID },
-    about: {
-      '@type': 'GovernmentOrganization',
-      name: 'Deutscher Bundestag',
-      url: 'https://www.bundestag.de',
-      sameAs: 'https://de.wikipedia.org/wiki/Deutscher_Bundestag',
-    },
+    about: BUNDESTAG_ENTITY,
     keywords: copy.keywords,
+    mainEntity: feedItemListJsonLd(digests, locale),
   };
 }
 
@@ -116,8 +119,8 @@ async function dayTitle(locale: Locale, day: string): Promise<string> {
   return t('dayTitle', { date });
 }
 
-/** A shared item's link previews as the item, a shared day as the day, the
- * feed itself as the feed. */
+/** A link with an item open previews as the item (whose `og:url` is its own
+ * page), a shared day as the day, the feed itself as the feed. */
 export async function generateMetadata({
   params,
   searchParams,
@@ -188,7 +191,9 @@ async function HomePage({ params, searchParams }: Props) {
 
   return (
     <>
-      <JsonLd data={pageJsonLd(locale, copy)} />
+      <JsonLd
+        data={pageJsonLd(locale, copy, feedToDigests(bundestag, locale))}
+      />
       <DailyFeed
         feeds={{
           bundestag,

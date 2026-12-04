@@ -691,6 +691,30 @@ reuse the same item: the feed now, later briefings and social posts.
   an item has one, the web links the sitting's page there.
 - **Sharing a day.** Each sitting header shares `/?tag=YYYY-MM-DD`; the feed
   loads older slices until that day is there and scrolls to it.
+- **Item pages.** Every debate and vote has its own page at
+  `/news/{item_id}` (`app/[locale]/(wide)/news/[itemId]`), so search and
+  answer engines can index and cite it:
+  - The page has the headline as its h1, its own canonical and hreflang,
+    and `NewsArticle` JSON-LD with the protocol, video and vote record as
+    sources (`lib/daily/news-jsonld.ts`).
+  - In the feed, a card's headline links to that page. A plain click opens
+    the same content as a dialog over the feed instead. The share button
+    shares the page.
+  - While the dialog is open, the address bar shows `/?item={id}`, not the
+    page's URL. Back and Forward make the router ask the server for the
+    current URL, and the server answers a URL with the route it belongs to. On
+    `/news/…` that would replace the feed with the item's page. Keep the item
+    a query on the feed. `/?item=` links open the feed with the dialog; their
+    preview's `og:url` is the page.
+  - The dialog and the page render one component
+    (`components/daily/item-detail.tsx`).
+  - `/news` itself redirects temporarily (307) to the feed, so browsers do
+    not cache it and it can become a page of its own later.
+  - The sitemap lists every published item, read from `feed_editions`
+    (`getEditionItemIds`).
+  - The JSON-LD on `/` lists the items the page shows, built from the same
+    feed read as the cards and cleared with them by the cache tag `feed`.
+    Keep it that way, so it cannot name an item the page does not show.
 - **Answers.** One call per item answers its suggested questions
   (`feed/answers.py`, `suggested_answers`) with the chat's own rules and
   sources; a question without a valid answer stays a plain question, and

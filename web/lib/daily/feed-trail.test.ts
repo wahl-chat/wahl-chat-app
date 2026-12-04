@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import {
-  deeperState,
-  feedItemKeyOf,
-  isPlainClick,
-  trailDepth,
-} from './feed-trail';
+import { deeperState, isPlainClick, trailDepth } from './feed-trail';
 
 const click = {
   button: 0,
@@ -26,13 +21,6 @@ describe('feed trail', () => {
   it('goes one level deeper and keeps the rest of the state', () => {
     expect(deeperState({ __NA: true })).toEqual({ __NA: true, feedDepth: 1 });
     expect(deeperState(deeperState(null))).toEqual({ feedDepth: 2 });
-  });
-
-  it('reads the item key of a feed link', () => {
-    expect(feedItemKeyOf('/?state=bt&item=bundestag_2026-11-13_v6771')).toBe(
-      'bundestag_2026-11-13_v6771',
-    );
-    expect(feedItemKeyOf('/?state=bt')).toBeNull();
   });
 
   it('leaves modified clicks to the browser', () => {

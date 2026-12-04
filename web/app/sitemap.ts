@@ -1,6 +1,7 @@
 import { LOCALES } from '@/i18n/locales';
+import { newsItemPath } from '@/lib/daily/news-path';
 import { electionContexts, isUpcomingElection } from '@/lib/elections';
-import { getContexts } from '@/lib/firebase/firebase-server';
+import { getContexts, getEditionItemIds } from '@/lib/firebase/firebase-server';
 import { localizedUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 
@@ -27,15 +28,20 @@ function withLanguageVersions({
 }
 
 // Without this the route is prerendered at build time (confirmed: the build
-// marks /sitemap.xml as Static), so a newly seeded election would not appear
-// until the next deploy. getContexts() reads no dynamic API of its own, so
-// nothing else opts this route out.
+// marks /sitemap.xml as Static), so a newly seeded election or a new feed day
+// would not appear until the next deploy. Neither read uses a dynamic API of
+// its own, so nothing else opts this route out. The feed's read is also
+// tagged `feed`, so the feed job's cache bust renews the sitemap with it.
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date().toISOString();
 
-  const contexts = electionContexts((await getContexts()) ?? []);
+  const [allContexts, editions] = await Promise.all([
+    getContexts(),
+    getEditionItemIds('bundestag'),
+  ]);
+  const contexts = electionContexts(allContexts ?? []);
   if (contexts.length === 0) {
     // Intentional fallback: if no contexts are available, the sitemap only includes static pages.
     console.warn(
@@ -94,5 +100,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  return [...staticPages, ...contextPages].flatMap(withLanguageVersions);
+  // One page per debate and vote. A sitting is reported once; later runs
+  // only correct it, so the day it was held is a fair last-modified date.
+  const newsPages: PageEntry[] = editions.flatMap(({ date, itemIds }) =>
+    itemIds.map((id) => ({
+      path: newsItemPath(id),
+      lastModified: date,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  );
+
+  return [...staticPages, ...contextPages, ...newsPages].flatMap(
+    withLanguageVersions,
+  );
 }

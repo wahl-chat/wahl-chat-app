@@ -2,7 +2,7 @@
 
 import { Link } from '@/i18n/navigation';
 import { handOffToChat } from '@/lib/daily/chat-handoff';
-import { feedItemKeyOf, isPlainClick } from '@/lib/daily/feed-trail';
+import { isPlainClick } from '@/lib/daily/feed-trail';
 import { shortDate } from '@/lib/daily/procedure-messages';
 import {
   type ProcedureMarker,
@@ -19,7 +19,6 @@ import {
   stepKind,
   votedOnAmendment,
 } from '@/lib/daily/procedures';
-import { feedItemHref } from '@/lib/daily/share';
 import type { FeedItem, ProcedureSummary } from '@/lib/firebase/firebase.types';
 import { cn } from '@/lib/utils';
 import {
@@ -39,7 +38,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 import { FOCUS_RING, MUTED_TEXT, PILL, SECTION_LABEL } from './card-styles';
-import { useOpenFeedItem } from './feed-nav';
+import { FeedItemLink, useOpenFeedItem } from './feed-nav';
 import { SourceLink } from './vote-panels';
 
 /** Marks prose the feed job translated from German with a model. */
@@ -99,18 +98,11 @@ function StepMark({
 function FeedLink({ link }: { link: StepFeedLink }) {
   const t = useTranslations('procedures');
   const openItem = useOpenFeedItem();
-  // In the feed the item opens over this one; elsewhere a full load, and the
-  // feed opens it from the URL.
-  const onClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const key = feedItemKeyOf(link.href);
-    if (openItem && key && isPlainClick(event) && openItem(key)) {
-      event.preventDefault();
-    }
-  };
+  // In the feed the item opens over this one; elsewhere its own page.
   return (
-    <a
-      href={link.href}
-      onClick={onClick}
+    <FeedItemLink
+      itemKey={link.itemId}
+      onOpen={openItem ? () => openItem(link.itemId) : undefined}
       className={cn(
         FOCUS_RING,
         'grid grid-cols-[minmax(0,1fr)_16px] items-center gap-x-2 rounded-lg border border-[var(--daily-border)] bg-[var(--daily-canvas)] px-3 py-2',
@@ -128,7 +120,7 @@ function FeedLink({ link }: { link: StepFeedLink }) {
         )}
       </span>
       <ChevronRightIcon className={cn('size-4', MUTED_TEXT)} aria-hidden />
-    </a>
+    </FeedItemLink>
   );
 }
 
@@ -196,7 +188,7 @@ function StepPanel({
       )}
       {step.facts && <p>{step.facts}</p>}
       {feed.map((link) => (
-        <FeedLink key={link.href} link={link} />
+        <FeedLink key={link.itemId} link={link} />
       ))}
       {step.links.length > 0 && (
         <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -360,13 +352,7 @@ function Timeline({
               <div className="pl-[30px]">
                 <StepPanel
                   step={step}
-                  feed={stepFeedLinks(
-                    step,
-                    related,
-                    itemId,
-                    (item) => feedItemHref(item.id, item.region),
-                    locale,
-                  )}
+                  feed={stepFeedLinks(step, related, itemId, locale)}
                   vorgangId={vorgangId}
                   from={itemId}
                   id={panelId}

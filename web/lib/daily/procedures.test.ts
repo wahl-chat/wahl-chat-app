@@ -907,7 +907,6 @@ describe('step feed links', () => {
     links: [],
     question: '',
   });
-  const href = (item: FeedItem) => `/?item=${item.id}`;
 
   it('names each Fraktion by how most of it voted', () => {
     expect(
@@ -920,7 +919,6 @@ describe('step feed links', () => {
       step('secondThirdReading', '2026-11-13'),
       [debate, vote],
       'other',
-      href,
     );
     expect(links.map((l) => l.kind)).toEqual(['vote', 'debate']);
     expect(links[0].detail).toBe(
@@ -931,21 +929,20 @@ describe('step feed links', () => {
         step('secondThirdReading', '2026-11-13'),
         [debate, vote],
         vote.id,
-        href,
       ),
     ).toHaveLength(1);
   });
 
   it('links nothing for a step outside the plenary or another day', () => {
     expect(
-      stepFeedLinks(step('bundesratDecision', '2026-11-13'), [vote], '', href),
+      stepFeedLinks(step('bundesratDecision', '2026-11-13'), [vote], ''),
     ).toEqual([]);
     expect(
-      stepFeedLinks(step('firstReading', '2026-09-24'), [vote], '', href),
+      stepFeedLinks(step('firstReading', '2026-09-24'), [vote], ''),
     ).toEqual([]);
-    expect(
-      stepFeedLinks(step('bundesratDecision', null), [vote], '', href),
-    ).toEqual([]);
+    expect(stepFeedLinks(step('bundesratDecision', null), [vote], '')).toEqual(
+      [],
+    );
   });
 
   it('names the latest stage as the timeline does', () => {
@@ -1211,11 +1208,10 @@ describe('in English', () => {
       },
       [vote],
       '',
-      () => '/',
       'en',
     );
     expect(link).toEqual({
-      href: '/',
+      itemId: vote.id,
       kind: 'vote',
       headline: 'Reform passed',
       detail: 'Rejected. Yes: AfD · Abstained: SPD',

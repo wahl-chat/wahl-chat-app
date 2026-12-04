@@ -70,7 +70,7 @@ export type TimelineStep = {
 
 /** A feed item on a step's day: the debate or vote a reader can open. */
 export type StepFeedLink = {
-  href: string;
+  itemId: string;
   kind: 'debate' | 'vote';
   headline: string;
   /** For a vote: the outcome and how the Fraktionen voted. */
@@ -981,7 +981,6 @@ export function stepFeedLinks(
   step: TimelineStep,
   items: FeedItem[],
   currentId: string,
-  href: (item: FeedItem) => string,
   locale: Locale = DEFAULT_LOCALE,
 ): StepFeedLink[] {
   if (step.days.length === 0 || !PLENARY(step.stage)) return [];
@@ -997,7 +996,7 @@ export function stepFeedLinks(
       a.kind === b.kind ? a.rank - b.rank : a.kind === 'vote' ? -1 : 1,
     )
     .map((item) => ({
-      href: href(item),
+      itemId: item.id,
       kind: item.kind === 'vote' ? 'vote' : 'debate',
       headline: (item.content[locale] ?? item.content.de).headline,
       detail: item.vote

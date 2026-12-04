@@ -14,7 +14,7 @@ const VOTE: AnchorCard = {
   outcome: 'angenommen',
   back: {
     itemId: 'bundestag_2026-07-10_v7',
-    href: '/?item=bundestag_2026-07-10_v7&land=de',
+    href: '/news/bundestag_2026-07-10_v7',
     kind: 'vote',
   },
 };

@@ -19,6 +19,7 @@ import {
   HEADLINE_POP,
   MEDIA_POP,
 } from './card-styles';
+import { FeedItemLink } from './feed-nav';
 import HotTopicTrail from './hot-topic-trail';
 import { InfoTooltip } from './info-tooltip';
 import { CardProcedureMarker } from './procedure-section';
@@ -124,9 +125,16 @@ export function PlenaryCard({ item, heat, onOpen, variant }: Props) {
             hot ? 'text-[22px]' : 'text-[19px]',
           )}
         >
-          <button type="button" onClick={onOpen} className={CARD_LINK}>
+          <FeedItemLink
+            itemKey={item.key}
+            onOpen={() => {
+              onOpen();
+              return true;
+            }}
+            className={CARD_LINK}
+          >
             <span className={HEADLINE_POP}>{section.headline}</span>
-          </button>
+          </FeedItemLink>
         </h3>
         <ItemTeaser
           text={itemTeaser(item)}

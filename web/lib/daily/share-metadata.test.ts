@@ -149,9 +149,12 @@ describe('itemShareMetadata', () => {
     ).toBe(FALLBACK);
   });
 
-  it("names no og:url, which would lose the link's item", () => {
+  it("points og:url at the item's own page, in the shared language", () => {
+    expect(itemShareMetadata(voteItem, ORIGIN, FALLBACK).openGraph?.url).toBe(
+      `https://wahl.chat/news/${voteItem.key}`,
+    );
     expect(
-      itemShareMetadata(voteItem, ORIGIN, FALLBACK).openGraph?.url,
-    ).toBeUndefined();
+      itemShareMetadata(voteItem, ORIGIN, FALLBACK, 'en').openGraph?.url,
+    ).toBe(`https://wahl.chat/en/news/${voteItem.key}`);
   });
 });

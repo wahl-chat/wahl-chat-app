@@ -1,66 +1,25 @@
 import { describe, expect, it } from 'bun:test';
-import {
-  dayShareUrl,
-  feedItemHref,
-  itemShareUrl,
-  landingDay,
-  parseDayParam,
-} from './share';
+import { dayShareUrl, itemShareUrl, landingDay, parseDayParam } from './share';
 
 const params = (href: string) => new URL(href).searchParams;
 
 describe('itemShareUrl', () => {
-  it('keeps the selected parliaments and topics', () => {
-    const url = params(
+  it("is the item's own page, without the view around it", () => {
+    expect(
       itemShareUrl(
-        'https://wahl.chat/?land=de,st&themen=health_care',
-        'landtag_st_2026-07-10~v7',
-        'DE-ST',
+        'https://wahl.chat/news/bundestag_2026-07-10_v7?land=de,st&themen=health_care',
+        'bundestag_2026-07-10_v7',
       ),
-    );
-    expect(url.get('land')).toBe('de,st');
-    expect(url.get('themen')).toBe('health_care');
-    expect(url.get('item')).toBe('landtag_st_2026-07-10~v7');
+    ).toBe('https://wahl.chat/news/bundestag_2026-07-10_v7');
   });
 
-  it("adds the item's parliament when the URL carries no selection", () => {
-    const url = params(
-      itemShareUrl('https://wahl.chat/', 'landtag_st_2026-07-10~v7', 'DE-ST'),
-    );
-    expect(url.get('land')).toBe('st');
-  });
-
-  it("adds the item's parliament to a selection without it", () => {
-    const url = params(
+  it('keeps the language and the deployment it was shared from', () => {
+    expect(
       itemShareUrl(
-        'https://wahl.chat/?land=st',
-        'bundestag_2026-07-10~s1',
-        'DE',
+        'https://dev.wahl.chat/en?tag=2026-07-09',
+        'bundestag_2026-07-10_v7',
       ),
-    );
-    expect(url.get('land')).toBe('st,de');
-  });
-
-  it('replaces an item that is already open', () => {
-    const url = params(
-      itemShareUrl(
-        'https://wahl.chat/?land=de&item=old',
-        'bundestag_2026-07-10~s1',
-        'DE',
-      ),
-    );
-    expect(url.getAll('item')).toEqual(['bundestag_2026-07-10~s1']);
-  });
-
-  it('drops a shared day', () => {
-    const url = params(
-      itemShareUrl(
-        'https://wahl.chat/?tag=2026-07-09&land=de',
-        'bundestag_2026-07-10~s1',
-        'DE',
-      ),
-    );
-    expect(url.has('tag')).toBe(false);
+    ).toBe('https://dev.wahl.chat/en/news/bundestag_2026-07-10_v7');
   });
 });
 
@@ -113,13 +72,5 @@ describe('landingDay', () => {
 
   it('is nothing without any days', () => {
     expect(landingDay('2026-11-26', [])).toBeUndefined();
-  });
-});
-
-describe('feedItemHref', () => {
-  it('opens the feed on the item with its parliament selected', () => {
-    expect(feedItemHref('bundestag_2026-07-10_v7', 'DE')).toBe(
-      '/?item=bundestag_2026-07-10_v7&land=de',
-    );
   });
 });

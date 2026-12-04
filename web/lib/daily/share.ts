@@ -1,6 +1,8 @@
+import { splitLocalePrefix } from '@/i18n/locale-path';
 import type { DailyDigest } from '@/lib/firebase/firebase.types';
 import { toast } from 'sonner';
 import { type DetailItem, itemTitle } from './items';
+import { newsItemPath } from './news-path';
 import { STATE_PARAM } from './region';
 
 const ITEM_PARAM = 'item';
@@ -13,25 +15,19 @@ function stateCode(region: string): string {
   return region.replace(/^DE-/, '');
 }
 
-/**
- * The current view with `item` pointing at this card. An item resolves only
- * within the selected parliaments, and a selection restored from storage is
- * not in the URL, so the link always names the item's own parliament too.
- */
-export function itemShareUrl(
-  href: string,
-  key: string,
-  region: string,
-): string {
+/** The item's page in the language of `href`, with nothing of the current
+ * view: the page shows the item whatever was selected. */
+export function itemShareUrl(href: string, key: string): string {
   const url = new URL(href);
-  url.searchParams.set(ITEM_PARAM, key);
-  // An item link opens the item; a day it was opened from is not part of it.
-  url.searchParams.delete(DAY_PARAM);
-  withParliament(url, region);
-  return url.toString();
+  return `${url.origin}${splitLocalePrefix(url.pathname).prefix}${newsItemPath(key)}`;
 }
 
-/** The current view scrolled to one sitting day, like `itemShareUrl`. */
+/**
+ * The feed scrolled to one sitting day, keeping the view's filters. The link
+ * always names the day's own parliament: a day shows only within the
+ * selected parliaments, and a selection restored from storage is not in the
+ * URL.
+ */
 export function dayShareUrl(
   href: string,
   date: string,
@@ -42,6 +38,13 @@ export function dayShareUrl(
   url.searchParams.delete(ITEM_PARAM);
   withParliament(url, region);
   return url.toString();
+}
+
+/** The feed scrolled to one sitting day, as a site-relative link without a
+ * language: the next-intl `Link` adds it. */
+export function feedDayHref(date: string, region: string): string {
+  const url = new URL(dayShareUrl('https://wahl.chat/', date, region));
+  return `${url.pathname}${url.search}`;
 }
 
 function withParliament(url: URL, region: string) {
@@ -71,17 +74,11 @@ export function landingDay(
   return editionDates.find((d) => d <= date) ?? editionDates.at(-1);
 }
 
-/** The feed opened on this item, as a site-relative link. */
-export function feedItemHref(key: string, region: string): string {
-  const url = new URL(itemShareUrl('https://wahl.chat/', key, region));
-  return `${url.pathname}${url.search}`;
-}
-
 export function shareItem(
   item: DetailItem,
   copiedMessage: string,
 ): Promise<void> {
-  const url = itemShareUrl(window.location.href, item.key, item.digest.region);
+  const url = itemShareUrl(window.location.href, item.key);
   return shareLink(itemTitle(item), url, copiedMessage);
 }
 
