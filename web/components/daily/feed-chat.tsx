@@ -485,6 +485,9 @@ export function HeaderAsk() {
               <button
                 type="button"
                 onClick={() => {
+                  // Blurred, the field is not where focus returns when the
+                  // dialog closes, so the list stays shut.
+                  input.current?.blur();
                   setFocused(false);
                   setShowAll(true);
                 }}

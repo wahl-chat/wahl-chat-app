@@ -118,11 +118,16 @@ def build_model() -> Model:
 # ---------------------------------------------------------------------------
 
 
-def _answer_now(ctx: RunContext[GenericChatDeps]) -> bool:
-    """The last allowed request, late in the turn, or open choices to ask about."""
+def _out_of_budget(ctx: RunContext[GenericChatDeps]) -> bool:
+    """The last allowed request, or late in the turn."""
     out_of_requests = ctx.usage.requests >= MAX_MODEL_REQUESTS - 1
     out_of_time = time.monotonic() - ctx.deps.started_at > _TOOLS_CUTOFF_S
-    return out_of_requests or out_of_time or bool(ctx.deps.choices)
+    return out_of_requests or out_of_time
+
+
+def _answer_now(ctx: RunContext[GenericChatDeps]) -> bool:
+    """Out of budget, or open choices to ask about."""
+    return _out_of_budget(ctx) or bool(ctx.deps.choices)
 
 
 async def _within_budget(
@@ -139,8 +144,9 @@ class RepeatLanguageRule(AbstractCapability[GenericChatDeps]):
     """Appends the language rule, the rule against linked events and the
     format reminder after tool results, for this request only, so long German
     sources do not pull the answer into German or into narrative. With the
-    tools hidden it also says to answer now: Gemini otherwise calls a tool from
-    the history, and ignores a forbidding tool_choice."""
+    budget spent it also says to answer now: Gemini otherwise calls a hidden
+    tool from the history, and ignores a forbidding tool_choice. Not with open
+    choices, whose answer is the question which one."""
 
     async def before_model_request(
         self,
@@ -153,7 +159,7 @@ class RepeatLanguageRule(AbstractCapability[GenericChatDeps]):
             isinstance(part, ToolReturnPart) for part in last.parts
         ):
             reminder = UserPromptPart(
-                tool_result_reminder(ctx.deps.language, answer_now=_answer_now(ctx))
+                tool_result_reminder(ctx.deps.language, answer_now=_out_of_budget(ctx))
             )
             request_context.messages = [
                 *messages[:-1],

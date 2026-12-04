@@ -535,6 +535,10 @@ async def test_open_procedure_choices_become_quick_replies(
     assert _events(parts, "quick_replies_title")[0]["quick_replies"] == [
         c.label for c in choices
     ]
+    # Asking which one, not told to answer from what it has.
+    messages, info = script.requests[1]
+    assert not info.function_tools
+    assert ANSWER_NOW not in str(messages[-1].parts[-1].content)
 
 
 @pytest.fixture()

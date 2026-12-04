@@ -304,6 +304,133 @@ describe('a step named by its outcome', () => {
   });
 });
 
+describe('steps that do not run on', () => {
+  const ms = (
+    date: string,
+    name: string,
+    decision?: { tenor: string; result?: string },
+  ) => ({
+    date,
+    chamber: 'BT' as const,
+    name,
+    decisions: decision
+      ? [
+          {
+            document_numbers: [],
+            vote_kind: null,
+            tenor: decision.tenor,
+            result: decision.result ?? null,
+            majority: 'Absolute Mehrheit',
+            page: null,
+          },
+        ]
+      : undefined,
+  });
+  const labels = (milestones: ReturnType<typeof ms>[]) =>
+    timelineSteps(milestones).map((s) => [s.label, s.days]);
+
+  it('keeps a vote sent back to the committee apart from the next one', () => {
+    expect(
+      labels([
+        ms('2026-03-05', '2. Beratung', { tenor: 'Zurückverweisung' }),
+        ms('2026-03-10', 'Beschlussempfehlung und Bericht'),
+        ms('2026-03-12', '2. Beratung'),
+        ms('2026-03-12', '3. Beratung'),
+      ]),
+    ).toEqual([
+      ['2. Lesung', ['2026-03-05']],
+      ['Ausschuss: Empfehlung', ['2026-03-10']],
+      ['2./3. Lesung (wiederholt)', ['2026-03-12']],
+    ]);
+  });
+
+  it('keeps a vote taken again at the next sitting apart, and marked', () => {
+    const unsettled = {
+      tenor: 'Annahme in Ausschussfassung',
+      result: 'keine Feststellung über das Erreichen der absoluten Mehrheit',
+    };
+    const steps = timelineSteps([
+      ms('2026-07-09', '2. Beratung'),
+      ms('2026-07-09', '3. Beratung', unsettled),
+      ms('2026-07-16', '3. Beratung'),
+    ]);
+    expect(steps.map((s) => s.label)).toEqual([
+      '2./3. Lesung',
+      '3. Lesung (wiederholt)',
+    ]);
+  });
+
+  it('does not call the next reading a repeat', () => {
+    expect(
+      labels([
+        ms('2026-06-25', '2. Beratung'),
+        ms('2026-07-10', '3. Beratung'),
+      ]),
+    ).toEqual([
+      ['2. Lesung', ['2026-06-25']],
+      ['3. Lesung', ['2026-07-10']],
+    ]);
+  });
+
+  it('says when the Bundestag was not quorate', () => {
+    const section = procedureSection('2023-07-07', [
+      law('1', [], {
+        milestones: [
+          ms('2023-07-07', '2. Beratung', {
+            tenor: 'Feststellung der Beschlussunfähigkeit',
+          }),
+          ms('2023-07-14', '2. Beratung'),
+          ms('2023-07-14', '3. Beratung'),
+        ],
+      }),
+    ]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(
+      section.steps
+        .filter((s) => s.state !== 'next')
+        .map((s) => [s.label, s.facts]),
+    ).toEqual([
+      [
+        '2. Lesung',
+        'Der Bundestag war nicht beschlussfähig, die Abstimmung wurde vertagt.',
+      ],
+      [
+        '2./3. Lesung (wiederholt)',
+        'Der Bundestag hat abschließend über das Gesetz beraten.',
+      ],
+    ]);
+  });
+
+  it('gives a bill introduced twice one day', () => {
+    expect(
+      labels([
+        ms('2026-05-02', 'Gesetzentwurf'),
+        ms('2026-05-09', 'Gesetzentwurf'),
+      ]),
+    ).toEqual([['Eingebracht', ['2026-05-02']]]);
+  });
+
+  it('does not call a vote passed when its majority was not established', () => {
+    const section = procedureSection('2026-07-10', [
+      law('1', [], {
+        milestones: [
+          ms('2026-07-10', '2. Beratung'),
+          ms('2026-07-10', '3. Beratung', {
+            tenor: 'Annahme in Ausschussfassung',
+            result:
+              'keine Feststellung nach § 48 Abs 3 GO-BT über das Erreichen der erforderlichen absoluten Mehrheit',
+          }),
+        ],
+      }),
+    ]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps[0].facts).toBe(
+      'Der Bundestag hat über das Gesetz abgestimmt. Ob die nötige absolute Mehrheit erreicht war, wurde nicht festgestellt.',
+    );
+    expect(section.status).toStartWith('Stand: 2./3. Lesung am 10.07.26');
+  });
+});
+
 describe('procedureSection', () => {
   it('highlights the vote and expects the Bundesrat next', () => {
     const section = procedureSection('2026-11-12', [PASSED]);

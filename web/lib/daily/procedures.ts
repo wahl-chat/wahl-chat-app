@@ -130,6 +130,27 @@ const REPEATED = ' (wiederholt)';
 
 const isVote = (label: string) => /^(2\.\/3\.|2\.|3\.) Lesung/.test(label);
 
+/** The readings a vote step holds: "2./3. Lesung" both. */
+const readingsOf = (label: string): string[] =>
+  label.match(/^[23](?=\.)|(?<=\/)3/g) ?? [];
+
+// A vote whose required majority was not established, to be taken again.
+const UNSETTLED = /^keine Feststellung/;
+// Too few members present: the vote is put off.
+const INQUORATE = /^Feststellung der Beschlussunfähigkeit/;
+
+/** A step the next one cannot continue: the bill went back to the
+ * committee, or the vote has to be taken again. */
+const closed = (step: PlainStep) =>
+  step.milestones
+    .flatMap((m) => m.decisions ?? [])
+    .some(
+      (d) =>
+        /^Zurückverweisung/.test(d.tenor) ||
+        INQUORATE.test(d.tenor) ||
+        UNSETTLED.test(d.result ?? ''),
+    );
+
 type PlainStep = {
   date: string;
   days: string[];
@@ -168,6 +189,7 @@ export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
     const last = steps.at(-1);
     const soon =
       last !== undefined &&
+      !closed(last) &&
       daysApart(last.days.at(-1) ?? last.date, milestone.date) <=
         SAME_STAGE_DAYS;
     const sameStage = soon && stageOf(last.label) === stageOf(label);
@@ -181,8 +203,15 @@ export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
           ? last
           : undefined;
     if (!into) {
-      // A vote taken again, when the majority it needed was not established.
-      const again = isVote(label) && steps.some((s) => isVote(s.label));
+      // A reading taken again, when the majority it needed was not
+      // established; the next reading is no repeat.
+      const again =
+        isVote(label) &&
+        steps.some(
+          (s) =>
+            isVote(s.label) &&
+            readingsOf(s.label).some((r) => readingsOf(label).includes(r)),
+        );
       steps.push({
         date: milestone.date,
         days: [milestone.date],
@@ -193,9 +222,14 @@ export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
       continue;
     }
     into.milestones.push(milestone);
-    if (!sameStage) continue;
+    // "Eingebracht" keeps its first date: the second copy of a bill is no
+    // second day of work.
+    if (!sameStage || label === 'Eingebracht') continue;
     if (!into.days.includes(milestone.date)) into.days.push(milestone.date);
-    if (isVote(label) && into.label !== label) into.label = '2./3. Lesung';
+    const repeated = into.label.endsWith(REPEATED);
+    if (isVote(label) && into.label.replace(REPEATED, '') !== label) {
+      into.label = repeated ? `2./3. Lesung${REPEATED}` : '2./3. Lesung';
+    }
   }
   for (const step of steps) {
     const result = outcome(step);
@@ -303,8 +337,15 @@ function voteFacts(step: PlainStep): string {
   const final =
     decisions.findLast((d) => FINAL_TENOR.test(d.tenor.trim())) ?? null;
   const parts: string[] = [];
-  if (final && /^Erklärung der Vorlage für erledigt/.test(final.tenor)) {
+  if (decisions.some((d) => INQUORATE.test(d.tenor))) {
+    parts.push(
+      'Der Bundestag war nicht beschlussfähig, die Abstimmung wurde vertagt.',
+    );
+  } else if (final && /^Erklärung der Vorlage für erledigt/.test(final.tenor)) {
     parts.push('Der Bundestag hat den Entwurf für erledigt erklärt.');
+  } else if (final && UNSETTLED.test(final.result ?? '')) {
+    // Not "Angenommen": the vote counted only with the majority it needed.
+    parts.push('Der Bundestag hat über das Gesetz abgestimmt.');
   } else if (final) {
     const passed = final.tenor.startsWith('Annahme');
     const how = /Ausschussfassung/.test(final.tenor)
@@ -321,9 +362,7 @@ function voteFacts(step: PlainStep): string {
   } else {
     parts.push('Der Bundestag hat abschließend über das Gesetz beraten.');
   }
-  const short = decisions.find((d) =>
-    /^keine Feststellung/.test(d.result ?? ''),
-  );
+  const short = decisions.find((d) => UNSETTLED.test(d.result ?? ''));
   if (short) {
     const needed =
       short.majority === 'Zweidrittelmehrheit'
