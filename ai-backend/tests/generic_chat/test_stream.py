@@ -544,7 +544,7 @@ async def test_history_drops_old_citations(
     assert texts == [
         "Frage eins",
         "Antwort.",
-        "Wie hat die SPD zur Mietpreisbremse abgestimmt?",
+        "Wie hat die SPD zur Mietpreisbremse abgestimmt?\n\n(Answer in German.)",
     ]
 
 
