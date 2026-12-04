@@ -12,8 +12,10 @@ export type StepLink = { label: string; href: string };
  * procedure's newest step when it lies after `here`; `next` the usual next
  * step, not yet taken. */
 export type TimelineStep = {
-  /** ISO day; null for `next`. */
+  /** ISO day, the first when the step took several; null for `next`. */
   date: string | null;
+  /** Every day the step took, oldest first; empty for `next`. */
+  days: string[];
   label: string;
   state: 'done' | 'here' | 'latest' | 'next';
   /** What happened, from DIP's record alone. */
@@ -56,11 +58,13 @@ export type ProcedureSection =
     }
   | { type: 'list'; rows: ProcedureRow[] };
 
-/** What a feed card shows of its law: the type, the dots, the step. */
+/** What a feed card shows of its law: the type, the steps, the current one. */
 export type ProcedureMarker = {
   /** "Gesetz", or what the item voted on when that was not the law. */
   tag: string;
   states: TimelineStep['state'][];
+  /** Each step's name, for its icon and hover. */
+  labels: string[];
   step: string;
 };
 
@@ -70,8 +74,6 @@ const HIDDEN_KINDS = new Set<ProcedureSummary['kind']>([
   'report',
   'questions',
 ]);
-
-const READINGS = new Set(['2. Beratung', '3. Beratung']);
 
 // Finished without passing (DIP Beratungsstand).
 const DEAD = /^(Erledigt|Abgelehnt|Zurückgezogen|Für erledigt erklärt)/;
@@ -93,9 +95,11 @@ function plainName(
     if (name === 'Durchgang') return 'Bundesrat: Entscheidung';
     return null;
   }
-  if (name === '1. Beratung') return '1. Lesung';
-  if (name === '2. Beratung') return '2. Lesung';
-  if (name === '3. Beratung') return '3. Lesung';
+  // Without a 3rd reading, the 2nd ends in the final vote.
+  if (name === '2. Beratung und Schlussabstimmung') return '2./3. Lesung';
+  // "2. Beratung (Einzelpläne)": a budget's readings name their part.
+  const reading = name.match(/^([123])\. Beratung\b/);
+  if (reading) return `${reading[1]}. Lesung`;
   if (name.startsWith('Verkündung')) return 'Verkündet';
   if (name.startsWith('Entschließungsantrag')) return null;
   return name;
@@ -122,52 +126,138 @@ const NEXT_FACTS: Record<string, string> = {
     'Als Nächstes unterschreibt der Bundespräsident, dann wird das Gesetz verkündet.',
 };
 
-const isVote = (label: string) =>
-  label === '2./3. Lesung' || label === '2. Lesung' || label === '3. Lesung';
+const REPEATED = ' (wiederholt)';
+
+const isVote = (label: string) => /^(2\.\/3\.|2\.|3\.) Lesung/.test(label);
+
+/** The readings a vote step holds: "2./3. Lesung" both. */
+const readingsOf = (label: string): string[] =>
+  label.match(/^[23](?=\.)|(?<=\/)3/g) ?? [];
+
+// A vote whose required majority was not established, to be taken again.
+const UNSETTLED = /^keine Feststellung/;
+// Too few members present: the vote is put off.
+const INQUORATE = /^Feststellung der Beschlussunfähigkeit/;
+
+/** A step the next one cannot continue: the bill went back to the
+ * committee, or the vote has to be taken again. */
+const closed = (step: PlainStep) =>
+  step.milestones
+    .flatMap((m) => m.decisions ?? [])
+    .some(
+      (d) =>
+        /^Zurückverweisung/.test(d.tenor) ||
+        INQUORATE.test(d.tenor) ||
+        UNSETTLED.test(d.result ?? ''),
+    );
 
 type PlainStep = {
   date: string;
+  days: string[];
   label: string;
   chamber: string;
   milestones: ProcedureMilestone[];
 };
 
-/** Plain steps, oldest first: "Eingebracht" once (its first date), a
- * same-day 2. and 3. Beratung merged into "2./3. Lesung". */
+// A stage repeated within this many days is one step: a budget is read
+// over a sitting week.
+const SAME_STAGE_DAYS = 14;
+
+const DAY_MS = 86_400_000;
+
+function daysApart(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / DAY_MS;
+}
+
+const stageOf = (label: string) => (isVote(label) ? 'vote' : label);
+
+// On a shortened deadline the Bundesrat decides the day of the vote, after it.
+const passage = (m: ProcedureMilestone) =>
+  m.chamber === 'BR' && /^(2\. )?Durchgang$/.test(m.name);
+
+/** Plain steps, oldest first: "Eingebracht" once (its first date), a stage
+ * repeated within days one step, the 2. and 3. Beratung "2./3. Lesung". */
 export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
   const steps: PlainStep[] = [];
-  const sorted = [...milestones].sort((a, b) => a.date.localeCompare(b.date));
+  const sorted = [...milestones].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) || Number(passage(a)) - Number(passage(b)),
+  );
   for (const milestone of sorted) {
     const label = plainName(milestone);
     if (!label) continue;
-    const introduced = steps.find((s) => s.label === 'Eingebracht');
-    if (label === 'Eingebracht' && introduced) {
-      introduced.milestones.push(milestone);
-      continue;
-    }
     const last = steps.at(-1);
-    if (
-      last &&
-      last.date === milestone.date &&
-      READINGS.has(milestone.name) &&
-      (last.label === '2. Lesung' || last.label === '2./3. Lesung')
-    ) {
-      last.label = '2./3. Lesung';
-      last.milestones.push(milestone);
+    const soon =
+      last !== undefined &&
+      !closed(last) &&
+      daysApart(last.days.at(-1) ?? last.date, milestone.date) <=
+        SAME_STAGE_DAYS;
+    const sameStage = soon && stageOf(last.label) === stageOf(label);
+    // A committee report during the readings is what they vote on.
+    const voteReport =
+      soon && isVote(last.label) && label === 'Ausschuss: Empfehlung';
+    const into =
+      label === 'Eingebracht'
+        ? steps.find((s) => s.label === label)
+        : sameStage || voteReport
+          ? last
+          : undefined;
+    if (!into) {
+      // A reading taken again, when the majority it needed was not
+      // established; the next reading is no repeat.
+      const again =
+        isVote(label) &&
+        steps.some(
+          (s) =>
+            isVote(s.label) &&
+            readingsOf(s.label).some((r) => readingsOf(label).includes(r)),
+        );
+      steps.push({
+        date: milestone.date,
+        days: [milestone.date],
+        label: again ? `${label}${REPEATED}` : label,
+        chamber: milestone.chamber,
+        milestones: [milestone],
+      });
       continue;
     }
-    if (last && last.date === milestone.date && last.label === label) {
-      last.milestones.push(milestone);
-      continue;
+    into.milestones.push(milestone);
+    // "Eingebracht" keeps its first date: the second copy of a bill is no
+    // second day of work.
+    if (!sameStage || label === 'Eingebracht') continue;
+    if (!into.days.includes(milestone.date)) into.days.push(milestone.date);
+    const repeated = into.label.endsWith(REPEATED);
+    if (isVote(label) && into.label.replace(REPEATED, '') !== label) {
+      into.label = repeated ? `2./3. Lesung${REPEATED}` : '2./3. Lesung';
     }
-    steps.push({
-      date: milestone.date,
-      label,
-      chamber: milestone.chamber,
-      milestones: [milestone],
-    });
+  }
+  for (const step of steps) {
+    const result = outcome(step);
+    if (result) step.label = `${step.label}: ${result}`;
   }
   return steps;
+}
+
+// The rejected bill itself, not an amendment or a motion on the procedure.
+const REJECTED = /^Ablehnung (der Vorlagen?|in Ausschussfassung)/;
+
+/** What a step decided, when its name alone does not say: a reading that
+ * ended the bill, and the plain "Beratung" a regulation gets. */
+function outcome(step: PlainStep): string | null {
+  const tenors = step.milestones
+    .flatMap((m) => m.decisions ?? [])
+    .map((d) => d.tenor);
+  const decided = (pattern: RegExp) => tenors.some((t) => pattern.test(t));
+  if (isVote(step.label)) {
+    if (decided(REJECTED)) return 'abgelehnt';
+    if (decided(/^Erklärung der Vorlage für erledigt/)) return 'erledigt';
+    return null;
+  }
+  if (step.label !== 'Beratung') return null;
+  if (decided(/^Zustimmung/)) return 'zugestimmt';
+  if (decided(/^Zurückverweisung/)) return 'zurückverwiesen';
+  if (decided(/^Ablehnung/)) return 'abgelehnt';
+  return null;
 }
 
 function plainAuthors(initiative: string[] | undefined): string[] {
@@ -247,8 +337,15 @@ function voteFacts(step: PlainStep): string {
   const final =
     decisions.findLast((d) => FINAL_TENOR.test(d.tenor.trim())) ?? null;
   const parts: string[] = [];
-  if (final && /^Erklärung der Vorlage für erledigt/.test(final.tenor)) {
+  if (decisions.some((d) => INQUORATE.test(d.tenor))) {
+    parts.push(
+      'Der Bundestag war nicht beschlussfähig, die Abstimmung wurde vertagt.',
+    );
+  } else if (final && /^Erklärung der Vorlage für erledigt/.test(final.tenor)) {
     parts.push('Der Bundestag hat den Entwurf für erledigt erklärt.');
+  } else if (final && UNSETTLED.test(final.result ?? '')) {
+    // Not "Angenommen": the vote counted only with the majority it needed.
+    parts.push('Der Bundestag hat über das Gesetz abgestimmt.');
   } else if (final) {
     const passed = final.tenor.startsWith('Annahme');
     const how = /Ausschussfassung/.test(final.tenor)
@@ -264,6 +361,16 @@ function voteFacts(step: PlainStep): string {
     );
   } else {
     parts.push('Der Bundestag hat abschließend über das Gesetz beraten.');
+  }
+  const short = decisions.find((d) => UNSETTLED.test(d.result ?? ''));
+  if (short) {
+    const needed =
+      short.majority === 'Zweidrittelmehrheit'
+        ? 'Zweidrittelmehrheit'
+        : 'absolute Mehrheit';
+    parts.push(
+      `Ob die nötige ${needed} erreicht war, wurde nicht festgestellt.`,
+    );
   }
   const amendments = decisions.filter((d) =>
     d.tenor.startsWith('Ablehnung des Änderungsantrags'),
@@ -310,6 +417,12 @@ function stepFacts(step: PlainStep, procedure: ProcedureSummary): string {
       }
     case 'Verkündet':
       return 'Das Gesetz wurde im Bundesgesetzblatt verkündet.';
+    case 'Beratung: zugestimmt':
+      return 'Der Bundestag hat der Verordnung zugestimmt.';
+    case 'Beratung: zurückverwiesen':
+      return 'Der Bundestag hat die Verordnung zur weiteren Beratung an den Ausschuss zurückverwiesen.';
+    case 'Beratung: abgelehnt':
+      return 'Der Bundestag hat die Verordnung abgelehnt.';
     default:
       return isVote(step.label) ? voteFacts(step) : '';
   }
@@ -343,12 +456,16 @@ const shortDay = new Intl.DateTimeFormat('de-DE', {
 });
 
 function stepQuestion(step: PlainStep): string {
-  const day = shortDay.format(new Date(`${step.date}T00:00:00Z`));
+  // A vote's day is its last; a debate over several days has none.
+  const on =
+    isVote(step.label) || step.days.length === 1
+      ? ` am ${shortDay.format(new Date(`${step.days.at(-1)}T00:00:00Z`))}`
+      : '';
   switch (step.label) {
     case 'Eingebracht':
       return 'Was sieht der Entwurf vor?';
     case '1. Lesung':
-      return `Was wurde in der 1. Lesung am ${day} gesagt?`;
+      return `Was wurde in der 1. Lesung${on} gesagt?`;
     case 'Bundesrat: Stellungnahme':
       return 'Was hat der Bundesrat zum Entwurf gesagt?';
     case 'Ausschuss: Empfehlung':
@@ -357,8 +474,8 @@ function stepQuestion(step: PlainStep): string {
       return 'Ab wann gilt das Gesetz?';
     default:
       return isVote(step.label)
-        ? `Wie haben die Fraktionen am ${day} abgestimmt?`
-        : `Was ist am ${day} passiert?`;
+        ? `Wie haben die Fraktionen${on} abgestimmt?`
+        : `Was ist${on} passiert?`;
   }
 }
 
@@ -453,20 +570,30 @@ export function passedVote(
   );
 }
 
+// A step named by its outcome says it plainly in the status line.
+const OUTCOME_STATUS: Record<string, string> = {
+  abgelehnt: 'Im Bundestag abgelehnt',
+  erledigt: 'Für erledigt erklärt',
+  zugestimmt: 'Im Bundestag zugestimmt',
+  zurückverwiesen: 'An den Ausschuss zurückverwiesen',
+};
+
 function statusLine(
   steps: TimelineStep[],
   procedure: ProcedureSummary,
 ): string {
   const last = steps.findLast((s) => s.state !== 'next');
   const next = steps.find((s) => s.state === 'next');
-  if (!last?.date) return '';
-  const day = statusDay.format(new Date(`${last.date}T00:00:00Z`));
+  const lastDay = last?.days.at(-1);
+  if (!last || !lastDay) return '';
+  const day = statusDay.format(new Date(`${lastDay}T00:00:00Z`));
+  const said = OUTCOME_STATUS[last.label.split(': ')[1] ?? ''];
   const where =
     last.label === 'Verkündet'
       ? `Verkündet am ${day}`
       : passedVote(last, procedure)
         ? `Im Bundestag beschlossen am ${day}`
-        : `Stand: ${last.label} am ${day}`;
+        : `${said ?? `Stand: ${last.label}`} am ${day}`;
   return next ? `${where} · als Nächstes: ${next.label}` : where;
 }
 
@@ -491,7 +618,7 @@ export function procedureSection(
 
   const plain = timelineSteps(main.milestones);
   const onItemDay = (s: PlainStep) =>
-    s.chamber === 'BT' && s.date === day && s.label !== 'Eingebracht';
+    s.chamber === 'BT' && s.days.includes(day) && s.label !== 'Eingebracht';
   // A committee report dated the day of the vote: the vote is the item's step.
   const voteIndex = plain.findIndex((s) => onItemDay(s) && isVote(s.label));
   const hereIndex =
@@ -499,6 +626,7 @@ export function procedureSection(
   const lastIndex = plain.length - 1;
   const steps: TimelineStep[] = plain.map((s, i) => ({
     date: s.date,
+    days: s.days,
     label: s.label,
     state:
       i === hereIndex
@@ -523,10 +651,13 @@ export function procedureSection(
     DEAD.test(main.beratungsstand ?? '') ||
     plain.at(-1)?.label === 'Verkündet';
   const next =
-    plain.length > 0 ? NEXT_FOR_LAW[plain[lastIndex].label] : undefined;
+    plain.length > 0
+      ? NEXT_FOR_LAW[plain[lastIndex].label.replace(REPEATED, '')]
+      : undefined;
   if (next && !finished) {
     steps.push({
       date: null,
+      days: [],
       label: next,
       state: 'next',
       facts:
@@ -546,7 +677,34 @@ export function procedureSection(
   };
 }
 
-/** The type tag, dots and current step a feed card shows; null without a
+/** A procedure's timeline seen from outside any feed item, as the chat
+ * shows it: its newest step stands out; a law also shows the next step
+ * still open. Null without any step. */
+export function procedureTimeline(
+  procedure: ProcedureSummary,
+): TimelineStep[] | null {
+  const section =
+    procedure.kind === 'legislation' ? procedureSection('', [procedure]) : null;
+  const steps: TimelineStep[] =
+    section?.type === 'timeline'
+      ? section.steps
+      : timelineSteps(procedure.milestones).map((s) => ({
+          date: s.date,
+          days: s.days,
+          label: s.label,
+          state: 'done',
+          ...withSummary(s, procedure),
+          links: stepLinks(s),
+          question: stepQuestion(s),
+        }));
+  if (steps.length === 0) return null;
+  const newest = steps.findLastIndex((step) => step.state !== 'next');
+  return steps.map((step, i) =>
+    i === newest ? { ...step, state: 'latest' } : step,
+  );
+}
+
+/** The type tag, steps and current step a feed card shows; null without a
  * law to follow. The step is the item's own, else the law's newest. */
 export function procedureMarker(
   day: string,
@@ -561,8 +719,13 @@ export function procedureMarker(
     steps.findLast((s) => s.state !== 'next');
   if (!current) return null;
   return {
-    tag: votedOnAmendment(voteTitle) ? 'Änderungsantrag zum Gesetz' : 'Gesetz',
+    tag: votedOnAmendment(voteTitle)
+      ? 'Änderungsantrag zum Gesetz'
+      : section.main.vorgangstyp.startsWith('Rechtsverordnung')
+        ? 'Verordnung'
+        : 'Gesetz',
     states: steps.map((s) => s.state),
+    labels: steps.map((s) => s.label),
     step: current.label,
   };
 }
@@ -612,7 +775,7 @@ export function stepFeedLinks(
   return items
     .filter(
       (item) =>
-        item.date === step.date &&
+        step.days.includes(item.date) &&
         item.status === 'published' &&
         item.id !== currentId,
     )

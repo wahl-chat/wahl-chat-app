@@ -1,5 +1,6 @@
 'use client';
 
+import { handOffToChat } from '@/lib/daily/chat-handoff';
 import { feedItemKeyOf, isPlainClick } from '@/lib/daily/feed-trail';
 import {
   type ProcedureMarker,
@@ -10,6 +11,7 @@ import {
   procedureChatHref,
   procedureMarker,
   procedureSection,
+  procedureTimeline,
   stepFeedLinks,
   votedOnAmendment,
 } from '@/lib/daily/procedures';
@@ -21,8 +23,15 @@ import {
   ArrowUpRightIcon,
   ChevronDownIcon,
   ChevronRightIcon,
+  FileTextIcon,
+  LandmarkIcon,
+  type LucideIcon,
   MessageCircleIcon,
+  MicIcon,
   SparklesIcon,
+  StampIcon,
+  UsersIcon,
+  VoteIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
@@ -46,21 +55,43 @@ const NOTE: Partial<Record<TimelineStep['state'], string>> = {
   next: 'Als Nächstes',
 };
 
-// One size for every dot; the item's own step is a little larger and in the
-// accent colour, the step still to come only outlined.
-function Dot({ state }: { state: TimelineStep['state'] }) {
+/** What kind of step it is, at a glance; the label names it. */
+function stepIcon(label: string): LucideIcon {
+  if (label === 'Eingebracht') return FileTextIcon;
+  if (label.startsWith('Ausschuss')) return UsersIcon;
+  if (label.startsWith('Bundesrat')) return LandmarkIcon;
+  if (label.startsWith('Verkünd')) return StampIcon;
+  if (/^((2\.\/3\.|2\.|3\.) Lesung|Beratung: )/.test(label)) return VoteIcon;
+  return MicIcon;
+}
+
+// The item's own step in the accent colour, the step still to come only
+// outlined.
+function StepMark({
+  state,
+  label,
+  small = false,
+}: {
+  state: TimelineStep['state'];
+  label: string;
+  small?: boolean;
+}) {
+  const Icon = stepIcon(label);
   return (
     <span
       aria-hidden
       className={cn(
-        'relative z-10 block shrink-0 rounded-full',
+        'relative z-10 flex shrink-0 items-center justify-center rounded-full',
+        small ? 'size-4' : 'size-5',
         state === 'here'
-          ? 'size-[18px] bg-[var(--daily-accent)] ring-4 ring-[var(--daily-accent-soft)]'
+          ? 'bg-[var(--daily-accent)] text-white ring-[3px] ring-[var(--daily-accent-soft)]'
           : state === 'next'
-            ? 'size-3.5 border-2 border-dashed border-[var(--daily-muted)] bg-[var(--daily-canvas)]'
-            : 'size-3.5 bg-[var(--daily-ink)]',
+            ? 'border-[1.5px] border-dashed border-[var(--daily-muted)] bg-[var(--daily-canvas)] text-[var(--daily-muted)]'
+            : 'bg-[var(--daily-ink)] text-[var(--daily-canvas)]',
       )}
-    />
+    >
+      <Icon className={small ? 'size-2.5' : 'size-3'} strokeWidth={2.5} />
+    </span>
   );
 }
 
@@ -99,18 +130,48 @@ function FeedLink({ link }: { link: StepFeedLink }) {
   );
 }
 
+/** A link into a procedure chat from an item's view, handed over like the
+ * item's own ask bar so the chat page leads back to the item. */
+function ProcedureChatLink({
+  vorgangId,
+  question,
+  from,
+  className,
+  children,
+}: {
+  vorgangId: string;
+  question: string;
+  from: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={procedureChatHref(vorgangId, question, from)}
+      onClick={(event) => {
+        if (isPlainClick(event)) handOffToChat(from);
+      }}
+      className={className}
+    >
+      {children}
+    </Link>
+  );
+}
+
 function StepPanel({
   step,
   feed,
   vorgangId,
   from,
   id,
+  withChat,
 }: {
   step: TimelineStep;
   feed: StepFeedLink[];
   vorgangId: string;
   from: string;
   id: string;
+  withChat: boolean;
 }) {
   return (
     <div
@@ -153,9 +214,11 @@ function StepPanel({
           ))}
         </div>
       )}
-      {step.question && (
-        <Link
-          href={procedureChatHref(vorgangId, step.question, from)}
+      {withChat && step.question && (
+        <ProcedureChatLink
+          vorgangId={vorgangId}
+          question={step.question}
+          from={from}
           className={cn(
             FOCUS_RING,
             'inline-flex min-h-9 items-center gap-1.5 self-start rounded-full border border-[var(--daily-border)] px-3 text-[13px] font-semibold text-[var(--daily-ink)] transition-colors hover:bg-[var(--daily-canvas)]',
@@ -163,7 +226,7 @@ function StepPanel({
         >
           <MessageCircleIcon className="size-3.5" aria-hidden />
           Mehr dazu im Chat
-        </Link>
+        </ProcedureChatLink>
       )}
     </div>
   );
@@ -175,12 +238,15 @@ function Timeline({
   procedure,
   related,
   itemId,
+  withChat = true,
 }: {
   steps: TimelineStep[];
   here: string;
   procedure: ProcedureSummary;
   related: FeedItem[];
   itemId: string;
+  /** Off inside a chat, which the step questions would leave. */
+  withChat?: boolean;
 }) {
   const vorgangId = procedure.vorgang_id;
   const [open, setOpen] = useState<number | null>(null);
@@ -222,12 +288,23 @@ function Timeline({
               )}
             >
               <span className="flex h-6 items-center justify-center">
-                <Dot state={step.state} />
+                <StepMark state={step.state} label={step.label} />
               </span>
               <span
-                className={cn('text-[13px] tabular-nums leading-6', MUTED_TEXT)}
+                className={cn(
+                  'flex w-fit flex-col items-center text-[13px] tabular-nums leading-6',
+                  MUTED_TEXT,
+                )}
               >
                 {dayLabel(step.date)}
+                {step.days.length > 1 && (
+                  <>
+                    <span aria-label="bis" className="leading-4">
+                      –
+                    </span>
+                    {dayLabel(step.days.at(-1) ?? null)}
+                  </>
+                )}
               </span>
               <span className="flex flex-col">
                 <span
@@ -273,6 +350,7 @@ function Timeline({
                   vorgangId={vorgangId}
                   from={itemId}
                   id={panelId}
+                  withChat={withChat}
                 />
               </div>
             )}
@@ -285,12 +363,10 @@ function Timeline({
 
 function RowLink({ row, from }: { row: ProcedureRow; from: string }) {
   return (
-    <Link
-      href={procedureChatHref(
-        row.procedure.vorgang_id,
-        'Wie ging es weiter?',
-        from,
-      )}
+    <ProcedureChatLink
+      vorgangId={row.procedure.vorgang_id}
+      question="Wie ging es weiter?"
+      from={from}
       className={cn(
         FOCUS_RING,
         'grid grid-cols-[minmax(0,1fr)_16px] items-center gap-x-2 rounded-md py-3',
@@ -321,7 +397,7 @@ function RowLink({ row, from }: { row: ProcedureRow; from: string }) {
         <span className="text-[15px] leading-snug">{row.procedure.titel}</span>
       </span>
       <ChevronRightIcon className={cn('size-4', MUTED_TEXT)} />
-    </Link>
+    </ProcedureChatLink>
   );
 }
 
@@ -445,9 +521,11 @@ export function ProcedureSection({
       {questions.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {questions.map((question) => (
-            <Link
+            <ProcedureChatLink
               key={question}
-              href={procedureChatHref(main.vorgang_id, question, itemId)}
+              vorgangId={main.vorgang_id}
+              question={question}
+              from={itemId}
               className={cn(
                 FOCUS_RING,
                 PILL,
@@ -456,7 +534,7 @@ export function ProcedureSection({
             >
               <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
               {question}
-            </Link>
+            </ProcedureChatLink>
           ))}
         </div>
       )}
@@ -480,7 +558,7 @@ export function ProcedureSection({
   );
 }
 
-/** On a feed card: the law's type, its course as dots and the step the item
+/** On a feed card: the law's type, its course as step icons and the step the item
  * belongs to, so a reader sees there is a timeline behind it. */
 export function ProcedureMarkerLine({ marker }: { marker: ProcedureMarker }) {
   return (
@@ -492,29 +570,32 @@ export function ProcedureMarkerLine({ marker }: { marker: ProcedureMarker }) {
         {marker.tag}
       </span>
       <span className="flex items-center gap-2.5 whitespace-nowrap">
-        <span aria-hidden className="flex items-center">
+        {/* The names open from the row's start, which lines up with the
+            card's text, so none runs past the card's edge. */}
+        <span className="relative flex items-center">
           {marker.states.map((state, i) => (
             <span key={`${i}-${state}`} className="flex items-center">
               {i > 0 && (
                 <span
+                  aria-hidden
                   className={cn(
-                    'block w-3 border-t-2',
-                    state === 'next'
-                      ? 'border-dashed border-[var(--daily-muted)]'
-                      : 'border-[var(--daily-muted)]',
+                    'block w-2 border-t-2 border-[var(--daily-muted)]',
+                    state === 'next' && 'border-dashed',
                   )}
                 />
               )}
-              <span
-                className={cn(
-                  'block rounded-full',
-                  state === 'here'
-                    ? 'size-[11px] bg-[var(--daily-accent)] ring-[3px] ring-[var(--daily-accent-soft)]'
-                    : state === 'next'
-                      ? 'size-2.5 border-[1.5px] border-dashed border-[var(--daily-muted)]'
-                      : 'size-2.5 bg-[var(--daily-ink)]',
-                )}
-              />
+              {/* The name on hover, for a mouse; a tap opens the card. */}
+              <span className="group/step flex">
+                <StepMark state={state} label={marker.labels[i]} small />
+                <span
+                  aria-hidden
+                  className={cn(
+                    'pointer-events-none absolute bottom-full left-0 z-20 mb-2 hidden whitespace-nowrap rounded-md bg-[var(--daily-ink)] px-2 py-1 text-xs font-semibold text-[var(--daily-canvas)] [@media(pointer:fine)]:group-hover/step:block',
+                  )}
+                >
+                  {marker.labels[i]}
+                </span>
+              </span>
             </span>
           ))}
         </span>
@@ -540,4 +621,25 @@ export function CardProcedureMarker({
 }) {
   const marker = procedureMarker(day, procedures, voteTitle);
   return marker ? <ProcedureMarkerLine marker={marker} /> : null;
+}
+
+/** A procedure's timeline inside a chat about it: each step unfolds to its
+ * summary and documents, without the feed's item links or chat buttons. */
+export function ProcedureTimeline({
+  procedure,
+}: {
+  procedure: ProcedureSummary;
+}) {
+  const steps = procedureTimeline(procedure);
+  if (!steps) return null;
+  return (
+    <Timeline
+      steps={steps}
+      here=""
+      procedure={procedure}
+      related={[]}
+      itemId=""
+      withChat={false}
+    />
+  );
 }

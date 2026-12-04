@@ -78,13 +78,23 @@ CITATION_RULES = """\
 """
 
 
-def language_rule(language: AnswerLanguage) -> str:
+def language_rule(language: AnswerLanguage, *, detected: bool = False) -> str:
     """The output-language instruction; repeated after tool results so long
-    German source text does not pull the answer into German."""
+    German source text does not pull the answer into German. ``detected``:
+    the language was read off the user's own words."""
+    name = LANGUAGE_NAMES[language]
+    first = (
+        f"The user writes in {name}. Write the whole answer in {name}, every"
+        " bullet and every paragraph, although the sources, the examples and"
+        " this chat's starting point are German."
+        if detected
+        else "Answer in the language of the user's last message; if it is unclear,"
+        f" answer in {name}."
+    )
     return (
-        "Answer in the language of the user's last message; if it is unclear,"
-        f" answer in {LANGUAGE_NAMES[language]}. Only when the answer is not in"
-        " German: quote German sources in the original German with a"
+        f"{first} Only when the answer is not in"
+        " German: say in that language what the German sources say; quote a"
+        " German phrase only now and then, in quotation marks with a"
         " translation in parentheses, and keep German institutional terms"
         " (e.g. Drucksache, Fraktion) with a short explanation the first time."
         " A German answer explains no such terms."

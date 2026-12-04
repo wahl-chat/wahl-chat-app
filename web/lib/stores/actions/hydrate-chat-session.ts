@@ -66,7 +66,8 @@ export const hydrateChatSession: ChatStoreActionHandlerFor<
       url.searchParams.delete('q');
       url.searchParams.delete('prefill');
       url.searchParams.delete('preset');
-      window.history.replaceState({}, '', url.toString());
+      // The router's entry state stays, so Back and Forward restore.
+      window.history.replaceState(window.history.state, '', url.toString());
     }
 
     if (chatSession && messages !== undefined) {

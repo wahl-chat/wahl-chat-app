@@ -12,6 +12,7 @@ import {
   procedureChatHref,
   procedureMarker,
   procedureSection,
+  procedureTimeline,
   stepFeedLinks,
   stepHref,
   timelineSteps,
@@ -91,6 +92,345 @@ describe('timelineSteps', () => {
   });
 });
 
+describe('a stage over several days', () => {
+  const ms = (date: string, name: string, chamber: 'BT' | 'BR' = 'BT') => ({
+    date,
+    chamber,
+    name,
+  });
+  // A budget: each Einzelplan read on its own day, a committee report
+  // during the readings, the final vote at the end of the week.
+  const BUDGET = [
+    ms('2026-08-14', 'Gesetzentwurf'),
+    ms('2026-09-08', '1. Beratung'),
+    ms('2026-09-09', '1. Beratung (Einzelpläne)'),
+    ms('2026-09-11', '1. Beratung (Gesetzentwurf)'),
+    ms('2026-09-26', '1. Durchgang', 'BR'),
+    ms('2026-11-20', 'Beschlussempfehlung und Bericht'),
+    ms('2026-11-24', '2. Beratung (Einzelpläne)'),
+    ms('2026-11-25', 'Beschlussempfehlung und Bericht'),
+    ms('2026-11-25', '2. Beratung (Einzelpläne)'),
+    ms('2026-11-28', '2. Beratung (Gesetzentwurf)'),
+    ms('2026-11-28', '3. Beratung'),
+  ];
+
+  it('is one step, with every day it took', () => {
+    const steps = timelineSteps(BUDGET);
+    expect(steps.map((s) => [s.label, s.days])).toEqual([
+      ['Eingebracht', ['2026-08-14']],
+      ['1. Lesung', ['2026-09-08', '2026-09-09', '2026-09-11']],
+      ['Bundesrat: Stellungnahme', ['2026-09-26']],
+      ['Ausschuss: Empfehlung', ['2026-11-20']],
+      ['2./3. Lesung', ['2026-11-24', '2026-11-25', '2026-11-28']],
+    ]);
+  });
+
+  it("marks an item on any of its days as the item's step", () => {
+    const section = procedureSection('2026-11-25', [
+      law('1', [], { milestones: BUDGET }),
+    ]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.find((s) => s.state === 'here')?.label).toBe(
+      '2./3. Lesung',
+    );
+    expect(section.steps.find((s) => s.state === 'here')?.question).toBe(
+      'Wie haben die Fraktionen am 28.11. abgestimmt?',
+    );
+  });
+
+  it('keeps a stage taken again after another as its own step', () => {
+    const steps = timelineSteps([
+      ms('2026-11-05', 'Beratung'),
+      ms('2026-11-11', 'Beschlussempfehlung und Bericht'),
+      ms('2026-11-12', 'Beratung'),
+    ]);
+    expect(steps.map((s) => s.label)).toEqual([
+      'Beratung',
+      'Ausschuss: Empfehlung',
+      'Beratung',
+    ]);
+  });
+
+  it('keeps a stage taken again months later as its own step', () => {
+    const steps = timelineSteps([
+      ms('2026-03-05', '1. Beratung'),
+      ms('2026-06-18', '1. Beratung'),
+    ]);
+    expect(steps.map((s) => s.days)).toEqual([['2026-03-05'], ['2026-06-18']]);
+  });
+
+  it('puts the Bundesrat after the vote it decides the same day', () => {
+    const steps = timelineSteps([
+      ms('2026-07-10', '2. Durchgang', 'BR'),
+      ms('2026-07-10', '2. Beratung'),
+      ms('2026-07-10', '3. Beratung'),
+    ]);
+    expect(steps.map((s) => s.label)).toEqual([
+      '2./3. Lesung',
+      'Bundesrat: Entscheidung',
+    ]);
+  });
+
+  it('names a vote taken again and why the first did not count', () => {
+    const decided = (result: string, vote_kind: string | null = null) => ({
+      document_numbers: [],
+      vote_kind,
+      tenor: 'Annahme in Ausschussfassung',
+      result,
+      majority: 'Absolute Mehrheit',
+      page: null,
+    });
+    const section = procedureSection('2026-09-25', [
+      law('1', [], {
+        beratungsstand: 'Verkündet',
+        milestones: [
+          ms('2026-07-10', '2. Beratung'),
+          {
+            ...ms('2026-07-10', '3. Beratung'),
+            decisions: [
+              decided(
+                'keine Feststellung nach § 48 Abs 3 GO-BT über das Erreichen der erforderlichen absoluten Mehrheit',
+              ),
+            ],
+          },
+          ms('2026-09-25', '2. Durchgang', 'BR'),
+          {
+            ...ms('2026-09-25', '3. Beratung'),
+            decisions: [decided('322:134:118', 'Namentliche Abstimmung')],
+          },
+        ],
+      }),
+    ]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.map((s) => [s.label, s.state])).toEqual([
+      ['2./3. Lesung', 'done'],
+      ['3. Lesung (wiederholt)', 'here'],
+      ['Bundesrat: Entscheidung', 'latest'],
+      ['Verkündung', 'next'],
+    ]);
+    expect(section.steps[0].facts).toContain(
+      'Ob die nötige absolute Mehrheit erreicht war, wurde nicht festgestellt.',
+    );
+    expect(section.steps[1].facts).toStartWith(
+      'Angenommen in der Fassung des Ausschusses mit absoluter Mehrheit: 322 Ja',
+    );
+  });
+
+  it('reads a single final vote as 2./3. Lesung', () => {
+    expect(
+      timelineSteps([ms('2026-06-18', '2. Beratung und Schlussabstimmung')])[0]
+        .label,
+    ).toBe('2./3. Lesung');
+  });
+});
+
+describe('a step named by its outcome', () => {
+  const ms = (date: string, name: string, tenor?: string) => ({
+    date,
+    chamber: 'BT' as const,
+    name,
+    decisions: tenor
+      ? [
+          {
+            document_numbers: [],
+            vote_kind: null,
+            tenor,
+            result: null,
+            majority: null,
+            page: null,
+          },
+        ]
+      : undefined,
+  });
+
+  // Tempolimit: rejected in the 2nd reading, DIP lists that day twice.
+  const REJECTED_BILL = law('333696', [], {
+    beratungsstand: 'Abgelehnt',
+    milestones: [
+      ms('2026-04-14', 'Gesetzentwurf'),
+      ms('2026-04-16', '1. Beratung', 'Überweisung'),
+      ms('2026-06-25', 'Beschlussempfehlung und Bericht'),
+      ms('2026-07-09', '2. Beratung', 'Ablehnung der Vorlage'),
+      ms('2026-07-09', '2. Beratung'),
+    ],
+  });
+
+  it('says a reading rejected the bill, and nothing follows', () => {
+    const section = procedureSection('2026-07-09', [REJECTED_BILL]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.map((s) => [s.label, s.state])).toEqual([
+      ['Eingebracht', 'done'],
+      ['1. Lesung', 'done'],
+      ['Ausschuss: Empfehlung', 'done'],
+      ['2. Lesung: abgelehnt', 'here'],
+    ]);
+    expect(section.status).toBe('Im Bundestag abgelehnt am 09.07.26');
+  });
+
+  it('ignores a rejected amendment', () => {
+    const steps = timelineSteps([
+      ms('2026-11-12', '2. Beratung', 'Ablehnung des Änderungsantrags'),
+      ms('2026-11-12', '3. Beratung', 'Annahme der Vorlage'),
+    ]);
+    expect(steps.map((s) => s.label)).toEqual(['2./3. Lesung']);
+  });
+
+  // Biomasseverordnung: sent back to the committee, then agreed to.
+  const REGULATION = law('336796', [], {
+    vorgangstyp: 'Rechtsverordnung',
+    milestones: [
+      ms('2026-11-05', 'Beratung', 'Zurückverweisung'),
+      ms('2026-11-11', 'Beschlussempfehlung und Bericht'),
+      ms('2026-11-12', 'Beratung', 'Zustimmung mit Änderungsmaßgaben'),
+    ],
+  });
+
+  it("names a regulation's debates by what the Bundestag decided", () => {
+    const section = procedureSection('2026-11-05', [REGULATION]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.map((s) => [s.label, s.facts])).toEqual([
+      [
+        'Beratung: zurückverwiesen',
+        'Der Bundestag hat die Verordnung zur weiteren Beratung an den Ausschuss zurückverwiesen.',
+      ],
+      [
+        'Ausschuss: Empfehlung',
+        'Der zuständige Ausschuss hat beraten und dem Bundestag empfohlen, wie er abstimmen soll.',
+      ],
+      ['Beratung: zugestimmt', 'Der Bundestag hat der Verordnung zugestimmt.'],
+    ]);
+    expect(section.status).toBe('Im Bundestag zugestimmt am 12.11.26');
+    expect(procedureMarker('2026-11-05', [REGULATION])?.tag).toBe('Verordnung');
+  });
+});
+
+describe('steps that do not run on', () => {
+  const ms = (
+    date: string,
+    name: string,
+    decision?: { tenor: string; result?: string },
+  ) => ({
+    date,
+    chamber: 'BT' as const,
+    name,
+    decisions: decision
+      ? [
+          {
+            document_numbers: [],
+            vote_kind: null,
+            tenor: decision.tenor,
+            result: decision.result ?? null,
+            majority: 'Absolute Mehrheit',
+            page: null,
+          },
+        ]
+      : undefined,
+  });
+  const labels = (milestones: ReturnType<typeof ms>[]) =>
+    timelineSteps(milestones).map((s) => [s.label, s.days]);
+
+  it('keeps a vote sent back to the committee apart from the next one', () => {
+    expect(
+      labels([
+        ms('2026-03-05', '2. Beratung', { tenor: 'Zurückverweisung' }),
+        ms('2026-03-10', 'Beschlussempfehlung und Bericht'),
+        ms('2026-03-12', '2. Beratung'),
+        ms('2026-03-12', '3. Beratung'),
+      ]),
+    ).toEqual([
+      ['2. Lesung', ['2026-03-05']],
+      ['Ausschuss: Empfehlung', ['2026-03-10']],
+      ['2./3. Lesung (wiederholt)', ['2026-03-12']],
+    ]);
+  });
+
+  it('keeps a vote taken again at the next sitting apart, and marked', () => {
+    const unsettled = {
+      tenor: 'Annahme in Ausschussfassung',
+      result: 'keine Feststellung über das Erreichen der absoluten Mehrheit',
+    };
+    const steps = timelineSteps([
+      ms('2026-07-09', '2. Beratung'),
+      ms('2026-07-09', '3. Beratung', unsettled),
+      ms('2026-07-16', '3. Beratung'),
+    ]);
+    expect(steps.map((s) => s.label)).toEqual([
+      '2./3. Lesung',
+      '3. Lesung (wiederholt)',
+    ]);
+  });
+
+  it('does not call the next reading a repeat', () => {
+    expect(
+      labels([
+        ms('2026-06-25', '2. Beratung'),
+        ms('2026-07-10', '3. Beratung'),
+      ]),
+    ).toEqual([
+      ['2. Lesung', ['2026-06-25']],
+      ['3. Lesung', ['2026-07-10']],
+    ]);
+  });
+
+  it('says when the Bundestag was not quorate', () => {
+    const section = procedureSection('2023-07-07', [
+      law('1', [], {
+        milestones: [
+          ms('2023-07-07', '2. Beratung', {
+            tenor: 'Feststellung der Beschlussunfähigkeit',
+          }),
+          ms('2023-07-14', '2. Beratung'),
+          ms('2023-07-14', '3. Beratung'),
+        ],
+      }),
+    ]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(
+      section.steps
+        .filter((s) => s.state !== 'next')
+        .map((s) => [s.label, s.facts]),
+    ).toEqual([
+      [
+        '2. Lesung',
+        'Der Bundestag war nicht beschlussfähig, die Abstimmung wurde vertagt.',
+      ],
+      [
+        '2./3. Lesung (wiederholt)',
+        'Der Bundestag hat abschließend über das Gesetz beraten.',
+      ],
+    ]);
+  });
+
+  it('gives a bill introduced twice one day', () => {
+    expect(
+      labels([
+        ms('2026-05-02', 'Gesetzentwurf'),
+        ms('2026-05-09', 'Gesetzentwurf'),
+      ]),
+    ).toEqual([['Eingebracht', ['2026-05-02']]]);
+  });
+
+  it('does not call a vote passed when its majority was not established', () => {
+    const section = procedureSection('2026-07-10', [
+      law('1', [], {
+        milestones: [
+          ms('2026-07-10', '2. Beratung'),
+          ms('2026-07-10', '3. Beratung', {
+            tenor: 'Annahme in Ausschussfassung',
+            result:
+              'keine Feststellung nach § 48 Abs 3 GO-BT über das Erreichen der erforderlichen absoluten Mehrheit',
+          }),
+        ],
+      }),
+    ]);
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps[0].facts).toBe(
+      'Der Bundestag hat über das Gesetz abgestimmt. Ob die nötige absolute Mehrheit erreicht war, wurde nicht festgestellt.',
+    );
+    expect(section.status).toStartWith('Stand: 2./3. Lesung am 10.07.26');
+  });
+});
+
 describe('procedureSection', () => {
   it('highlights the vote and expects the Bundesrat next', () => {
     const section = procedureSection('2026-11-12', [PASSED]);
@@ -111,6 +451,27 @@ describe('procedureSection', () => {
     expect(section.status).toBe(
       'Im Bundestag beschlossen am 12.11.26 · als Nächstes: Bundesrat: Entscheidung',
     );
+  });
+
+  it('shows a law from outside any item: newest step stands out, next open', () => {
+    const steps = procedureTimeline(IN_COMMITTEE);
+    expect(steps?.some((s) => s.state === 'here')).toBe(false);
+    expect(steps?.find((s) => s.state === 'latest')?.label).toBe(
+      'Ausschuss: Empfehlung',
+    );
+    expect(steps?.at(-1)?.state).toBe('next');
+  });
+
+  it('shows the steps of a motion too, without a next one', () => {
+    const steps = procedureTimeline(
+      motion('7', {
+        milestones: [
+          { date: '2026-10-01', chamber: 'BT', name: '1. Beratung' },
+          { date: '2026-10-08', chamber: 'BT', name: 'Beschlussempfehlung' },
+        ],
+      }),
+    );
+    expect(steps?.map((s) => s.state)).toEqual(['done', 'latest']);
   });
 
   it('marks the latest step after a debate and asks how it went on', () => {
@@ -354,10 +715,17 @@ describe('step details', () => {
 });
 
 describe('procedureMarker', () => {
-  it("shows the law's dots and the item's step", () => {
+  it("shows the law's steps and the item's step", () => {
     expect(procedureMarker('2026-11-13', [VOTED])).toEqual({
       tag: 'Gesetz',
       states: ['done', 'done', 'done', 'here', 'next'],
+      labels: [
+        'Eingebracht',
+        '1. Lesung',
+        'Ausschuss: Empfehlung',
+        '2./3. Lesung',
+        'Bundesrat: Entscheidung',
+      ],
       step: '2./3. Lesung',
     });
   });
@@ -515,6 +883,7 @@ describe('step feed links', () => {
   } as unknown as FeedItem;
   const step = (label: string, date: string | null): TimelineStep => ({
     date,
+    days: date ? [date] : [],
     label,
     state: 'done',
     facts: '',

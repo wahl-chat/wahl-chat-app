@@ -2,6 +2,7 @@ import LoginButton from '@/components/auth/login-button';
 import UserAvatar from '@/components/auth/user-avatar';
 import Logo from '@/components/chat/logo';
 import MobileNavbar from '@/components/navbar/mobile-navbar';
+import { HEADER_ASK_SLOT } from '@/lib/daily/chat-handoff';
 import { IS_EMBEDDED, cn } from '@/lib/utils';
 import Link from 'next/link';
 import { FOCUS_RING } from './card-styles';
@@ -40,6 +41,11 @@ function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
             News
           </span>
         </Link>
+
+        <div
+          id={HEADER_ASK_SLOT}
+          className="hidden min-w-0 flex-1 justify-center md:flex"
+        />
 
         {!IS_EMBEDDED && (
           <nav className="flex items-center gap-1 sm:gap-2">
