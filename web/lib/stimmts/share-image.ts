@@ -395,9 +395,17 @@ export function shareImagePath(
   return `/stimmts/share?${params}`;
 }
 
-/** The link a player shares: the game, with their number, score and day. */
-export function sharedResultPath(result: ResultParams): string {
-  return `/stimmts?${new URLSearchParams(resultQuery(result))}`;
+/**
+ * The query of the link a player shares: their number, score and day, and
+ * the style they chose, which the link preview draws. Standard stays off the
+ * link, as it stays off the image URL.
+ */
+export function sharedResultQuery(result: ResultParams): string {
+  const params = new URLSearchParams(resultQuery(result));
+  if (result.style !== undefined && result.style !== 'standard') {
+    params.set('t', result.style);
+  }
+  return params.toString();
 }
 
 /**

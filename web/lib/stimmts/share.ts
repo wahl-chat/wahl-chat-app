@@ -59,3 +59,17 @@ export function buildClosingShareText({
     url,
   ].join('\n');
 }
+
+/**
+ * The link to share: the page the player is on, with the result's query.
+ * Built from the page's own address rather than a fixed domain, so a share
+ * from dev opens dev and a moved game still links to itself. The page's own
+ * query (a past day, a preview day) is left out: only the result travels.
+ */
+export function shareUrl(
+  location: Pick<Location, 'origin' | 'pathname'>,
+  query?: string,
+): string {
+  const page = `${location.origin}${location.pathname}`;
+  return query ? `${page}?${query}` : page;
+}

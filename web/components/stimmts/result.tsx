@@ -1,6 +1,5 @@
 import { CARD_SURFACE } from '@/components/daily/card-styles';
 import { Button } from '@/components/ui/button';
-import { BASE_URL } from '@/lib/seo';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { CHAT_ANSWERS } from '@/lib/stimmts/chat-answer';
 import { STIMMTS_CHAT_ENABLED } from '@/lib/stimmts/chat-chips';
@@ -10,13 +9,12 @@ import {
   PERIOD_LENGTH,
   currentWahlperiode,
   dayRecords,
-  encodePeriod,
 } from '@/lib/stimmts/period';
 import { getGame } from '@/lib/stimmts/progress';
 import { resultSections } from '@/lib/stimmts/result-layout';
 import { scorePuzzle } from '@/lib/stimmts/score';
 import { buildShareText } from '@/lib/stimmts/share';
-import { shareImagePath, sharedResultPath } from '@/lib/stimmts/share-image';
+import { sharedResultQuery } from '@/lib/stimmts/share-image';
 import { useStimmtsStyle } from '@/lib/stimmts/style-store';
 import type { Puzzle, Schedule } from '@/lib/stimmts/types';
 import type { StimmtsChat } from '@/lib/stimmts/use-chat';
@@ -159,7 +157,7 @@ function Result({
   const chamberDay = past ? Math.min(past.todayNumber, puzzleCount) : number;
   const chamberCast = past ? past.todayCast : game.cast;
 
-  const { cards, period, sharedPeriod } = useMemo(() => {
+  const { cards, period } = useMemo(() => {
     const records = dayRecords({
       schedule,
       puzzles,
@@ -167,7 +165,7 @@ function Result({
       throughNumber: chamberDay,
     });
     const { days } = currentWahlperiode(records, chamberDay, chamberCast);
-    // Today's calendar and image show today in its seat, cast or not; a
+    // Today's calendar shows today in its seat, cast or not; a
     // past day shows the period exactly as it stands.
     const shown = currentWahlperiode(
       records,
@@ -177,7 +175,6 @@ function Result({
     return {
       cards: days.filter((day) => day.kind === 'played').length,
       period: shown,
-      sharedPeriod: encodePeriod(shown.days),
     };
   }, [schedule, puzzles, progress, chamberDay, chamberCast, past]);
 
@@ -427,22 +424,20 @@ function Result({
           {sections.share && (
             <ShareButton
               textOnly
-              text={buildShareText({
-                puzzleNumber: number,
-                score,
-                title: puzzle.title,
-                url: `${BASE_URL}${sharedResultPath({ number, score: score.correct, playDate })}`,
+              text={(url) =>
+                buildShareText({
+                  puzzleNumber: number,
+                  score,
+                  title: puzzle.title,
+                  url,
+                })
+              }
+              query={sharedResultQuery({
+                number,
+                score: score.correct,
+                playDate,
+                style,
               })}
-              image={{
-                path: shareImagePath('square', {
-                  number,
-                  score: score.correct,
-                  playDate,
-                  period: sharedPeriod,
-                  style,
-                }),
-                name: `stimmts-${number}.png`,
-              }}
               onShared={(method) => trackResultShared('result', method, number)}
               actions={<StyleButton />}
             />
