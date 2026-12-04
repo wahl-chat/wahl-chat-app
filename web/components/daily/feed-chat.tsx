@@ -9,6 +9,7 @@ import {
   ResponsiveDialogTrigger,
 } from '@/components/chat/responsive-drawer-dialog';
 import StickyInput from '@/components/sticky-input';
+import AutoGrowTextarea from '@/components/ui/auto-grow-textarea';
 import {
   HEADER_ASK_SLOT,
   type ItemChat,
@@ -285,46 +286,30 @@ function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
 /** The user's recent chats, one tap from the ask bar: a list from the
  * bottom on phones, a dialog on desktop. */
 function MyChats() {
+  const { saved } = useFeedChat();
   const [open, setOpen] = useState(false);
   return (
-    <MyChatsDialog open={open} onOpenChange={setOpen}>
+    <ResponsiveDialog open={open} onOpenChange={setOpen}>
       <ResponsiveDialogTrigger asChild>
         <button
           type="button"
-          aria-label="Meine Chats"
-          title="Meine Chats"
+          aria-label="Letzte Chats"
+          title="Letzte Chats"
           className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--daily-border)] bg-[var(--daily-canvas)]/70 text-[var(--daily-muted)] shadow-sm backdrop-blur-md transition-colors hover:text-[var(--daily-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]"
         >
           <HistoryIcon className="size-4" aria-hidden />
         </button>
       </ResponsiveDialogTrigger>
-    </MyChatsDialog>
-  );
-}
-
-function MyChatsDialog({
-  open,
-  onOpenChange,
-  children,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  children?: ReactNode;
-}) {
-  const { saved } = useFeedChat();
-  return (
-    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-      {children}
       <ResponsiveDialogContent>
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>Meine Chats</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>Letzte Chats</ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
         <ul className="flex flex-col pb-2">
           {saved.map((chat) => (
             <ChatRow
               key={chat.sessionId}
               chat={chat}
-              onPick={() => onOpenChange(false)}
+              onPick={() => setOpen(false)}
             />
           ))}
         </ul>
@@ -364,8 +349,6 @@ export function FeedAskBar({ className }: { className?: string }) {
   );
 }
 
-const HEADER_CHATS = 4;
-
 /** True when the key press is "/" outside any text field. */
 function isSlashShortcut(event: KeyboardEvent): boolean {
   if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
@@ -379,68 +362,95 @@ function isSlashShortcut(event: KeyboardEvent): boolean {
 }
 
 /** The feed's ask bar on wide screens: a chat field in the sticky header,
- * focused with "/", listing the reader's recent chats while focused. */
+ * focused with "/". Focused, it opens into a wider panel that grows with
+ * the question and lists the reader's recent chats. */
 export function HeaderAsk() {
   const { ask, saved } = useFeedChat();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [question, setQuestion] = useState('');
-  const [focused, setFocused] = useState(false);
-  const [showAll, setShowAll] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => setSlot(document.getElementById(HEADER_ASK_SLOT)), []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!isSlashShortcut(event)) return;
       event.preventDefault();
-      input.current?.focus();
+      field.current?.focus();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   if (!slot) return null;
-  const recent = saved.slice(0, HEADER_CHATS);
+  const send = () => {
+    if (!question.trim()) return;
+    setQuestion('');
+    field.current?.blur();
+    ask({ question });
+  };
   return createPortal(
-    <>
+    // Holds the header's place while the panel floats over it.
+    <div className="relative h-10 w-full max-w-sm">
       <div
         role="group"
         aria-label="Frag zur Politik im Bundestag"
-        className="relative w-full max-w-sm"
-        onFocus={() => setFocused(true)}
+        className={cn(
+          'absolute',
+          // Open, it starts a little higher, over the signup button's dot.
+          open
+            ? '-top-1.5 left-1/2 z-40 w-[38rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-[var(--daily-ink)] bg-[var(--daily-canvas)] p-1.5 shadow-xl'
+            : 'inset-x-0 top-0',
+        )}
+        onFocus={() => setOpen(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
-            setFocused(false);
+            setOpen(false);
           }
         }}
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return;
-          setFocused(false);
-          input.current?.blur();
+          setOpen(false);
+          field.current?.blur();
         }}
       >
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (!question.trim()) return;
-            setQuestion('');
-            input.current?.blur();
-            ask({ question });
+            send();
           }}
-          className="flex h-10 items-center gap-2 rounded-full border border-[var(--daily-border)] bg-[var(--daily-surface)] pl-1.5 pr-1 text-[var(--daily-muted)] transition-colors focus-within:border-[var(--daily-ink)] focus-within:bg-[var(--daily-canvas)]"
+          className={cn(
+            'flex gap-2 pl-1.5 pr-1 text-[var(--daily-muted)]',
+            open
+              ? 'items-end py-0.5'
+              : 'h-10 items-center overflow-hidden rounded-full border border-[var(--daily-border)] bg-[var(--daily-surface)]',
+          )}
         >
           <Logo
             variant="small"
-            className="size-7 shrink-0 rounded-full border border-[var(--daily-border)] p-1"
+            className={cn(
+              'size-7 shrink-0 rounded-full border border-[var(--daily-border)] p-1',
+              open && 'self-start',
+            )}
           />
-          <input
-            ref={input}
+          <AutoGrowTextarea
+            ref={field}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Frag zur Politik …"
+            onSubmit={send}
+            placeholder={
+              open ? 'Frag zur Politik im Bundestag …' : 'Frag zur Politik …'
+            }
             aria-label="Frag zur Politik im Bundestag"
             maxLength={500}
-            className="min-w-0 grow bg-transparent text-[15px] text-[var(--daily-ink)] placeholder:text-[var(--daily-muted)] focus-visible:outline-none"
+            onBlur={(event) => {
+              event.currentTarget.scrollTop = 0;
+            }}
+            className={cn(
+              'min-w-0 grow bg-transparent py-0.5 text-[15px] text-[var(--daily-ink)] placeholder:text-[var(--daily-muted)] focus-visible:outline-none',
+              // Closed, the header shows the question's first line.
+              !open && 'max-h-7 overflow-hidden',
+            )}
           />
           {question ? (
             <button
@@ -451,7 +461,7 @@ export function HeaderAsk() {
               <ArrowUpIcon className="size-4" aria-hidden />
             </button>
           ) : (
-            !focused && (
+            !open && (
               <kbd
                 aria-hidden
                 className="mr-2 rounded border border-[var(--daily-border)] px-1.5 font-sans text-xs"
@@ -461,47 +471,30 @@ export function HeaderAsk() {
             )
           )}
         </form>
-        {focused && recent.length > 0 && (
+        {open && saved.length > 0 && (
           // Keeps focus in the field, so a click on a row lands before the
-          // list closes.
+          // panel closes.
           <div
             role="group"
-            aria-label="Meine Chats"
+            aria-label="Letzte Chats"
             onMouseDown={(event) => event.preventDefault()}
-            className="absolute left-0 top-full z-40 mt-2 w-[26rem] rounded-2xl border border-[var(--daily-border)] bg-popover p-2 text-popover-foreground shadow-lg"
+            className="mt-1.5 border-t border-[var(--daily-border)] pt-1.5 text-popover-foreground"
           >
             <p
               aria-hidden
-              className="px-3 pb-1 pt-1.5 text-xs font-semibold text-muted-foreground"
+              className="px-3 pb-1 pt-1 text-xs font-semibold text-muted-foreground"
             >
-              Meine Chats
+              Letzte Chats
             </p>
             <ul className="flex flex-col">
-              {recent.map((chat) => (
+              {saved.map((chat) => (
                 <ChatRow key={chat.sessionId} chat={chat} />
               ))}
             </ul>
-            {saved.length > recent.length && (
-              <button
-                type="button"
-                onClick={() => {
-                  // Blurred, the field is not where focus returns when the
-                  // dialog closes, so the list stays shut.
-                  input.current?.blur();
-                  setFocused(false);
-                  setShowAll(true);
-                }}
-                className="mt-1 w-full rounded-lg border-t border-[var(--daily-border)] px-3 pb-1.5 pt-2.5 text-left text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                Alle anzeigen
-              </button>
-            )}
           </div>
         )}
       </div>
-      {/* Outside the field: focus inside the dialog would reopen the list. */}
-      <MyChatsDialog open={showAll} onOpenChange={setShowAll} />
-    </>,
+    </div>,
     slot,
   );
 }
