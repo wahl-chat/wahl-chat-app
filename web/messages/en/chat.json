@@ -27,7 +27,8 @@
     "login": "Sign in"
   },
   "input": {
-    "placeholder": "Write a message..."
+    "placeholder": "Write a message...",
+    "label": "Message"
   },
   "markdown": {
     "referenceTooltip": "{source} - Page: {page}",
@@ -75,7 +76,8 @@
   },
   "userMessage": {
     "reloadToResend": "Please reload the page to resend a message.",
-    "resend": "Resend"
+    "resend": "Resend",
+    "focus": "Focus: {parties}"
   },
   "view": {
     "loading": "Loading chat session...",

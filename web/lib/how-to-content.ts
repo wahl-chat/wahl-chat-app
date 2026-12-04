@@ -38,17 +38,19 @@ export interface HowToAccordionItem {
   content: HowToAccordionContent;
 }
 
-/** The parliament feed on the start page, explained first: it is what a
- * visitor sees before anything else. */
+/** One of the site's two parts, the parliament feed or the general chat,
+ * explained before the election chat. */
 export interface HowToFeedIntro {
   title: string;
   paragraphs: string[];
   list: string[];
-  /** Link text to the feed itself. */
+  /** Link text to the part itself. */
   link: string;
 }
 
 export interface HowToIntroText {
+  /** Heading of the election chat's section. */
+  title: string;
   main: string;
   sources: string;
 }
@@ -67,6 +69,8 @@ export interface HowToLabels {
   wahlOMatListLeadIn: string;
   /** Link text that replaces `/sources` in the data answer's outro. */
   sourcesLinkText: string;
+  /** Link to the elections page after the elections-supported answer. */
+  electionsLinkText: string;
   /**
    * The plus button named in the number-parties answer: `phrase` is how the
    * prose names it, and the page draws the icon followed by `iconSuffix` in
@@ -79,6 +83,8 @@ export interface HowToLabels {
 
 export interface HowToContent {
   feedIntro: HowToFeedIntro;
+  /** The general chat, reached from the feed or the Chat link. */
+  chatIntro: HowToFeedIntro;
   introText: HowToIntroText;
   processSteps: string[];
   accordionContent: HowToAccordionItem[];
@@ -139,8 +145,8 @@ export function getAccordionItem(
  * page's. It leads with the Wahl-O-Mat differentiator because that is the
  * question a first-time visitor actually arrives with.
  *
- * Deliberately excludes 'elections-supported': it hardcodes three elections
- * while Firestore has seven, and the landing page renders the real list.
+ * Deliberately excludes 'elections-supported': it points to the elections
+ * page, which the landing page itself is.
  * 'data' is excluded too — it carries the data-sources section instead.
  */
 const LANDING_FAQ_IDS = [

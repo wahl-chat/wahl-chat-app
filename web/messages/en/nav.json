@@ -17,5 +17,7 @@
   "menuDescription": "wahl.chat navigation",
   "news": "News",
   "feedback": "Feedback",
-  "deleteOpinions": "Delete my ratings"
+  "deleteOpinions": "Delete my ratings",
+  "stimmtsHint": "You’ll find Stimmt’s? in the menu now",
+  "elections": "Elections"
 }

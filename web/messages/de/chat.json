@@ -27,7 +27,8 @@
     "login": "Anmelden"
   },
   "input": {
-    "placeholder": "Schreibe eine Nachricht..."
+    "placeholder": "Schreibe eine Nachricht...",
+    "label": "Nachricht"
   },
   "markdown": {
     "referenceTooltip": "{source} - Seite: {page}",
@@ -75,7 +76,8 @@
   },
   "userMessage": {
     "reloadToResend": "Bitte lade die Seite neu, um eine Nachricht erneut zu senden.",
-    "resend": "Erneut senden"
+    "resend": "Erneut senden",
+    "focus": "Fokus: {parties}"
   },
   "view": {
     "loading": "Chat wird geladen …",

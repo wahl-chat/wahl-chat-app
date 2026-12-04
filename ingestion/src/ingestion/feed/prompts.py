@@ -323,8 +323,8 @@ für Bürgerinnen und Bürger ins Englische. Grundlage sind ausschließlich die 
 folgenden deutschen Auszüge; sie sind bereits geprüft und veröffentlicht. \
 Jeder Auszug ist in nummerierte Abschnitte geteilt: Überschrift, \
 Zusammenfassung, Stichpunkte, Positionssätze der Fraktionen, Fragen, \
-wörtliche Zitate und die Ämter von Mitgliedern der Regierung, die geredet \
-haben.
+Antworten, wörtliche Zitate und die Ämter von Mitgliedern der Regierung, \
+die geredet haben.
 
 Regeln:
 - {_FIDELITY_RULE} {_GROUNDING_RULE}
@@ -332,7 +332,8 @@ Regeln:
 - {_ATTRIBUTION_RULE}
 - {_POSITION_SENTENCE_RULE} Im Englischen ebenso: "Oppose …", "Call for …", \
 "Welcome …", nicht "The parliamentary group criticised …".
-- {_NUMBERS_RULE}
+- {_NUMBERS_RULE} Belegnummern wie [1] oder [2][3] an ihrer Stelle \
+übernehmen.
 - {_INSTITUTIONS_RULE}
 - Wörtliche Zitate (in „…“) sinngetreu übersetzen, nicht umschreiben oder \
 kürzen.

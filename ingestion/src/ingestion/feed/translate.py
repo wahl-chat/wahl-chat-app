@@ -11,7 +11,9 @@ so the item is reassembled field by field on our side. A translation is
 accepted only when it keeps the German text's structure and every number in
 it; otherwise the locale stays empty and the reader sees the German text, and
 the next run tries again. A translation whose German source has changed since
-is dropped rather than shown.
+is dropped rather than shown. Answers to the suggested questions keep their
+German sources and their index; an answer that fails the checks is left out
+on its own (``None``), so it never holds back the rest of the translation.
 
 The offices government speakers spoke in are German in ``facts`` too; they
 travel as segments of their item and come back as ``speaker_roles`` pairs.
@@ -35,6 +37,7 @@ from ingestion.feed.models import (
     Locale,
     LocalizedContent,
     LocalizedPosition,
+    SuggestedAnswer,
     TranslatedText,
 )
 from ingestion.feed.prompts import (
@@ -50,13 +53,21 @@ _BATCH = 6
 # little longer.
 _HEADLINE_MAX_WORDS = 16
 _DIGITS_RE = re.compile(r"\d+")
+_CITATION_RE = re.compile(r"\[\d+\]")
 # What a translation that ran on past its text looks like: a translation
 # tool's footer, or a run of empty lines.
 _RUNAWAY_RE = re.compile(r"deepl|translated with|\n\s*\n\s*\n", re.IGNORECASE)
 _QUOTE_MARKS = " \"'„“”‚‘’»«"
 
 SegmentField = Literal[
-    "headline", "teaser", "key_point", "position", "question", "quote", "role"
+    "headline",
+    "teaser",
+    "key_point",
+    "position",
+    "question",
+    "answer",
+    "quote",
+    "role",
 ]
 
 
@@ -66,6 +77,8 @@ class Segment:
     # The party for a position, else unused.
     party_id: str
     text: str
+    # The question's index for an answer, else unused.
+    index: int = -1
 
 
 @dataclass
@@ -97,6 +110,11 @@ def item_segments(item: FeedItem) -> list[Segment]:
     segments += [Segment("key_point", "", p) for p in source.key_points]
     segments += [Segment("position", p.party_id, p.text) for p in source.positions]
     segments += [Segment("question", "", q) for q in source.suggested_questions]
+    segments += [
+        Segment("answer", "", a.text, n)
+        for n, a in enumerate(source.suggested_answers)
+        if a is not None
+    ]
     if quote := _quote(item):
         segments.append(Segment("quote", "", quote))
     segments += [Segment("role", "", r) for r in item_roles(item)]
@@ -166,6 +184,7 @@ def assemble(
         return found[0][1] if found else None
 
     quote = first("quote")
+    answers = {segment.index: text for segment, text in texts("answer")}
     return LocalizedContent(
         headline=first("headline") or "",
         teaser=first("teaser"),
@@ -175,6 +194,14 @@ def assemble(
             for segment, text in texts("position")
         ],
         suggested_questions=[text for _, text in texts("question")],
+        suggested_answers=_aligned(
+            [
+                SuggestedAnswer(text=answers[n], sources=de.sources)
+                if de is not None and n in answers
+                else None
+                for n, de in enumerate(item.content[CANONICAL_LOCALE].suggested_answers)
+            ]
+        ),
         quote_translation=quote.strip(_QUOTE_MARKS) if quote else None,
         speaker_roles=[
             TranslatedText(source=segment.text, text=text)
@@ -256,6 +283,40 @@ def translation_problems(
     return problems
 
 
+def _aligned(
+    answers: list[Optional[SuggestedAnswer]],
+) -> list[Optional[SuggestedAnswer]]:
+    """Empty, like the German, when no answer is left."""
+    return answers if any(a is not None for a in answers) else []
+
+
+def answer_problems(
+    source: LocalizedContent, translated: LocalizedContent
+) -> dict[int, str]:
+    """What makes each translated answer unfit to publish, by its index, by
+    the same measures as the other texts. Its citations must survive as a
+    set: a dropped [n] loses a source, an added one cites the wrong one.
+    A German answer the translation lacks is a problem too."""
+    problems: dict[int, str] = {}
+    for n, de in enumerate(source.suggested_answers):
+        if de is None:
+            continue
+        en = (
+            translated.suggested_answers[n]
+            if n < len(translated.suggested_answers)
+            else None
+        )
+        if en is None:
+            problems[n] = "missing"
+            continue
+        issues = text_problems(f"suggested_answers[{n}]", de.text, en.text)
+        if set(_CITATION_RE.findall(de.text)) != set(_CITATION_RE.findall(en.text)):
+            issues.append(f"citations differ in suggested_answers[{n}]")
+        if issues:
+            problems[n] = "; ".join(issues)
+    return problems
+
+
 def _translate_batch(
     builder: FeedBuilder,
     parliament_name: str,
@@ -288,6 +349,21 @@ def _translate_batch(
             item.content[CANONICAL_LOCALE], _quote(item), content, item_roles(item)
         )
         if not problems:
+            if answer_issues := answer_problems(
+                item.content[CANONICAL_LOCALE], content
+            ):
+                logger.warning(
+                    "Not publishing %s answers of %s: %s",
+                    locale,
+                    item.id,
+                    answer_issues,
+                )
+                content.suggested_answers = _aligned(
+                    [
+                        None if n in answer_issues else a
+                        for n, a in enumerate(content.suggested_answers)
+                    ]
+                )
             item.content[locale] = content
             report.translated += 1
             continue

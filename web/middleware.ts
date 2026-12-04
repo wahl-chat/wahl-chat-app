@@ -6,6 +6,7 @@ import { routing } from './i18n/routing';
 import {
   CONTEXT_ID_HEADER,
   DEFAULT_CONTEXT_ID,
+  GENERAL_CONTEXT_ID,
   REGION_CONTEXTS,
   TENANT_ID_HEADER,
 } from './lib/constants';
@@ -23,6 +24,7 @@ const STATIC_PAGES = [
   '/topics',
   '/aktuell',
   '/election-chat',
+  '/stimmts',
   '/api',
 ];
 
@@ -50,6 +52,9 @@ function isStaticPage(pathname: string): boolean {
 }
 
 const handleI18nRouting = createMiddleware(routing);
+
+/** next-intl's request header for the locale; not exported by the library. */
+const NEXT_INTL_LOCALE_HEADER = 'X-NEXT-INTL-LOCALE';
 
 const ELECTION_PAST_BUFFER_MS = 5 * 24 * 60 * 60 * 1000;
 
@@ -132,15 +137,17 @@ export async function middleware(request: NextRequest) {
   // party or session still need a context, and middleware can only guess one
   // from the request's region, so those stay temporary (307).
 
-  // The chat landing page lives at /election-chat. /chat forwards there only
-  // temporarily (307): the path is reserved for another product, and a 308
-  // would be kept by browsers and search engines, which already happened once
-  // when production sent /chat to / permanently.
+  // /chat is the general chat: served from its context's session page under
+  // its own URL, query (q, feed_item, procedure, poll_id) included.
   if (pathname === '/chat') {
-    return NextResponse.redirect(
-      buildRedirectUrl(request, `${prefix}/election-chat`),
-      307,
-    );
+    const locale = prefix ? prefix.slice(1) : DEFAULT_LOCALE;
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/${GENERAL_CONTEXT_ID}/session`;
+    requestHeaders.set(CONTEXT_ID_HEADER, GENERAL_CONTEXT_ID);
+    // A rewrite past next-intl, so it sets what next-intl's own rewrites set:
+    // server code reads the request's locale from this header.
+    requestHeaders.set(NEXT_INTL_LOCALE_HEADER, locale);
+    return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
   }
 
   if (pathname.startsWith('/chat/')) {
@@ -218,6 +225,8 @@ export const config = {
   // Every page, since each one is served from app/[locale]/…. / is never
   // redirected by IP: varying it would send crawlers and German visitors to
   // different elections and point inbound links at a redirect. API routes,
-  // Next internals and files (sitemap.xml, robots.txt, icons) are left alone.
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // Next internals and files (sitemap.xml, robots.txt, icons) are left alone,
+  // and so is the Stimmt's? share route, a route handler outside app/[locale]
+  // that next-intl would otherwise send to a context's share page.
+  matcher: ['/((?!api|_next|_vercel|stimmts/share|.*\\..*).*)'],
 };

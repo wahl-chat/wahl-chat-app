@@ -5,7 +5,8 @@
     "viewerDescription": "View the source in this window.",
     "description": "View sources right here – speeches as video, documents as PDF.",
     "referenced": "Referenced in the text:",
-    "notReferenced": "Also analysed:"
+    "notReferenced": "Also analysed:",
+    "external": "External sources:"
   },
   "viewer": {
     "back": "Back",

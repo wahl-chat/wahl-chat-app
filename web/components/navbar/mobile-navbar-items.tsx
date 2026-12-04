@@ -4,10 +4,12 @@ import { ThemeModeToggle } from '@/components/chat/theme-mode-toggle';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { SITE_LINKS } from '@/lib/site-links';
 import { type UserDetails, cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import type { NavbarItemDetails } from './navbar-item';
 import NavbarItem from './navbar-item';
+import StimmtsMenuEntry from './stimmts-menu-entry';
 
 type Props = {
   userDetails?: UserDetails;
@@ -15,6 +17,7 @@ type Props = {
   onFeedback: () => void;
   /** Shown only to readers who consented to storing their opinions. */
   onDeleteOpinions?: () => void;
+  stimmtsServerEnabled?: boolean;
 };
 
 function MobileNavbarItems({
@@ -22,9 +25,10 @@ function MobileNavbarItems({
   mobileClose,
   onFeedback,
   onDeleteOpinions,
+  stimmtsServerEnabled,
 }: Props) {
   const t = useTranslations('nav');
-  const tabs: NavbarItemDetails[] = [
+  const [news, ...rest] = [
     // The start page is the parliament feed, wahl.chat's News.
     {
       label: t('news'),
@@ -34,10 +38,7 @@ function MobileNavbarItems({
       label: t('howTo'),
       href: '/how-to',
     },
-    {
-      label: t('chat'),
-      href: '/election-chat',
-    },
+    { label: t(SITE_LINKS.chat.label), href: SITE_LINKS.chat.href },
     // {
     //   label: 'Wahl Swiper',
     //   href: '/swiper',
@@ -52,11 +53,16 @@ function MobileNavbarItems({
       label: t('aboutUs'),
       href: '/about-us',
     },
-  ];
+  ] satisfies NavbarItemDetails[];
 
   return (
     <nav className={cn('flex flex-col items-center justify-center gap-2')}>
-      {tabs.map((tab) => (
+      <NavbarItem details={news} mobileClose={mobileClose} />
+      <StimmtsMenuEntry
+        serverEnabled={stimmtsServerEnabled}
+        mobileClose={mobileClose}
+      />
+      {rest.map((tab) => (
         <NavbarItem key={tab.href} details={tab} mobileClose={mobileClose} />
       ))}
       <button

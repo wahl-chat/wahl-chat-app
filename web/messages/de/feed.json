@@ -190,5 +190,9 @@
     "label": "Redner·innen",
     "openWithDuration": "{name}, Rede {duration} Minuten – Profil öffnen",
     "open": "{name} – Profil öffnen"
-  }
+  },
+  "back": "Zurück",
+  "askAbout": "Frage zu: <bold>{title}</bold>",
+  "whyVoted": "Warum haben die Fraktionen so abgestimmt?",
+  "whyArgued": "Wie haben die Fraktionen argumentiert?"
 }

@@ -3,6 +3,7 @@ import UserAvatar from '@/components/auth/user-avatar';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { getCurrentUser } from '@/lib/firebase/firebase-server';
+import { SITE_LINKS } from '@/lib/site-links';
 import { IS_EMBEDDED, cn, getUserDetailsFromUser } from '@/lib/utils';
 import { getTranslations } from 'next-intl/server';
 import type { NavbarItemDetails } from './navbar-item';
@@ -30,10 +31,7 @@ export default async function NavBar({ className }: Props) {
       label: t('howTo'),
       href: '/how-to',
     },
-    {
-      label: t('chat'),
-      href: '/election-chat',
-    },
+    { label: t(SITE_LINKS.chat.label), href: SITE_LINKS.chat.href },
   ];
 
   const user = !IS_EMBEDDED ? await getCurrentUser() : undefined;

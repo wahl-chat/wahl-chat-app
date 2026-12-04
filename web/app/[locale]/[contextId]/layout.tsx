@@ -2,6 +2,7 @@ import { ContextProvider } from '@/components/providers/context-provider';
 import { redirectLocalized } from '@/i18n/server-navigation';
 import { DEFAULT_CONTEXT_ID } from '@/lib/constants';
 import { looksLikeContextId } from '@/lib/context-id';
+import { electionContexts } from '@/lib/elections';
 import {
   getContext,
   getContexts,
@@ -70,7 +71,7 @@ async function ContextLayout({ children, params }: Props) {
   return (
     <ContextProvider
       context={context}
-      contexts={contexts}
+      contexts={electionContexts(contexts)}
       parties={shuffledParties}
     >
       {children}

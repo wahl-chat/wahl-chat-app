@@ -11,6 +11,8 @@ import OpenCallCard, {
 import SupportUsCard from '@/components/home/support-us-card';
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
 import JsonLd from '@/components/seo/json-ld';
+import { redirectLocalized } from '@/i18n/server-navigation';
+import { GENERAL_CONTEXT_ID } from '@/lib/constants';
 import {
   getContext,
   getHomeInputProposedQuestions,
@@ -43,6 +45,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ContextHome({ params }: Props) {
   const { contextId, locale } = await params;
+  // The general context's start page is the chat itself.
+  if (contextId === GENERAL_CONTEXT_ID) return redirectLocalized('/chat');
 
   // getContext and getPartiesForContext are cached and already resolved by the
   // layout in this render, so these are reads from the same cache entry.

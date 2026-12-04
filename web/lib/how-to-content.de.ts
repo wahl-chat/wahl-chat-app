@@ -38,7 +38,23 @@ export const HOW_TO_DE: HowToContent = {
     link: 'Zum Parlaments-Feed',
   },
 
+  chatIntro: {
+    title: 'Der Chat',
+    paragraphs: [
+      'Im Chat fragst du nach, was im Bundestag passiert: zu Debatten, Abstimmungen und den Positionen der Fraktionen. wahl.chat durchsucht dafür Reden, namentliche Abstimmungen und Wahlprogramme, bei Bedarf auch aktuelle Berichte im Web, und belegt seine Aussagen mit Quellen.',
+      'Neuere Quellen haben Vorrang. Ältere Aussagen nennt der Chat mit Datum und hält sie getrennt von den Gründen, die in der Debatte zu einer Abstimmung genannt wurden.',
+    ],
+    list: [
+      'Mit dem Plus-Knopf am Eingabefeld legst du Parteien in den Fokus. Der Chat geht dann auf jede von ihnen ein, bis du sie wieder entfernst.',
+      'Ebenfalls über den Plus-Knopf oder direkt auf der Startseite des Chats wählst du ein Thema aus dem Feed. Deine Fragen beziehen sich dann auf diese Debatte oder Abstimmung.',
+      'Im Feed führt dich das Eingabefeld unter einer Debatte oder Abstimmung direkt in einen Chat dazu.',
+      'Für eine bestimmte Wahl wechselst du über „Wahlen“ in den Chat zu dieser Wahl.',
+    ],
+    link: 'Zum Chat',
+  },
+
   introText: {
+    title: 'Chat zu einer Wahl',
     main: 'wahl.chat ist ein interaktives KI-Tool, das dir hilft, dich über die Positionen und Pläne der Parteien zu informieren. Du kannst dem KI-Assistenten Fragen zu verschiedenen politischen Themen stellen, und er liefert dir neutrale Antworten basierend auf den Wahlprogrammen und weiteren Veröffentlichungen der Parteien.',
     sources:
       'Alle Antworten sind mit den entsprechenden Quellen versehen und nutzen für die ausgewählte Wahl relevante Dokumente.',
@@ -57,6 +73,7 @@ export const HOW_TO_DE: HowToContent = {
     originHeading: 'Wie kam es zu wahl.chat?',
     wahlOMatListLeadIn: 'Bei wahl.chat kann man:',
     sourcesLinkText: 'hier',
+    electionsLinkText: 'Zu den Wahlen',
     plusButton: { phrase: 'Plus-Knopf', iconSuffix: '-Knopf' },
     pdfTitle: 'wahl.chat - Anleitung',
     pdfFileName: 'wahl-chat-anleitung.pdf',
@@ -104,14 +121,10 @@ export const HOW_TO_DE: HowToContent = {
       id: 'elections-supported',
       title: 'Welche Wahlen werden unterstützt?',
       content: {
-        intro: 'Aktuell unterstützen wir folgende Wahlen:',
-        list: [
-          'Landtagswahl Baden-Württemberg - 8. März 2026',
-          'Landtagswahl Rheinland-Pfalz - 22. März 2026',
-          'Kommunalwahl München - 8. März 2026',
-        ],
+        intro:
+          'Welche Wahlen wahl.chat gerade unterstützt, siehst du unter „Wahlen“.',
         outro:
-          'Zusätzlich können im Bereich **Bundesebene** allgemeine Informationen über die Positionen der Parteien beantwortet werden.',
+          'Fragen zum Bundestag beantwortet der Chat unabhängig von einer Wahl.',
       },
     },
     {

@@ -14,6 +14,16 @@ service cloud.firestore {
     	allow read;
     }
 
+    // Stimmt's? puzzles and their running order; written only by the content
+    // seed (firebase/scripts/seed_stimmts.py) via the admin SDK.
+    match /stimmts_puzzles/{puzzle_id} {
+      allow read;
+    }
+
+    match /stimmts_schedule/{id} {
+      allow read;
+    }
+
     // The parliament feed: editions (one per parliament and sitting day) and
     // their items. Written only by the feed builder via the admin SDK, which
     // bypasses rules.
@@ -26,6 +36,12 @@ service cloud.firestore {
     }
 
     match /feed_calendar/{parliament} {
+      allow read;
+    }
+
+    // Bundestag procedures (DIP Vorgänge), public parliamentary records;
+    // written only by the procedures job.
+    match /procedures/{vorgang_id} {
       allow read;
     }
 
@@ -260,8 +276,17 @@ service cloud.firestore {
       allow delete: if request.auth != null
         && resource.data.user_id == request.auth.uid;
 
+      // A message is user content with no owner field of its own, so it takes
+      // its session's access: readable like the session, writable by its owner.
       match /messages/{message_id} {
-      	allow read, list, create, update: if true
+        function session() {
+          return get(/databases/$(database)/documents/chat_sessions/$(session_id)).data;
+        }
+
+        allow read: if (request.auth != null && session().user_id == request.auth.uid)
+          || session().is_public == true;
+        allow create, update: if request.auth != null
+          && session().user_id == request.auth.uid;
       }
     }
   }

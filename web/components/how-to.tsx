@@ -2,11 +2,13 @@
 
 import { Link } from '@/i18n/navigation';
 import {
+  type HowToFeedIntro,
   getHowToContent,
   parseLabeledListItem,
   splitOnSourceDomains,
 } from '@/lib/how-to-content';
 import { exportHowToPDF } from '@/lib/how-to-pdf-export';
+import { SITE_LINKS } from '@/lib/site-links';
 import { DownloadIcon, PlusIcon, VoteIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, useState } from 'react';
@@ -20,6 +22,39 @@ import {
   AccordionTrigger,
 } from './ui/accordion';
 import { Button } from './ui/button';
+
+function IntroSection({
+  id,
+  intro,
+  href,
+  className,
+}: {
+  id: string;
+  intro: HowToFeedIntro;
+  href: string;
+  className?: string;
+}) {
+  return (
+    <section aria-labelledby={id} className={className}>
+      <h2 id={id} className="text-lg font-bold">
+        {intro.title}
+      </h2>
+      {intro.paragraphs.map((paragraph) => (
+        <p key={paragraph} className="mt-2">
+          {paragraph}
+        </p>
+      ))}
+      <ul className="list-outside list-disc py-2 pl-4 [&_li]:pt-1">
+        {intro.list.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <Link href={href} className="font-semibold underline">
+        {intro.link}
+      </Link>
+    </section>
+  );
+}
 
 function HowTo() {
   const t = useTranslations('howTo');
@@ -46,26 +81,19 @@ function HowTo() {
   return (
     <Accordion type="single" collapsible asChild>
       <article>
-        <section aria-labelledby="how-to-feed">
-          <h2 id="how-to-feed" className="text-lg font-bold">
-            {content.feedIntro.title}
-          </h2>
-          {content.feedIntro.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-2">
-              {paragraph}
-            </p>
-          ))}
-          <ul className="list-outside list-disc py-2 pl-4 [&_li]:pt-1">
-            {content.feedIntro.list.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <Link href="/" className="font-semibold underline">
-            {content.feedIntro.link}
-          </Link>
-        </section>
+        <IntroSection id="how-to-feed" intro={content.feedIntro} href="/" />
 
-        <section className="mt-8">
+        <IntroSection
+          id="how-to-chat"
+          intro={content.chatIntro}
+          href={SITE_LINKS.chat.href}
+          className="mt-8"
+        />
+
+        <section aria-labelledby="how-to-election-chat" className="mt-8">
+          <h2 id="how-to-election-chat" className="mb-2 text-lg font-bold">
+            {content.introText.title}
+          </h2>
           <HowToIntro />
         </section>
 
@@ -124,14 +152,14 @@ function HowTo() {
                 {/* Elections supported accordion */}
                 {accordionItem.id === 'elections-supported' && (
                   <>
-                    {accordionItem.content.intro}
-                    <ul className="list-outside list-disc py-2 pl-4 [&_li]:pt-1">
-                      {accordionItem.content.list?.map((item) => (
-                        <li key={item}>
-                          <span className="font-bold">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    {accordionItem.content.intro}{' '}
+                    <Link
+                      href={SITE_LINKS.elections.href}
+                      className="font-semibold underline"
+                    >
+                      {labels.electionsLinkText}
+                    </Link>
+                    <br />
                     <br />
                     {accordionItem.content.outro}
                   </>

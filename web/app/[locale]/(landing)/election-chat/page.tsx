@@ -19,7 +19,7 @@ import ScreenshotWheel from '@/components/landing/screenshot-wheel';
 import ScrollCue from '@/components/landing/scroll-cue';
 import JsonLd from '@/components/seo/json-ld';
 import { DEFAULT_LOCALE, type Locale, isLocale } from '@/i18n/locales';
-import { splitElectionsByDate } from '@/lib/elections';
+import { electionContexts, splitElectionsByDate } from '@/lib/elections';
 import {
   getContexts,
   getGroupProposedQuestionsForContext,
@@ -102,7 +102,7 @@ export default async function Landing({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'landing' });
   const chatUrl = `${BASE_URL}${localizedPath(CHAT_PATH, locale)}`;
 
-  const contexts = await getContexts();
+  const contexts = electionContexts(await getContexts());
   const { upcoming, past } = splitElectionsByDate(contexts);
 
   // Between elections there is nothing upcoming; fall back to the most recent

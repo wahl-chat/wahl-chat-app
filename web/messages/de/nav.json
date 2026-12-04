@@ -17,5 +17,7 @@
   "menuDescription": "Navigation von wahl.chat",
   "news": "News",
   "feedback": "Feedback",
-  "deleteOpinions": "Meine Bewertungen löschen"
+  "deleteOpinions": "Meine Bewertungen löschen",
+  "stimmtsHint": "Stimmt’s? findest du jetzt im Menü",
+  "elections": "Wahlen"
 }

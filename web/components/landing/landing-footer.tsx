@@ -4,7 +4,7 @@ import HomeSocialMediaIcon from '@/components/icons/home-social-media-icon';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
 import { Separator } from '@/components/ui/separator';
 import { Link } from '@/i18n/navigation';
-import { getNextUpcomingElection } from '@/lib/elections';
+import { electionContexts, getNextUpcomingElection } from '@/lib/elections';
 import { getContexts } from '@/lib/firebase/firebase-server';
 import { SITE_LINKS, type SiteLink, sourcesLink } from '@/lib/site-links';
 import { IS_EMBEDDED } from '@/lib/utils';
@@ -58,7 +58,7 @@ function FooterColumn({
 
 async function LandingFooter() {
   const t = await getTranslations('landing.footer');
-  const contexts = await getContexts();
+  const contexts = electionContexts(await getContexts());
   const featured = getNextUpcomingElection(contexts) ?? contexts[0];
 
   const productLinks: SiteLink[] = [

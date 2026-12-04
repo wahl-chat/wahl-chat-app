@@ -100,7 +100,7 @@ function rowRadii(rows: number): number[] {
 
 type Position = { x: number; y: number; angle: number; radius: number };
 
-function seatPositions(totalSeats: number): {
+export function seatPositions(totalSeats: number): {
   positions: Position[];
   rowWidth: number;
 } {
@@ -126,16 +126,20 @@ function seatPositions(totalSeats: number): {
   return { positions, rowWidth: rows ? (1 - INNER_RADIUS) / rows : 0 };
 }
 
+/** One entry per member, grouped by vote in seating order. */
+export function voteBlocks(counts: Record<SeatVote, number>): SeatVote[] {
+  return VOTE_ORDER.flatMap((vote) =>
+    Array.from({ length: counts[vote] }, () => vote),
+  );
+}
+
 export function votesInOrder(party: DigestVoteParty): SeatVote[] {
-  const counts: Record<SeatVote, number> = {
+  return voteBlocks({
     yes: party.yes,
     abstain: party.abstain,
     no: party.no,
     absent: party.no_show,
-  };
-  return VOTE_ORDER.flatMap((vote) =>
-    Array.from({ length: counts[vote] }, () => vote),
-  );
+  });
 }
 
 /**

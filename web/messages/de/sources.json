@@ -5,7 +5,8 @@
     "viewerDescription": "Beleg im Fenster ansehen.",
     "description": "Belege direkt hier ansehen – Reden als Video, Dokumente als PDF.",
     "referenced": "Im Text referenziert:",
-    "notReferenced": "Zusätzlich analysiert:"
+    "notReferenced": "Zusätzlich analysiert:",
+    "external": "Externe Quellen:"
   },
   "viewer": {
     "back": "Zurück",

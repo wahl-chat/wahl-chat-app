@@ -31,6 +31,7 @@ import {
   productionRobots,
   resolveLocale,
 } from '@/lib/seo';
+import { PRESENCE_SCRIPT } from '@/lib/stimmts/presence';
 import { IS_EMBEDDED } from '@/lib/utils';
 import { LazyMotion, domAnimation } from 'motion/react';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
@@ -132,6 +133,11 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: THEME_COLOR_SCRIPT,
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: PRESENCE_SCRIPT,
           }}
         />
         <script

@@ -38,7 +38,23 @@ export const HOW_TO_EN: HowToContent = {
     link: 'Go to the parliament feed',
   },
 
+  chatIntro: {
+    title: 'The chat',
+    paragraphs: [
+      'In the chat you ask about what is happening in the Bundestag: debates, votes and the positions of the parliamentary groups. To answer, wahl.chat searches speeches, roll-call votes and manifestos, recent reports on the web where needed, and backs up its statements with sources.',
+      'Newer sources take priority. The chat dates older statements and keeps them apart from the reasons given in the debate on a vote.',
+    ],
+    list: [
+      'Use the plus button next to the input field to put parties in focus. The chat then covers each of them until you remove them again.',
+      'Also via the plus button, or right on the chat’s start page, you can pick a topic from the feed. Your questions then refer to that debate or vote.',
+      'In the feed, the input field under a debate or vote takes you straight to a chat about it.',
+      'For a particular election, switch to that election’s chat via “Elections”.',
+    ],
+    link: 'Go to the chat',
+  },
+
   introText: {
+    title: 'Chat about an election',
     main: "wahl.chat is an interactive AI tool that helps you find out about the parties' positions and plans. You can ask the AI assistant questions on all kinds of political topics, and it gives you neutral answers based on the parties' manifestos and other publications.",
     sources:
       'Every answer comes with its sources and draws on the documents relevant to the election you have selected.',
@@ -57,6 +73,7 @@ export const HOW_TO_EN: HowToContent = {
     originHeading: 'How did wahl.chat come about?',
     wahlOMatListLeadIn: 'With wahl.chat, you can:',
     sourcesLinkText: '/sources',
+    electionsLinkText: 'Go to the elections',
     plusButton: { phrase: 'plus button', iconSuffix: ' button' },
     pdfTitle: 'wahl.chat - Guide',
     pdfFileName: 'wahl-chat-guide.pdf',
@@ -104,14 +121,10 @@ export const HOW_TO_EN: HowToContent = {
       id: 'elections-supported',
       title: 'Which elections are supported?',
       content: {
-        intro: 'We currently support the following elections:',
-        list: [
-          'Baden-Württemberg state election - 8 March 2026',
-          'Rhineland-Palatinate state election - 22 March 2026',
-          'Munich local election - 8 March 2026',
-        ],
+        intro:
+          'You can see which elections wahl.chat currently supports under “Elections”.',
         outro:
-          "In addition, the **federal level** area answers general questions about the parties' positions.",
+          'The chat answers questions about the Bundestag independently of any election.',
       },
     },
     {

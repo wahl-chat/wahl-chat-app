@@ -190,5 +190,9 @@
     "label": "Speakers",
     "openWithDuration": "{name}, speech {duration} minutes – open profile",
     "open": "{name} – open profile"
-  }
+  },
+  "back": "Back",
+  "askAbout": "Question about: <bold>{title}</bold>",
+  "whyVoted": "Why did the parliamentary groups vote this way?",
+  "whyArgued": "How did the parliamentary groups argue?"
 }

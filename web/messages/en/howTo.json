@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "How wahl.chat works",
-    "description": "Find out how to use wahl.chat – compare parties, ask questions and get answers backed by sources."
+    "description": "Find out how to use wahl.chat: read the parliament feed, ask in the chat, compare parties and get answers backed by sources."
   },
-  "heading": "What can I do with <underline>wahl.chat</underline>?",
+  "heading": "How <underline>wahl.chat</underline> works",
   "dialogDescription": "Tips and tricks for getting the most out of wahl.chat.",
   "positionButton": {
     "tooltip": "Assess the position's pros and cons",
@@ -16,5 +16,6 @@
   "exportPdf": {
     "idle": "Export as PDF",
     "busy": "Creating PDF..."
-  }
+  },
+  "aboutHeading": "About <underline>wahl.chat</underline>"
 }

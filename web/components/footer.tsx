@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import Logo from './chat/logo';
 import { ThemeModeToggle } from './chat/theme-mode-toggle';
 import FeedbackDialog from './feedback-dialog';
+import HomeSocialMediaIcon from './icons/home-social-media-icon';
 import { useCurrentContext } from './providers/context-provider';
 
 function Footer() {
@@ -29,6 +30,9 @@ function Footer() {
           {t(SITE_LINKS.aboutUs.label)}
         </Link>
         <Link href={sources.href}>{t(sources.label)}</Link>
+        <Link href={SITE_LINKS.github.href} target="_blank">
+          {t(SITE_LINKS.github.label)}
+        </Link>
         <Link href={SITE_LINKS.press.href} target="_blank">
           {t(SITE_LINKS.press.label)}
         </Link>
@@ -43,7 +47,12 @@ function Footer() {
         </Link>
       </section>
 
-      <ThemeModeToggle />
+      <div className="flex items-center gap-3">
+        <HomeSocialMediaIcon type="instagram" className="size-5" />
+        <HomeSocialMediaIcon type="linkedin" className="size-5" />
+        <HomeSocialMediaIcon type="email" className="size-5" />
+        <ThemeModeToggle />
+      </div>
     </footer>
   );
 }
