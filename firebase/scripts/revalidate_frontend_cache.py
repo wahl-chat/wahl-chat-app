@@ -145,9 +145,14 @@ def context_ids_from_fixtures() -> list[str]:
 
 
 def post_revalidate(
-    context_ids: list[str], firestore_project: str | None = None
+    context_ids: list[str],
+    firestore_project: str | None = None,
+    tags: list[str] | None = None,
 ) -> str:
-    """POST tags and context paths to /api/revalidate. Returns the response body."""
+    """POST tags and context paths to /api/revalidate. Returns the response body.
+
+    `tags` replaces the election-config tags, for seeds of other data.
+    """
     # Use the REVALIDATE_SECRET of the matching Vercel deployment
     # (Production vs Preview/Development):
     # https://vercel.com/wahl-chat/web/settings/environment-variables
@@ -162,7 +167,7 @@ def post_revalidate(
             "Override the target with SITE_URL or REVALIDATE_URL if needed."
         )
 
-    payload = revalidate_payload(context_ids)
+    payload = {"tags": tags} if tags is not None else revalidate_payload(context_ids)
     url = f"{site}/api/revalidate"
     request = urllib.request.Request(
         url,

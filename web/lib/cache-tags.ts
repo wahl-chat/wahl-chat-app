@@ -11,6 +11,11 @@ export enum CacheTags {
   WAHL_SWIPER_THESES = 'wahl_swiper_theses',
   // Busted by the backend feed builder (src/feed/bulk.py).
   FEED = 'feed',
+  // The Stimmt's? switch; busted by hand after a console edit to show it at once.
+  STIMMTS_STATUS = 'stimmts-status',
+  // The Stimmt's? puzzles and running order; busted by the content seed
+  // (firebase/scripts/seed_stimmts.py).
+  STIMMTS_CONTENT = 'stimmts-content',
 }
 
 /** Per-election tags so a seed can bust one context without dropping the others. */

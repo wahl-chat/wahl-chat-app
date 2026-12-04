@@ -505,7 +505,8 @@ PledgeTracker change users' willingness to engage in political debate?
   study is on, the study questionnaire is the ONLY thing anyone is asked for,
   app-wide: `StudyStatusProvider` holds one kill-switch subscription and
   `useStudyRunning()` suppresses the general feedback banner, the newsletter
-  step after login, and the Wahl-Swiper feedback card. The rule ignores the
+  step after login, the Wahl-Swiper feedback card, and the Stimmt’s? feedback
+  question (once, in the feed). The rule ignores the
   cohort and consent, so no arm is exposed differently, and everything returns
   the moment the kill switch goes off.
 - **Analysis joins**: `study_participants/{uid}` ↔ `chat_sessions.user_id`
@@ -553,6 +554,93 @@ Terraform workstream — see `infra/README.md`).
 Ingestion must tolerate the 15-minute scheduled-job cap: runs are
 batch-windowed and time-budgeted (`--batch-size`, `--time-budget`) and resume
 from the Qdrant-derived cursor on the next run.
+
+### Stimmt's? (daily quiz at `/stimmts`)
+
+The game's analytics events and their props are listed in
+`docs/stimmts/DESIGN.md` under "Measuring".
+
+- **Switch**: Firestore doc `system_status/stimmts`
+  `{enabled: true, launch_date: "2026-11-15"}` (`launch_date` is a string,
+  `YYYY-MM-DD`). The launch date is day 1 in Berlin time, day N is
+  `launch_date + N − 1`, and the game runs for as many days as
+  `stimmts_schedule/current` lists puzzles. The puzzles live in Firestore
+  (`stimmts_puzzles/{id}`), not in the repo: they are uploaded from the
+  gitignored `web/lib/stimmts/content/` with `make seed-stimmts`, which
+  clears the web cache tag `stimmts-content` (changing them:
+  `docs/stimmts/CONTENT.md`). The doc is public-read
+  under the existing `system_status/{id}` rule; edit it in the console, no
+  deploy. Open pages follow it live.
+- **Server read.** The first paint of `/` and the other `(wide)` pages uses a
+  server read of the switch, `getStimmtsStatus()` in
+  `web/lib/firebase/firebase-server.ts`, cached for 5 minutes under the tag
+  `stimmts-status` (bust it via `/api/revalidate` with that tag). After a
+  flip, the feed card can take up to 5 minutes to appear in the HTML; until
+  then it appears client-side, from the live listener. The menu entry is not
+  in the first HTML at all: it is drawn only when the menu opens. A
+  failed server read counts as off and is not cached.
+- **Off is the default.** A missing doc, `enabled` not exactly `true`, or a
+  `launch_date` that is not a real date all hide the game. Before the launch
+  date it says when it starts. If Firestore cannot be reached (ad blocker,
+  firewall), `/stimmts` offers a retry after 8 seconds; on `/` the feed card
+  and, once the menu opens, the menu entry keep the server's reading.
+- **Feed card.** Above the Hot Topic on `/`
+  (`web/components/daily/stimmts-feed-card.tsx`), only while the switch is on
+  and a puzzle runs today. The page is shared, so the server draws the card
+  with empty slots and the browser fills in the name and countdown.
+- **Menu entry.** The main menu has a Stimmt's? entry right under "News"
+  (`web/components/navbar/stimmts-menu-entry.tsx`), while the switch is on. It
+  links to `/stimmts/karten`. It
+  is drawn only when the menu opens, never in the page's first HTML. The
+  feed header uses the server reading; every other page uses the live status.
+  Right after a game, the feed card shows the result once and flies into the
+  menu button (`stimmts-fly-in.tsx`). On a device's first finished game only,
+  the button pulses (not with reduced motion; the message still shows) and
+  says "Stimmt’s? findest du jetzt im Menü"; the next menu open makes the
+  entry glow three times (`stimmts:menu-hint` in `localStorage`,
+  `web/lib/stimmts/menu-hint.ts`). Without storage there is no
+  message and no glow.
+- **Deck page.** `/stimmts/karten` (`web/components/stimmts/deck-page.tsx`):
+  today's invite card until today is played, then the countdown; below it the
+  finished Stimmkarten, newest first. The newest is open, older ones are strips.
+- **Past days.** `/stimmts?tag=N` shows that day's full result screen in a past
+  mode: a static Stimmkarte instead of the urn, the vote, a fresh chat, the
+  Wahlperiode chamber, no share button, "Zurück zu den Karten" on top and
+  "Zurück zu den News" at the bottom. A day the player missed says "Verpasst".
+  A bad `tag` falls back to today (`web/lib/stimmts/past-day.ts`). `?day=N`
+  stays the preview parameter.
+- **Presence mark.** Whether this device played is device state on a shared,
+  cached page. An inline script in the root layout
+  (`web/lib/stimmts/presence.ts`) sets `data-stimmts` (`today` / `before`) and
+  `data-stimmts-fly` on `<html>` before first paint, and rules in
+  `web/app/globals.css` show or hide the card from those marks, so it neither
+  flashes nor shifts the feed. The menu keeps the mark current
+  (`web/lib/stimmts/use-todays-result.ts`).
+- **Chat card.** Follow-up questions on the result screen and under the
+  vote opened from it, one conversation for both, answered inside the card
+  (`web/components/stimmts/chat-card.tsx`) with the general chat's thinking
+  lines, Markdown and „Quellen“ button. Its one chip asks for the reasons
+  given, with the `why` preset. "Im Chat weiter" opens
+  the general chat at `/chat?q=…&poll_id=…` (the question and the vote's
+  Abgeordnetenwatch poll id, no `party_id`; `preset` for the chip), which `web/middleware.ts`
+  serves from the `bundestag-aktuell` context. The card asks the same
+  general chat through `/api/chat`, anchored on the poll. Two switches go
+  together: `STIMMTS_CHAT_ENABLED` in `web/lib/stimmts/chat-chips.ts` shows
+  the card, and `CHAT_ANSWERS` in `web/lib/stimmts/chat-answer.ts` picks
+  where its answers come from (`'general-chat'`, or a local placeholder for
+  trying the card without a backend); a test refuses the card on with the
+  placeholder. The ordered launch checklist (production switch doc,
+  indexing) is in `docs/stimmts/DESIGN.md` under "Status and rollout".
+- **Never change `launch_date` once anyone has played.** It renumbers every
+  day, so played days turn into missed ones. Switching off and on again does
+  not pause the calendar: the days keep counting from the launch date.
+- **Local**: the emulator UI is disabled, so write the doc over REST:
+
+  ```bash
+  curl -X PATCH 'http://localhost:8081/v1/projects/demo-wahl-chat/databases/(default)/documents/system_status/stimmts' \
+    -H 'Authorization: Bearer owner' -H 'Content-Type: application/json' \
+    -d '{"fields":{"enabled":{"booleanValue":true},"launch_date":{"stringValue":"2026-11-15"}}}'
+  ```
 
 ### The parliament feed
 

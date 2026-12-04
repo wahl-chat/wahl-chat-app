@@ -38,3 +38,7 @@ next-env.d.ts
 package-lock.json
 pnpm-lock.yaml
 bun.lockb
+
+# Stimmt's? puzzles: the working copy uploaded with `make seed-stimmts`; the
+# game reads them from Firestore (docs/stimmts/CONTENT.md)
+/lib/stimmts/content/
