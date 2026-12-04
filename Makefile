@@ -398,7 +398,12 @@ eval-citation-check:
 # a judge on facts and grounding (chat and judge model calls; writes nothing
 # to the stores). Writes results.json, and report.md with --report, to
 # evals/results/language_parity/ unless --out-dir names another folder
-# (a relative path starts from ai-backend/):
+# (a relative path starts from ai-backend/).
+# Needs: the Firestore emulator up and seeded (make stores-up, then
+# FIRESTORE_EMULATOR_HOST=localhost:8081 make seed-local), and ai-backend/.env
+# with the dev Qdrant (QDRANT_URL, QDRANT_API_KEY: the feed and corpus are
+# read there) and Google credentials for the chat and the judge (Vertex or
+# GOOGLE_API_KEY). The full set of 22 pairs takes a while; --ids picks a few.
 #   make eval-language-parity
 #   make eval-language-parity ARGS="--report"
 #   make eval-language-parity ARGS="--out-dir /tmp/lp --ids mercosur,eeg --skip-judge"

@@ -75,3 +75,6 @@ firebase/storage_data/public/**/*.pdf
 # Hand-made feed digests and media for the local dev server (web/lib/daily/local-preview.ts).
 web/public/local-preview/
 design/
+
+# Eval output (make eval-language-parity writes here by default).
+evals/results/

@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Optional, Sequence
 
+from wahlchat_evals.language_parity.judge import LANGUAGE_NAMES
 from wahlchat_evals.language_parity.related_items import rank_of
 from wahlchat_evals.language_parity.results import (
     LANGUAGES,
@@ -46,6 +47,49 @@ def _header(results: RunResults) -> list[str]:
         "# The general chat in German and English",
         "",
         *[f"- {label}: {value}" for label, value in meta if value],
+        "",
+    ]
+
+
+def _how_to_read(top_k: int) -> list[str]:
+    return [
+        "## How to read this report",
+        "",
+        "Each question was asked twice, in German (DE) and in English (EN), as "
+        "the first message of a new general chat, through the same code the app "
+        "runs. Then the two were compared:",
+        "",
+        "- **Shown**: the related feed items the chat shows under its answer. "
+        "1.00 means both languages show exactly the same items, 0.00 none in "
+        "common. A question that shows nothing in either language scores 1.00.",
+        f"- **Top {top_k}**: the {top_k} feed items closest to the question, "
+        "shown or not, on the same scale. Lower than Shown is normal: below the "
+        "clear matches the items are nearly tied and reorder easily.",
+        "- **Cited**: the sources each final answer cites, on the same scale. Low "
+        "values are common, because both answers can say the same thing from "
+        "different speeches or manifesto pages; read it together with Facts.",
+        "- **Facts** (judge): a model compares the two answers. `same`: the same "
+        "facts, whatever the wording. `minor_difference`: one answer has a point "
+        "the other lacks, without contradicting it. `contradiction`: different "
+        "outcomes, positions, dates or numbers for the same thing.",
+        "- **Grounded DE / EN** (judge): the model checks each answer against its "
+        "own sources. `grounded`: every claim is in them. `partly`: some claims "
+        "are not (listed in the pair's section). `ungrounded`: the main claims "
+        "are not.",
+        "",
+        "An overlap is the number of items both languages found, divided by the "
+        'number of items either found. "–" means a step did not run for that '
+        'pair; "error" means it failed, with the reason in the pair\'s section.',
+        "",
+        "The judge is a model reading the answers and the texts of their sources, "
+        "not a check against the world. It sees a source's title and text but not "
+        "its other details, so a party the chat took from those details (such as "
+        '"(CDU/CSU)" after a speaker) can be listed as unsupported. It does not '
+        "know which answer is German: each pair's section says in which order it "
+        "read them.",
+        "",
+        "Look first at any `contradiction`, any `ungrounded`, and any pair whose "
+        "Shown is below 1.00.",
         "",
     ]
 
@@ -132,7 +176,13 @@ def _related_differences(results: RunResults) -> list[str]:
                 f"DE {rank_of(de.hits, item_id)}"
             )
         lines.append("")
-    return ["## Related items: differences", "", *lines] if lines else []
+    intro = (
+        "Items shown in one language only, with their rank and similarity score "
+        "in each language's search. Scores do not compare across languages: an "
+        "item is shown when it stands far enough ahead of the 50th closest item "
+        "in its own search."
+    )
+    return ["## Related items: differences", "", intro, "", *lines] if lines else []
 
 
 def _answer(language: Language, answer: Answer) -> list[str]:
@@ -150,7 +200,12 @@ def _judgement(pair: PairResult) -> list[str]:
         return []
     if judgement.error:
         return [f"Judge error: {judgement.error}", ""]
-    lines: list[str] = []
+    first, second = (LANGUAGE_NAMES[language] for language in judgement.order)
+    lines = [
+        f"The judge read the {first} answer as Answer 1 and the {second} answer "
+        "as Answer 2.",
+        "",
+    ]
     if judgement.facts:
         lines += [f"**Facts: {judgement.facts.verdict}.** {judgement.facts.reason}", ""]
         lines += [f"- {difference}" for difference in judgement.facts.differences]
@@ -163,8 +218,10 @@ def _judgement(pair: PairResult) -> list[str]:
             f"**Grounding {language.upper()}: {grounding.verdict}.** {grounding.reason}",
             "",
         ]
-        lines += [f"- {claim}" for claim in grounding.unsupported_claims]
-        lines += [""] if grounding.unsupported_claims else []
+        if grounding.unsupported_claims:
+            lines += ["Unsupported claims:", ""]
+            lines += [f"- {claim}" for claim in grounding.unsupported_claims]
+            lines += [""]
     return lines
 
 
@@ -186,10 +243,15 @@ def _pair_details(pair: PairResult) -> list[str]:
 def render(results: RunResults) -> str:
     lines = [
         *_header(results),
+        *_how_to_read(results.top_k),
         *_summary(results),
         *_table(results),
         *_related_differences(results),
         "## Answers and judgements",
+        "",
+        "Per pair: both questions, the judge's verdicts with its reasons, then "
+        "both final answers as a reader gets them (after the chat's citation "
+        "check), with the sources they cite.",
         "",
     ]
     for pair in results.pairs:

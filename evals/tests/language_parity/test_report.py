@@ -82,6 +82,14 @@ def test_the_report_summarises_and_details_every_pair() -> None:
     assert "Cited: Rede" in report
 
 
+def test_the_report_explains_itself() -> None:
+    report = render(_results())
+    assert "## How to read this report" in report
+    assert "- **Top 10**:" in report
+    assert "read the German answer as Answer 1 and the English answer" in report
+    assert "Unsupported claims:\n\n- Answer" in report
+
+
 def test_results_survive_a_round_trip(tmp_path: Path) -> None:
     path = tmp_path / "out" / "results.json"
     write(_results(), path)
