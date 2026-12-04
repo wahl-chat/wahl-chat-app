@@ -6,6 +6,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { answerLanguage } from '@/lib/chat-language';
 import type { PartyDetails } from '@/lib/party-details';
 import { isProlificStudy } from '@/lib/prolific-study/prolific-metadata';
 import { buildCarouselContainerId } from '@/lib/scroll-constants';
@@ -107,7 +108,12 @@ function ChatGroupedMessages(props: Props) {
   return (
     <div className="flex flex-col gap-4">
       <GroupedMessageBody {...props} />
-      <RelatedFeedItems ids={related} />
+      <RelatedFeedItems
+        ids={related}
+        language={answerLanguage(
+          props.message.messages.map((m) => m.content ?? '').join(' '),
+        )}
+      />
     </div>
   );
 }

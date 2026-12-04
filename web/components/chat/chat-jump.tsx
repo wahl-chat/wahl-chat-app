@@ -1,4 +1,5 @@
 'use client';
+import { ANSWER_LABELS, type AnswerLanguage } from '@/lib/chat-language';
 import { ArrowUpIcon } from 'lucide-react';
 import {
   type ReactNode,
@@ -13,7 +14,8 @@ import {
 type ChatJump = {
   /** The element a jump left from; the pill scrolls back to it. */
   origin: string | null;
-  jump: (origin: string, target: string) => void;
+  jump: (origin: string, target: string, language: AnswerLanguage) => void;
+  language: AnswerLanguage;
   back: () => void;
   clear: () => void;
 };
@@ -31,17 +33,23 @@ function scrollTo(id: string): boolean {
 
 export function ChatJumpProvider({ children }: { children: ReactNode }) {
   const [origin, setOrigin] = useState<string | null>(null);
-  const jump = useCallback((from: string, target: string) => {
-    if (scrollTo(target)) setOrigin(from);
-  }, []);
+  const [language, setLanguage] = useState<AnswerLanguage>('de');
+  const jump = useCallback(
+    (from: string, target: string, of: AnswerLanguage) => {
+      if (!scrollTo(target)) return;
+      setOrigin(from);
+      setLanguage(of);
+    },
+    [],
+  );
   const back = useCallback(() => {
     if (origin) scrollTo(origin);
     setOrigin(null);
   }, [origin]);
   const clear = useCallback(() => setOrigin(null), []);
   const value = useMemo(
-    () => ({ origin, jump, back, clear }),
-    [origin, jump, back, clear],
+    () => ({ origin, jump, back, clear, language }),
+    [origin, jump, back, clear, language],
   );
   return (
     <ChatJumpContext.Provider value={value}>
@@ -90,7 +98,7 @@ export function ChatJumpBackPill() {
         className="pointer-events-auto mx-auto flex min-h-10 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background shadow-lg"
       >
         <ArrowUpIcon className="size-4" aria-hidden />
-        Zurück zu Kurz gesagt
+        {ANSWER_LABELS[jumpState?.language ?? 'de'].backToSummary}
       </button>
     </div>
   );

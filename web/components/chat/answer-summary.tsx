@@ -1,5 +1,6 @@
 'use client';
 
+import { ANSWER_LABELS, type AnswerLanguage } from '@/lib/chat-language';
 import { type SummaryPoint, pointAnchorId } from '@/lib/chat-summary';
 import { ChevronRightIcon } from 'lucide-react';
 import { useChatJump } from './chat-jump';
@@ -9,22 +10,22 @@ type Props = {
   points: SummaryPoint[];
   /** Labels that have a detail paragraph to jump to. */
   targets: ReadonlySet<string>;
+  language: AnswerLanguage;
 };
 
 /** An answer's "Kurz gesagt" block, in rows like the feed's vote table; a
  * point with details below jumps to them. */
-function AnswerSummary({ id, points, targets }: Props) {
+function AnswerSummary({ id, points, targets, language }: Props) {
+  const label = ANSWER_LABELS[language].summary;
   const jumpState = useChatJump();
   return (
     <section
       id={id}
       tabIndex={-1}
-      aria-label="Kurz gesagt"
+      aria-label={label}
       className="scroll-mt-4 rounded-xl border bg-muted/40 px-4 pb-1 pt-3 outline-none"
     >
-      <p className="text-[13px] font-semibold text-muted-foreground">
-        Kurz gesagt
-      </p>
+      <p className="text-[13px] font-semibold text-muted-foreground">{label}</p>
       <ul className="divide-y divide-border">
         {points.map((point, index) => {
           const text = (
@@ -41,7 +42,7 @@ function AnswerSummary({ id, points, targets }: Props) {
               {jumpState && targets.has(point.label) ? (
                 <button
                   type="button"
-                  onClick={() => jumpState.jump(id, target)}
+                  onClick={() => jumpState.jump(id, target, language)}
                   className="flex min-h-11 w-full items-center gap-3 py-2 text-left transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {text}

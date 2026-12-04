@@ -1,6 +1,7 @@
 'use client';
 
 import { type FeedPick, feedPicks, pickMeta } from '@/lib/chat-feed';
+import { ANSWER_LABELS, type AnswerLanguage } from '@/lib/chat-language';
 import { getFeedItem } from '@/lib/firebase/firebase';
 import type { FeedItem } from '@/lib/firebase/firebase.types';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
@@ -54,7 +55,13 @@ const ARROW =
 
 /** Feed items matching a question, as a row under its answer. The answer
  * does not draw on them; they are a way into the feed. */
-function RelatedFeedItems({ ids }: { ids?: string[] }) {
+function RelatedFeedItems({
+  ids,
+  language = 'de',
+}: {
+  ids?: string[];
+  language?: AnswerLanguage;
+}) {
   const [related, setRelated] = useState<Related[]>([]);
   const leave = useLeaveForFeed();
   const row = useScrollEnds(related.length);
@@ -84,11 +91,11 @@ function RelatedFeedItems({ ids }: { ids?: string[] }) {
 
   return (
     <section
-      aria-label="Passt dazu im Bundestag"
+      aria-label={ANSWER_LABELS[language].related}
       className="flex flex-col gap-2"
     >
       <h3 className="text-sm font-semibold text-muted-foreground">
-        Passt dazu im Bundestag
+        {ANSWER_LABELS[language].related}
       </h3>
       <div className="relative">
         {!row.ends.start && (
