@@ -14,6 +14,7 @@ from src.generic_chat.tools import BERLIN, federal_terms
 from src.models.context import ContextParty
 from wahlchat_common.answer_rules import (
     CITATION_RULES,
+    LANGUAGE_NAMES,
     AnswerLanguage,
     PREFERRED_OUTLETS,
     VOICE_RULES,
@@ -339,6 +340,14 @@ def build_system_prompt(deps: GenericChatDeps, today: Optional[date] = None) -> 
 # Follow-ups for an answer about current politics: they stay on its topic.
 # The election chat's set (electoral system, how wahl.chat works) suits a
 # fresh election chat, not the turn after an answer about a law.
+def with_language(question: str, language: AnswerLanguage, detected: bool) -> str:
+    """The question with its language named beside it: earlier answers in
+    another language outweigh the system prompt."""
+    if not detected:
+        return question
+    return f"{question}\n\n(Answer in {LANGUAGE_NAMES[language]}.)"
+
+
 REPLY_LANGUAGE: dict[AnswerLanguage, str] = {"de": "Deutsch", "en": "Englisch"}
 
 

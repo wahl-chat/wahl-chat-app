@@ -410,6 +410,9 @@ async def test_the_answer_and_its_quick_replies_follow_the_users_language(
     )
 
     assert expected in (script.requests[0][1].instructions or "")
+    question = script.requests[0][0][-1].parts[-1].content
+    named = "(Answer in" in str(question)
+    assert named == expected.startswith("The user writes in")
     assert seen["reply_language"] == reply_language
     assert reply_language in seen["quick_reply_guidelines"]
 

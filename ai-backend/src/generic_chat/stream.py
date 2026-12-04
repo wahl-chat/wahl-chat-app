@@ -476,7 +476,7 @@ async def stream_generic_chat(
         sources_sent = 0
         output: Optional[str] = None
         async with agent_module.agent.run_stream_events(
-            body.user_message,
+            prompt.with_language(body.user_message, language, detected),
             message_history=history,
             deps=deps,
             model=resolve_model(),
