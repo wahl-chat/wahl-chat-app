@@ -7,6 +7,7 @@ import {
   type StarterQuestion,
   starterQuestions,
 } from '@/lib/chat-feed';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import GeneralChatFeedRow from './general-chat-feed-row';
 import InitialSuggestionBubble from './initial-suggestion-bubble';
@@ -17,6 +18,7 @@ type Props = {
 };
 
 function GeneralChatEmptyView({ feedPicks }: Props) {
+  const t = useTranslations('generalChat');
   const { user } = useAnonymousAuth();
   const addUserMessage = useChatStore((state) => state.addUserMessage);
   const setAnchor = useChatStore((state) => state.setAnchor);
@@ -25,8 +27,19 @@ function GeneralChatEmptyView({ feedPicks }: Props) {
     anchor && 'feed_item_id' in anchor ? anchor.feed_item_id : undefined;
 
   const questions = useMemo(
-    () => starterQuestions(feedPicks, anchorItemId),
-    [feedPicks, anchorItemId],
+    () =>
+      starterQuestions(
+        feedPicks,
+        // The week question leads; the rest stand in when the feed is empty.
+        [
+          t('starters.week'),
+          t('starters.debating'),
+          t('starters.lawMaking'),
+          t('starters.recentVotes'),
+        ],
+        anchorItemId,
+      ),
+    [feedPicks, anchorItemId, t],
   );
 
   function handleClick({ question, feedItemId }: StarterQuestion) {
@@ -43,10 +56,7 @@ function GeneralChatEmptyView({ feedPicks }: Props) {
       <div className="relative flex size-28 items-center justify-center rounded-md border border-muted-foreground/20 bg-background md:size-36">
         <Logo className="size-full p-4" />
       </div>
-      <p className="px-5 text-center md:px-0">
-        Stelle Fragen zum aktuellen Geschehen im Bundestag: zu Debatten,
-        Abstimmungen und den Positionen der Fraktionen.
-      </p>
+      <p className="px-5 text-center md:px-0">{t('emptyView.intro')}</p>
       <div className="flex max-w-xl flex-wrap justify-center gap-2">
         {questions.map((starter) => (
           <InitialSuggestionBubble

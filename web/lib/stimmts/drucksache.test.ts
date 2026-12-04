@@ -45,20 +45,20 @@ describe('key point source', () => {
   });
 
   it('labels the source for the chip', () => {
-    expect(keyPointSourceLabel({ document: '21/8157', page: 4 })).toBe(
+    expect(keyPointSourceLabel({ document: '21/8157', page: 4 }, 'de')).toBe(
       '21/8157 · S. 4',
     );
   });
 
   it('spells the source out for screen readers after the chip label', () => {
     const source = { document: '21/8157', page: 4 };
-    expect(keyPointSourceContext(source)).toBe(
+    expect(keyPointSourceContext(source, 'de')).toBe(
       ', Quelle: Drucksache 21/8157, Seite 4',
     );
     // The accessible name must start with what the chip shows, so voice
     // control can target it by its visible text.
     expect(
-      `${keyPointSourceLabel(source)}${keyPointSourceContext(source)}`,
-    ).toStartWith(keyPointSourceLabel(source));
+      `${keyPointSourceLabel(source, 'de')}${keyPointSourceContext(source, 'de')}`,
+    ).toStartWith(keyPointSourceLabel(source, 'de'));
   });
 });

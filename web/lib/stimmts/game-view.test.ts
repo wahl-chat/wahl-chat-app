@@ -134,21 +134,29 @@ describe('chamberStates', () => {
 
 describe('chamberCenter', () => {
   it('counts the seats, then the parties, then the votes', () => {
-    expect(chamberCenter(puzzle, 'briefing', {}, NONE)).toEqual({
+    expect(chamberCenter(puzzle, 'briefing', {}, NONE, 'de')).toEqual({
       big: '630',
       small: 'Sitze',
     });
-    expect(chamberCenter(puzzle, 'answering', TWO_ANSWERS, NONE)).toEqual({
-      big: '3 / 5',
-      small: 'Parteien',
-    });
+    expect(chamberCenter(puzzle, 'answering', TWO_ANSWERS, NONE, 'de')).toEqual(
+      {
+        big: '3 / 5',
+        small: 'Parteien',
+      },
+    );
     expect(
-      chamberCenter(puzzle, 'reveal', ALL_ANSWERS, new Set(['spd', 'linke'])),
+      chamberCenter(
+        puzzle,
+        'reveal',
+        ALL_ANSWERS,
+        new Set(['spd', 'linke']),
+        'de',
+      ),
     ).toEqual({ big: '116 : 54', small: 'Ja : Nein' });
   });
 
   it('counts all the parties on the review', () => {
-    expect(chamberCenter(puzzle, 'review', ALL_ANSWERS, NONE)).toEqual({
+    expect(chamberCenter(puzzle, 'review', ALL_ANSWERS, NONE, 'de')).toEqual({
       big: '5 / 5',
       small: 'Parteien',
     });
@@ -156,9 +164,11 @@ describe('chamberCenter', () => {
 
   it('counts up to the party being edited', () => {
     expect(
-      chamberCenter(puzzle, 'answering', TWO_ANSWERS, NONE, 'linke'),
+      chamberCenter(puzzle, 'answering', TWO_ANSWERS, NONE, 'de', 'linke'),
     ).toEqual({ big: '1 / 5', small: 'Parteien' });
-    expect(chamberCenter(puzzle, 'review', ALL_ANSWERS, NONE, 'cdu')).toEqual({
+    expect(
+      chamberCenter(puzzle, 'review', ALL_ANSWERS, NONE, 'de', 'cdu'),
+    ).toEqual({
       big: '4 / 5',
       small: 'Parteien',
     });
@@ -166,7 +176,7 @@ describe('chamberCenter', () => {
 
   it('names the outcome once every party is turned over', () => {
     const all = new Set(puzzle.parties.map((party) => party.partyId));
-    expect(chamberCenter(puzzle, 'reveal', ALL_ANSWERS, all)).toEqual({
+    expect(chamberCenter(puzzle, 'reveal', ALL_ANSWERS, all, 'de')).toEqual({
       big: '323 : 269',
       small: 'angenommen',
     });

@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'bun:test';
 import { FIXTURE_PUZZLES as PUZZLES } from './fixtures';
+import { TANKRABATT_PUZZLE } from './fixtures';
 import fixturesJson from './fixtures/puzzles.json';
+import { puzzleSourceHash } from './translation';
 import type { KeyPoint } from './types';
+import type { Puzzle } from './types';
 import {
   validatePollIds,
   validatePuzzle,
   validatePuzzleOrder,
+  validateTranslations,
 } from './validate';
 
 // The parts of a puzzle the tests below tamper with, loosely typed on purpose:
@@ -421,6 +425,105 @@ describe('validatePuzzleOrder', () => {
   it('rejects an empty schedule', () => {
     expect(() => validatePuzzleOrder({ puzzleIds: [] }, PUZZLES)).toThrow(
       'at least one',
+    );
+  });
+});
+
+describe('translations', () => {
+  const ids = [TANKRABATT_PUZZLE.id];
+  const english = TANKRABATT_PUZZLE.translations?.en;
+  if (!english) {
+    throw new Error('the Tankrabatt fixture needs its English translation');
+  }
+  // A changed translation, re-stamped as current so only the change counts.
+  const withEnglish = (change: Partial<typeof english>): Puzzle => ({
+    ...TANKRABATT_PUZZLE,
+    translations: { en: { ...english, ...change } },
+  });
+
+  it('accepts the fixtures, whose translations are current', () => {
+    expect(() =>
+      validateTranslations(
+        [...PUZZLES, TANKRABATT_PUZZLE],
+        [...PUZZLES.map((puzzle) => puzzle.id), TANKRABATT_PUZZLE.id],
+      ),
+    ).not.toThrow();
+  });
+
+  it('requires an English translation for every scheduled puzzle', () => {
+    const untranslated = { ...TANKRABATT_PUZZLE, translations: undefined };
+    expect(() => validateTranslations([untranslated], ids)).toThrow(
+      'Puzzle "tankrabatt-2026": is scheduled but has no "translations.en"',
+    );
+    // A puzzle that is not scheduled may wait for its translation.
+    expect(() => validateTranslations([untranslated], [])).not.toThrow();
+  });
+
+  it('refuses a translation of German texts that have changed since', () => {
+    const edited = { ...TANKRABATT_PUZZLE, briefing: 'Neu geschrieben.' };
+    expect(() => validateTranslations([edited], ids)).toThrow(
+      '"translations.en.sourceHash" does not match the German texts',
+    );
+  });
+
+  it('requires the English short name to start with "The "', () => {
+    expect(() =>
+      validateTranslations([withEnglish({ shortName: 'Fuel tax cut' })], ids),
+    ).toThrow('"translations.en.shortName" must start with "The "');
+  });
+
+  it('requires every German number in the English text', () => {
+    expect(() =>
+      validateTranslations(
+        [withEnglish({ briefing: english.briefing.replace('14.04', '14') })],
+        ids,
+      ),
+    ).toThrow(
+      'Puzzle "tankrabatt-2026": "translations.en.briefing" is missing the number(s) 04',
+    );
+    expect(() =>
+      validateTranslations(
+        [
+          withEnglish({
+            keyPoints: [
+              'Tax on petrol and diesel falls at the end of the year.',
+              english.keyPoints?.[1] ?? '',
+              english.keyPoints?.[2] ?? '',
+            ],
+          }),
+        ],
+        ids,
+      ),
+    ).toThrow('"translations.en.keyPoints[0]" is missing the number(s) 2026');
+  });
+
+  it('requires as many key points as the German', () => {
+    const withoutPoints = { ...english, keyPoints: undefined };
+    const puzzle: Puzzle = {
+      ...TANKRABATT_PUZZLE,
+      translations: { en: withoutPoints },
+    };
+    expect(() => validateTranslations([puzzle], ids)).toThrow(
+      '"translations.en.keyPoints" has 0 points, the German has 3',
+    );
+  });
+
+  it('checks the shape when a puzzle is loaded', () => {
+    const raw = structuredClone(fixturesJson[0]) as Record<string, unknown>;
+    raw.translations = { fr: {} };
+    expect(() => validatePuzzle(raw)).toThrow('unknown language "fr"');
+    raw.translations = { en: { title: 'x' } };
+    expect(() => validatePuzzle(raw)).toThrow(
+      '"translations.en.shortName" must be a non-empty string',
+    );
+  });
+
+  it('keeps a stale translation loadable: it is only ignored when shown', () => {
+    const raw = structuredClone(fixturesJson[0]) as Record<string, unknown>;
+    raw.briefing = 'Geändert.';
+    const puzzle = validatePuzzle(raw);
+    expect(puzzle.translations?.en?.sourceHash).not.toBe(
+      puzzleSourceHash(puzzle),
     );
   });
 });

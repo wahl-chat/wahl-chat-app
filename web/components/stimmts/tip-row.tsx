@@ -1,7 +1,8 @@
 import { FOCUS_RING } from '@/components/daily/card-styles';
-import { ANSWER_LABELS, partyLabel } from '@/lib/stimmts/labels';
+import { partyLabel } from '@/lib/stimmts/labels';
 import type { Guesses, Puzzle } from '@/lib/stimmts/types';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 import PartyTile from './party-tile';
 import VoteDot from './vote-dot';
 
@@ -19,6 +20,7 @@ type Props = {
  * party still to come has nothing to change, so it is dimmed and inert.
  */
 function TipRow({ puzzle, guesses, current, onEdit }: Props) {
+  const t = useTranslations('stimmts');
   return (
     <ul className="flex justify-between gap-1">
       {puzzle.parties.map(({ partyId }) => {
@@ -47,7 +49,10 @@ function TipRow({ puzzle, guesses, current, onEdit }: Props) {
             {guess ? (
               <button
                 type="button"
-                aria-label={`${partyLabel(partyId)}: ${ANSWER_LABELS[guess]}. Ändern`}
+                aria-label={t('guess.edit', {
+                  party: partyLabel(partyId),
+                  answer: t(`answers.${guess}`),
+                })}
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => onEdit(partyId)}
                 className={cn(

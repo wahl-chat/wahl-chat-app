@@ -55,4 +55,23 @@ describe('VoteResultCard', () => {
     expect(other).toContain('Quelle: Bundestag');
     expect(other).not.toContain('abgeordnetenwatch.png');
   });
+
+  it('speaks English on the English site, numbers and title as given', () => {
+    const english = renderToStaticMarkup(
+      withIntl(
+        <VoteResultCard puzzle={TANKRABATT_PUZZLE} onOpen={() => {}} />,
+        'en',
+      ),
+    );
+    expect(english).toContain('Energy · Roll-call vote');
+    expect(english).toContain('Passed');
+    for (const label of [
+      '433 Yes',
+      '127 No',
+      '0 Abstained',
+      '67 Did not vote',
+    ]) {
+      expect(english).toContain(label);
+    }
+  });
 });

@@ -194,5 +194,9 @@
   "back": "Zurück",
   "askAbout": "Frage zu: <bold>{title}</bold>",
   "whyVoted": "Warum haben die Fraktionen so abgestimmt?",
-  "whyArgued": "Wie haben die Fraktionen argumentiert?"
+  "whyArgued": "Wie haben die Fraktionen argumentiert?",
+  "inlineAnswers": {
+    "heading": "Mehr wissen?",
+    "askInChat": "Im Chat weiterfragen →"
+  }
 }

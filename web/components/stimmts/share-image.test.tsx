@@ -7,6 +7,7 @@ import {
 import { FIXTURE_PUZZLES, TANKRABATT_PUZZLE } from '@/lib/stimmts/fixtures';
 import { parseShareParams } from '@/lib/stimmts/share-image';
 import { STYLES, type StyleId } from '@/lib/stimmts/styles';
+import { localizedContent } from '@/lib/stimmts/translation';
 import {
   Fragment,
   type ReactElement,
@@ -39,9 +40,20 @@ function image(query: string, style?: StyleId): ReactElement {
   }
   const result = data.result && {
     ...data.result,
-    title: puzzleTitle(CONTENT, data.result.number) ?? undefined,
+    title:
+      puzzleTitle(
+        localizedContent(CONTENT, data.locale ?? 'de'),
+        data.result.number,
+      ) ?? undefined,
   };
-  return <ShareImage format={data.format} result={result} style={style} />;
+  return (
+    <ShareImage
+      format={data.format}
+      result={result}
+      style={style}
+      locale={data.locale}
+    />
+  );
 }
 
 function drawn(query: string, style?: StyleId): string {
@@ -95,6 +107,21 @@ describe('ShareImage', () => {
     const markup = drawn('f=link');
     expect(markup).toContain('Wie haben die Parteien im Bundestag abgestimmt?');
     expect(markup).not.toContain('Tankrabatt');
+  });
+
+  it('speaks English when the link asks for it', () => {
+    const markup = drawn('f=square&n=1&s=4&d=2026-11-15&p=4&l=en');
+    expect(markup).toContain('Fuel tax cut for petrol and diesel');
+    expect(markup).toContain('BALLOT CARD');
+    expect(markup).toContain('No. 1 · Sun 15/11');
+    expect(markup).toContain('4 of 5');
+    expect(markup).toContain('guessed right');
+    expect(markup).toContain('Day 1 of 30');
+    expect(markup).toContain('Can you beat that?');
+    expect(markup).not.toContain('richtig');
+    expect(drawn('f=link&l=en')).toContain(
+      'How did the parties in the Bundestag vote?',
+    );
   });
 });
 
@@ -162,6 +189,19 @@ describe('the standard style', () => {
 });
 
 describe('SHARE_IMAGE_TEXT', () => {
+  it('holds every word of every language’s image', () => {
+    const markup = drawn('f=story&n=2&s=0&d=2026-11-16&p=x0&l=en');
+    // Tags out, entities back: what is left is the text the fonts draw.
+    const text = markup
+      .replace(/<[^>]*>/g, '')
+      .replaceAll('&#x27;', "'")
+      .replaceAll('&amp;', '&');
+    const missing = [...new Set(text)].filter(
+      (char) => !SHARE_IMAGE_TEXT.includes(char),
+    );
+    expect(missing).toEqual([]);
+  });
+
   it('holds every character a title may use, so the fonts can draw it', () => {
     const missing = [...TITLE_CHARACTERS].filter(
       (char) => !SHARE_IMAGE_TEXT.includes(char),

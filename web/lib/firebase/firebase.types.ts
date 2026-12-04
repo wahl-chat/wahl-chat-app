@@ -528,6 +528,19 @@ export type ProcedureSummary = {
   stage_changed_on: string | null;
   milestones: ProcedureMilestone[];
   dip_url: string;
+  /** Model translations of the German prose, per locale; absent until the
+   * feed job has translated this procedure. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, ProcedureTranslation>
+  >;
+};
+
+/** One locale's translation of a procedure's prose
+ * (`wahlchat_common.procedures.ProcedureTexts`). */
+export type ProcedureTranslation = {
+  titel: string;
+  /** Step summaries, keyed by `ProcedureMilestone.document_number`. */
+  summaries: Record<string, string>;
 };
 
 /** What a chamber decided at a stage (`wahlchat_common.procedures.StageDecision`). */
@@ -564,6 +577,10 @@ export type StoredProcedure = {
   latest_stage: string | null;
   /** ISO day, `YYYY-MM-DD`. */
   latest_stage_on: string | null;
+  /** As on `ProcedureSummary`: the procedures job's translations. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, ProcedureTranslation>
+  >;
 };
 
 export type FeedEdition = {

@@ -12,6 +12,7 @@ import {
 } from '@/lib/firebase/firebase-server';
 import type { ChatAnchor, ChatPreset } from '@/lib/firebase/firebase.types';
 import { getChatFeedPicks } from '@/lib/server-actions/chat-feed-picks';
+import { getLocale } from 'next-intl/server';
 import ChatMessagesView from './chat-messages-view';
 
 type Props = {
@@ -88,7 +89,7 @@ async function ChatViewSsr({
     ? []
     : await getProposedQuestionsForContext(contextId, normalizedPartyIds);
   const feedPicks: FeedPick[] | undefined = isGeneral
-    ? await getChatFeedPicks()
+    ? await getChatFeedPicks(await getLocale())
     : undefined;
 
   return (

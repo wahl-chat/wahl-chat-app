@@ -1,4 +1,6 @@
+import type { Locale } from '@/i18n/locales';
 import type { ChatPreset } from '@/lib/firebase/firebase.types';
+import { stimmtsT } from './i18n';
 import type { Puzzle } from './types';
 
 /**
@@ -30,11 +32,11 @@ export type ChatChip = {
  * Chips naming a party ("Warum Nein, Linke?") asked about one Fraktion at a
  * time, and the preset answers for all of them at once.
  */
-export function chatChips(): ChatChip[] {
+export function chatChips(locale: Locale): ChatChip[] {
   return [
     {
       id: 'reasons',
-      question: 'Welche Gründe wurden für die Abstimmung genannt?',
+      question: stimmtsT(locale)('chat.reasons'),
       preset: 'why',
     },
   ];

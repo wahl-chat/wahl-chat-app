@@ -10,9 +10,11 @@ import {
 } from '@/components/ui/tooltip';
 import { Link } from '@/i18n/navigation';
 import { SquarePenIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 /** Header shortcut for a fresh general chat; the expanded sidebar has its own. */
 function NewGeneralChatButton() {
+  const t = useTranslations('generalChat.nav');
   const { isMobile, state } = useSidebar();
   const newChat = useChatStore((s) => s.newChat);
 
@@ -22,12 +24,16 @@ function NewGeneralChatButton() {
     <Tooltip>
       <TooltipTrigger asChild>
         <Button size="icon" variant="ghost" className="size-8" asChild>
-          <Link href="/chat" onClick={() => newChat()} aria-label="Neuer Chat">
+          <Link
+            href="/chat"
+            onClick={() => newChat()}
+            aria-label={t('newChat')}
+          >
             <SquarePenIcon />
           </Link>
         </Button>
       </TooltipTrigger>
-      <TooltipContent>Neuer Chat</TooltipContent>
+      <TooltipContent>{t('newChat')}</TooltipContent>
     </Tooltip>
   );
 }

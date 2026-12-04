@@ -23,6 +23,7 @@ import { partyLabel } from '@/lib/stimmts/labels';
 import { partyFillClass, partyLogo } from '@/lib/stimmts/parties';
 import type { PartyResult } from '@/lib/stimmts/types';
 import { cn } from '@/lib/utils';
+import { useLocale } from 'next-intl';
 import { useMemo } from 'react';
 
 /** How long one wedge takes to turn over, seat by seat from its left edge. */
@@ -79,12 +80,13 @@ function Hemicycle({
     [layout, unaffiliated],
   );
   const r = layout.seatRadius;
+  const locale = useLocale();
 
   return (
     <svg
       viewBox={chamberViewBox(bands)}
       role="img"
-      aria-label={chamberLabel(parties, states, unaffiliated)}
+      aria-label={chamberLabel(parties, states, unaffiliated, locale)}
       className="block w-full overflow-visible"
     >
       {layout.seats.map((seat) => {

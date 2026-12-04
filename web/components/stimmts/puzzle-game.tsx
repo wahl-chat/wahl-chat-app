@@ -24,6 +24,7 @@ import type { Puzzle, Schedule } from '@/lib/stimmts/types';
 import { useStimmtsChat } from '@/lib/stimmts/use-chat';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useReducedMotion } from 'motion/react';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import {
   type ReactNode,
@@ -91,6 +92,8 @@ function PuzzleGame({
   past,
   topLink,
 }: Props) {
+  const t = useTranslations('stimmts.screens');
+  const locale = useLocale();
   const game = useProgress((state) => getGame(state.progress, puzzle.id));
   const finish = useProgress((state) => state.finish);
   const progress = useProgress((state) => state.progress);
@@ -226,7 +229,7 @@ function PuzzleGame({
   }, [editing, phase]);
   const heading = (text: string) => (
     <h1 ref={screenHeading} tabIndex={-1} className="sr-only">
-      Stimmt’s? Nr. {number}: {text}
+      {t('heading', { number, screen: text })}
     </h1>
   );
 
@@ -336,7 +339,7 @@ function PuzzleGame({
       // No padding here: the style's panel reaches up to the header, and
       // padding outside it would show the page's own background as a band.
       <div>
-        {heading(past ? pastResultHeading(today) : 'Dein Ergebnis')}
+        {heading(past ? pastResultHeading(today, locale) : t('result'))}
         <Result
           number={number}
           playDate={today}
@@ -370,12 +373,12 @@ function PuzzleGame({
       {topLink}
       {heading(
         asking
-          ? 'Tipps abgeben'
+          ? t('answering')
           : phase === 'review'
-            ? 'Deine Tipps'
+            ? t('review')
             : votesOnly
-              ? 'So wurde abgestimmt'
-              : 'Auflösung',
+              ? t('votes')
+              : t('reveal'),
       )}
       <Hemicycle
         parties={puzzle.parties}
@@ -392,6 +395,7 @@ function PuzzleGame({
           phase,
           tips,
           revealed,
+          locale,
           editing ?? undefined,
         )}
         onPartyClick={phase === 'reveal' ? select : undefined}

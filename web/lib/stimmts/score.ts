@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/locales';
+import { stimmtsT } from './i18n';
 import type { Guesses, Puzzle, VoteAnswer } from './types';
 
 type PartyScore = {
@@ -59,21 +61,18 @@ export function voteTotals(puzzle: Puzzle): VoteTotals {
   );
 }
 
-// The feed's words (abgeordnetenwatch's "Nicht beteiligt"), so the game and
-// the feed count a vote the same way.
-const COUNT_LABELS: Record<keyof VoteTotals, string> = {
-  yes: 'Ja',
-  no: 'Nein',
-  abstain: 'Enthalten',
-  noShow: 'Nicht beteiligt',
-};
-
-/** "433 Ja", "127 Nein", "0 Enthalten", "67 Nicht beteiligt", in that order. */
+/**
+ * "433 Ja", "127 Nein", "0 Enthalten", "67 Nicht beteiligt", in that order:
+ * the feed's words (abgeordnetenwatch's "Nicht beteiligt"), so the game and
+ * the feed count a vote the same way.
+ */
 export function voteCountLabels(
   totals: VoteTotals,
+  locale: Locale,
 ): { vote: keyof VoteTotals; label: string }[] {
+  const t = stimmtsT(locale);
   return (['yes', 'no', 'abstain', 'noShow'] as const).map((vote) => ({
     vote,
-    label: `${totals[vote]} ${COUNT_LABELS[vote]}`,
+    label: t(`voteCard.${vote}`, { count: totals[vote] }),
   }));
 }

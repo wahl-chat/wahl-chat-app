@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '@/i18n/locales';
 import type {
   DigestVoteParty,
   FeedItem,
@@ -5,8 +6,29 @@ import type {
   ProcedureSummary,
   StageDecision,
 } from '@/lib/firebase/firebase.types';
+import {
+  type ProceduresT,
+  dipLabel,
+  proceduresT,
+  shortDate,
+  shortDay,
+} from './procedure-messages';
 
 export type StepLink = { label: string; href: string };
+
+/** The steps the timeline names itself; any other DIP step keeps DIP's name
+ * (`stage: null`). */
+export type StageId =
+  | 'introduced'
+  | 'firstReading'
+  | 'secondReading'
+  | 'thirdReading'
+  | 'secondThirdReading'
+  | 'committeeRecommendation'
+  | 'bundesratOpinion'
+  | 'bundesratDecision'
+  | 'promulgated'
+  | 'promulgation';
 
 /** One step of the timeline. `here` is this feed item's step; `latest` the
  * procedure's newest step when it lies after `here`; `next` the usual next
@@ -14,12 +36,17 @@ export type StepLink = { label: string; href: string };
 export type TimelineStep = {
   /** ISO day; null for `next`. */
   date: string | null;
+  stage: StageId | null;
   label: string;
   state: 'done' | 'here' | 'latest' | 'next';
   /** What happened, from DIP's record alone. */
   facts: string;
+  /** DIP records that the Bundestag passed the law at this step. */
+  passed: boolean;
   /** A checked model summary of the step's Drucksache. */
   summary: string | null;
+  /** The summary is a model translation of the German one. */
+  summaryTranslated: boolean;
   links: StepLink[];
   /** The chat question about this step. */
   question: string;
@@ -28,7 +55,7 @@ export type TimelineStep = {
 /** A feed item on a step's day: the debate or vote a reader can open. */
 export type StepFeedLink = {
   href: string;
-  kind: 'Debatte' | 'Abstimmung';
+  kind: 'debate' | 'vote';
   headline: string;
   /** For a vote: the outcome and how the Fraktionen voted. */
   detail: string | null;
@@ -36,15 +63,22 @@ export type StepFeedLink = {
 
 export type ProcedureRow = {
   procedure: ProcedureSummary;
+  title: string;
+  /** The title is a model translation of DIP's German one. */
+  titleTranslated: boolean;
   /** "Fraktion der SPD" → "SPD"; empty when the summary has no initiative. */
   authors: string[];
   status: string | null;
+  /** How the status reads at a glance; null for a step on the way. */
+  statusTone: 'yes' | 'no' | null;
 };
 
 export type ProcedureSection =
   | {
       type: 'timeline';
       main: ProcedureSummary;
+      title: string;
+      titleTranslated: boolean;
       steps: TimelineStep[];
       /** Where the law stands, in one line: "Beschlossen am 13.11.26 · als
        * Nächstes: Bundesrat: Entscheidung". */
@@ -76,61 +110,76 @@ const READINGS = new Set(['2. Beratung', '3. Beratung']);
 // Finished without passing (DIP Beratungsstand).
 const DEAD = /^(Erledigt|Abgelehnt|Zurückgezogen|Für erledigt erklärt)/;
 
-/** DIP's step names in plain words. */
-function plainName(
+/** DIP's step as a timeline stage, `stage: null` for one the timeline
+ * shows under DIP's own name; null for a step it leaves out. */
+function plainStage(
   milestone: Pick<ProcedureMilestone, 'name' | 'chamber'>,
-): string | null {
+): { stage: StageId | null; name: string } | null {
   const { name, chamber } = milestone;
+  const as = (stage: StageId | null) => ({ stage, name });
   if (name.startsWith('Gesetzentwurf') || name === 'Antrag') {
-    return 'Eingebracht';
+    return as('introduced');
   }
   if (name.startsWith('Beschlussempfehlung')) {
-    return 'Ausschuss: Empfehlung';
+    return as('committeeRecommendation');
   }
   if (chamber === 'BR') {
-    if (name === '1. Durchgang') return 'Bundesrat: Stellungnahme';
-    if (name === '2. Durchgang') return 'Bundesrat: Entscheidung';
-    if (name === 'Durchgang') return 'Bundesrat: Entscheidung';
+    if (name === '1. Durchgang') return as('bundesratOpinion');
+    if (name === '2. Durchgang' || name === 'Durchgang') {
+      return as('bundesratDecision');
+    }
     return null;
   }
-  if (name === '1. Beratung') return '1. Lesung';
-  if (name === '2. Beratung') return '2. Lesung';
-  if (name === '3. Beratung') return '3. Lesung';
-  if (name.startsWith('Verkündung')) return 'Verkündet';
+  if (name === '1. Beratung') return as('firstReading');
+  if (name === '2. Beratung') return as('secondReading');
+  if (name === '3. Beratung') return as('thirdReading');
+  if (name.startsWith('Verkündung')) return as('promulgated');
   if (name.startsWith('Entschließungsantrag')) return null;
-  return name;
+  return as(null);
 }
 
-const NEXT_FOR_LAW: Record<string, string> = {
-  Eingebracht: '1. Lesung',
-  '1. Lesung': 'Ausschuss: Empfehlung',
-  'Bundesrat: Stellungnahme': 'Ausschuss: Empfehlung',
-  'Ausschuss: Empfehlung': '2./3. Lesung',
-  '2./3. Lesung': 'Bundesrat: Entscheidung',
-  '3. Lesung': 'Bundesrat: Entscheidung',
-  'Bundesrat: Entscheidung': 'Verkündung',
+/** The steps a law can be waiting for; each has its own "next" line. */
+type NextStage =
+  | 'firstReading'
+  | 'committeeRecommendation'
+  | 'secondThirdReading'
+  | 'bundesratDecision'
+  | 'promulgation';
+
+const NEXT_FOR_LAW: Partial<Record<StageId, NextStage>> = {
+  introduced: 'firstReading',
+  firstReading: 'committeeRecommendation',
+  bundesratOpinion: 'committeeRecommendation',
+  committeeRecommendation: 'secondThirdReading',
+  secondThirdReading: 'bundesratDecision',
+  thirdReading: 'bundesratDecision',
+  bundesratDecision: 'promulgation',
 };
 
-const NEXT_FACTS: Record<string, string> = {
-  '1. Lesung': 'Als Nächstes berät der Bundestag den Entwurf zum ersten Mal.',
-  'Ausschuss: Empfehlung':
-    'Als Nächstes berät der zuständige Ausschuss den Entwurf und legt dem Bundestag eine Empfehlung vor.',
-  '2./3. Lesung': 'Als Nächstes stimmt der Bundestag über das Gesetz ab.',
-  'Bundesrat: Entscheidung':
-    'Als Nächstes berät der Bundesrat das beschlossene Gesetz.',
-  Verkündung:
-    'Als Nächstes unterschreibt der Bundespräsident, dann wird das Gesetz verkündet.',
-};
-
-const isVote = (label: string) =>
-  label === '2./3. Lesung' || label === '2. Lesung' || label === '3. Lesung';
+const isVote = (stage: StageId | null) =>
+  stage === 'secondThirdReading' ||
+  stage === 'secondReading' ||
+  stage === 'thirdReading';
 
 type PlainStep = {
   date: string;
-  label: string;
+  /** Null for a step shown under DIP's own name (`name`). */
+  stage: StageId | null;
+  name: string;
   chamber: string;
   milestones: ProcedureMilestone[];
 };
+
+/** The step's name in the reader's language. */
+function stageLabel(
+  step: Pick<PlainStep, 'stage' | 'name'>,
+  t: ProceduresT,
+  locale: Locale,
+): string {
+  return step.stage
+    ? t(`stage.${step.stage}`)
+    : dipLabel('stage', step.name, locale);
+}
 
 /** Plain steps, oldest first: "Eingebracht" once (its first date), a
  * same-day 2. and 3. Beratung merged into "2./3. Lesung". */
@@ -138,10 +187,11 @@ export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
   const steps: PlainStep[] = [];
   const sorted = [...milestones].sort((a, b) => a.date.localeCompare(b.date));
   for (const milestone of sorted) {
-    const label = plainName(milestone);
-    if (!label) continue;
-    const introduced = steps.find((s) => s.label === 'Eingebracht');
-    if (label === 'Eingebracht' && introduced) {
+    const found = plainStage(milestone);
+    if (!found) continue;
+    const { stage, name } = found;
+    const introduced = steps.find((s) => s.stage === 'introduced');
+    if (stage === 'introduced' && introduced) {
       introduced.milestones.push(milestone);
       continue;
     }
@@ -150,19 +200,24 @@ export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
       last &&
       last.date === milestone.date &&
       READINGS.has(milestone.name) &&
-      (last.label === '2. Lesung' || last.label === '2./3. Lesung')
+      (last.stage === 'secondReading' || last.stage === 'secondThirdReading')
     ) {
-      last.label = '2./3. Lesung';
+      last.stage = 'secondThirdReading';
       last.milestones.push(milestone);
       continue;
     }
-    if (last && last.date === milestone.date && last.label === label) {
+    if (
+      last &&
+      last.date === milestone.date &&
+      (stage ? last.stage === stage : !last.stage && last.name === name)
+    ) {
       last.milestones.push(milestone);
       continue;
     }
     steps.push({
       date: milestone.date,
-      label,
+      stage,
+      name,
       chamber: milestone.chamber,
       milestones: [milestone],
     });
@@ -170,51 +225,71 @@ export function timelineSteps(milestones: ProcedureMilestone[]): PlainStep[] {
   return steps;
 }
 
-function plainAuthors(initiative: string[] | undefined): string[] {
-  return (initiative ?? []).map((name) =>
-    name
+function plainAuthors(
+  initiative: string[] | undefined,
+  locale: Locale,
+): string[] {
+  return (initiative ?? []).map((name) => {
+    const fraktion = name
       .replace(/^Fraktion (der |des )?/, '')
-      .replace(/^BÜNDNIS 90\/DIE GRÜNEN$/, 'Grüne'),
-  );
+      .replace(/^BÜNDNIS 90\/DIE GRÜNEN$/, 'Grüne');
+    return fraktion === name ? dipLabel('initiative', name, locale) : fraktion;
+  });
 }
 
-function listed(names: string[]): string {
-  if (names.length <= 1) return names.join('');
-  return `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`;
+function listed(names: string[], locale: Locale): string {
+  return new Intl.ListFormat(LOCALE_INFO[locale].intl, {
+    type: 'conjunction',
+  }).format(names);
 }
 
 /** "308:190:71" → "308 Ja, 190 Nein, 71 Enthaltungen". */
-function tally(result: string | null): string | null {
+function tally(
+  result: string | null,
+  rollCall: boolean,
+  t: ProceduresT,
+): string | null {
   const match = result?.match(/^(\d+):(\d+):(\d+)$/);
   if (!match) return null;
   const [, yes, no, abstain] = match;
-  return `${yes} Ja, ${no} Nein, ${abstain} Enthaltungen`;
+  return t('facts.vote.tally', {
+    yes,
+    no,
+    abstain,
+    rollCall: rollCall ? 'yes' : 'no',
+  });
 }
 
 function decisionsOf(step: PlainStep): StageDecision[] {
   return step.milestones.flatMap((m) => m.decisions ?? []);
 }
 
-function introducedFacts(step: PlainStep, procedure: ProcedureSummary): string {
-  const authors = plainAuthors(procedure.initiative);
-  const who =
-    authors.length === 0
-      ? 'Der Entwurf wurde'
-      : authors[0] === 'Bundesregierung'
-        ? 'Die Bundesregierung hat den Entwurf'
-        : authors[0] === 'Bundesrat'
-          ? 'Der Bundesrat hat den Entwurf'
-          : `${listed(authors)} ${authors.length > 1 ? 'haben' : 'hat'} den Entwurf`;
+function introducedFacts(
+  step: PlainStep,
+  procedure: ProcedureSummary,
+  t: ProceduresT,
+  locale: Locale,
+): string {
+  const first = procedure.initiative?.[0];
+  if (first === 'Bundesrat') {
+    return t('facts.introduced.byBundesrat');
+  }
   const viaBundesrat =
     step.milestones.some((m) => m.chamber === 'BR') &&
     step.milestones.some((m) => m.chamber === 'BT');
-  if (authors[0] === 'Bundesrat') {
-    return 'Der Bundesrat hat den Entwurf beschlossen und dem Bundestag vorgelegt.';
+  const route = viaBundesrat ? 'bundesratFirst' : 'bundestag';
+  const authors = plainAuthors(procedure.initiative, locale);
+  if (authors.length === 0) {
+    return t('facts.introduced.anonymous', { route });
   }
-  const where = viaBundesrat
-    ? 'zuerst dem Bundesrat, dann dem Bundestag vorgelegt'
-    : 'im Bundestag eingebracht';
-  return `${who} ${where}.`;
+  if (first === 'Bundesregierung') {
+    return t('facts.introduced.government', { route });
+  }
+  return t('facts.introduced.authors', {
+    authors: listed(authors, locale),
+    count: authors.length,
+    route,
+  });
 }
 
 // The tenors DIP records for the vote on the law itself; amendments,
@@ -222,9 +297,10 @@ function introducedFacts(step: PlainStep, procedure: ProcedureSummary): string {
 const FINAL_TENOR =
   /^(Annahme (der Vorlage|in Ausschussfassung)|Ablehnung (der Vorlagen?|in Ausschussfassung)|Erklärung der Vorlage für erledigt)/;
 
-const MAJORITY: Record<string, string> = {
-  Zweidrittelmehrheit: 'mit Zweidrittelmehrheit',
-  'Absolute Mehrheit': 'mit absoluter Mehrheit',
+/** DIP's `majority` values the vote line names; any other is left out. */
+export const MAJORITY: Record<string, 'twoThirds' | 'absolute'> = {
+  Zweidrittelmehrheit: 'twoThirds',
+  'Absolute Mehrheit': 'absolute',
 };
 
 /** How the Bundesrat ended its second passage; null while undecided. */
@@ -240,78 +316,99 @@ function bundesratOutcome(
   return null;
 }
 
-function voteFacts(step: PlainStep): string {
+/** The vote on the law itself, not on amendments, resolutions or motions
+ * about the agenda. */
+function finalDecision(step: PlainStep): StageDecision | null {
+  return (
+    decisionsOf(step).findLast((d) => FINAL_TENOR.test(d.tenor.trim())) ?? null
+  );
+}
+
+function voteFacts(step: PlainStep, t: ProceduresT): string {
   const decisions = decisionsOf(step);
-  // The vote on the law itself, not on amendments, resolutions or motions
-  // about the agenda.
-  const final =
-    decisions.findLast((d) => FINAL_TENOR.test(d.tenor.trim())) ?? null;
+  const final = finalDecision(step);
   const parts: string[] = [];
   if (final && /^Erklärung der Vorlage für erledigt/.test(final.tenor)) {
-    parts.push('Der Bundestag hat den Entwurf für erledigt erklärt.');
+    parts.push(t('facts.vote.settled'));
   } else if (final) {
-    const passed = final.tenor.startsWith('Annahme');
-    const how = /Ausschussfassung/.test(final.tenor)
-      ? ' in der Fassung des Ausschusses'
-      : '';
-    const majority = final.majority ? MAJORITY[final.majority] : undefined;
-    const counts = tally(final.result);
-    const named = final.vote_kind === 'Namentliche Abstimmung';
+    const values = {
+      version: /Ausschussfassung/.test(final.tenor) ? 'committee' : 'original',
+      majority: (final.majority && MAJORITY[final.majority]) || 'none',
+      tally:
+        tally(final.result, final.vote_kind === 'Namentliche Abstimmung', t) ??
+        'none',
+    };
     parts.push(
-      `${passed ? 'Angenommen' : 'Abgelehnt'}${how}${
-        majority ? ` ${majority}` : ''
-      }${counts ? `: ${counts}${named ? ' (namentliche Abstimmung)' : ''}` : ''}.`,
+      final.tenor.startsWith('Annahme')
+        ? t('facts.vote.passed', values)
+        : t('facts.vote.rejected', values),
     );
   } else {
-    parts.push('Der Bundestag hat abschließend über das Gesetz beraten.');
+    parts.push(t('facts.vote.deliberated'));
   }
   const amendments = decisions.filter((d) =>
     d.tenor.startsWith('Ablehnung des Änderungsantrags'),
   ).length;
-  if (amendments === 1) parts.push('Ein Änderungsantrag wurde abgelehnt.');
-  if (amendments > 1)
-    parts.push(`${amendments} Änderungsanträge wurden abgelehnt.`);
+  if (amendments > 0) {
+    parts.push(t('facts.vote.amendmentsRejected', { count: amendments }));
+  }
   if (
     decisions.some((d) => d.tenor.startsWith('Annahme einer Entschließung'))
   ) {
-    parts.push('Dazu wurde eine Entschließung angenommen.');
+    parts.push(t('facts.vote.resolution'));
   }
   return parts.join(' ');
 }
 
-function stepFacts(step: PlainStep, procedure: ProcedureSummary): string {
-  const decisions = decisionsOf(step);
-  const tenors = decisions.map((d) => d.tenor).join(' ');
-  switch (step.label) {
-    case 'Eingebracht':
-      return introducedFacts(step, procedure);
-    case '1. Lesung':
-      return /Überweisung/.test(tenors)
-        ? 'Erste Debatte im Bundestag. Danach wurde der Entwurf an die Ausschüsse überwiesen.'
-        : 'Erste Debatte im Bundestag.';
-    case 'Bundesrat: Stellungnahme':
-      return /keine Einwendungen/i.test(tenors)
-        ? 'Der Bundesrat hat keine Einwände gegen den Entwurf erhoben.'
-        : 'Der Bundesrat hat zum Entwurf Stellung genommen.';
-    case 'Ausschuss: Empfehlung':
-      return 'Der zuständige Ausschuss hat beraten und dem Bundestag empfohlen, wie er abstimmen soll.';
-    case 'Bundesrat: Entscheidung':
-      switch (bundesratOutcome(decisions.map((d) => d.tenor).join('\n'))) {
-        case 'refused':
-          return 'Der Bundesrat hat dem Gesetz nicht zugestimmt.';
-        case 'mediation':
-          return 'Der Bundesrat hat den Vermittlungsausschuss angerufen.';
-        case 'agreed':
-          return 'Der Bundesrat hat dem Gesetz zugestimmt.';
-        case 'passed':
-          return 'Der Bundesrat hat den Vermittlungsausschuss nicht angerufen. Das Gesetz kann damit verkündet werden.';
-        default:
-          return 'Der Bundesrat hat über das beschlossene Gesetz beraten.';
-      }
-    case 'Verkündet':
-      return 'Das Gesetz wurde im Bundesgesetzblatt verkündet.';
+function bundesratDecisionFacts(step: PlainStep, t: ProceduresT): string {
+  switch (
+    bundesratOutcome(
+      decisionsOf(step)
+        .map((d) => d.tenor)
+        .join('\n'),
+    )
+  ) {
+    case 'refused':
+      return t('facts.bundesrat.refused');
+    case 'mediation':
+      return t('facts.bundesrat.mediation');
+    case 'agreed':
+      return t('facts.bundesrat.agreed');
+    case 'passed':
+      return t('facts.bundesrat.passed');
     default:
-      return isVote(step.label) ? voteFacts(step) : '';
+      return t('facts.bundesrat.deliberated');
+  }
+}
+
+function stepFacts(
+  step: PlainStep,
+  procedure: ProcedureSummary,
+  t: ProceduresT,
+  locale: Locale,
+): string {
+  const tenors = decisionsOf(step)
+    .map((d) => d.tenor)
+    .join(' ');
+  switch (step.stage) {
+    case 'introduced':
+      return introducedFacts(step, procedure, t, locale);
+    case 'firstReading':
+      return /Überweisung/.test(tenors)
+        ? t('facts.firstReadingReferred')
+        : t('facts.firstReading');
+    case 'bundesratOpinion':
+      return /keine Einwendungen/i.test(tenors)
+        ? t('facts.bundesratNoObjections')
+        : t('facts.bundesratOpinion');
+    case 'committeeRecommendation':
+      return t('facts.committee');
+    case 'bundesratDecision':
+      return bundesratDecisionFacts(step, t);
+    case 'promulgated':
+      return t('facts.promulgated');
+    default:
+      return isVote(step.stage) ? voteFacts(step, t) : '';
   }
 }
 
@@ -321,7 +418,7 @@ export function stepHref(url: string, page?: number | null): string {
   return page ? `${bare}#page=${page}` : bare;
 }
 
-function stepLinks(step: PlainStep): StepLink[] {
+function stepLinks(step: PlainStep, t: ProceduresT): StepLink[] {
   const seen = new Set<string>();
   const links: StepLink[] = [];
   for (const m of step.milestones) {
@@ -329,55 +426,64 @@ function stepLinks(step: PlainStep): StepLink[] {
     if (seen.has(m.document_number)) continue;
     seen.add(m.document_number);
     links.push({
-      label: `${m.document_kind ?? 'Dokument'} ${m.document_number}`,
+      label: t('documentLink', {
+        kind: m.document_kind ?? 'other',
+        number: m.document_number,
+      }),
       href: stepHref(m.url, m.pdf_page),
     });
   }
   return links;
 }
 
-const shortDay = new Intl.DateTimeFormat('de-DE', {
-  day: '2-digit',
-  month: '2-digit',
-  timeZone: 'UTC',
-});
-
-function stepQuestion(step: PlainStep): string {
-  const day = shortDay.format(new Date(`${step.date}T00:00:00Z`));
-  switch (step.label) {
-    case 'Eingebracht':
-      return 'Was sieht der Entwurf vor?';
-    case '1. Lesung':
-      return `Was wurde in der 1. Lesung am ${day} gesagt?`;
-    case 'Bundesrat: Stellungnahme':
-      return 'Was hat der Bundesrat zum Entwurf gesagt?';
-    case 'Ausschuss: Empfehlung':
-      return 'Was hat der Ausschuss am Entwurf geändert?';
-    case 'Verkündet':
-      return 'Ab wann gilt das Gesetz?';
+function stepQuestion(step: PlainStep, t: ProceduresT, locale: Locale): string {
+  const day = shortDay(step.date, locale);
+  switch (step.stage) {
+    case 'introduced':
+      return t('question.introduced');
+    case 'firstReading':
+      return t('question.firstReading', { day });
+    case 'bundesratOpinion':
+      return t('question.bundesratOpinion');
+    case 'committeeRecommendation':
+      return t('question.committeeRecommendation');
+    case 'promulgated':
+      return t('question.promulgated');
     default:
-      return isVote(step.label)
-        ? `Wie haben die Fraktionen am ${day} abgestimmt?`
-        : `Was ist am ${day} passiert?`;
+      return isVote(step.stage)
+        ? t('question.vote', { day })
+        : t('question.other', { day });
   }
 }
 
-function authorsOf(procedure: ProcedureSummary): string[] {
-  return plainAuthors(procedure.initiative);
+/** The procedure's title in the reader's language: the feed job's
+ * translation when there is one, else DIP's German. */
+export function procedureTitle(
+  procedure: ProcedureSummary,
+  locale: Locale,
+): { text: string; translated: boolean } {
+  const translated =
+    locale === 'de' ? undefined : procedure.translations?.[locale]?.titel;
+  return translated
+    ? { text: translated, translated: true }
+    : { text: procedure.titel, translated: false };
 }
 
-function statusOf(procedure: ProcedureSummary): string | null {
+const STATUS_TONE: Record<string, ProcedureRow['statusTone']> = {
+  Angenommen: 'yes',
+  Abgelehnt: 'no',
+};
+
+function row(procedure: ProcedureSummary, locale: Locale): ProcedureRow {
+  const title = procedureTitle(procedure, locale);
   const status = procedure.beratungsstand;
-  if (!status) return null;
-  if (status === 'Überwiesen') return 'An Ausschuss überwiesen';
-  return status;
-}
-
-function row(procedure: ProcedureSummary): ProcedureRow {
   return {
     procedure,
-    authors: authorsOf(procedure),
-    status: statusOf(procedure),
+    title: title.text,
+    titleTranslated: title.translated,
+    authors: plainAuthors(procedure.initiative, locale),
+    status: status ? dipLabel('beratungsstand', status, locale) : null,
+    statusTone: (status && STATUS_TONE[status]) || null,
   };
 }
 
@@ -386,36 +492,58 @@ function onDay(procedure: ProcedureSummary, day: string): boolean {
 }
 
 /** The section's chat entries: what a reader most likely wants next. */
-function sectionQuestions(steps: TimelineStep[]): string[] {
+function sectionQuestions(steps: TimelineStep[], t: ProceduresT): string[] {
   const hereIndex = steps.findIndex((s) => s.state === 'here');
   const taken = steps.filter((s) => s.state !== 'next');
   if (taken.length <= 1) {
-    return taken.length === 1 ? ['Worum geht es im Entwurf?'] : [];
+    return taken.length === 1 ? [t('question.whatAbout')] : [];
   }
   const nextStep = steps.find((s) => s.state === 'next');
   const committee = (from: number) =>
     steps.some(
       (s, i) =>
-        i > from && s.label === 'Ausschuss: Empfehlung' && s.state !== 'next',
+        i > from && s.stage === 'committeeRecommendation' && s.state !== 'next',
     );
   const here = hereIndex >= 0 ? steps[hereIndex] : null;
   const movedOn = steps.some((s) => s.state === 'latest');
   const out: string[] = [];
-  if (here && isVote(here.label)) {
-    if (committee(-1)) out.push('Was wurde am Entwurf geändert?');
-    out.push('Wie kam das Gesetz zustande?');
-    if (nextStep?.label.startsWith('Bundesrat')) {
-      out.push('Was passiert jetzt im Bundesrat?');
+  if (here && isVote(here.stage)) {
+    if (committee(-1)) out.push(t('question.whatChanged'));
+    out.push(t('question.howCameAbout'));
+    if (nextStep?.stage === 'bundesratDecision') {
+      out.push(t('question.bundesratNow'));
     }
   } else if (movedOn) {
-    out.push('Wie ging es weiter?');
-    if (committee(hereIndex)) out.push('Was wurde am Entwurf geändert?');
+    out.push(t('question.howContinued'));
+    if (committee(hereIndex)) out.push(t('question.whatChanged'));
   } else {
-    out.push('Worum geht es im Entwurf?');
-    if (nextStep) out.push('Was passiert als Nächstes?');
+    out.push(t('question.whatAbout'));
+    if (nextStep) out.push(t('question.next'));
   }
   // Two at most: the chat entry below the item brings its own questions.
   return out.slice(0, 2);
+}
+
+/** The Bundestag summary of a step, translated when the reader's language
+ * has one for its Drucksache. */
+function stepSummary(
+  step: PlainStep,
+  procedure: ProcedureSummary,
+  locale: Locale,
+): { summary: string | null; summaryTranslated: boolean } {
+  const milestone = step.milestones.find(
+    (m) => m.chamber === 'BT' && m.summary,
+  );
+  if (!milestone?.summary) {
+    return { summary: null, summaryTranslated: false };
+  }
+  const translated =
+    locale !== 'de' && milestone.document_number
+      ? procedure.translations?.[locale]?.summaries[milestone.document_number]
+      : undefined;
+  return translated
+    ? { summary: translated, summaryTranslated: true }
+    : { summary: milestone.summary, summaryTranslated: false };
 }
 
 /** The step's facts and summary; a committee's generic line gives way to
@@ -423,23 +551,19 @@ function sectionQuestions(steps: TimelineStep[]): string[] {
 function withSummary(
   step: PlainStep,
   procedure: ProcedureSummary,
-): { facts: string; summary: string | null } {
-  const summary =
-    step.milestones.find((m) => m.chamber === 'BT' && m.summary)?.summary ??
-    null;
-  const generic = step.label === 'Ausschuss: Empfehlung';
+  t: ProceduresT,
+  locale: Locale,
+): Pick<TimelineStep, 'facts' | 'passed' | 'summary' | 'summaryTranslated'> {
+  const summary = stepSummary(step, procedure, locale);
+  const generic = step.stage === 'committeeRecommendation';
+  const final = isVote(step.stage) ? finalDecision(step) : null;
   return {
-    facts: summary && generic ? '' : stepFacts(step, procedure),
-    summary,
+    facts:
+      summary.summary && generic ? '' : stepFacts(step, procedure, t, locale),
+    passed: final?.tenor.startsWith('Annahme') ?? false,
+    ...summary,
   };
 }
-
-const statusDay = new Intl.DateTimeFormat('de-DE', {
-  day: '2-digit',
-  month: '2-digit',
-  year: '2-digit',
-  timeZone: 'UTC',
-});
 
 /** A Bundestag vote the law passed: by DIP's tally, or by its status. */
 export function passedVote(
@@ -447,27 +571,28 @@ export function passedVote(
   procedure: ProcedureSummary,
 ): boolean {
   return (
-    isVote(step.label) &&
-    (step.facts.startsWith('Angenommen') ||
-      procedure.beratungsstand === 'Verabschiedet')
+    isVote(step.stage) &&
+    (step.passed || procedure.beratungsstand === 'Verabschiedet')
   );
 }
 
 function statusLine(
   steps: TimelineStep[],
   procedure: ProcedureSummary,
+  t: ProceduresT,
+  locale: Locale,
 ): string {
   const last = steps.findLast((s) => s.state !== 'next');
   const next = steps.find((s) => s.state === 'next');
   if (!last?.date) return '';
-  const day = statusDay.format(new Date(`${last.date}T00:00:00Z`));
+  const day = shortDate(last.date, locale);
   const where =
-    last.label === 'Verkündet'
-      ? `Verkündet am ${day}`
+    last.stage === 'promulgated'
+      ? t('status.promulgated', { day })
       : passedVote(last, procedure)
-        ? `Im Bundestag beschlossen am ${day}`
-        : `Stand: ${last.label} am ${day}`;
-  return next ? `${where} · als Nächstes: ${next.label}` : where;
+        ? t('status.passed', { day })
+        : t('status.stage', { stage: last.label, day });
+  return next ? t('status.withNext', { where, next: next.label }) : where;
 }
 
 /** A vote on an amendment or resolution to the law, not on the law. */
@@ -481,34 +606,39 @@ export function votedOnAmendment(voteTitle: string | undefined): boolean {
 export function procedureSection(
   day: string,
   procedures: ProcedureSummary[] | undefined,
+  locale: Locale = DEFAULT_LOCALE,
 ): ProcedureSection | null {
+  const t = proceduresT(locale);
   const shown = (procedures ?? []).filter((p) => !HIDDEN_KINDS.has(p.kind));
   const laws = shown.filter((p) => p.kind === 'legislation');
   const main = laws.find((p) => onDay(p, day)) ?? laws[0];
   if (!main) {
-    return shown.length > 0 ? { type: 'list', rows: shown.map(row) } : null;
+    return shown.length > 0
+      ? { type: 'list', rows: shown.map((p) => row(p, locale)) }
+      : null;
   }
 
   const plain = timelineSteps(main.milestones);
   const onItemDay = (s: PlainStep) =>
-    s.chamber === 'BT' && s.date === day && s.label !== 'Eingebracht';
+    s.chamber === 'BT' && s.date === day && s.stage !== 'introduced';
   // A committee report dated the day of the vote: the vote is the item's step.
-  const voteIndex = plain.findIndex((s) => onItemDay(s) && isVote(s.label));
+  const voteIndex = plain.findIndex((s) => onItemDay(s) && isVote(s.stage));
   const hereIndex =
     voteIndex >= 0 ? voteIndex : plain.findIndex((s) => onItemDay(s));
   const lastIndex = plain.length - 1;
   const steps: TimelineStep[] = plain.map((s, i) => ({
     date: s.date,
-    label: s.label,
+    stage: s.stage,
+    label: stageLabel(s, t, locale),
     state:
       i === hereIndex
         ? 'here'
         : i === lastIndex && hereIndex >= 0 && i > hereIndex
           ? 'latest'
           : 'done',
-    ...withSummary(s, main),
-    links: stepLinks(s),
-    question: stepQuestion(s),
+    ...withSummary(s, main, t, locale),
+    links: stepLinks(s, t),
+    question: stepQuestion(s, t, locale),
   }));
   const lastTenors = (plain.at(-1)?.milestones ?? [])
     .flatMap((m) => m.decisions ?? [])
@@ -521,28 +651,33 @@ export function procedureSection(
   const finished =
     stalled ||
     DEAD.test(main.beratungsstand ?? '') ||
-    plain.at(-1)?.label === 'Verkündet';
-  const next =
-    plain.length > 0 ? NEXT_FOR_LAW[plain[lastIndex].label] : undefined;
+    plain.at(-1)?.stage === 'promulgated';
+  const lastStage = plain.at(-1)?.stage;
+  const next = lastStage ? NEXT_FOR_LAW[lastStage] : undefined;
   if (next && !finished) {
     steps.push({
       date: null,
-      label: next,
+      stage: next,
+      label: t(`stage.${next}`),
       state: 'next',
-      facts:
-        `${NEXT_FACTS[next] ?? ''} Ein Termin steht noch nicht fest.`.trim(),
+      facts: `${t(`next.${next}`)} ${t('next.noDate')}`,
+      passed: false,
       summary: null,
+      summaryTranslated: false,
       links: [],
-      question: 'Was passiert als Nächstes?',
+      question: t('question.next'),
     });
   }
+  const title = procedureTitle(main, locale);
   return {
     type: 'timeline',
     main,
+    title: title.text,
+    titleTranslated: title.translated,
     steps,
-    status: statusLine(steps, main),
-    questions: sectionQuestions(steps),
-    more: shown.filter((p) => p !== main).map(row),
+    status: statusLine(steps, main, t, locale),
+    questions: sectionQuestions(steps, t),
+    more: shown.filter((p) => p !== main).map((p) => row(p, locale)),
   };
 }
 
@@ -552,16 +687,18 @@ export function procedureMarker(
   day: string,
   procedures: ProcedureSummary[] | undefined,
   voteTitle?: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): ProcedureMarker | null {
-  const section = procedureSection(day, procedures);
+  const section = procedureSection(day, procedures, locale);
   if (section?.type !== 'timeline') return null;
   const { steps } = section;
   const current =
     steps.find((s) => s.state === 'here') ??
     steps.findLast((s) => s.state !== 'next');
   if (!current) return null;
+  const t = proceduresT(locale);
   return {
-    tag: votedOnAmendment(voteTitle) ? 'Änderungsantrag zum Gesetz' : 'Gesetz',
+    tag: votedOnAmendment(voteTitle) ? t('marker.amendment') : t('marker.law'),
     states: steps.map((s) => s.state),
     step: current.label,
   };
@@ -569,37 +706,48 @@ export function procedureMarker(
 
 /** A procedure's latest step as the timeline names it; the third reading
  * is held with the second. */
-export function plainStageName(name: string): string {
+export function plainStageName(
+  name: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   const chamber = /Durchgang/.test(name) ? 'BR' : 'BT';
-  const label = plainName({ name, chamber }) ?? name;
-  return label === '3. Lesung' ? '2./3. Lesung' : label;
+  const found = plainStage({ name, chamber });
+  const t = proceduresT(locale);
+  if (!found?.stage) return dipLabel('stage', name, locale);
+  return t(
+    `stage.${found.stage === 'thirdReading' ? 'secondThirdReading' : found.stage}`,
+  );
 }
 
-const STANCES = [
-  ['yes', 'Ja'],
-  ['no', 'Nein'],
-  ['abstain', 'Enthalten'],
-] as const;
+const STANCES = ['yes', 'no', 'abstain'] as const;
 
 /** "Ja: CDU/CSU, SPD · Nein: AfD, Die Linke": each Fraktion by how most of
  * its members voted. */
-export function fractionLine(parties: DigestVoteParty[]): string {
-  const by = new Map<string, string[]>();
+export function fractionLine(
+  parties: DigestVoteParty[],
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  const t = proceduresT(locale);
+  const by = new Map<(typeof STANCES)[number], string[]>();
   for (const party of parties) {
     if (party.party_id === 'fraktionslos') continue;
-    const counts = STANCES.map(([key]) => Number(party[key]) || 0);
+    const counts = STANCES.map((key) => Number(party[key]) || 0);
     const top = Math.max(...counts);
     if (top === 0) continue;
-    const label = STANCES[counts.indexOf(top)][1];
-    by.set(label, [...(by.get(label) ?? []), party.name]);
+    const stance = STANCES[counts.indexOf(top)];
+    by.set(stance, [...(by.get(stance) ?? []), party.name]);
   }
-  return STANCES.flatMap(([, label]) =>
-    by.has(label) ? [`${label}: ${by.get(label)?.join(', ')}`] : [],
-  ).join(' · ');
+  return STANCES.flatMap((stance) => {
+    const names = by.get(stance);
+    return names
+      ? [t(`feedLink.${stance}`, { parties: names.join(', ') })]
+      : [];
+  }).join(' · ');
 }
 
 // Bundestag steps that take place in the plenary, where the feed has items.
-const PLENARY = (label: string) => label === '1. Lesung' || isVote(label);
+const PLENARY = (stage: StageId | null) =>
+  stage === 'firstReading' || isVote(stage);
 
 /** The feed's items on a step's day, other than the one being read. */
 export function stepFeedLinks(
@@ -607,8 +755,10 @@ export function stepFeedLinks(
   items: FeedItem[],
   currentId: string,
   href: (item: FeedItem) => string,
+  locale: Locale = DEFAULT_LOCALE,
 ): StepFeedLink[] {
-  if (!step.date || !PLENARY(step.label)) return [];
+  if (!step.date || !PLENARY(step.stage)) return [];
+  const t = proceduresT(locale);
   return items
     .filter(
       (item) =>
@@ -621,16 +771,16 @@ export function stepFeedLinks(
     )
     .map((item) => ({
       href: href(item),
-      kind: item.kind === 'vote' ? 'Abstimmung' : 'Debatte',
-      headline: item.content.de.headline,
+      kind: item.kind === 'vote' ? 'vote' : 'debate',
+      headline: (item.content[locale] ?? item.content.de).headline,
       detail: item.vote
         ? [
             item.vote.outcome === 'angenommen'
-              ? 'Angenommen'
+              ? t('feedLink.passed')
               : item.vote.outcome === 'abgelehnt'
-                ? 'Abgelehnt'
+                ? t('feedLink.rejected')
                 : null,
-            fractionLine(item.vote.parties),
+            fractionLine(item.vote.parties, locale),
           ]
             .filter(Boolean)
             .join('. ')

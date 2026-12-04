@@ -6,6 +6,7 @@ import type {
   StageDecision,
 } from '@/lib/firebase/firebase.types';
 import {
+  type StageId,
   type TimelineStep,
   fractionLine,
   plainStageName,
@@ -80,13 +81,13 @@ const IN_COMMITTEE = law('338366', [
 describe('timelineSteps', () => {
   it('names steps plainly, introduces once and merges 2./3. Beratung', () => {
     expect(
-      timelineSteps(PASSED.milestones).map((s) => [s.date, s.label]),
+      timelineSteps(PASSED.milestones).map((s) => [s.date, s.stage]),
     ).toEqual([
-      ['2026-09-04', 'Eingebracht'],
-      ['2026-10-09', '1. Lesung'],
-      ['2026-10-16', 'Bundesrat: Stellungnahme'],
-      ['2026-11-11', 'Ausschuss: Empfehlung'],
-      ['2026-11-12', '2./3. Lesung'],
+      ['2026-09-04', 'introduced'],
+      ['2026-10-09', 'firstReading'],
+      ['2026-10-16', 'bundesratOpinion'],
+      ['2026-11-11', 'committeeRecommendation'],
+      ['2026-11-12', 'secondThirdReading'],
     ]);
   });
 });
@@ -513,12 +514,15 @@ describe('step feed links', () => {
     content: { de: { headline: 'Streit um Befugnisse' } },
     vote: null,
   } as unknown as FeedItem;
-  const step = (label: string, date: string | null): TimelineStep => ({
+  const step = (stage: StageId, date: string | null): TimelineStep => ({
     date,
-    label,
+    stage,
+    label: stage,
     state: 'done',
     facts: '',
+    passed: false,
     summary: null,
+    summaryTranslated: false,
     links: [],
     question: '',
   });
@@ -532,18 +536,18 @@ describe('step feed links', () => {
 
   it('links the vote first, then the debate, never the item being read', () => {
     const links = stepFeedLinks(
-      step('2./3. Lesung', '2026-11-13'),
+      step('secondThirdReading', '2026-11-13'),
       [debate, vote],
       'other',
       href,
     );
-    expect(links.map((l) => l.kind)).toEqual(['Abstimmung', 'Debatte']);
+    expect(links.map((l) => l.kind)).toEqual(['vote', 'debate']);
     expect(links[0].detail).toBe(
       'Angenommen. Ja: CDU/CSU, SPD · Nein: AfD · Enthalten: Die Grünen',
     );
     expect(
       stepFeedLinks(
-        step('2./3. Lesung', '2026-11-13'),
+        step('secondThirdReading', '2026-11-13'),
         [debate, vote],
         vote.id,
         href,
@@ -553,18 +557,13 @@ describe('step feed links', () => {
 
   it('links nothing for a step outside the plenary or another day', () => {
     expect(
-      stepFeedLinks(
-        step('Bundesrat: Entscheidung', '2026-11-13'),
-        [vote],
-        '',
-        href,
-      ),
+      stepFeedLinks(step('bundesratDecision', '2026-11-13'), [vote], '', href),
     ).toEqual([]);
     expect(
-      stepFeedLinks(step('1. Lesung', '2026-09-24'), [vote], '', href),
+      stepFeedLinks(step('firstReading', '2026-09-24'), [vote], '', href),
     ).toEqual([]);
     expect(
-      stepFeedLinks(step('Bundesrat: Entscheidung', null), [vote], '', href),
+      stepFeedLinks(step('bundesratDecision', null), [vote], '', href),
     ).toEqual([]);
   });
 
@@ -596,5 +595,231 @@ describe('stepHref', () => {
     expect(
       stepHref('https://dserver.bundestag.de/btp/21/21089.pdf#P.13554', null),
     ).toBe('https://dserver.bundestag.de/btp/21/21089.pdf');
+  });
+});
+
+describe('in English', () => {
+  it('names the steps and the status line in English', () => {
+    const section = procedureSection('2026-11-12', [PASSED], 'en');
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps.map((s) => s.label)).toEqual([
+      'Introduced',
+      'First reading',
+      'Bundesrat: first passage',
+      "Committee's recommendation",
+      'Second/third reading',
+      'Bundesrat: second passage',
+    ]);
+    expect(section.status).toBe(
+      'Passed by the Bundestag on 12/11/26 · next: Bundesrat: second passage',
+    );
+    expect(section.questions).toEqual([
+      'What was changed in the draft?',
+      'How did the law come about?',
+    ]);
+  });
+
+  it('states the tally and narrates the steps', () => {
+    const section = procedureSection('2026-11-13', [VOTED], 'en');
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    const step = (stage: StageId) =>
+      section.steps.find((s) => s.stage === stage);
+    expect(step('secondThirdReading')?.facts).toBe(
+      'Passed as amended by the committee: 308 yes, 190 no, 71 abstentions (roll-call vote). 2 amendments were rejected. A resolution was also adopted.',
+    );
+    expect(step('introduced')?.facts).toBe(
+      'The Federal Government submitted the draft first to the Bundesrat, then to the Bundestag.',
+    );
+    expect(step('firstReading')?.question).toBe(
+      'What was said in the first reading on 24/09?',
+    );
+    expect(step('introduced')?.links.map((l) => l.label)).toEqual([
+      'Drucksache 453/26',
+      'Drucksache 21/7868',
+    ]);
+    expect(section.steps.at(-1)?.facts).toBe(
+      'Next, the Bundesrat deliberates on the law passed by the Bundestag. No date has been set yet.',
+    );
+  });
+
+  it('names a two-thirds majority and lists several authors', () => {
+    const own = law(
+      '11',
+      [
+        ['2026-06-01', 'BT', 'Gesetzentwurf'],
+        ['2026-06-20', 'BT', '3. Beratung'],
+      ],
+      { initiative: ['Fraktion der CDU/CSU', 'Fraktion der SPD'] },
+    );
+    own.milestones[1] = {
+      ...own.milestones[1],
+      decisions: [
+        {
+          tenor: 'Annahme der Vorlage',
+          vote_kind: null,
+          result: '512:206:0',
+          majority: 'Zweidrittelmehrheit',
+        },
+      ],
+    };
+    const section = procedureSection('2026-06-20', [own], 'en');
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.steps[0].facts).toBe(
+      'CDU/CSU and SPD submitted the draft to the Bundestag.',
+    );
+    expect(section.steps[1].facts).toBe(
+      'Passed by a two-thirds majority: 512 yes, 206 no, 0 abstentions.',
+    );
+    expect(procedureSection('2026-06-20', [own])).toMatchObject({
+      steps: [
+        {
+          facts: 'CDU/CSU und SPD haben den Entwurf im Bundestag eingebracht.',
+        },
+        expect.anything(),
+        expect.anything(),
+      ],
+    });
+  });
+
+  it('translates the status, the authors and the card marker', () => {
+    const section = procedureSection(
+      '2026-11-06',
+      [
+        motion('1', {
+          initiative: ['Bundesregierung'],
+          beratungsstand: 'Überwiesen',
+        }),
+      ],
+      'en',
+    );
+    expect(section).toEqual({
+      type: 'list',
+      rows: [
+        expect.objectContaining({
+          authors: ['Federal Government'],
+          status: 'Referred to committee',
+          statusTone: null,
+        }),
+      ],
+    });
+    expect(
+      procedureMarker('2026-11-13', [VOTED], undefined, 'en'),
+    ).toMatchObject({ tag: 'Bill', step: 'Second/third reading' });
+    expect(plainStageName('2. Durchgang', 'en')).toBe(
+      'Bundesrat: second passage',
+    );
+  });
+
+  it("keeps DIP's German for a value the catalog does not know", () => {
+    const section = procedureSection(
+      '2026-11-06',
+      [motion('1', { beratungsstand: 'Ein neuer Stand' })],
+      'en',
+    );
+    expect(section?.type === 'list' && section.rows[0].status).toBe(
+      'Ein neuer Stand',
+    );
+    expect(plainStageName('Beratung', 'en')).toBe('Debate');
+    expect(plainStageName('Unbekannter Schritt', 'en')).toBe(
+      'Unbekannter Schritt',
+    );
+  });
+
+  it('links feed items with their English headline and vote', () => {
+    const vote = {
+      id: 'v',
+      kind: 'vote',
+      date: '2026-11-13',
+      rank: 1,
+      region: 'DE',
+      status: 'published',
+      content: {
+        de: { headline: 'Reform beschlossen' },
+        en: { headline: 'Reform passed' },
+      },
+      vote: {
+        outcome: 'abgelehnt',
+        parties: [party('afd', 'AfD', 140, 0, 0), party('spd', 'SPD', 0, 0, 9)],
+      },
+    } as unknown as FeedItem;
+    const [link] = stepFeedLinks(
+      { ...blankStep(), stage: 'secondThirdReading', date: '2026-11-13' },
+      [vote],
+      '',
+      () => '/',
+      'en',
+    );
+    expect(link).toEqual({
+      href: '/',
+      kind: 'vote',
+      headline: 'Reform passed',
+      detail: 'Rejected. Yes: AfD · Abstained: SPD',
+    });
+  });
+});
+
+function blankStep(): TimelineStep {
+  return {
+    date: null,
+    stage: null,
+    label: '',
+    state: 'done',
+    facts: '',
+    passed: false,
+    summary: null,
+    summaryTranslated: false,
+    links: [],
+    question: '',
+  };
+}
+
+describe('translated procedure prose', () => {
+  const translated: ProcedureSummary = {
+    ...VOTED,
+    translations: {
+      en: {
+        titel: 'Reform of the intelligence services law',
+        summaries: {
+          '21/7868': 'The Federal Government wants to recast the law.',
+        },
+      },
+    },
+  };
+
+  it('shows the English title and summary, marked as translated', () => {
+    const section = procedureSection('2026-11-13', [translated], 'en');
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.title).toBe('Reform of the intelligence services law');
+    expect(section.titleTranslated).toBe(true);
+    const introduced = section.steps.find((s) => s.stage === 'introduced');
+    expect(introduced?.summary).toBe(
+      'The Federal Government wants to recast the law.',
+    );
+    expect(introduced?.summaryTranslated).toBe(true);
+  });
+
+  it('falls back to German where no translation exists', () => {
+    const section = procedureSection('2026-11-13', [translated], 'en');
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    const committee = section.steps.find(
+      (s) => s.stage === 'committeeRecommendation',
+    );
+    expect(committee?.summary).toBe('Der Innenausschuss empfiehlt Änderungen.');
+    expect(committee?.summaryTranslated).toBe(false);
+
+    const untranslated = procedureSection('2026-11-13', [VOTED], 'en');
+    if (untranslated?.type !== 'timeline') throw new Error('timeline expected');
+    expect(untranslated.title).toBe('Gesetz 338341');
+    expect(untranslated.titleTranslated).toBe(false);
+  });
+
+  it('never shows a translation to German readers', () => {
+    const section = procedureSection('2026-11-13', [translated], 'de');
+    if (section?.type !== 'timeline') throw new Error('timeline expected');
+    expect(section.title).toBe('Gesetz 338341');
+    expect(section.titleTranslated).toBe(false);
+    expect(
+      section.steps.find((s) => s.stage === 'introduced')?.summaryTranslated,
+    ).toBe(false);
   });
 });

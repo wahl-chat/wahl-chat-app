@@ -1,4 +1,4 @@
-import { ANSWER_LABELS, partyLabel } from '@/lib/stimmts/labels';
+import { partyLabel } from '@/lib/stimmts/labels';
 import { scorePuzzle } from '@/lib/stimmts/score';
 import type {
   Guesses,
@@ -8,6 +8,7 @@ import type {
 } from '@/lib/stimmts/types';
 import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import PartyTile from './party-tile';
 import VoteDot, { type DotKind } from './vote-dot';
 
@@ -30,7 +31,36 @@ type Props = {
  * over and opens its exact counts, later taps open and close them. The
  * party's logo names it; its name is read out by the button's label.
  */
+type RowEntry = ReturnType<typeof scorePuzzle>['parties'][number];
+
+/** What the row's button reads out: the party, the tip, the vote, the verdict. */
+function useRowLabel() {
+  const t = useTranslations('stimmts');
+  return (entry: RowEntry, shown: boolean, played: boolean): string => {
+    const party = partyLabel(entry.partyId);
+    const tip = played && entry.guess ? t(`answers.${entry.guess}`) : null;
+    if (!shown) {
+      return tip
+        ? t('reveal.rowHiddenTip', { party, tip })
+        : t('reveal.rowHidden', { party });
+    }
+    const vote = t(`answers.${entry.actual}`);
+    if (!played) {
+      return t('reveal.rowShown', { party, vote });
+    }
+    if (tip) {
+      return entry.correct
+        ? t('reveal.rowTipRight', { party, tip, vote })
+        : t('reveal.rowTipWrong', { party, tip, vote });
+    }
+    return entry.correct
+      ? t('reveal.rowRight', { party, vote })
+      : t('reveal.rowWrong', { party, vote });
+  };
+}
+
 function RevealList({ puzzle, guesses, revealed, open, onSelect }: Props) {
+  const rowLabel = useRowLabel();
   const score = scorePuzzle(puzzle, guesses);
   const played = Object.keys(guesses).length > 0;
 
@@ -41,20 +71,7 @@ function RevealList({ puzzle, guesses, revealed, open, onSelect }: Props) {
         const shown = revealed.has(entry.partyId);
         const isOpen = shown && open === entry.partyId;
         const panelId = `stimmts-counts-${entry.partyId}`;
-        const label = [
-          partyLabel(entry.partyId),
-          played && entry.guess && `dein Tipp ${ANSWER_LABELS[entry.guess]}`,
-          shown
-            ? [
-                `abgestimmt ${ANSWER_LABELS[entry.actual]}`,
-                played && (entry.correct ? 'richtig' : 'falsch'),
-              ]
-                .filter(Boolean)
-                .join(', ')
-            : 'aufdecken',
-        ]
-          .filter(Boolean)
-          .join(', ');
+        const label = rowLabel(entry, shown, played);
 
         return (
           <li
@@ -148,6 +165,7 @@ function VoteMark({
   vote,
   tip = false,
 }: { vote: VoteAnswer | null; tip?: boolean }) {
+  const t = useTranslations('stimmts.answers');
   if (!vote) {
     return <span className="text-sm text-[var(--daily-muted)]">–</span>;
   }
@@ -158,36 +176,25 @@ function VoteMark({
         // "Enthaltung" needs about 85 px, which its column only has on
         // screens from about 370 px wide. The row's label reads it in full.
         <>
-          <span className="max-[369px]:hidden">{ANSWER_LABELS.abstain}</span>
-          <span className="min-[370px]:hidden">Enth.</span>
+          <span className="max-[369px]:hidden">{t('abstain')}</span>
+          <span className="min-[370px]:hidden">{t('abstainShort')}</span>
         </>
       ) : (
-        ANSWER_LABELS[vote]
+        t(vote)
       )}
     </span>
   );
 }
 
 const COUNT_PARTS: {
-  kind: DotKind;
-  label: string;
+  kind: Exclude<DotKind, 'unaffiliated'>;
   bar: string;
   count: (party: PartyResult) => number;
 }[] = [
-  { kind: 'yes', label: 'Ja', bar: 'bg-seat-yes', count: (p) => p.yes },
-  { kind: 'no', label: 'Nein', bar: 'bg-seat-no', count: (p) => p.no },
-  {
-    kind: 'abstain',
-    label: 'Enthaltung',
-    bar: 'bg-seat-abstain',
-    count: (p) => p.abstain,
-  },
-  {
-    kind: 'absent',
-    label: 'Abwesend',
-    bar: 'bg-seat-pending',
-    count: (p) => p.noShow,
-  },
+  { kind: 'yes', bar: 'bg-seat-yes', count: (p) => p.yes },
+  { kind: 'no', bar: 'bg-seat-no', count: (p) => p.no },
+  { kind: 'abstain', bar: 'bg-seat-abstain', count: (p) => p.abstain },
+  { kind: 'absent', bar: 'bg-seat-pending', count: (p) => p.noShow },
 ];
 
 /**
@@ -196,6 +203,7 @@ const COUNT_PARTS: {
  * the foot of the result.
  */
 function Counts({ party }: { party: PartyResult }) {
+  const t = useTranslations('stimmts.answers');
   return (
     <>
       <div
@@ -226,7 +234,7 @@ function Counts({ party }: { party: PartyResult }) {
               </span>
               <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium leading-[14px] text-[var(--daily-muted)]">
                 <VoteDot kind={part.kind} className="size-[7px]" />
-                {part.label}
+                {t(part.kind)}
               </span>
             </li>
           );

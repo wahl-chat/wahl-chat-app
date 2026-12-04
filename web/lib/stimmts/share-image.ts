@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale, isLocale } from '@/i18n/locales';
 import { addDays, isIsoDate } from './berlin-time';
 import { SEATING_ORDER } from './parties';
 import { type DayRecord, PERIOD_LENGTH, encodePeriod } from './period';
@@ -190,6 +191,8 @@ export type ShareImageData = {
   result?: SharedResult;
   /** The sharer's Stil. Only a shared result wears one. */
   style?: StyleId;
+  /** The language of the image's words; German when absent. */
+  locale?: Locale;
 };
 
 /**
@@ -311,12 +314,22 @@ function decodePeriod(
 }
 
 /**
+ * The language a share URL asks for (`l`). German, the default, is never
+ * spelled out, and an unknown value is drawn in German too: the canonical
+ * redirect then drops it, so a typo can neither loop nor fill the cache.
+ */
+export function parseShareLocale(value: string | null): Locale {
+  return isLocale(value) ? value : DEFAULT_LOCALE;
+}
+
+/**
  * Reads and checks a share image request. Every parameter comes from a URL
  * anyone can type, so anything out of range is refused rather than drawn.
  * `f` format, `n` puzzle number, `s` score, `d` the day it was played, `p`
- * the period (see encodePeriod). The link carries its own date, so drawing it
- * needs neither the launch date nor a database. The date may lie up to a run's
- * length after `today`, which preview mode's future days need.
+ * the period (see encodePeriod), `l` the language. The link carries its own
+ * date, so drawing it needs neither the launch date nor a database. The date
+ * may lie up to a run's length after `today`, which preview mode's future
+ * days need.
  */
 export function parseShareParams(
   params: URLSearchParams,
@@ -327,8 +340,9 @@ export function parseShareParams(
   if (!Object.hasOwn(SHARE_FORMATS, format)) {
     return null;
   }
+  const locale = parseShareLocale(params.get('l'));
   if (!['n', 's', 'd', 'p'].some((key) => params.has(key))) {
-    return format === 'link' ? { format } : null;
+    return format === 'link' ? { format, locale } : null;
   }
 
   const number = wholeNumber(params.get('n'));
@@ -362,7 +376,7 @@ export function parseShareParams(
     }
     result.days = decodePeriod(period, result);
   }
-  return { format: format as ShareFormat, result };
+  return { format: format as ShareFormat, result, locale };
 }
 
 type ResultParams = Omit<SharedResult, 'days'> & {
@@ -375,10 +389,11 @@ function resultQuery({ number, score, playDate }: ResultParams) {
   return { n: String(number), s: String(score), d: playDate };
 }
 
-/** The path of a share image, relative to the site. */
+/** The path of a share image, relative to the site, in the reader's language. */
 export function shareImagePath(
   format: ShareFormat,
   result?: ResultParams,
+  locale: Locale = DEFAULT_LOCALE,
 ): string {
   const params = new URLSearchParams({
     f: format,
@@ -391,6 +406,11 @@ export function shareImagePath(
   // keeps its one canonical spelling.
   if (result?.style !== undefined && result.style !== 'standard') {
     params.set('t', result.style);
+  }
+  // German stays off the URL too, so every image shared before the site
+  // spoke English keeps its one canonical spelling.
+  if (locale !== DEFAULT_LOCALE) {
+    params.set('l', locale);
   }
   return `/stimmts/share?${params}`;
 }
@@ -409,6 +429,7 @@ export function canonicalSharePath({
   format,
   result,
   style,
+  locale,
 }: ShareImageData): string {
   return shareImagePath(
     format,
@@ -417,5 +438,6 @@ export function canonicalSharePath({
       period: result.days && encodePeriod(result.days),
       style,
     },
+    locale,
   );
 }

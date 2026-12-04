@@ -118,18 +118,18 @@ describe('remainingLabel', () => {
     ((h * 60 + m) * 60 + s) * 1000;
 
   it('speaks hours and whole minutes', () => {
-    expect(remainingLabel(at(8, 41, 27))).toBe('8 Stunden 41 Minuten');
-    expect(remainingLabel(at(1, 1, 0))).toBe('1 Stunde 1 Minute');
+    expect(remainingLabel(at(8, 41, 27), 'de')).toBe('8 Stunden 41 Minuten');
+    expect(remainingLabel(at(1, 1, 0), 'de')).toBe('1 Stunde 1 Minute');
   });
 
   it('leaves out an empty part', () => {
-    expect(remainingLabel(at(0, 12, 5))).toBe('12 Minuten');
-    expect(remainingLabel(at(3, 0, 30))).toBe('3 Stunden');
+    expect(remainingLabel(at(0, 12, 5), 'de')).toBe('12 Minuten');
+    expect(remainingLabel(at(3, 0, 30), 'de')).toBe('3 Stunden');
   });
 
   it('says less than a minute at the very end, never zero', () => {
-    expect(remainingLabel(at(0, 0, 59))).toBe('weniger als 1 Minute');
-    expect(remainingLabel(-5000)).toBe('weniger als 1 Minute');
+    expect(remainingLabel(at(0, 0, 59), 'de')).toBe('weniger als 1 Minute');
+    expect(remainingLabel(-5000, 'de')).toBe('weniger als 1 Minute');
   });
 });
 
@@ -144,15 +144,23 @@ describe('feedCardLabel', () => {
   };
 
   it('reads the whole card as one link', () => {
-    expect(feedCardLabel(play, now)).toBe(
+    expect(feedCardLabel(play, now, 'de')).toBe(
       'Stimmt’s?: Heute: Der Tankrabatt. Jeden Tag ein neues Quiz. Noch 8 Stunden 41 Minuten. Los geht’s',
     );
   });
 
-  it('has no label when there is nothing to play', () => {
-    expect(feedCardLabel({ kind: 'hidden' }, now)).toBeNull();
+  it('reads it in English on the English site', () => {
     expect(
-      feedCardLabel({ kind: 'played', number: 1, score: 4 }, now),
+      feedCardLabel({ ...play, shortName: 'The fuel tax cut' }, now, 'en'),
+    ).toBe(
+      'Stimmt’s?: Today: The fuel tax cut. A new quiz every day. 8 hours 41 minutes left. Let’s go',
+    );
+  });
+
+  it('has no label when there is nothing to play', () => {
+    expect(feedCardLabel({ kind: 'hidden' }, now, 'de')).toBeNull();
+    expect(
+      feedCardLabel({ kind: 'played', number: 1, score: 4 }, now, 'de'),
     ).toBeNull();
   });
 });

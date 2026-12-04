@@ -6,21 +6,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  LOCALES,
-  LOCALE_COOKIE,
-  LOCALE_INFO,
-  type Locale,
-} from '@/i18n/locales';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { LOCALES, LOCALE_INFO } from '@/i18n/locales';
 import { cn } from '@/lib/utils';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
-import { useTransition } from 'react';
 import { Flag } from './flags';
-
-const ONE_YEAR_S = 60 * 60 * 24 * 365;
+import { useSwitchLocale } from './use-switch-locale';
 
 /**
  * "🇩🇪 ▾": switches the page to another language at the same path, keeping
@@ -40,23 +31,7 @@ export function LocaleSwitcher({
 }) {
   const locale = useLocale();
   const t = useTranslations('locale');
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [pending, startTransition] = useTransition();
-
-  const choose = (next: Locale) => {
-    if (next === locale) {
-      return;
-    }
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${ONE_YEAR_S}; samesite=lax`;
-    const query = searchParams.toString();
-    startTransition(() => {
-      router.replace(query ? `${pathname}?${query}` : pathname, {
-        locale: next,
-      });
-    });
-  };
+  const { switchTo: choose, pending } = useSwitchLocale();
 
   return (
     <DropdownMenu>

@@ -4,9 +4,7 @@
     "next/typescript",
     "plugin:tailwindcss/recommended"
   ],
-  "plugins": [
-    "no-relative-import-paths"
-  ],
+  "plugins": ["no-relative-import-paths"],
   "rules": {
     "no-relative-import-paths/no-relative-import-paths": [
       "warn",
@@ -39,9 +37,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "i18n/**"
-      ],
+      "files": ["i18n/**"],
       "rules": {
         "no-restricted-imports": "off"
       }

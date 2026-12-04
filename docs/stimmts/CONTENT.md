@@ -168,6 +168,28 @@ Words are counted at the spaces, so a dash between spaces counts:
 - Everyday words, no verb.
 - Neutral: no hint at how the vote went or where the parties stand.
 
+## English
+
+The site also speaks English (`/en/stimmts`). Each puzzle carries its English
+text in `translations.en`: `title`, `shortName`, `briefing`, `yesMeans`, the
+three `keyPoints` texts if the puzzle has key points, and `sourceHash`. Facts
+stay as they are: the numbers, the parties, the Drucksache with its official
+German title, and the sources of the key points.
+
+`sourceHash` is the SHA-256 of the German texts the translation was made from
+(`puzzleSourceHash` in `web/lib/stimmts/translation.ts`). When you edit the
+German, the hash no longer matches. English readers then see the German text
+until the puzzle is translated again.
+
+`make translate-stimmts` drafts the translations into the working copy.
+Review them like the German: neutral, plain, and with every number of the
+German. The English short name completes "Today: …", so it starts with "The ".
+
+`make seed-stimmts` refuses to upload a scheduled puzzle without a current
+English translation, an English short name that does not start with "The ",
+an English text that drops a number of the German one, or a different number
+of key points. A spare that is not scheduled may wait for its translation.
+
 ## Review checklist
 
 Before a puzzle is uploaded, a person checks:
@@ -200,7 +222,8 @@ the validator (skipped when there is none, as in CI) and fails on a puzzle
 that breaks the contract: an answer the counts do not support, parties missing
 or out of order, seats that do not add up to all 630 members, a topic word
 with no feed topic, key points that break the rules, unknown or duplicate ids
-in the schedule, a title the share image cannot draw.
+in the schedule, a title the share image cannot draw, a scheduled puzzle
+without a current English translation.
 
 To see a puzzle as players will, upload it to the emulator
 (`FIRESTORE_EMULATOR_HOST=localhost:8081 make seed-stimmts-local`; without a

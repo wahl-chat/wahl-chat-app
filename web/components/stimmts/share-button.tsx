@@ -7,6 +7,7 @@ import {
 } from '@/lib/stimmts/share-action';
 import { cn } from '@/lib/utils';
 import { Share } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import PillButton from './pill-button';
 
@@ -37,6 +38,7 @@ function ShareButton({
   textOnly = false,
   actions,
 }: Props) {
+  const t = useTranslations('stimmts.share');
   const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
   // Unknown until mounted: guessing either way would flash the save link on
   // the other kind of device. The label stays "teilen" on both: copying the
@@ -98,11 +100,11 @@ function ShareButton({
           )}
         >
           {outcome === 'copied' ? (
-            'Kopiert ✓'
+            t('copied')
           ) : (
             <>
               {!textOnly && <Share aria-hidden strokeWidth={2.25} />}
-              Ergebnis teilen
+              {t('button')}
             </>
           )}
         </PillButton>
@@ -110,7 +112,7 @@ function ShareButton({
       </div>
       {/* The button's new label alone is not announced. */}
       <p role="status" className="sr-only">
-        {outcome === 'copied' ? 'Ergebnis kopiert' : ''}
+        {outcome === 'copied' ? t('copiedStatus') : ''}
       </p>
       {canShare === false && imagePath && (
         <a
@@ -118,15 +120,12 @@ function ShareButton({
           download={imageName}
           className="text-center text-sm text-[var(--daily-muted)] underline underline-offset-[3px]"
         >
-          Bild zum Teilen speichern
+          {t('saveImage')}
         </a>
       )}
       {outcome === 'failed' && (
         <>
-          <p className="text-sm text-[var(--daily-muted)]">
-            Das Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn
-            selbst:
-          </p>
+          <p className="text-sm text-[var(--daily-muted)]">{t('copyFailed')}</p>
           <textarea
             readOnly
             value={text}

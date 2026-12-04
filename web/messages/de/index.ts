@@ -9,6 +9,7 @@ import donate from './donate.json';
 import errors from './errors.json';
 import feed from './feed.json';
 import footer from './footer.json';
+import generalChat from './generalChat.json';
 import header from './header.json';
 import home from './home.json';
 import howTo from './howTo.json';
@@ -18,12 +19,15 @@ import locale from './locale.json';
 import meta from './meta.json';
 import nav from './nav.json';
 import opinions from './opinions.json';
+import procedures from './procedures.json';
 import share from './share.json';
 import sources from './sources.json';
+import stimmts from './stimmts.json';
 import study from './study.json';
 import swiper from './swiper.json';
 import topics from './topics.json';
 import topicsPage from './topicsPage.json';
+import translation from './translation.json';
 
 /** One file per namespace, so each area of the site owns its strings. */
 const messages = {
@@ -53,6 +57,10 @@ const messages = {
   share,
   sources,
   disclaimer,
+  generalChat,
+  procedures,
+  stimmts,
+  translation,
 };
 
 export default messages;

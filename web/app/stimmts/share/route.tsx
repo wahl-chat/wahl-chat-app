@@ -13,6 +13,7 @@ import {
   parseShareParams,
   parseShareStyle,
 } from '@/lib/stimmts/share-image';
+import { localizedContent } from '@/lib/stimmts/translation';
 import { ImageResponse } from 'next/og';
 
 // The images are drawn from their parameters alone, so a URL always draws the
@@ -80,10 +81,15 @@ export async function GET(request: Request) {
   }
 
   // The title comes from the number, never from the URL, so nobody can put
-  // their own words on an image that carries the site's logo.
+  // their own words on an image that carries the site's logo. It is in the
+  // image's language where the puzzle has a current translation.
   const result = data.result && {
     ...data.result,
-    title: puzzleTitle(content, data.result.number) ?? undefined,
+    title:
+      puzzleTitle(
+        localizedContent(content, data.locale ?? 'de'),
+        data.result.number,
+      ) ?? undefined,
   };
 
   // Without the fonts the image still draws, in next/og's own face, and is
@@ -99,7 +105,12 @@ export async function GET(request: Request) {
   const complete = baseFonts && (data.style !== 'papier' || serif);
   const { width, height } = SHARE_FORMATS[data.format];
   return new ImageResponse(
-    <ShareImage format={data.format} result={result} style={data.style} />,
+    <ShareImage
+      format={data.format}
+      result={result}
+      style={data.style}
+      locale={data.locale}
+    />,
     {
       width,
       height,

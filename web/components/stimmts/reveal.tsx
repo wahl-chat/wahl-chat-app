@@ -1,7 +1,7 @@
 import { allRevealed } from '@/lib/stimmts/game-view';
-import { OUTCOME_LABELS } from '@/lib/stimmts/labels';
 import type { Guesses, Puzzle } from '@/lib/stimmts/types';
 import { ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import PillButton from './pill-button';
 import RevealList from './reveal-list';
 import YesMeans from './yes-means';
@@ -39,6 +39,7 @@ function Reveal({
   revealing = false,
   onShowResult,
 }: Props) {
+  const t = useTranslations('stimmts.reveal');
   const complete = allRevealed(puzzle, revealed);
   const played = Object.keys(guesses).length > 0;
 
@@ -48,12 +49,12 @@ function Reveal({
       {/* On screen, the chamber's centre already says it. The region stays
           mounted so that filling it is announced, before the result follows. */}
       <p role="status" className="sr-only">
-        {complete && `Der Bundestag hat ${OUTCOME_LABELS[puzzle.outcome]}.`}
+        {complete && t('outcome', { outcome: puzzle.outcome })}
       </p>
 
       <section aria-labelledby="deine-tipps" className="flex flex-col gap-2">
         <h2 id="deine-tipps" className="mt-2 text-lg font-bold">
-          {played ? 'Deine Tipps' : 'So wurde abgestimmt'}
+          {played ? t('tips') : t('votes')}
         </h2>
         {!complete && onRevealAll && (
           <>
@@ -62,10 +63,10 @@ function Reveal({
               aria-disabled={revealing}
               onClick={revealing ? undefined : onRevealAll}
             >
-              Auflösen
+              {t('revealAll')}
             </PillButton>
             <p className="text-center text-sm text-[var(--daily-muted)]">
-              Oder tippe auf eine Partei.
+              {t('orTap')}
             </p>
           </>
         )}
@@ -81,7 +82,7 @@ function Reveal({
       {complete && onShowResult && !played && (
         <PillButton onClick={onShowResult} className="mt-2">
           <ArrowLeft aria-hidden strokeWidth={2.25} />
-          Zurück zum Ergebnis
+          {t('backToResult')}
         </PillButton>
       )}
     </div>

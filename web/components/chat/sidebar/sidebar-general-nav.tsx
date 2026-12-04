@@ -22,10 +22,11 @@ import {
   SquarePenIcon,
   VoteIcon,
 } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 /** Starts a fresh general chat. */
 export function SidebarNewGeneralChatButton() {
+  const t = useTranslations('generalChat.nav');
   const newChat = useChatStore((state) => state.newChat);
   const { setOpenMobile } = useSidebar();
 
@@ -43,7 +44,7 @@ export function SidebarNewGeneralChatButton() {
             }}
           >
             <SquarePenIcon className="size-4" />
-            <span>Neuer Chat</span>
+            <span>{t('newChat')}</span>
           </Link>
         </SidebarMenuButton>
       </SidebarMenuItem>
@@ -54,12 +55,13 @@ export function SidebarNewGeneralChatButton() {
 /** Live elections plus the way to every other one. */
 export function SidebarElections() {
   const locale = useLocale();
+  const t = useTranslations('generalChat.nav');
   const elections = liveElections(useContexts());
   const { setOpenMobile } = useSidebar();
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Wahlen</SidebarGroupLabel>
+      <SidebarGroupLabel>{t('elections')}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           {elections.map((election) => (
@@ -84,7 +86,7 @@ export function SidebarElections() {
             <SidebarMenuButton asChild>
               <Link href="/election-chat" onClick={() => setOpenMobile(false)}>
                 <ArrowRightIcon className="size-4" />
-                <span>Alle Wahlen</span>
+                <span>{t('allElections')}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -96,6 +98,7 @@ export function SidebarElections() {
 
 /** Way back from an election chat to the user's general chat. */
 export function SidebarGeneralChatLink() {
+  const t = useTranslations('generalChat.nav');
   const href = generalChatHref(useChatHistory());
   const { setOpenMobile } = useSidebar();
 
@@ -105,7 +108,7 @@ export function SidebarGeneralChatLink() {
         <SidebarMenuButton asChild>
           <Link href={href} onClick={() => setOpenMobile(false)}>
             <MessageSquareIcon className="size-4" />
-            <span>Allgemeiner Chat</span>
+            <span>{t('generalChat')}</span>
           </Link>
         </SidebarMenuButton>
       </SidebarMenuItem>

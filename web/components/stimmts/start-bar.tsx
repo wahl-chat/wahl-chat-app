@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import PillButton from './pill-button';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
  * screen fits, and it sits in flow under the card.
  */
 function StartBar({ onStart }: Props) {
+  const t = useTranslations('stimmts.start');
   return (
     <div
       data-stimmts-start-bar
@@ -20,7 +22,7 @@ function StartBar({ onStart }: Props) {
     >
       <div className="mx-auto max-w-[608px]">
         <PillButton onClick={onStart} className="h-[52px] w-full text-[17px]">
-          Los geht’s
+          {t('go')}
           <ArrowRight aria-hidden strokeWidth={2.25} />
         </PillButton>
       </div>

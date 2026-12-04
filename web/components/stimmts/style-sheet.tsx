@@ -29,6 +29,7 @@ import { STYLE_THEMES } from '@/lib/stimmts/style-themes';
 import { type StyleId, visibleStyles } from '@/lib/stimmts/styles';
 import { cn } from '@/lib/utils';
 import { Lock, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 type Props = {
@@ -162,6 +163,8 @@ function Thumb({
   onKeyDown,
   buttonRef,
 }: ThumbProps) {
+  const t = useTranslations('stimmts.style');
+  const locale = useLocale();
   const locked = isLocked(id, daysPlayed);
   const colours = thumbColours(id);
 
@@ -172,7 +175,7 @@ function Thumb({
       role="radio"
       aria-checked={checked}
       aria-disabled={locked}
-      aria-label={thumbLabel(id, daysPlayed, isFresh)}
+      aria-label={thumbLabel(id, daysPlayed, isFresh, locale)}
       tabIndex={tabbable ? 0 : -1}
       onClick={onSelect}
       onKeyDown={onKeyDown}
@@ -226,7 +229,7 @@ function Thumb({
           aria-hidden
           className="absolute right-1.5 top-1.5 rounded-full bg-brand-red px-1.5 py-px text-[11px] font-bold text-white"
         >
-          Neu
+          {t('new')}
         </span>
       )}
       {locked && (
@@ -238,10 +241,10 @@ function Thumb({
         </span>
       )}
       <span className="whitespace-nowrap text-xs font-semibold">
-        {styleName(id)}
+        {styleName(id, locale)}
       </span>
       <span className="-mt-1 whitespace-nowrap text-[11px] text-[var(--daily-muted)]">
-        {thumbSubline(id, daysPlayed)}
+        {thumbSubline(id, daysPlayed, locale)}
       </span>
     </button>
   );
@@ -252,6 +255,8 @@ function Thumb({
  * the primary button, so browsing the thumbs never re-dresses the result.
  */
 function StyleSheet({ open, onOpenChange }: Props) {
+  const t = useTranslations('stimmts.style');
+  const locale = useLocale();
   const { style, fresh, daysPlayed } = useStimmtsStyle();
   const styles = visibleStyles(berlinMonth(new Date()));
   const [state, setState] = useState<SheetState>(() => openSheet(style, []));
@@ -307,10 +312,10 @@ function StyleSheet({ open, onOpenChange }: Props) {
       <DrawerContent className="daily-theme mx-auto max-w-md gap-[22px] rounded-t-2xl border-[var(--daily-border)] px-4 pb-7 pt-3 [&>div:first-child]:mt-0 [&>div:first-child]:h-1 [&>div:first-child]:min-h-0 [&>div:first-child]:w-10 [&>div:first-child]:self-center [&>div:first-child]:bg-[var(--daily-border)]">
         <div className="flex items-center justify-between">
           <DrawerTitle className="text-lg font-bold leading-normal tracking-normal">
-            Stil ändern
+            {t('change')}
           </DrawerTitle>
           <DrawerClose
-            aria-label="Schließen"
+            aria-label={t('close')}
             className={cn(
               'inline-flex size-11 items-center justify-center rounded-full',
               FOCUS_RING,
@@ -320,22 +325,26 @@ function StyleSheet({ open, onOpenChange }: Props) {
           </DrawerClose>
         </div>
         <DrawerDescription className="sr-only">
-          Wähle den Stil für dein Ergebnis und das Bild zum Teilen.
+          {t('description')}
         </DrawerDescription>
 
         <div className="flex flex-col gap-2.5">
           <p className="text-[13px] text-[var(--daily-muted)]">
-            <b className="text-[22px] font-extrabold text-[var(--daily-ink)]">
-              {daysPlayed}
-            </b>{' '}
-            {daysPlayed === 1 ? 'Tag' : 'Tage'} gespielt
+            {t.rich('daysPlayed', {
+              count: daysPlayed,
+              b: (chunks) => (
+                <b className="text-[22px] font-extrabold text-[var(--daily-ink)]">
+                  {chunks}
+                </b>
+              ),
+            })}
           </p>
           <ProgressBar daysPlayed={daysPlayed} />
         </div>
 
         <div
           role="radiogroup"
-          aria-label="Stil für Ergebnis und Teilbild"
+          aria-label={t('group')}
           className="grid gap-2 pb-2 pt-1"
           style={{
             gridTemplateColumns: `repeat(${gridColumns(styles.length)}, minmax(0, 1fr))`,
@@ -367,7 +376,7 @@ function StyleSheet({ open, onOpenChange }: Props) {
             FOCUS_RING,
           )}
         >
-          {styleName(selected)} verwenden
+          {t('use', { style: styleName(selected, locale) })}
         </button>
       </DrawerContent>
     </Drawer>
@@ -375,11 +384,12 @@ function StyleSheet({ open, onOpenChange }: Props) {
 }
 
 function ProgressBar({ daysPlayed }: { daysPlayed: number }) {
+  const locale = useLocale();
   const fill = barFill(daysPlayed);
   return (
     <div
       role="img"
-      aria-label={barLabel(daysPlayed)}
+      aria-label={barLabel(daysPlayed, locale)}
       className="relative mx-2 h-10"
     >
       <span className="absolute inset-x-0 top-0 h-1.5 rounded-full bg-[var(--daily-surface)]" />

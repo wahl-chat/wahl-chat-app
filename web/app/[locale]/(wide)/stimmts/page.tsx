@@ -1,5 +1,6 @@
 import StimmtsGame from '@/components/stimmts/stimmts-game';
 import { getStimmtsContent } from '@/lib/firebase/firebase-server';
+import { resolveLocale } from '@/lib/seo';
 import { berlinDate } from '@/lib/stimmts/berlin-time';
 import { puzzleCount } from '@/lib/stimmts/content';
 import { STIMMTS_FONT_CLASSES } from '@/lib/stimmts/fonts';
@@ -10,11 +11,10 @@ import {
   shareImagePath,
 } from '@/lib/stimmts/share-image';
 import type { Metadata } from 'next';
-
-const DESCRIPTION =
-  'Das tägliche Quiz von wahl.chat: Wie haben die Parteien im Bundestag abgestimmt?';
+import { getTranslations } from 'next-intl/server';
 
 type Props = {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
@@ -24,12 +24,16 @@ type Props = {
  * which names no day, so it is right whether or not the game is running.
  */
 export async function generateMetadata({
+  params: routeParams,
   searchParams,
 }: Props): Promise<Metadata> {
-  const [params, content] = await Promise.all([
+  const [{ locale: rawLocale }, params, content] = await Promise.all([
+    routeParams,
     searchParams,
     getStimmtsContent(),
   ]);
+  const locale = resolveLocale(rawLocale);
+  const t = await getTranslations({ locale, namespace: 'stimmts.meta' });
   const query = new URLSearchParams({ f: 'link' });
   for (const key of ['n', 's', 'd']) {
     const value = params[key];
@@ -42,20 +46,21 @@ export async function generateMetadata({
     ? parseShareParams(query, puzzleCount(content), berlinDate(new Date()))
         ?.result
     : undefined;
+  // The preview speaks the page's language, title included.
   const image = {
-    url: shareImagePath('link', result),
+    url: shareImagePath('link', result, locale),
     ...SHARE_FORMATS.link,
-    alt: 'Stimmt’s?, das tägliche Quiz von wahl.chat',
+    alt: t('imageAlt'),
   };
 
   return {
-    title: 'Stimmt’s?',
-    description: DESCRIPTION,
+    title: t('title'),
+    description: t('description'),
     // Stays out of search results until the game is released.
     robots: 'noindex',
     openGraph: {
-      title: 'Stimmt’s?',
-      description: DESCRIPTION,
+      title: t('title'),
+      description: t('description'),
       images: [image],
     },
     twitter: { card: 'summary_large_image', images: [image] },

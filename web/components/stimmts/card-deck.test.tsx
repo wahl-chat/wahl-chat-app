@@ -46,4 +46,16 @@ describe('CardDeck', () => {
     expect(markup).toContain('Hier sammeln sich deine Stimmkarten');
     expect(markup).not.toContain('<button');
   });
+
+  it('names the cards in English on the English site', () => {
+    const markup = renderToStaticMarkup(
+      withIntl(<CardDeck cards={CARDS} />, 'en'),
+    );
+    expect(markup).toContain('Your ballot cards');
+    expect(markup).toContain(
+      'Ballot card for 2 November, 2 of 5 right. Unfold',
+    );
+    expect(markup).toContain('Mon, 2 Nov');
+    expect(markup).toContain('See result');
+  });
 });
