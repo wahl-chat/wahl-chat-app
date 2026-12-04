@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { FIXTURE_PUZZLES as PUZZLES } from './fixtures';
 import { scorePuzzle } from './score';
-import { buildClosingShareText, buildShareText } from './share';
+import { buildClosingShareText, buildShareText, shareUrl } from './share';
 import type { Guesses } from './types';
 
 const puzzle = PUZZLES[0]; // real answers, in seating order: no, yes, no, yes, no
@@ -107,5 +107,37 @@ describe('buildClosingShareText', () => {
         'https://wahl.chat/stimmts',
       ].join('\n'),
     );
+  });
+});
+
+describe('shareUrl', () => {
+  it('links to the page the player is on, wherever the game runs', () => {
+    expect(
+      shareUrl(
+        { origin: 'https://dev.wahl.chat', pathname: '/stimmts' },
+        'n=10&s=4&d=2026-11-10',
+      ),
+    ).toBe('https://dev.wahl.chat/stimmts?n=10&s=4&d=2026-11-10');
+    expect(
+      shareUrl(
+        { origin: 'http://localhost:3000', pathname: '/spiel/stimmts' },
+        'n=1&s=0&d=2026-11-15',
+      ),
+    ).toBe('http://localhost:3000/spiel/stimmts?n=1&s=0&d=2026-11-15');
+  });
+
+  it('links to the bare game without a result', () => {
+    const location = { origin: 'https://wahl.chat', pathname: '/stimmts' };
+    expect(shareUrl(location)).toBe('https://wahl.chat/stimmts');
+    expect(shareUrl(location, '')).toBe('https://wahl.chat/stimmts');
+  });
+
+  it('leaves out the query of the page it was shared from', () => {
+    expect(
+      shareUrl(
+        new URL('https://wahl.chat/stimmts?tag=3&day=5'),
+        'n=3&s=2&d=2026-11-17',
+      ),
+    ).toBe('https://wahl.chat/stimmts?n=3&s=2&d=2026-11-17');
   });
 });

@@ -1,4 +1,3 @@
-import { BASE_URL } from '@/lib/seo';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { periodSeats } from '@/lib/stimmts/logo';
 import {
@@ -57,11 +56,7 @@ function ClosingScreen({ days, onOpenDay }: Props) {
             </p>
           </div>
           <ShareButton
-            text={buildClosingShareText({
-              summary,
-              days: last,
-              url: `${BASE_URL}/stimmts`,
-            })}
+            text={(url) => buildClosingShareText({ summary, days: last, url })}
             onShared={(method) => trackResultShared('closing', method)}
           />
         </div>

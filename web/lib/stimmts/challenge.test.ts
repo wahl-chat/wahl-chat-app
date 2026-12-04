@@ -30,6 +30,12 @@ describe('shareChallenge', () => {
     });
   });
 
+  it('reads a link that carries a style, valid or not', () => {
+    const expected = { score: 4, text: 'Schaffst du mehr als 4/5?' };
+    expect(challenge('?n=5&s=4&d=2026-11-19&t=nacht')).toEqual(expected);
+    expect(challenge('?n=5&s=4&d=2026-11-19&t=GOLD')).toEqual(expected);
+  });
+
   it('stays quiet for another day, which is a different puzzle', () => {
     expect(challenge('?n=5&s=4&d=2026-11-18')).toBeNull();
   });

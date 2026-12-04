@@ -8,7 +8,7 @@ import {
   shareImagePath,
   shareTitleLines,
   shareTitleSize,
-  sharedResultPath,
+  sharedResultQuery,
 } from './share-image';
 
 describe('shareTitleSize', () => {
@@ -130,15 +130,25 @@ describe('share paths', () => {
     expect(shareImagePath('link')).toBe('/stimmts/share?f=link');
   });
 
-  it('links a result to the game with its number, score and day only', () => {
+  it('puts a result in the link with its number, score and day only', () => {
     expect(
-      sharedResultPath({
+      sharedResultQuery({
         number: 10,
         score: 4,
         playDate: '2026-11-10',
         period: '4444444444',
       }),
-    ).toBe('/stimmts?n=10&s=4&d=2026-11-10');
+    ).toBe('n=10&s=4&d=2026-11-10');
+  });
+
+  it('carries a chosen style in the link, so the preview draws it', () => {
+    const result = { number: 10, score: 4, playDate: '2026-11-10' };
+    expect(sharedResultQuery({ ...result, style: 'nacht' })).toBe(
+      'n=10&s=4&d=2026-11-10&t=nacht',
+    );
+    expect(sharedResultQuery({ ...result, style: 'standard' })).toBe(
+      'n=10&s=4&d=2026-11-10',
+    );
   });
 });
 
