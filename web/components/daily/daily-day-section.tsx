@@ -185,10 +185,12 @@ function DailyDaySection({ day, onOpen }: Props) {
   return (
     <section
       id={`tag-${day.date}`}
-      // Focusable from script only, for a jump from the sitting calendar. The
+      // Focusable from script only, for a jump from the sitting calendar or a
+      // shared link, so screen readers land on the day. No outline: it is not
+      // a tab stop, and the scroll already shows where the reader is. The
       // jump stops below the header and the sticky filter bar (4.5rem).
       tabIndex={-1}
-      className="flex scroll-mt-[calc(var(--header-height,4rem)+4.5rem+1rem)] flex-col gap-8"
+      className="flex scroll-mt-[calc(var(--header-height,4rem)+4.5rem+1rem)] flex-col gap-8 outline-none"
       aria-label={dayFormat(intl).format(utcDay(day.date))}
     >
       {hot && (
