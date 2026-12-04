@@ -284,7 +284,7 @@ function Timeline({
               onClick={() => setOpen(isOpen ? null : i)}
               className={cn(
                 FOCUS_RING,
-                'grid w-full grid-cols-[20px_72px_minmax(0,1fr)_16px] items-start gap-x-2 rounded-md py-1.5 text-left',
+                'grid w-full grid-cols-[20px_64px_minmax(0,1fr)_16px] items-start gap-x-2 rounded-md py-1.5 text-left',
               )}
             >
               <span className="flex h-6 items-center justify-center">
@@ -292,19 +292,17 @@ function Timeline({
               </span>
               <span
                 className={cn(
-                  'flex flex-col text-[13px] tabular-nums leading-6',
+                  'flex w-fit flex-col items-center text-[13px] tabular-nums leading-6',
                   MUTED_TEXT,
                 )}
               >
                 {dayLabel(step.date)}
                 {step.days.length > 1 && (
                   <>
-                    <span className="whitespace-nowrap leading-5">
-                      – {dayLabel(step.days.at(-1) ?? null)}
+                    <span aria-label="bis" className="leading-4">
+                      –
                     </span>
-                    <span className="text-xs leading-5">
-                      {step.days.length} Tage
-                    </span>
+                    {dayLabel(step.days.at(-1) ?? null)}
                   </>
                 )}
               </span>

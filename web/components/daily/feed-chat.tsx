@@ -38,6 +38,7 @@ import {
   MessageCircleIcon,
   PlusIcon,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   type ReactNode,
@@ -283,6 +284,20 @@ function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
   );
 }
 
+/** The chat page, whose sidebar lists every chat. */
+function AllChatsLink({ onPick }: { onPick?: () => void }) {
+  return (
+    <Link
+      href="/chat"
+      onClick={onPick}
+      className="mt-1 flex w-full items-center justify-between rounded-lg border-t border-[var(--daily-border)] px-3 pb-1.5 pt-2.5 text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      Alle Chats
+      <ArrowRightIcon className="size-4" aria-hidden />
+    </Link>
+  );
+}
+
 /** The user's recent chats, one tap from the ask bar: a list from the
  * bottom on phones, a dialog on desktop. */
 function MyChats() {
@@ -313,6 +328,7 @@ function MyChats() {
             />
           ))}
         </ul>
+        <AllChatsLink onPick={() => setOpen(false)} />
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );
@@ -390,17 +406,15 @@ export function HeaderAsk() {
     ask({ question });
   };
   return createPortal(
-    // Holds the header's place while the panel floats over it.
+    // Holds the header's place while the open field grows over it.
     <div className="relative h-10 w-full max-w-sm">
       <div
         role="group"
         aria-label="Frag zur Politik im Bundestag"
+        data-ask-open={open || undefined}
         className={cn(
-          'absolute',
-          // Open, it starts a little higher, over the signup button's dot.
-          open
-            ? '-top-1.5 left-1/2 z-40 w-[38rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-[var(--daily-ink)] bg-[var(--daily-canvas)] p-1.5 shadow-xl'
-            : 'inset-x-0 top-0',
+          'absolute left-1/2 top-0 -translate-x-1/2 transition-[width] duration-200 ease-out motion-reduce:transition-none',
+          open ? 'z-40 w-[38rem] max-w-[calc(100vw-2rem)]' : 'w-full',
         )}
         onFocus={() => setOpen(true)}
         onBlur={(event) => {
@@ -420,18 +434,15 @@ export function HeaderAsk() {
             send();
           }}
           className={cn(
-            'flex gap-2 pl-1.5 pr-1 text-[var(--daily-muted)]',
+            'flex min-h-10 gap-2 border pl-1.5 pr-1 text-[var(--daily-muted)] transition-colors',
             open
-              ? 'items-end py-0.5'
-              : 'h-10 items-center overflow-hidden rounded-full border border-[var(--daily-border)] bg-[var(--daily-surface)]',
+              ? 'items-start rounded-[20px] border-[var(--daily-ink)] bg-[var(--daily-canvas)] py-1.5 shadow-lg'
+              : 'h-10 items-center overflow-hidden rounded-full border-[var(--daily-border)] bg-[var(--daily-surface)]',
           )}
         >
           <Logo
             variant="small"
-            className={cn(
-              'size-7 shrink-0 rounded-full border border-[var(--daily-border)] p-1',
-              open && 'self-start',
-            )}
+            className="size-7 shrink-0 rounded-full border border-[var(--daily-border)] p-1"
           />
           <AutoGrowTextarea
             ref={field}
@@ -456,7 +467,7 @@ export function HeaderAsk() {
             <button
               type="submit"
               aria-label="Frage senden"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--daily-ink)] text-[var(--daily-canvas)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)] focus-visible:ring-offset-2"
+              className="flex size-8 shrink-0 items-center justify-center self-end rounded-full bg-[var(--daily-ink)] text-[var(--daily-canvas)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)] focus-visible:ring-offset-2"
             >
               <ArrowUpIcon className="size-4" aria-hidden />
             </button>
@@ -471,26 +482,31 @@ export function HeaderAsk() {
             )
           )}
         </form>
-        {open && saved.length > 0 && (
+        {open && (
           // Keeps focus in the field, so a click on a row lands before the
-          // panel closes.
+          // list closes.
           <div
             role="group"
             aria-label="Letzte Chats"
             onMouseDown={(event) => event.preventDefault()}
-            className="mt-1.5 border-t border-[var(--daily-border)] pt-1.5 text-popover-foreground"
+            className="absolute inset-x-0 top-full mt-2 rounded-2xl border border-[var(--daily-border)] bg-popover p-2 text-popover-foreground shadow-lg"
           >
-            <p
-              aria-hidden
-              className="px-3 pb-1 pt-1 text-xs font-semibold text-muted-foreground"
-            >
-              Letzte Chats
-            </p>
-            <ul className="flex flex-col">
-              {saved.map((chat) => (
-                <ChatRow key={chat.sessionId} chat={chat} />
-              ))}
-            </ul>
+            {saved.length > 0 && (
+              <>
+                <p
+                  aria-hidden
+                  className="px-3 pb-1 pt-1 text-xs font-semibold text-muted-foreground"
+                >
+                  Letzte Chats
+                </p>
+                <ul className="flex flex-col">
+                  {saved.map((chat) => (
+                    <ChatRow key={chat.sessionId} chat={chat} />
+                  ))}
+                </ul>
+              </>
+            )}
+            <AllChatsLink />
           </div>
         )}
       </div>
