@@ -32,7 +32,7 @@ export function StimmtsMenuEntryLink({ glow, onNavigate }: LinkProps) {
       )}
     >
       <StimmtsMark className="h-2.5 w-[18px] flex-none" />
-      <span className="font-bold text-primary">Stimmt’s?</span>
+      <span>Stimmt’s?</span>
     </Link>
   );
 }
