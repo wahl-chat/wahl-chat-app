@@ -1,5 +1,6 @@
 'use client';
 
+import Logo from '@/components/chat/logo';
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -9,6 +10,7 @@ import {
 } from '@/components/chat/responsive-drawer-dialog';
 import StickyInput from '@/components/sticky-input';
 import {
+  HEADER_ASK_SLOT,
   type ItemChat,
   type ReturnChat,
   type SavedChat,
@@ -17,10 +19,10 @@ import {
   clearReturnChat,
   feedChatHref,
   generalChats,
+  handOffToChat,
   itemChatHref,
   itemProcedureIds,
   latestGeneralChat,
-  markFromFeed,
   readReturnChat,
   storedItemId,
 } from '@/lib/daily/chat-handoff';
@@ -30,6 +32,7 @@ import { useChatHistory } from '@/lib/hooks/use-chat-history';
 import { cn } from '@/lib/utils';
 import {
   ArrowRightIcon,
+  ArrowUpIcon,
   HistoryIcon,
   MessageCircleIcon,
   PlusIcon,
@@ -45,6 +48,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 export type FeedChatRequest =
   | { question: string; item?: DetailItem; preset?: ChatPreset }
@@ -108,8 +112,7 @@ export function FeedChatProvider({ children, openItemId }: ProviderProps) {
 
   const ask = useCallback(
     (request: FeedChatRequest) => {
-      clearReturnChat();
-      markFromFeed(openItem.current);
+      handOffToChat(openItem.current);
       router.push(chatPageHref(request));
     },
     [router],
@@ -251,13 +254,40 @@ function sinceLabel(date: Date | null): string {
   return ago.format(Math.round(days / 7), 'week');
 }
 
+/** One saved chat in a list: its title and when it was last used. */
+function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
+  const { ask } = useFeedChat();
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => {
+          onPick?.();
+          ask(resume(chat, 'Dein Chat'));
+        }}
+        className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <MessageCircleIcon
+          className="size-4 shrink-0 text-muted-foreground"
+          aria-hidden
+        />
+        <span className="min-w-0 grow truncate text-[15px] font-medium">
+          {chatName(chat.title)}
+        </span>
+        <span className="shrink-0 text-xs text-muted-foreground">
+          {sinceLabel(chat.updatedAt)}
+        </span>
+      </button>
+    </li>
+  );
+}
+
 /** The user's recent chats, one tap from the ask bar: a list from the
  * bottom on phones, a dialog on desktop. */
 function MyChats() {
-  const { ask, saved } = useFeedChat();
   const [open, setOpen] = useState(false);
   return (
-    <ResponsiveDialog open={open} onOpenChange={setOpen}>
+    <MyChatsDialog open={open} onOpenChange={setOpen}>
       <ResponsiveDialogTrigger asChild>
         <button
           type="button"
@@ -268,33 +298,34 @@ function MyChats() {
           <HistoryIcon className="size-4" aria-hidden />
         </button>
       </ResponsiveDialogTrigger>
+    </MyChatsDialog>
+  );
+}
+
+function MyChatsDialog({
+  open,
+  onOpenChange,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children?: ReactNode;
+}) {
+  const { saved } = useFeedChat();
+  return (
+    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
+      {children}
       <ResponsiveDialogContent>
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>Meine Chats</ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
         <ul className="flex flex-col pb-2">
           {saved.map((chat) => (
-            <li key={chat.sessionId}>
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  ask(resume(chat, 'Dein Chat'));
-                }}
-                className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <MessageCircleIcon
-                  className="size-4 shrink-0 text-muted-foreground"
-                  aria-hidden
-                />
-                <span className="min-w-0 grow truncate text-[15px] font-medium">
-                  {chatName(chat.title)}
-                </span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {sinceLabel(chat.updatedAt)}
-                </span>
-              </button>
-            </li>
+            <ChatRow
+              key={chat.sessionId}
+              chat={chat}
+              onPick={() => onOpenChange(false)}
+            />
           ))}
         </ul>
       </ResponsiveDialogContent>
@@ -330,6 +361,145 @@ export function FeedAskBar({ className }: { className?: string }) {
         className="relative mx-2 pb-3 md:pb-3"
       />
     </div>
+  );
+}
+
+const HEADER_CHATS = 4;
+
+/** True when the key press is "/" outside any text field. */
+function isSlashShortcut(event: KeyboardEvent): boolean {
+  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+    return false;
+  }
+  const target = event.target as HTMLElement | null;
+  return !(
+    target?.isContentEditable ||
+    target?.closest('input, textarea, select, [role="dialog"]')
+  );
+}
+
+/** The feed's ask bar on wide screens: a chat field in the sticky header,
+ * focused with "/", listing the reader's recent chats while focused. */
+export function HeaderAsk() {
+  const { ask, saved } = useFeedChat();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [question, setQuestion] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => setSlot(document.getElementById(HEADER_ASK_SLOT)), []);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!isSlashShortcut(event)) return;
+      event.preventDefault();
+      input.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  if (!slot) return null;
+  const recent = saved.slice(0, HEADER_CHATS);
+  return createPortal(
+    <>
+      <div
+        role="group"
+        aria-label="Frag zur Politik im Bundestag"
+        className="relative w-full max-w-sm"
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setFocused(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          setFocused(false);
+          input.current?.blur();
+        }}
+      >
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!question.trim()) return;
+            setQuestion('');
+            input.current?.blur();
+            ask({ question });
+          }}
+          className="flex h-10 items-center gap-2 rounded-full border border-[var(--daily-border)] bg-[var(--daily-surface)] pl-1.5 pr-1 text-[var(--daily-muted)] transition-colors focus-within:border-[var(--daily-ink)] focus-within:bg-[var(--daily-canvas)]"
+        >
+          <Logo
+            variant="small"
+            className="size-7 shrink-0 rounded-full border border-[var(--daily-border)] p-1"
+          />
+          <input
+            ref={input}
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="Frag zur Politik …"
+            aria-label="Frag zur Politik im Bundestag"
+            maxLength={500}
+            className="min-w-0 grow bg-transparent text-[15px] text-[var(--daily-ink)] placeholder:text-[var(--daily-muted)] focus-visible:outline-none"
+          />
+          {question ? (
+            <button
+              type="submit"
+              aria-label="Frage senden"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--daily-ink)] text-[var(--daily-canvas)] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)] focus-visible:ring-offset-2"
+            >
+              <ArrowUpIcon className="size-4" aria-hidden />
+            </button>
+          ) : (
+            !focused && (
+              <kbd
+                aria-hidden
+                className="mr-2 rounded border border-[var(--daily-border)] px-1.5 font-sans text-xs"
+              >
+                /
+              </kbd>
+            )
+          )}
+        </form>
+        {focused && recent.length > 0 && (
+          // Keeps focus in the field, so a click on a row lands before the
+          // list closes.
+          <div
+            role="group"
+            aria-label="Meine Chats"
+            onMouseDown={(event) => event.preventDefault()}
+            className="absolute left-0 top-full z-40 mt-2 w-[26rem] rounded-2xl border border-[var(--daily-border)] bg-popover p-2 text-popover-foreground shadow-lg"
+          >
+            <p
+              aria-hidden
+              className="px-3 pb-1 pt-1.5 text-xs font-semibold text-muted-foreground"
+            >
+              Meine Chats
+            </p>
+            <ul className="flex flex-col">
+              {recent.map((chat) => (
+                <ChatRow key={chat.sessionId} chat={chat} />
+              ))}
+            </ul>
+            {saved.length > recent.length && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFocused(false);
+                  setShowAll(true);
+                }}
+                className="mt-1 w-full rounded-lg border-t border-[var(--daily-border)] px-3 pb-1.5 pt-2.5 text-left text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Alle anzeigen
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      {/* Outside the field: focus inside the dialog would reopen the list. */}
+      <MyChatsDialog open={showAll} onOpenChange={setShowAll} />
+    </>,
+    slot,
   );
 }
 

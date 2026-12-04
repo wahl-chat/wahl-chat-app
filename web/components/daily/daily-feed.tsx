@@ -37,7 +37,10 @@ import {
   parseStateParam,
 } from '@/lib/daily/region';
 import { TOPICS_PARAM } from '@/lib/daily/topics';
-import { getOlderParliamentFeed } from '@/lib/firebase/firebase-server';
+import {
+  getLinkedFeedDay,
+  getOlderParliamentFeed,
+} from '@/lib/firebase/firebase-server';
 import type {
   DailyDigest,
   DigestParliamentId,
@@ -54,7 +57,7 @@ import DailyDaySection from './daily-day-section';
 import { DailyDetailDialog } from './daily-detail-dialog';
 import { FeedFilters, FilterBar, ParliamentSelector } from './daily-filters';
 import DaySkeleton from './day-skeleton';
-import { FeedAskBar, FeedChatProvider } from './feed-chat';
+import { FeedAskBar, FeedChatProvider, HeaderAsk } from './feed-chat';
 import { OpenFeedItemContext } from './feed-nav';
 import { GlossaryProvider } from './glossary-text';
 
@@ -317,15 +320,35 @@ function DailyFeed({
   const allDigests = useMemo(() => lists.flat(), [lists]);
   // Only for opening a shared item the loaded slices do not reach; the feed
   // itself never shows it out of order.
+  // An item restored from the URL (Back from the chat page) may lie in a
+  // day the remounted feed has not loaded again.
+  const [restoredDay, setRestoredDay] = useState<ParliamentFeed | null>(null);
   const linkedDigests = useMemo(
-    () => (linkedDay ? feedToDigests(linkedDay) : []),
-    [linkedDay],
+    () =>
+      [linkedDay, restoredDay].flatMap((day) =>
+        day ? feedToDigests(day) : [],
+      ),
+    [linkedDay, restoredDay],
   );
   const openItem = openKey
     ? (findItem(allDigests, openKey) ??
       findItem(linkedDigests, openKey) ??
       null)
     : null;
+  const missing = openKey !== null && openItem === null;
+  useEffect(() => {
+    if (!missing || !openKey) return;
+    let live = true;
+    getLinkedFeedDay(openKey)
+      .then((day) => {
+        if (live && day) setRestoredDay(day);
+      })
+      // Offline: the feed stays as it is, as with any closed item.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [missing, openKey]);
   // A linked item may lie outside the loaded days; its heat is then ranked
   // within its own day.
   const openHeat = [
@@ -494,8 +517,9 @@ function DailyFeed({
 
             {/* The open item has its own ask bar. */}
             {FEED_CHAT_ENABLED && !openItem && (
-              <FeedAskBar className="sticky bottom-0 z-30 -mx-2 mt-4" />
+              <FeedAskBar className="sticky bottom-0 z-30 -mx-2 mt-4 md:hidden" />
             )}
+            {FEED_CHAT_ENABLED && <HeaderAsk />}
 
             <DailyDetailDialog
               item={openItem}
