@@ -14,14 +14,21 @@ import pytest
 from src.generic_chat import related
 
 
-def _hits(*leads: tuple[str, float, str], background: float = 0.5) -> list[tuple[str, float, str]]:
+def _hits(
+    *leads: tuple[str, float, str], background: float = 0.5
+) -> list[tuple[str, float, str]]:
     top = [(item_id, background + lead, day) for item_id, lead, day in leads]
-    rest = [(f"bg{i}", background, "2026-01-01") for i in range(related.BASELINE_RANK - len(top))]
+    rest = [
+        (f"bg{i}", background, "2026-01-01")
+        for i in range(related.BASELINE_RANK - len(top))
+    ]
     return top + rest
 
 
 def test_items_count_by_their_lead_over_the_background() -> None:
-    hits = _hits(("a", 0.13, "2026-11-11"), ("b", 0.09, "2026-11-11"), ("c", 0.07, "2026-10-08"))
+    hits = _hits(
+        ("a", 0.13, "2026-11-11"), ("b", 0.09, "2026-11-11"), ("c", 0.07, "2026-10-08")
+    )
     # c leads by less than 0.6 of a's lead.
     assert related.select(hits) == ["a", "b"]
 
@@ -38,7 +45,11 @@ def test_one_clear_match_drops_the_tail() -> None:
 
 
 def test_close_leads_put_the_newer_item_first() -> None:
-    hits = _hits(("old", 0.105, "2026-09-01"), ("new", 0.101, "2026-11-01"), ("far", 0.08, "2026-11-20"))
+    hits = _hits(
+        ("old", 0.105, "2026-09-01"),
+        ("new", 0.101, "2026-11-01"),
+        ("far", 0.08, "2026-11-20"),
+    )
     assert related.select(hits) == ["new", "old", "far"]
 
 
@@ -64,7 +75,9 @@ class _Client:
         return SimpleNamespace(points=self.points)
 
 
-async def test_find_searches_published_items_of_the_parliament(monkeypatch: Any) -> None:
+async def test_find_searches_published_items_of_the_parliament(
+    monkeypatch: Any,
+) -> None:
     async def _embed(query: str) -> list[float]:
         return [0.1]
 
@@ -84,7 +97,29 @@ async def test_find_searches_published_items_of_the_parliament(monkeypatch: Any)
     assert conditions == {"status": "published", "parliament": "bundestag"}
 
 
-def test_only_parliaments_with_a_feed_and_real_questions_search(monkeypatch: Any) -> None:
+async def test_find_selects_from_the_scored_hits(monkeypatch: Any) -> None:
+    async def _embed(query: str) -> list[float]:
+        return [0.1]
+
+    monkeypatch.setattr(related, "embed_query", _embed)
+    points = [
+        SimpleNamespace(score=0.7, payload={"item_id": "a", "date": "2026-11-01"}),
+        SimpleNamespace(score=0.6, payload={}),
+    ] + [SimpleNamespace(score=0.5, payload={"item_id": f"bg{i}"}) for i in range(60)]
+
+    hits = await related.scored_hits("Mieten", "bundestag", client=_Client(points))
+
+    assert hits[0] == ("a", 0.7, "2026-11-01")
+    assert hits[1] == ("bg0", 0.5, "")
+    assert len(hits) == 61
+    assert await related.find("Mieten", "bundestag", client=_Client(points)) == (
+        related.select(hits)
+    )
+
+
+def test_only_parliaments_with_a_feed_and_real_questions_search(
+    monkeypatch: Any,
+) -> None:
     monkeypatch.setenv(related.ENV, "on")
     question = "Wie stehen die Parteien zum Bürgergeld?"
     assert related.wanted("bundestag", question, has_history=False)
@@ -96,7 +131,9 @@ def test_only_parliaments_with_a_feed_and_real_questions_search(monkeypatch: Any
     assert not related.wanted("bundestag", question, has_history=False)
 
 
-async def test_a_missing_or_small_index_is_left_alone_for_a_while(monkeypatch: Any) -> None:
+async def test_a_missing_or_small_index_is_left_alone_for_a_while(
+    monkeypatch: Any,
+) -> None:
     monkeypatch.setenv(related.ENV, "on")
     embedded: list[str] = []
 
@@ -117,5 +154,3 @@ async def test_a_missing_or_small_index_is_left_alone_for_a_while(monkeypatch: A
     assert await related.find("Mieten", "bundestag", client=_Client([])) == []
     assert not related.wanted("bundestag", "Mieten", has_history=False)
     assert len(embedded) == 2
-
-

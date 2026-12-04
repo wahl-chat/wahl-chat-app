@@ -11,7 +11,8 @@
         update-speeches speeches-stats export-prod-slice \
         build-feed setup-feed-collection backfill-feed eval-feed \
         run-procedures procedures-report eval-procedure-documents \
-        eval-procedure-chat eval-web-context eval-citation-check
+        eval-procedure-chat eval-web-context eval-citation-check \
+        eval-language-parity
 
 # --- Install dependencies ---
 
@@ -391,6 +392,18 @@ eval-procedure-chat:
 #   make eval-citation-check ARGS="--runs DIR/runs.json --out-dir DIR2"
 eval-citation-check:
 	cd ai-backend && PYTHONPATH=.:../evals/src uv run python -m wahlchat_evals.citation_check $(ARGS)
+
+# The general chat in German and English, per question pair: related feed
+# items, both answers through the chat's own turn, the sources they cite, and
+# a judge on facts and grounding (chat and judge model calls; writes nothing
+# to the stores). results.json always, report.md with --report:
+#   make eval-language-parity ARGS="--out-dir /tmp/language-parity --report"
+#   make eval-language-parity ARGS="--out-dir DIR --ids mercosur,eeg --skip-judge"
+#   make eval-language-parity ARGS="--out-dir DIR --from-results DIR/results.json --report"
+eval-language-parity:
+	cd ai-backend && $(QDRANT_ENV) FIRESTORE_EMULATOR_HOST=$${FIRESTORE_EMULATOR_HOST:-localhost:8081} \
+		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) PYTHONPATH=.:../evals/src \
+		uv run python -m wahlchat_evals.language_parity $(ARGS)
 
 # The chat with and without press coverage, written out for blind judging:
 #   make eval-web-context ARGS="--out-dir /tmp/web-context"

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "organspende",
+    "de": "Was hat der Bundestag zur Widerspruchslösung bei der Organspende beschlossen?",
+    "en": "What did the Bundestag decide on the opt-out system for organ donation?"
+  },
+  {
+    "id": "nachrichtendienste",
+    "de": "Wie haben die Parteien zur Reform des Nachrichtendienstrechts abgestimmt?",
+    "en": "How did the parties vote on the reform of intelligence service law?"
+  },
+  {
+    "id": "fruehstartrente",
+    "de": "Was ist die Frühstartrente?",
+    "en": "What is the Frühstartrente, the early-start pension for children?"
+  },
+  {
+    "id": "pflege",
+    "de": "Wie soll die Pflegeversicherung reformiert werden?",
+    "en": "How is long-term care insurance supposed to be reformed?"
+  },
+  {
+    "id": "mietendeckel",
+    "de": "Wer ist für einen bundesweiten Mietendeckel?",
+    "en": "Who supports a nationwide rent cap?"
+  },
+  {
+    "id": "eeg",
+    "de": "Was ändert sich beim Erneuerbare-Energien-Gesetz?",
+    "en": "What is changing in the Renewable Energy Sources Act (EEG)?"
+  },
+  {
+    "id": "co2-preis",
+    "de": "Steigt der CO2-Preis auf Benzin und Heizöl?",
+    "en": "Is the CO2 price on petrol and heating oil going up?"
+  },
+  {
+    "id": "tankrabatt",
+    "de": "Gab es eine Abstimmung über einen Tankrabatt oder eine Übergewinnsteuer?",
+    "en": "Was there a vote on a fuel discount or a windfall profits tax?"
+  },
+  {
+    "id": "immobiliensteuer",
+    "de": "Warum bleiben Steuervorteile bei großen Immobilienverkäufen und Erbschaften?",
+    "en": "Why do tax breaks on large real-estate sales and inheritances remain?"
+  },
+  {
+    "id": "mittelmeer",
+    "de": "Verlängert die Bundeswehr ihren Einsatz im Mittelmeer?",
+    "en": "Is the Bundeswehr extending its mission in the Mediterranean?"
+  },
+  {
+    "id": "nipt",
+    "de": "Zahlen die Krankenkassen weiter den Bluttest auf Trisomie in der Schwangerschaft?",
+    "en": "Will health insurers keep paying for the prenatal blood test for trisomy?"
+  },
+  {
+    "id": "tierschutz",
+    "de": "Was fordern die Parteien für ein neues Tierschutzgesetz?",
+    "en": "What do the parties want in a new animal welfare law?"
+  },
+  {
+    "id": "haushalt-2027",
+    "de": "Was steht im Bundeshaushalt 2027?",
+    "en": "What is in the federal budget for 2027?"
+  },
+  {
+    "id": "kitas",
+    "de": "Was tut der Bundestag für bessere Kitas?",
+    "en": "What is the Bundestag doing to improve daycare centres (Kitas)?"
+  },
+  {
+    "id": "unterhaltsvorschuss",
+    "de": "Wird das Kindergeld beim Unterhaltsvorschuss künftig nur zur Hälfte angerechnet?",
+    "en": "Will child benefit only count half against advance maintenance payments?"
+  },
+  {
+    "id": "leihmutterschaft",
+    "de": "Wird Leihmutterschaft im Ausland verboten?",
+    "en": "Is surrogacy abroad going to be banned?"
+  },
+  {
+    "id": "ki-risiken",
+    "de": "Wie will der Bundestag Risiken von künstlicher Intelligenz begrenzen?",
+    "en": "How does the Bundestag want to limit the risks of artificial intelligence?"
+  },
+  {
+    "id": "rentenalter",
+    "de": "Wird das Renteneintrittsalter weiter erhöht?",
+    "en": "Will the retirement age be raised further?"
+  },
+  {
+    "id": "mercosur",
+    "de": "Was ist das Mercosur-Abkommen?",
+    "en": "What is the Mercosur agreement?"
+  },
+  {
+    "id": "control-bundestag-aktuell",
+    "de": "Was passiert gerade im Bundestag?",
+    "en": "What is happening in the Bundestag right now?"
+  },
+  {
+    "id": "control-bundestagswahl",
+    "de": "Wie funktioniert die Bundestagswahl?",
+    "en": "How does the federal election work?"
+  },
+  {
+    "id": "control-wetter",
+    "de": "Wie ist das Wetter morgen in Berlin?",
+    "en": "What is the weather tomorrow in Berlin?"
+  }
+]

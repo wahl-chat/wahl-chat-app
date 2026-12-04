@@ -83,6 +83,15 @@ def select(
 
 async def find(query: str, parliament: str, client: Optional[Any] = None) -> list[str]:
     """Published items of ``parliament`` that match ``query``, best first."""
+    return select(await scored_hits(query, parliament, client))
+
+
+async def scored_hits(
+    query: str, parliament: str, client: Optional[Any] = None
+) -> list[tuple[str, float, str]]:
+    """The ``BASELINE_RANK`` published items of ``parliament`` closest to
+    ``query``, as (id, score, ISO date) in score order: what ``select`` picks
+    from, background included."""
     client = client if client is not None else _get_qdrant()
     vector = await embed_query(query)
     try:
@@ -121,7 +130,7 @@ async def find(query: str, parliament: str, client: Optional[Any] = None) -> lis
             "related feed items: only %d %s items indexed", len(hits), parliament
         )
         _mark_unavailable(parliament)
-    return select(hits)
+    return hits
 
 
 async def safe_find(query: str, parliament: str) -> list[str]:
