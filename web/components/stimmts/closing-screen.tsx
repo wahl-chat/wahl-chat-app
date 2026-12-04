@@ -1,4 +1,4 @@
-import { BASE_URL } from '@/lib/seo';
+import { localizedUrl } from '@/lib/seo';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { periodSeats } from '@/lib/stimmts/logo';
 import {
@@ -8,6 +8,7 @@ import {
 } from '@/lib/stimmts/period';
 import { buildClosingShareText } from '@/lib/stimmts/share';
 import { RUN_OVER_TITLE, runOverText } from '@/lib/stimmts/status-copy';
+import { useLocale } from 'next-intl';
 import PeriodChamber from './period-chamber';
 import ShareButton from './share-button';
 import StatusScreen from './status-screen';
@@ -24,6 +25,7 @@ type Props = {
  * player who never played gets the message alone.
  */
 function ClosingScreen({ days, onOpenDay }: Props) {
+  const locale = useLocale();
   const last = days.length;
   // The run's last Wahlperiode, with every day of it settled.
   const periodDays = days.slice(-(((last - 1) % PERIOD_LENGTH) + 1));
@@ -60,7 +62,7 @@ function ClosingScreen({ days, onOpenDay }: Props) {
             text={buildClosingShareText({
               summary,
               days: last,
-              url: `${BASE_URL}/stimmts`,
+              url: localizedUrl('/stimmts', locale),
             })}
             onShared={(method) => trackResultShared('closing', method)}
           />

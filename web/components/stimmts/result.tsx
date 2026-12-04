@@ -1,6 +1,7 @@
 import { CARD_SURFACE } from '@/components/daily/card-styles';
 import { Button } from '@/components/ui/button';
-import { BASE_URL } from '@/lib/seo';
+import { Link } from '@/i18n/navigation';
+import { localizedUrl } from '@/lib/seo';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { CHAT_ANSWERS } from '@/lib/stimmts/chat-answer';
 import { STIMMTS_CHAT_ENABLED } from '@/lib/stimmts/chat-chips';
@@ -24,8 +25,8 @@ import { useProgress } from '@/lib/stimmts/use-progress';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, Pointer } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
+import { useLocale } from 'next-intl';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import Countdown from './countdown';
 import PartyTile from './party-tile';
@@ -135,6 +136,7 @@ function Result({
   past,
   topLink,
 }: Props) {
+  const locale = useLocale();
   const progress = useProgress((state) => state.progress);
   const castCard = useProgress((state) => state.cast);
   const reduceMotion = useReducedMotion() ?? false;
@@ -431,7 +433,10 @@ function Result({
                 puzzleNumber: number,
                 score,
                 title: puzzle.title,
-                url: `${BASE_URL}${sharedResultPath({ number, score: score.correct, playDate })}`,
+                url: localizedUrl(
+                  sharedResultPath({ number, score: score.correct, playDate }),
+                  locale,
+                ),
               })}
               image={{
                 path: shareImagePath('square', {

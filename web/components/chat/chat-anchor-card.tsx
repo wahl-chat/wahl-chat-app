@@ -1,6 +1,7 @@
 'use client';
 
 import { useChatStore } from '@/components/providers/chat-store-provider';
+import { Link } from '@/i18n/navigation';
 import { FEED_ITEM_ID, anchorCard } from '@/lib/chat-anchor';
 import { getFeedItem, getProcedure } from '@/lib/firebase/firebase';
 import type { FeedItem, StoredProcedure } from '@/lib/firebase/firebase.types';
@@ -11,7 +12,6 @@ import {
   ListChecksIcon,
   VoteIcon,
 } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 /** The feed item, vote or procedure a general chat is about, pinned above

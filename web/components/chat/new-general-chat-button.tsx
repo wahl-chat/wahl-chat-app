@@ -8,8 +8,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { Link } from '@/i18n/navigation';
 import { SquarePenIcon } from 'lucide-react';
-import Link from 'next/link';
 
 /** Header shortcut for a fresh general chat; the expanded sidebar has its own. */
 function NewGeneralChatButton() {

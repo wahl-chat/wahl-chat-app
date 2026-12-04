@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
 import { feedItemKeyOf, isPlainClick } from '@/lib/daily/feed-trail';
 import {
   type ProcedureMarker,
@@ -24,7 +25,6 @@ import {
   MessageCircleIcon,
   SparklesIcon,
 } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
 import { FOCUS_RING, MUTED_TEXT, PILL, SECTION_LABEL } from './card-styles';
 import { useOpenFeedItem } from './feed-nav';

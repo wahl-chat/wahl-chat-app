@@ -5,6 +5,7 @@ import ChatToolStatus from '@/components/chat/chat-tool-status';
 import SourcesButton from '@/components/chat/sources-button';
 import ThinkingMessage from '@/components/chat/thinking-message';
 import { CARD_SURFACE, FOCUS_RING } from '@/components/daily/card-styles';
+import { Link } from '@/i18n/navigation';
 import {
   type ChatChip,
   chatChips,
@@ -15,7 +16,6 @@ import type { Puzzle } from '@/lib/stimmts/types';
 import type { StimmtsChat } from '@/lib/stimmts/use-chat';
 import { cn } from '@/lib/utils';
 import { ArrowRight, ArrowUp, ChevronDown } from 'lucide-react';
-import Link from 'next/link';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 type Props = {

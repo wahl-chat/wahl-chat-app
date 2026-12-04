@@ -11,6 +11,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { Link } from '@/i18n/navigation';
 import { generalChatHref } from '@/lib/chat-history';
 import { liveElections } from '@/lib/elections';
 import { useChatHistory } from '@/lib/hooks/use-chat-history';
@@ -22,7 +23,6 @@ import {
   VoteIcon,
 } from 'lucide-react';
 import { useLocale } from 'next-intl';
-import Link from 'next/link';
 
 /** Starts a fresh general chat. */
 export function SidebarNewGeneralChatButton() {

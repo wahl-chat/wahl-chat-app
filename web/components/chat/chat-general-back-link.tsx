@@ -1,10 +1,10 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { Link } from '@/i18n/navigation';
 import { generalChatHref } from '@/lib/chat-history';
 import { useChatHistory } from '@/lib/hooks/use-chat-history';
 import { ArrowLeftIcon } from 'lucide-react';
-import Link from 'next/link';
 
 /** From an election chat back to the user's latest general chat. */
 function ChatGeneralBackLink() {

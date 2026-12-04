@@ -1,6 +1,7 @@
 'use client';
 
 import StimmtsLogo from '@/components/stimmts/stimmts-logo';
+import { Link } from '@/i18n/navigation';
 import { rememberEntry } from '@/lib/stimmts/analytics';
 import { berlinDate } from '@/lib/stimmts/berlin-time';
 import type { StimmtsContent } from '@/lib/stimmts/content';
@@ -18,7 +19,6 @@ import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
 import { cn } from '@/lib/utils';
 import { ArrowRight, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { CARD_SURFACE, FOCUS_RING, MUTED_TEXT } from './card-styles';
 import StimmtsFlyIn from './stimmts-fly-in';

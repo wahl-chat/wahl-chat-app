@@ -17,7 +17,9 @@ const CATALOGS: Record<Locale, { chat: typeof deChat }> = {
 
 export type StoreMessageKey = keyof typeof deChat.store;
 
-function currentLocale(): Locale {
+/** The language the page was rendered in; also the language chat answers
+ * are asked for. */
+export function currentLocale(): Locale {
   if (typeof document === 'undefined') {
     return DEFAULT_LOCALE;
   }

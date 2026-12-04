@@ -1,4 +1,5 @@
 import { getSseChatAppend } from '@/components/providers/sse-chat-provider';
+import { splitLocalePrefix } from '@/i18n/locale-path';
 import { focusStamp } from '@/lib/chat-focus';
 import { DEFAULT_CONTEXT_ID, GENERAL_CONTEXT_ID } from '@/lib/constants';
 import {
@@ -11,7 +12,7 @@ import {
 } from '@/lib/prolific-study/prolific-metadata';
 import { chatViewScrollToBottom } from '@/lib/scroll-utils';
 import type { ChatStoreActionHandlerFor } from '@/lib/stores/chat-store.types';
-import { storeMessage } from '@/lib/stores/store-messages';
+import { currentLocale, storeMessage } from '@/lib/stores/store-messages';
 import { generateUuid } from '@/lib/utils';
 import { Timestamp } from 'firebase/firestore';
 import { toast } from 'sonner';
@@ -136,12 +137,13 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
 
         if (typeof window !== 'undefined') {
           const url = new URL(window.location.href);
+          const { path } = splitLocalePrefix(url.pathname);
 
           // Check if we're on a session page (context-specific or legacy)
           if (
-            url.pathname.endsWith('/session') ||
-            url.pathname === '/session' ||
-            url.pathname === '/chat'
+            path.endsWith('/session') ||
+            path === '/session' ||
+            path === '/chat'
           ) {
             url.searchParams.set('session_id', safeSessionId);
             window.history.replaceState({}, '', url);
@@ -188,8 +190,9 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
           ...(fromInitialQuestion && pendingPreset
             ? { preset: pendingPreset }
             : {}),
-          // The web UI is German only.
-          language: 'de',
+          // The general chat answers in the reader's language; the election
+          // chat ignores it and answers in German.
+          language: currentLocale(),
         },
       );
 

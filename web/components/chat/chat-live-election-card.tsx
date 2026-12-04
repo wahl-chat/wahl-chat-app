@@ -5,12 +5,12 @@ import {
   useContexts,
   useCurrentContext,
 } from '@/components/providers/context-provider';
+import { Link } from '@/i18n/navigation';
 import { nextLiveElections } from '@/lib/elections';
 import { useChatSessionParam } from '@/lib/hooks/use-chat-session-param';
 import { formatDate } from '@/lib/utils';
 import { ArrowRightIcon, VoteIcon } from 'lucide-react';
 import { useLocale } from 'next-intl';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
 /** Points a fresh general chat at elections that are about to happen. */

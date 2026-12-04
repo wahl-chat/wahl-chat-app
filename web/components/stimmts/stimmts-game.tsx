@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { Link, useRouter } from '@/i18n/navigation';
 import {
   addDays,
   berlinDate,
@@ -29,8 +30,6 @@ import { styleStore } from '@/lib/stimmts/style-store';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
 import { ArrowLeft, RotateCw } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ClosingScreen from './closing-screen';
 import Countdown from './countdown';

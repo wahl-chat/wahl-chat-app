@@ -1,12 +1,12 @@
 'use client';
 
 import { CARD_SURFACE, FOCUS_RING } from '@/components/daily/card-styles';
+import { Link } from '@/i18n/navigation';
 import type { DeckCard } from '@/lib/stimmts/deck';
 import { shortFeedDate, voteDateShort } from '@/lib/stimmts/labels';
 import { MAX_SCORE } from '@/lib/stimmts/share-image';
 import { cn } from '@/lib/utils';
 import { ChevronRight } from 'lucide-react';
-import Link from 'next/link';
 import type { Ref } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import Stimmkarte from './stimmkarte';
