@@ -1085,9 +1085,10 @@ The site speaks German and English. German is the default and keeps its URLs
   `TranslationNotice` (`web/components/locale/translation-notice.tsx`) renders
   nothing in German. Elsewhere it says that the text is translated and that
   German is the reliable version, with a "Read in German" switch. It appears
-  in the site's footers, on the legal pages, under the feed's header, next to
-  a feed item's sources, in glossary explanations, on Stimmt's? puzzles and
-  under the general chat's input; translated procedure prose carries a
+  in the site's footers, on the legal pages, in the feed's AI notice (one
+  line: German sources, "Read in German", AI), next to a feed item's sources,
+  in glossary explanations, on Stimmt's? puzzles and under the general chat's
+  input; translated procedure prose carries a
   "Translated" tag. A new surface that shows translated content needs it too.
   "Read in German" goes through the language selector's own switch
   (`useSwitchLocale`): a plain link to the prefix-less German page would be

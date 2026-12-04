@@ -5,6 +5,8 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from '@/components/chat/responsive-drawer-dialog';
+import { ReadInGerman } from '@/components/locale/translation-notice';
+import { DEFAULT_LOCALE } from '@/i18n/locales';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import {
@@ -14,7 +16,7 @@ import {
   DatabaseIcon,
   GitBranch,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 type Variant = 'chat' | 'feed';
 
@@ -68,8 +70,16 @@ type Props = {
   variant?: Variant;
 };
 
+const readInGerman = (chunks: React.ReactNode) => (
+  <ReadInGerman>{chunks}</ReadInGerman>
+);
+
 function AiDisclaimer({ className, variant = 'chat' }: Props) {
   const t = useTranslations('disclaimer');
+  const locale = useLocale();
+  // A translated feed says in the same line that it rests on German sources,
+  // rather than in a second notice under it.
+  const translatedFeed = variant === 'feed' && locale !== DEFAULT_LOCALE;
 
   return (
     <ResponsiveDialog>
@@ -79,7 +89,9 @@ function AiDisclaimer({ className, variant = 'chat' }: Props) {
           className,
         )}
       >
-        {t(`notice.${variant}`)}{' '}
+        {translatedFeed
+          ? t.rich('notice.feedTranslated', { read: readInGerman })
+          : t(`notice.${variant}`)}{' '}
         <ResponsiveDialogTrigger className="font-semibold underline">
           {t(`learnMore.${variant}`)}
         </ResponsiveDialogTrigger>

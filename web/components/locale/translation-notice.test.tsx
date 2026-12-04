@@ -11,6 +11,9 @@ mock.module('@/components/locale/use-switch-locale', () => ({
 const { TranslationNotice } = await import('./translation-notice');
 const { rememberedLocaleCookie } = await import('./remembered-locale');
 const { withIntl } = await import('@/lib/testing/with-intl');
+const { default: AiDisclaimer } = await import(
+  '@/components/legal/ai-disclaimer'
+);
 const { middleware } = await import('@/middleware');
 
 describe('TranslationNotice', () => {
@@ -36,6 +39,25 @@ describe('TranslationNotice', () => {
     );
     expect(answers).toContain('German sources');
     expect(answers).not.toContain('Read in German');
+  });
+});
+
+describe('the feed’s AI notice', () => {
+  it('names the German sources in the same line in English', () => {
+    const markup = renderToStaticMarkup(
+      withIntl(<AiDisclaimer variant="feed" />, 'en'),
+    );
+    expect(markup).toContain('wahl.chat is based on German sources (');
+    expect(markup).toContain('Read in German');
+    expect(markup).toContain('and works with AI.');
+  });
+
+  it('stays as it was in German', () => {
+    const markup = renderToStaticMarkup(
+      withIntl(<AiDisclaimer variant="feed" />, 'de'),
+    );
+    expect(markup).toContain('wahl.chat arbeitet mit KI.');
+    expect(markup).not.toContain('deutsche Quellen');
   });
 });
 

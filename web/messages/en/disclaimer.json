@@ -1,7 +1,8 @@
 {
   "notice": {
     "chat": "wahl.chat answers with AI.",
-    "feed": "wahl.chat works with AI."
+    "feed": "wahl.chat works with AI.",
+    "feedTranslated": "wahl.chat is based on German sources (<read>Read in German</read>) and works with AI."
   },
   "learnMore": {
     "chat": "Find out more here.",

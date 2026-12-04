@@ -1,7 +1,8 @@
 {
   "notice": {
     "chat": "wahl.chat Antwortet mit KI.",
-    "feed": "wahl.chat arbeitet mit KI."
+    "feed": "wahl.chat arbeitet mit KI.",
+    "feedTranslated": "wahl.chat stützt sich auf deutsche Quellen (<read>auf Deutsch lesen</read>) und arbeitet mit KI."
   },
   "learnMore": {
     "chat": "Erfahre hier mehr.",
