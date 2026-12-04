@@ -46,6 +46,8 @@ import type {
   ParliamentFeed,
   SittingCalendar,
 } from '@/lib/firebase/firebase.types';
+import type { StimmtsContent } from '@/lib/stimmts/content';
+import type { StimmtsStatus } from '@/lib/stimmts/status';
 import { cn } from '@/lib/utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -56,6 +58,8 @@ import { FeedFilters, FilterBar, ParliamentSelector } from './daily-filters';
 import DaySkeleton from './day-skeleton';
 import { OpenFeedItemContext } from './feed-nav';
 import { GlossaryProvider } from './glossary-text';
+import StimmtsFeedCard from './stimmts-feed-card';
+import StimmtsFeedbackCard from './stimmts-feedback-card';
 
 const ITEM_PARAM = 'item';
 
@@ -78,6 +82,10 @@ type Props = {
   glossary?: GlossaryEntry[];
   /** Whether readers may rate positions and votes, see `DailyDetailDialog`. */
   opinionsEnabled?: boolean;
+  /** The Stimmt's? switch as the server read it; the card follows it live. */
+  stimmtsStatus?: StimmtsStatus;
+  /** The puzzles, read on the server; without them there is no card. */
+  stimmtsContent?: StimmtsContent | null;
 };
 
 type View = {
@@ -197,6 +205,8 @@ function DailyFeed({
   editionDates = [],
   glossary = [],
   opinionsEnabled = true,
+  stimmtsStatus = { enabled: false },
+  stimmtsContent = null,
 }: Props) {
   const [states, setStates] = useState<StateSelection>(
     initialStates ?? DEFAULT_SELECTION,
@@ -473,6 +483,14 @@ function DailyFeed({
             variant="feed"
             className={cn('-mt-2 mb-0 text-left text-[13px]', MUTED_TEXT)}
           />
+
+          {stimmtsContent && (
+            <StimmtsFeedCard
+              initialStatus={stimmtsStatus}
+              content={stimmtsContent}
+            />
+          )}
+          <StimmtsFeedbackCard />
 
           <div className="flex flex-col gap-12 pt-2">
             {visibleDays.length === 0 ? (

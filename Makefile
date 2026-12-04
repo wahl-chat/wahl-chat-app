@@ -3,6 +3,7 @@
 .PHONY: dev dev-web dev-backend install install-web install-backend \
         lint lint-web lint-backend test-backend test-smoke test-local-mode \
         stores-up stores-down seed seed-prod seed-local revalidate \
+        seed-stimmts seed-stimmts-local \
         dev-local auth bootstrap-collection \
         run-abgeordnetenwatch-votes run-all-landtage-votes run-speeches \
         run-manifestos run-manifesto-uploads upload-manifesto-uploads \
@@ -129,6 +130,30 @@ seed-local:
 	cd ai-backend && FIRESTORE_EMULATOR_HOST=$(FIRESTORE_EMULATOR_HOST) \
 		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) \
 		uv run python ../firebase/scripts/seed_firestore.py
+
+# seed-stimmts: upload the Stimmt's? puzzles from the gitignored
+# web/lib/stimmts/content/ to ENV's Firebase project, after checking them with
+# the web app's validator. Busts the site's `stimmts-content` cache when
+# REVALIDATE_SECRET is set (see docs/stimmts/CONTENT.md).
+#   REVALIDATE_SECRET=... make seed-stimmts
+#   REVALIDATE_SECRET=... make seed-stimmts ENV=prod
+seed-stimmts:
+	@test -z "$(FIRESTORE_EMULATOR_HOST)" || (echo "ERROR: FIRESTORE_EMULATOR_HOST is set — use 'make seed-stimmts-local' for the emulator" && exit 1)
+	@test -f web/lib/stimmts/content/puzzles.json || (echo "ERROR: web/lib/stimmts/content/puzzles.json not found — nothing to upload" && exit 1)
+	@if [ "$(ENV)" = "prod" ]; then \
+		read -r -p "This uploads the puzzles to PRODUCTION Firestore (project wahl-chat). Continue? [y/N] " confirm < /dev/tty; \
+		case "$$confirm" in [yY]|[yY][eE][sS]) ;; *) echo "Aborted." && exit 1;; esac; \
+	fi
+	cd web && bun test lib/stimmts/local-content.test.ts
+	cd ai-backend && ENV=$(ENV) uv run python ../firebase/scripts/seed_stimmts.py
+
+# Seeds the local working copy, or the test fixtures without one.
+seed-stimmts-local:
+	@test -n "$(FIRESTORE_EMULATOR_HOST)" || (echo "ERROR: FIRESTORE_EMULATOR_HOST not set — set it to localhost:8081 before seeding" && exit 1)
+	cd web && bun test lib/stimmts/local-content.test.ts
+	cd ai-backend && FIRESTORE_EMULATOR_HOST=$(FIRESTORE_EMULATOR_HOST) \
+		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) \
+		uv run python ../firebase/scripts/seed_stimmts.py
 
 # revalidate: bust the hosted app's election-config cache for ENV
 # (prod → wahl.chat, dev → dev.wahl.chat). Does not write Firestore.

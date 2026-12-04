@@ -11,12 +11,14 @@ import WeeklySignupButton from './weekly-signup-button';
  * The site header on the feed's column width, so the logo and the login
  * button line up with the cards: "wahl.chat / News", the product's name next
  * to the brand. "Meine Woche" asks readers to sign up for the weekly digest.
- * The rest (Chat, Anleitung, Spenden, Feedback) sits in the menu, which the
- * feed shows at every width since its column reads as the phone layout.
+ * Stimmt's? sits in the menu while the game is switched on
+ * (`stimmtsEnabled`, the server's reading of the switch), with the rest
+ * (Chat, Anleitung, Spenden, Feedback). The menu is shown at every width,
+ * since the feed's column reads as the phone layout.
  */
-function DailyHeader() {
+function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
   return (
-    <header className="sticky top-0 z-30 h-header border-b border-[var(--daily-border)] bg-[var(--daily-canvas)]">
+    <header className="daily-header sticky top-0 z-30 h-header border-b border-[var(--daily-border)] bg-[var(--daily-canvas)]">
       <div className="mx-auto flex size-full max-w-screen-sm items-center justify-between gap-2 px-4 sm:gap-4">
         <Link
           href="/"
@@ -48,7 +50,7 @@ function DailyHeader() {
               noUserChildren={<WeeklySignupButton />}
               userChildren={<UserAvatar />}
             />
-            <MobileNavbar alwaysVisible />
+            <MobileNavbar alwaysVisible stimmtsServerEnabled={stimmtsEnabled} />
           </nav>
         )}
       </div>
