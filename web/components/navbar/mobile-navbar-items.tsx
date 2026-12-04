@@ -6,10 +6,24 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SITE_LINKS } from '@/lib/site-links';
 import { type UserDetails, cn } from '@/lib/utils';
+import {
+  HeartHandshakeIcon,
+  HelpCircleIcon,
+  MessageCircleIcon,
+  MessageSquareIcon,
+  NewspaperIcon,
+  Trash2Icon,
+  UsersRoundIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { NavbarItemDetails } from './navbar-item';
 import NavbarItem from './navbar-item';
 import StimmtsMenuEntry from './stimmts-menu-entry';
+
+// Each entry with the icon its function has elsewhere on the site (chat
+// header, chat sidebar, support card), so the menu reads like Stimmt's?
+// entry beside them.
+const ICON = 'size-4 shrink-0';
 
 type Props = {
   userDetails?: UserDetails;
@@ -33,12 +47,18 @@ function MobileNavbarItems({
     {
       label: t('news'),
       href: '/',
+      icon: <NewspaperIcon className={ICON} />,
     },
     {
       label: t('howTo'),
       href: '/how-to',
+      icon: <HelpCircleIcon className={ICON} />,
     },
-    { label: t(SITE_LINKS.chat.label), href: SITE_LINKS.chat.href },
+    {
+      label: t(SITE_LINKS.chat.label),
+      href: SITE_LINKS.chat.href,
+      icon: <MessageSquareIcon className={ICON} />,
+    },
     // {
     //   label: 'Wahl Swiper',
     //   href: '/swiper',
@@ -48,10 +68,12 @@ function MobileNavbarItems({
     {
       label: t('supportUs'),
       href: '/donate',
+      icon: <HeartHandshakeIcon className={ICON} />,
     },
     {
       label: t('aboutUs'),
       href: '/about-us',
+      icon: <UsersRoundIcon className={ICON} />,
     },
   ] satisfies NavbarItemDetails[];
 
@@ -68,16 +90,18 @@ function MobileNavbarItems({
       <button
         type="button"
         onClick={onFeedback}
-        className="relative flex items-center gap-1 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
+        className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
       >
+        <MessageCircleIcon className={ICON} aria-hidden />
         {t('feedback')}
       </button>
       {onDeleteOpinions && (
         <button
           type="button"
           onClick={onDeleteOpinions}
-          className="relative flex items-center gap-1 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
+          className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
         >
+          <Trash2Icon className={ICON} aria-hidden />
           {t('deleteOpinions')}
         </button>
       )}
