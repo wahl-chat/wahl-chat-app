@@ -822,6 +822,7 @@ async def build_debate(
             ),
             key_point_sources=key_point_sources(key_points, refs, display),
             speech_ids=speech_ids(agenda) or [],
+            video_source_url=agenda.video_source_url,
         ),
         content=canonical_content(
             headline=without_debate_prefix(

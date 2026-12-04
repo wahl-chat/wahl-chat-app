@@ -350,6 +350,8 @@ export type DigestSessionSection = {
   interjections?: number | null;
   /** Expert terms in the summary, bullets and positions. */
   terms?: TermRef[];
+  /** The debate's page on openparliament.tv; absent until looked up. */
+  video_source_url?: string | null;
 };
 
 export type DigestSession = {
@@ -469,6 +471,8 @@ export type DebateFacts = {
   card_video?: CardVideo | null;
   /** The corpus ids of the debate's speeches; absent before feed v7. */
   speech_ids?: string[];
+  /** The debate's page on openparliament.tv; absent until looked up. */
+  video_source_url?: string | null;
 };
 
 export type VoteFacts = {

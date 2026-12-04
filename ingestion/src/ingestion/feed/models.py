@@ -288,6 +288,9 @@ class DebateFacts(BaseModel):
     # The corpus ``source_item_id`` of each speech, in debate order. Empty
     # until a run has seen the debate's protocol.
     speech_ids: list[str] = Field(default_factory=list)
+    # The debate's page on openparliament.tv, the source of its videos and
+    # aligned transcripts. None until a run has looked it up.
+    video_source_url: Optional[str] = None
 
 
 class VoteFacts(BaseModel):
