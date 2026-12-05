@@ -4,6 +4,16 @@ import { Link } from '@/i18n/navigation';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { CHAT_ANSWERS } from '@/lib/stimmts/chat-answer';
 import { STIMMTS_CHAT_ENABLED } from '@/lib/stimmts/chat-chips';
+import {
+  type Pose,
+  REST_POSE,
+  type SlotTarget,
+  TAP_FINISH_MS,
+  createCastLock,
+  finishMs,
+  sinkPose,
+  slotTarget,
+} from '@/lib/stimmts/drag';
 import { feedDate, partyLabel } from '@/lib/stimmts/labels';
 import { periodSeats } from '@/lib/stimmts/logo';
 import {
@@ -21,11 +31,13 @@ import type { Puzzle, Schedule } from '@/lib/stimmts/types';
 import type { StimmtsChat } from '@/lib/stimmts/use-chat';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Pointer } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { useMediaQuery } from 'usehooks-ts';
+import CastHint from './cast-hint';
 import Countdown from './countdown';
 import PartyTile from './party-tile';
 import PeriodChamber from './period-chamber';
@@ -36,6 +48,7 @@ import StimmtsLogo from './stimmts-logo';
 import StyleButton from './style-button';
 import StyleFrame from './style-frame';
 import Urn from './urn';
+import { useDrag, writePose } from './use-drag';
 import { Verdict } from './verdict';
 import VoteResultCard from './vote-result-card';
 
@@ -49,16 +62,18 @@ export const BACK_LINK = cn(GHOST_BUTTON, 'w-full text-base font-semibold');
 const ChatCard = dynamic(() => import('./chat-card'));
 
 /**
- * The cast, step by step (see the stimmts-fly, -insert and -fall animations):
- * the card flies to the slot, slides through it, falls onto the pile, and
- * the space it took on the page closes.
+ * The cast, step by step (see the stimmts-finish, -sink and -fall
+ * animations): from where the finger let go the card goes on to the slot,
+ * slides through it, falls onto the pile, and the space it took on the page
+ * closes. A faster drag finishes faster.
  */
-const CAST_STEPS = [
-  { step: 'flying', ms: 650 },
-  { step: 'inserting', ms: 380 },
-  { step: 'falling', ms: 600 },
-  { step: 'closing', ms: 300 },
-] as const;
+const castSteps = (finishingMs: number) =>
+  [
+    { step: 'finishing', ms: finishingMs },
+    { step: 'sinking', ms: 250 },
+    { step: 'falling', ms: 600 },
+    { step: 'closing', ms: 300 },
+  ] as const;
 
 /**
  * With reduced motion the cast still shows, without anything travelling or
@@ -67,7 +82,7 @@ const CAST_STEPS = [
 const CALM_CAST_STEPS = [{ step: 'fading', ms: 450 }] as const;
 
 type CastStep =
-  | (typeof CAST_STEPS)[number]['step']
+  | ReturnType<typeof castSteps>[number]['step']
   | (typeof CALM_CAST_STEPS)[number]['step']
   | null;
 
@@ -182,10 +197,15 @@ function Result({
   }, [schedule, puzzles, progress, chamberDay, chamberCast, past]);
 
   const cardRef = useRef<HTMLElement>(null);
+  const dragRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<SVGPolygonElement>(null);
   const [castStep, setCastStep] = useState<CastStep>(null);
   const [justCast, setJustCast] = useState(false);
+  // Whether the player has pressed the card yet; the touch hint's nudge
+  // stops then.
+  const [touched, setTouched] = useState(false);
   const castTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [castLock] = useState(createCastLock);
   useEffect(() => () => castTimers.current.forEach(clearTimeout), []);
 
   const finishCast = () => {
@@ -193,10 +213,19 @@ function Result({
     setCastStep(null);
     setJustCast(true);
   };
-  const cast = () => {
-    const card = cardRef.current;
-    const slot = slotRef.current;
-    if (castStep) {
+  /**
+   * Where the card lands, from its untransformed box (the wrapper's parent),
+   * so it can be measured mid-drag as well as at rest.
+   */
+  const measure = (): SlotTarget | null => {
+    const from = dragRef.current?.parentElement?.getBoundingClientRect();
+    const to = slotRef.current?.getBoundingClientRect();
+    return from && to ? slotTarget(from, to) : null;
+  };
+  /** `release` is where a drag let go; null for a tap, click or Enter. */
+  const cast = (release: { pose: Pose; speed: number } | null) => {
+    const wrapper = dragRef.current;
+    if (!castLock.claim()) {
       return;
     }
     const play = (
@@ -210,32 +239,69 @@ function Result({
       });
       castTimers.current.push(setTimeout(finishCast, elapsed));
     };
-    if (!card || !slot) {
+    const target = measure();
+    if (!wrapper || !target) {
       finishCast();
       return;
     }
     if (reduceMotion) {
+      // The card fades where the finger left it, without its shadow, which
+      // sits on the wrapper and would outlast the fade.
+      if (release) {
+        writePose(wrapper, { ...release.pose, shadow: 0 });
+      }
       play(CALM_CAST_STEPS);
       return;
     }
-    // Measured, so the card lands on the slot wherever the layout puts it:
-    // shrunk to the slot's width, its bottom edge resting just above it.
-    const from = card.getBoundingClientRect();
-    const to = slot.getBoundingClientRect();
-    const scale = to.width / from.width;
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy =
-      to.top - 2 - (from.height * scale) / 2 - (from.top + from.height / 2);
-    card.style.setProperty('--dx', `${Math.round(dx)}px`);
-    card.style.setProperty('--dy', `${Math.round(dy)}px`);
-    card.style.setProperty('--s', scale.toFixed(4));
-    play(CAST_STEPS);
+    // Measured again at release, so the card lands on the slot wherever the
+    // layout puts it.
+    const pose = release?.pose ?? REST_POSE;
+    const height = wrapper.offsetHeight;
+    writePose(wrapper, pose, '0');
+    wrapper.style.setProperty('--dx', `${target.dx.toFixed(2)}px`);
+    wrapper.style.setProperty('--drop', `${target.drop.toFixed(2)}px`);
+    wrapper.style.setProperty('--s', target.scale.toFixed(4));
+    wrapper.style.setProperty(
+      '--sink',
+      `${(sinkPose(1, target, height).y - target.drop).toFixed(2)}px`,
+    );
+    const ms = release
+      ? finishMs(target.drop - pose.y, release.speed)
+      : TAP_FINISH_MS;
+    wrapper.style.setProperty('--finish-ms', `${ms}ms`);
+    play(castSteps(ms));
   };
+  // The moment the card is through the slot, Android phones give a short
+  // buzz. iOS has no vibration API; the drag gave the page the user
+  // activation the call needs.
+  useEffect(() => {
+    if (castStep === 'falling' && !reduceMotion) {
+      navigator.vibrate?.(15);
+    }
+  }, [castStep, reduceMotion]);
+  useDrag({
+    cardRef,
+    dragRef,
+    enabled: casting && !castStep,
+    measure,
+    onPress: () => setTouched(true),
+    onFinish: cast,
+  });
+  // Phones and tablets: the primary pointer is a finger. Read after
+  // hydration, so the server and first client render agree.
+  const touch = useMediaQuery('(pointer: coarse)', {
+    initializeWithValue: false,
+  });
   // From the moment it goes through the slot, today's card is in the urn.
-  const cardsInUrn = castStep && castStep !== 'flying' ? cards + 1 : cards;
+  const cardsInUrn =
+    castStep === 'falling' || castStep === 'closing' ? cards + 1 : cards;
 
   return (
     <StyleFrame style={style}>
+      {/* Always in the page, so screen readers announce the change. */}
+      <p className="sr-only" aria-live="polite">
+        {justCast ? t('castDone') : ''}
+      </p>
       <div className="flex flex-col gap-5">
         {topLink}
         <div className="flex flex-col gap-10">
@@ -256,32 +322,62 @@ function Result({
                   castStep === 'closing' && 'overflow-hidden',
                 )}
               >
-                {!castStep && (
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 animate-stimmts-pulse rounded-xl border-2 border-[var(--daily-ink)] motion-reduce:hidden"
-                  />
-                )}
-                <Stimmkarte
-                  ref={cardRef}
-                  playDate={playDate}
-                  title={puzzle.title}
-                  topic={puzzle.topic}
-                  score={score.correct}
-                  verdicts={score.parties}
-                  stamping={stampOnMount && !reduceMotion}
-                  onCast={cast}
+                {/* Carries the card: under the finger while dragged (the
+                    pose variables), back to rest with a little overshoot,
+                    or on through the slot. */}
+                <div
+                  ref={dragRef}
                   className={cn(
-                    castStep === 'flying' &&
-                      'pointer-events-none z-[5] animate-stimmts-fly',
-                    castStep === 'fading' &&
-                      'pointer-events-none opacity-0 transition-opacity duration-300',
-                    castStep &&
-                      castStep !== 'flying' &&
-                      castStep !== 'fading' &&
-                      'invisible',
+                    'group relative rounded-xl [box-shadow:0_calc(var(--shadow,0)*14px)_calc(var(--shadow,0)*28px)_rgb(0_0_0/calc(var(--shadow,0)*0.22))] [transform:translate(var(--x,0px),var(--y,0px))_rotate(var(--tilt,0deg))_scale(var(--scale,1))]',
+                    // Arbitrary properties: Tailwind finds bracketed duration
+                    // and easing classes ambiguous here and skips them.
+                    'transition-[transform,box-shadow] [transition-duration:350ms] [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] data-[held]:transition-none motion-reduce:transition-none',
+                    // Over the hint and the urn while it travels to them.
+                    'data-[held]:z-20',
+                    castStep === 'finishing' && 'z-20 animate-stimmts-finish',
+                    // Kept to the end: its last frame, fully clipped, hides
+                    // the wrapper too, which would otherwise show the pose
+                    // and shadow it was dragged to.
+                    (castStep === 'sinking' ||
+                      castStep === 'falling' ||
+                      castStep === 'closing') &&
+                      'z-20 animate-stimmts-sink',
                   )}
-                />
+                >
+                  {!castStep && (
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute -inset-1.5 animate-stimmts-pulse rounded-[18px] border-[3px] border-[var(--daily-ink)] group-data-[held]:hidden motion-reduce:hidden"
+                    />
+                  )}
+                  <Stimmkarte
+                    ref={cardRef}
+                    playDate={playDate}
+                    title={puzzle.title}
+                    topic={puzzle.topic}
+                    score={score.correct}
+                    verdicts={score.parties}
+                    stamping={stampOnMount && !reduceMotion}
+                    onCast={() => cast(null)}
+                    className={cn(
+                      // A finger moving down on the card drags it; one moving
+                      // up still scrolls the page. use-drag holds the page
+                      // where this is not supported.
+                      !castStep && '[touch-action:pan-x_pan-down]',
+                      // Until the first touch, shows that the card moves,
+                      // and which way.
+                      touch &&
+                        !touched &&
+                        !castStep &&
+                        'animate-stimmts-nudge motion-reduce:animate-none',
+                      castStep && 'pointer-events-none',
+                      castStep === 'fading' &&
+                        'opacity-0 transition-opacity duration-300',
+                      (castStep === 'falling' || castStep === 'closing') &&
+                        'invisible',
+                    )}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -319,12 +415,12 @@ function Result({
               {/* While the card waits, the urn sits a little lower, leaving
                   the hint room between the two. */}
               <div className={cn('relative', !game.cast && 'mt-8')}>
-                {!game.cast && !castStep && <CastHint />}
+                {!game.cast && !castStep && <CastHint drag={touch} />}
                 <Urn
                   cards={cardsInUrn}
                   casting={
-                    castStep === 'inserting' || castStep === 'falling'
-                      ? castStep
+                    castStep === 'falling'
+                      ? 'falling'
                       : castStep === 'fading'
                         ? 'appearing'
                         : null
@@ -466,33 +562,6 @@ function Result({
         </Button>
       </div>
     </StyleFrame>
-  );
-}
-
-/**
- * Asks for the tap: it pops in under the card with a tapping finger and
- * points up at it until the card is cast. A hint that faded on its own left
- * players who looked away with nothing telling them what to do.
- */
-function CastHint() {
-  const t = useTranslations('stimmts.result');
-  return (
-    <p
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 top-[-54px] z-10 flex animate-stimmts-hint justify-center"
-    >
-      <span className="relative flex items-center gap-2.5 rounded-full bg-[var(--daily-ink)] py-2.5 pl-3 pr-5 font-display text-[17px] font-bold text-[var(--daily-canvas)] shadow-lg">
-        {/* The bubble's tail, pointing up at the card. */}
-        <span className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 rounded-[2px] bg-[var(--daily-ink)]" />
-        <span className="flex size-8 items-center justify-center rounded-full bg-background/15">
-          <Pointer
-            strokeWidth={2.25}
-            className="size-5 animate-stimmts-tap motion-reduce:animate-none"
-          />
-        </span>
-        {t('castHint')}
-      </span>
-    </p>
   );
 }
 

@@ -58,4 +58,11 @@ describe('CardDeck', () => {
     expect(markup).toContain('Mon, 2 Nov');
     expect(markup).toContain('See result');
   });
+
+  it('draws every card, open or folded, in the Stimmkarte’s ink', () => {
+    const markup = renderToStaticMarkup(withIntl(<CardDeck cards={CARDS} />));
+    expect(markup).not.toContain('bg-[var(--daily-canvas)]');
+    // The open card, its footer, and the two strips.
+    expect(markup.match(/bg-\[var\(--daily-ink\)\]/g)?.length).toBe(4);
+  });
 });

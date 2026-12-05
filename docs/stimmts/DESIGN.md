@@ -62,7 +62,12 @@ Wahlperiode, starting on the launch date.
    puzzle takes its place and the Wahlperiode card gains the score row (score,
    date, the five verdicts) at its top, since the Stimmkarte no longer shows
    it. The goal of the screen is to cast the card, see how the Bundestag
-   voted and ask about it; feedback and old days come second.
+   voted and ask about it; feedback and old days come second. On a touch
+   screen the card is dragged down into the urn (the hint says "Stimmkarte
+   in die Urne ziehen"); a mouse can drag it too, and a tap, a click or
+   Enter also casts. The card shrinks toward the slot as it nears it and
+   slides through it, and the urn gives a little as it lands; with reduced
+   motion the card fades into the urn instead.
 7. **After the first finished puzzle,** once: whether we should make more
    small games („Ja, gern" / „Eher nicht").
 8. **After the last day,** a closing screen: the player's Wahlperiode, how many
