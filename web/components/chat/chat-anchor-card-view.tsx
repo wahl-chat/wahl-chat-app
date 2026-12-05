@@ -149,14 +149,17 @@ function AnchorCardView({
           )}
         </div>
         {expanded && !details && timeline && (
-          <div id={detailsId} className="border-t p-2">
+          <div
+            id={detailsId}
+            className="max-h-[40dvh] overflow-y-auto overscroll-contain border-t p-2"
+          >
             {timeline}
           </div>
         )}
         {expanded && details && (
           <div
             id={detailsId}
-            className="flex flex-col gap-2 border-t px-3 pb-3 pt-2.5 text-sm leading-relaxed"
+            className="flex max-h-[40dvh] flex-col gap-2 overflow-y-auto overscroll-contain border-t px-3 pb-3 pt-2.5 text-sm leading-relaxed"
           >
             {teaser && <p>{teaser}</p>}
             {details.keyPoints.length > 0 && (
