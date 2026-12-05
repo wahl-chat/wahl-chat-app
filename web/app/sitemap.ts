@@ -1,18 +1,47 @@
-import { isUpcomingElection } from '@/lib/elections';
-import { getContexts } from '@/lib/firebase/firebase-server';
-import { BASE_URL } from '@/lib/seo';
+import { LOCALES } from '@/i18n/locales';
+import { newsItemPath } from '@/lib/daily/news-path';
+import { electionContexts, isUpcomingElection } from '@/lib/elections';
+import { getContexts, getEditionItemIds } from '@/lib/firebase/firebase-server';
+import { localizedUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 
+type SitemapEntry = MetadataRoute.Sitemap[number];
+type PageEntry = Omit<SitemapEntry, 'url' | 'alternates'> & { path: string };
+
+/**
+ * One entry per language version, each listing every version (itself
+ * included) as an alternate — the shape search engines expect for hreflang in
+ * a sitemap.
+ */
+function withLanguageVersions({
+  path,
+  ...rest
+}: PageEntry): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(
+    LOCALES.map((locale) => [locale, localizedUrl(path, locale)]),
+  );
+  return LOCALES.map((locale) => ({
+    ...rest,
+    url: localizedUrl(path, locale),
+    alternates: { languages },
+  }));
+}
+
 // Without this the route is prerendered at build time (confirmed: the build
-// marks /sitemap.xml as Static), so a newly seeded election would not appear
-// until the next deploy. getContexts() reads no dynamic API of its own, so
-// nothing else opts this route out.
+// marks /sitemap.xml as Static), so a newly seeded election or a new feed day
+// would not appear until the next deploy. Neither read uses a dynamic API of
+// its own, so nothing else opts this route out. The feed's read is also
+// tagged `feed`, so the feed job's cache bust renews the sitemap with it.
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date().toISOString();
 
-  const contexts = (await getContexts()) ?? [];
+  const [allContexts, editions] = await Promise.all([
+    getContexts(),
+    getEditionItemIds('bundestag'),
+  ]);
+  const contexts = electionContexts(allContexts ?? []);
   if (contexts.length === 0) {
     // Intentional fallback: if no contexts are available, the sitemap only includes static pages.
     console.warn(
@@ -23,29 +52,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Only indexable pages belong here. /topics is deliberately excluded: it is
   // context-less and not tied to a current election. The swiper, session, share
   // and agent routes are noindex by design and must never be listed.
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: BASE_URL, lastModified: now, changeFrequency: 'daily', priority: 1 },
+  const staticPages: PageEntry[] = [
+    { path: '/', lastModified: now, changeFrequency: 'daily', priority: 1 },
     {
-      url: `${BASE_URL}/election-chat`,
+      path: '/election-chat',
       lastModified: now,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/how-to`,
+      path: '/how-to',
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.6,
     },
     {
-      url: `${BASE_URL}/about-us`,
+      path: '/about-us',
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.5,
     },
   ];
 
-  const contextPages: MetadataRoute.Sitemap = [];
+  const contextPages: PageEntry[] = [];
 
   for (const context of contexts) {
     const id = context.context_id;
@@ -57,19 +86,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const priority = isUpcoming ? 0.9 : 0.4;
 
     contextPages.push({
-      url: `${BASE_URL}/${id}`,
+      path: `/${id}`,
       lastModified: now,
       changeFrequency,
       priority,
     });
 
     contextPages.push({
-      url: `${BASE_URL}/${id}/sources`,
+      path: `/${id}/sources`,
       lastModified: now,
       changeFrequency: isUpcoming ? 'weekly' : 'yearly',
       priority: isUpcoming ? 0.7 : 0.3,
     });
   }
 
-  return [...staticPages, ...contextPages];
+  // One page per debate and vote. A sitting is reported once; later runs
+  // only correct it, so the day it was held is a fair last-modified date.
+  const newsPages: PageEntry[] = editions.flatMap(({ date, itemIds }) =>
+    itemIds.map((id) => ({
+      path: newsItemPath(id),
+      lastModified: date,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  );
+
+  return [...staticPages, ...contextPages, ...newsPages].flatMap(
+    withLanguageVersions,
+  );
 }

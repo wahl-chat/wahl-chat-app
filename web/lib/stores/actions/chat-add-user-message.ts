@@ -1,5 +1,7 @@
 import { getSseChatAppend } from '@/components/providers/sse-chat-provider';
-import { DEFAULT_CONTEXT_ID } from '@/lib/constants';
+import { splitLocalePrefix } from '@/i18n/locale-path';
+import { focusStamp } from '@/lib/chat-focus';
+import { DEFAULT_CONTEXT_ID, GENERAL_CONTEXT_ID } from '@/lib/constants';
 import {
   addUserMessageToChatSession,
   createChatSession,
@@ -10,6 +12,7 @@ import {
 } from '@/lib/prolific-study/prolific-metadata';
 import { chatViewScrollToBottom } from '@/lib/scroll-utils';
 import type { ChatStoreActionHandlerFor } from '@/lib/stores/chat-store.types';
+import { currentLocale, storeMessage } from '@/lib/stores/store-messages';
 import { generateUuid } from '@/lib/utils';
 import { Timestamp } from 'firebase/firestore';
 import { toast } from 'sonner';
@@ -22,6 +25,8 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
       contextId,
       localPreliminaryChatSessionId,
       partyIds,
+      anchor,
+      pendingPreset,
       messages: currentMessages,
       prolificMetadata,
       incrementProlificMessageCount,
@@ -35,7 +40,7 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
     // the running turn would be aborted or applied to the wrong turn. The turn
     // stays busy until the stream is terminal (onFinish / error paths).
     if (get().loading.newMessage) {
-      toast.error('Bitte warte, bis die aktuelle Antwort abgeschlossen ist.');
+      toast.error(storeMessage('waitForAnswer'));
       return;
     }
 
@@ -48,7 +53,7 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
 
     if (!safeSessionId) {
       if (!fromInitialQuestion) {
-        toast.error('Chat Session out of sync');
+        toast.error(storeMessage('sessionOutOfSync'));
       } else {
         set((state) => {
           state.initialQuestionError = message;
@@ -69,6 +74,9 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
       });
     }
 
+    const focus =
+      safeContextId === GENERAL_CONTEXT_ID ? focusStamp(partyIds) : {};
+
     let messages = currentMessages;
     const lastMessage = messages[messages.length - 1];
     const isMessageResend =
@@ -88,6 +96,7 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
               sources: [],
               role: 'user',
               created_at: Timestamp.now(),
+              ...focus,
             },
           ],
           quick_replies: [],
@@ -123,15 +132,18 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
           // Stamped from the arm alone: declined users have one too, and the
           // cohort comparison is only as wide as the sessions carrying it.
           studyCohort,
+          anchor,
         );
 
         if (typeof window !== 'undefined') {
           const url = new URL(window.location.href);
+          const { path } = splitLocalePrefix(url.pathname);
 
           // Check if we're on a session page (context-specific or legacy)
           if (
-            url.pathname.endsWith('/session') ||
-            url.pathname === '/session'
+            path.endsWith('/session') ||
+            path === '/session' ||
+            path === '/chat'
           ) {
             url.searchParams.set('session_id', safeSessionId);
             window.history.replaceState({}, '', url);
@@ -140,7 +152,7 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
       }
 
       if (!isMessageResend) {
-        await addUserMessageToChatSession(safeSessionId, message);
+        await addUserMessageToChatSession(safeSessionId, message, focus);
       }
 
       // Build chat_history for the stateless SSE request
@@ -160,9 +172,7 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
       if (!appendMessage) {
         // User-visible feedback via toast — the old `state.error` write was
         // dead (no component renders it).
-        toast.error(
-          'Der Chat ist noch nicht bereit. Bitte lade die Seite neu.',
-        );
+        toast.error(storeMessage('chatNotReady'));
         set((state) => {
           state.loading.newMessage = false;
         });
@@ -176,6 +186,13 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
           context_id: safeContextId,
           party_ids: Array.from(partyIds),
           chat_history: chatHistory,
+          ...(anchor ? { anchor } : {}),
+          ...(fromInitialQuestion && pendingPreset
+            ? { preset: pendingPreset }
+            : {}),
+          // The general chat answers in the reader's language; the election
+          // chat ignores it and answers in German.
+          language: currentLocale(),
         },
       );
 
@@ -189,6 +206,7 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
 
         state.initialQuestionError = undefined;
         state.pendingInitialQuestion = undefined;
+        state.pendingPreset = undefined;
       });
 
       startTimeoutForStreamingMessages(currentStreamingMessageId);
@@ -199,9 +217,7 @@ export const chatAddUserMessage: ChatStoreActionHandlerFor<'addUserMessage'> =
 
       // User-visible feedback via toast — the old `state.error` write was
       // dead (no component renders it).
-      toast.error(
-        'Die Antwort konnte nicht geladen werden. Bitte versuche es erneut.',
-      );
+      toast.error(storeMessage('answerFailed'));
       set((state) => {
         state.loading.newMessage = false;
       });

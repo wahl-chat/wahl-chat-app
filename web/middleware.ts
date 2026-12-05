@@ -1,8 +1,12 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import createMiddleware from 'next-intl/middleware';
+import { NextRequest, NextResponse } from 'next/server';
+import { splitLocalePrefix } from './i18n/locale-path';
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from './i18n/locales';
+import { routing } from './i18n/routing';
 import {
   CONTEXT_ID_HEADER,
   DEFAULT_CONTEXT_ID,
+  GENERAL_CONTEXT_ID,
   REGION_CONTEXTS,
   TENANT_ID_HEADER,
 } from './lib/constants';
@@ -19,13 +23,16 @@ const STATIC_PAGES = [
   '/donate',
   '/topics',
   '/aktuell',
+  '/news',
   '/election-chat',
+  '/stimmts',
   '/api',
 ];
 
-// File-based metadata routes. The '/:contextId' matcher catches these, and they
-// must be served whatever else is going on — a sitemap or robots.txt answering
-// with a redirect is worse than one answering with stale content.
+// File-based metadata routes. The matcher already skips paths with a file
+// extension; listed anyway because they must be served whatever else is going
+// on — a sitemap or robots.txt answering with a redirect is worse than one
+// answering with stale content.
 const METADATA_ROUTES = [
   '/sitemap.xml',
   '/robots.txt',
@@ -44,6 +51,11 @@ function isStaticPage(pathname: string): boolean {
     )
   );
 }
+
+const handleI18nRouting = createMiddleware(routing);
+
+/** next-intl's request header for the locale; not exported by the library. */
+const NEXT_INTL_LOCALE_HEADER = 'X-NEXT-INTL-LOCALE';
 
 const ELECTION_PAST_BUFFER_MS = 5 * 24 * 60 * 60 * 1000;
 
@@ -83,7 +95,21 @@ function buildRedirectUrl(
 }
 
 export async function middleware(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
+  const { prefix, path: pathname } = splitLocalePrefix(
+    request.nextUrl.pathname,
+  );
+
+  // A reader who chose a language keeps it on prefix-less links. Crawlers
+  // carry no cookie, so / stays the same page for them.
+  const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
+  if (!prefix && chosen && chosen !== DEFAULT_LOCALE && isLocale(chosen)) {
+    return NextResponse.redirect(
+      buildRedirectUrl(
+        request,
+        `/${chosen}${pathname === '/' ? '' : pathname}`,
+      ),
+    );
+  }
 
   // Handle tenant ID from search params
   const tenantIdSearchParam = request.nextUrl.searchParams.get('tenant_id');
@@ -98,13 +124,13 @@ export async function middleware(request: NextRequest) {
   // redirected the kill-switch landing page to itself forever, and sent
   // /sitemap.xml, /robots.txt and /manifest.json there too.
   if (isStaticPage(pathname)) {
-    return NextResponse.next({
-      request: { headers: requestHeaders },
-    });
+    return localized(request, requestHeaders);
   }
 
   if (process.env.BUDGET_SPENT === 'true') {
-    return NextResponse.redirect(new URL('/budget-spent', request.url));
+    return NextResponse.redirect(
+      new URL(`${prefix}/budget-spent`, request.url),
+    );
   }
 
   // Legacy context-less URLs. Bare paths go to /, which is stable — so those
@@ -112,15 +138,17 @@ export async function middleware(request: NextRequest) {
   // party or session still need a context, and middleware can only guess one
   // from the request's region, so those stay temporary (307).
 
-  // The chat landing page lives at /election-chat. /chat forwards there only
-  // temporarily (307): the path is reserved for another product, and a 308
-  // would be kept by browsers and search engines, which already happened once
-  // when production sent /chat to / permanently.
+  // /chat is the general chat: served from its context's session page under
+  // its own URL, query (q, feed_item, procedure, poll_id) included.
   if (pathname === '/chat') {
-    return NextResponse.redirect(
-      buildRedirectUrl(request, '/election-chat'),
-      307,
-    );
+    const locale = prefix ? prefix.slice(1) : DEFAULT_LOCALE;
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/${GENERAL_CONTEXT_ID}/session`;
+    requestHeaders.set(CONTEXT_ID_HEADER, GENERAL_CONTEXT_ID);
+    // A rewrite past next-intl, so it sets what next-intl's own rewrites set:
+    // server code reads the request's locale from this header.
+    requestHeaders.set(NEXT_INTL_LOCALE_HEADER, locale);
+    return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
   }
 
   if (pathname.startsWith('/chat/')) {
@@ -128,13 +156,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(
       buildRedirectUrl(
         request,
-        `/${getContextIdFromGeo(request)}/session?party_id=${partyId}`,
+        `${prefix}/${getContextIdFromGeo(request)}/session?party_id=${partyId}`,
       ),
     );
   }
 
   if (pathname === '/session') {
-    return NextResponse.redirect(buildRedirectUrl(request, '/'), 308);
+    return NextResponse.redirect(buildRedirectUrl(request, prefix || '/'), 308);
   }
 
   if (pathname.startsWith('/session/')) {
@@ -142,7 +170,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(
       buildRedirectUrl(
         request,
-        `/${getContextIdFromGeo(request)}/session${restPath}`,
+        `${prefix}/${getContextIdFromGeo(request)}/session${restPath}`,
       ),
     );
   }
@@ -152,14 +180,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(
       buildRedirectUrl(
         request,
-        `/${getContextIdFromGeo(request)}/swiper${restPath}`,
+        `${prefix}/${getContextIdFromGeo(request)}/swiper${restPath}`,
       ),
     );
   }
 
   if (pathname === '/share') {
     return NextResponse.redirect(
-      buildRedirectUrl(request, `/${getContextIdFromGeo(request)}/share`),
+      buildRedirectUrl(
+        request,
+        `${prefix}/${getContextIdFromGeo(request)}/share`,
+      ),
     );
   }
 
@@ -167,7 +198,10 @@ export async function middleware(request: NextRequest) {
   // better answer to /sources than the landing page.
   if (pathname === '/sources') {
     return NextResponse.redirect(
-      buildRedirectUrl(request, `/${getContextIdFromGeo(request)}/sources`),
+      buildRedirectUrl(
+        request,
+        `${prefix}/${getContextIdFromGeo(request)}/sources`,
+      ),
     );
   }
 
@@ -179,24 +213,21 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set(CONTEXT_ID_HEADER, potentialContextId);
   }
 
-  return NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  return localized(request, requestHeaders);
+}
+
+/** Hand over to next-intl, which maps the URL onto app/[locale]/…, carrying
+ * the tenant and context headers set above into the rewritten request. */
+function localized(request: NextRequest, headers: Headers) {
+  return handleI18nRouting(new NextRequest(request, { headers }));
 }
 
 export const config = {
-  matcher: [
-    // / is matched for the tenant header and the BUDGET_SPENT kill switch, not
-    // for routing: it serves the landing page. It must never be redirected —
-    // varying it by IP sends crawlers and German visitors to different
-    // elections and points every inbound link at a redirect instead of a page.
-    '/',
-    '/chat/:path*',
-    '/session/:path*',
-    '/swiper/:path*',
-    '/share',
-    '/sources',
-    '/:contextId',
-    '/:contextId/:path*',
-  ],
+  // Every page, since each one is served from app/[locale]/…. / is never
+  // redirected by IP: varying it would send crawlers and German visitors to
+  // different elections and point inbound links at a redirect. API routes,
+  // Next internals and files (sitemap.xml, robots.txt, icons) are left alone,
+  // and so is the Stimmt's? share route, a route handler outside app/[locale]
+  // that next-intl would otherwise send to a context's share page.
+  matcher: ['/((?!api|_next|_vercel|stimmts/share|.*\\..*).*)'],
 };

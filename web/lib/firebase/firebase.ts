@@ -48,8 +48,11 @@ import {
   firebaseEmulatorsEnabled,
 } from './firebase-emulators';
 import type {
+  ChatAnchor,
   ChatSession,
+  FeedItem,
   LlmSystemStatus,
+  StoredProcedure,
   StudyParticipant,
   StudyParticipantEvent,
   StudyStatus,
@@ -160,6 +163,7 @@ export async function createChatSession(
   contextId?: string,
   prolificMetadata?: ProlificMetadata,
   studyCohort?: StudyCohort,
+  anchor?: ChatAnchor,
 ): Promise<void> {
   const visitId = getCurrentVisitId();
   await setDoc(doc(db, 'chat_sessions', sessionId), {
@@ -178,6 +182,7 @@ export async function createChatSession(
       ? { study_cohort: studyCohort, is_pledge_study: true }
       : {}),
     ...(visitId ? { visit_id: visitId } : {}),
+    ...(anchor ? { anchor } : {}),
   });
   if (visitId) {
     void attachChatSessionToPageVisit(visitId, sessionId, userId).catch(
@@ -263,6 +268,22 @@ export function listenToStudyStatus(callback: (status: StudyStatus) => void) {
   return unsubscribe;
 }
 
+/**
+ * The Stimmt's? switch, system_status/stimmts. The data is passed on unread
+ * (undefined for a missing doc) for `parseStimmtsStatus` to judge, together
+ * with whether it came from the offline cache rather than the server.
+ */
+export function listenToStimmtsStatus(
+  onData: (data: unknown, fromCache: boolean) => void,
+  onError: () => void,
+) {
+  return onSnapshot(
+    doc(db, 'system_status', 'stimmts'),
+    (snapshot) => onData(snapshot.data(), snapshot.metadata.fromCache),
+    onError,
+  );
+}
+
 export async function getStudyParticipant(uid: string) {
   const snapshot = await getDoc(doc(db, 'study_participants', uid));
   return snapshot.exists() ? (snapshot.data() as StudyParticipant) : null;
@@ -302,6 +323,35 @@ export async function setFeedInterest(
     value,
     at: serverTimestamp(),
   });
+}
+
+/** One stored feed item, or null when there is none by that id. */
+export async function getFeedItem(itemId: string): Promise<FeedItem | null> {
+  const snapshot = await getDoc(doc(db, 'feed_items', itemId));
+  return snapshot.exists() ? (snapshot.data() as FeedItem) : null;
+}
+
+/** The feed items about one procedure, for its timeline's steps. */
+export async function getFeedItemsForProcedure(
+  vorgangId: string,
+): Promise<FeedItem[]> {
+  const snapshot = await getDocs(
+    query(
+      collection(db, 'feed_items'),
+      where('procedure_ids', 'array-contains', vorgangId),
+      limit(40),
+    ),
+  );
+  return snapshot.docs.map((d) => d.data() as FeedItem);
+}
+
+/** A Bundestag procedure as the procedures job stores it; only the fields
+ * the chat shows are typed. */
+export async function getProcedure(
+  vorgangId: string,
+): Promise<StoredProcedure | null> {
+  const snapshot = await getDoc(doc(db, 'procedures', vorgangId));
+  return snapshot.exists() ? (snapshot.data() as StoredProcedure) : null;
 }
 
 /** The reader's own opinion on a feed item. Written only by the server. */
@@ -437,6 +487,7 @@ export async function addVotingBehaviorToMessage(
 export async function addUserMessageToChatSession(
   sessionId: string,
   message: string,
+  extra?: Pick<MessageItem, 'focus_party_ids'>,
 ) {
   const messageId = generateUuid();
 
@@ -449,12 +500,18 @@ export async function addUserMessageToChatSession(
         sources: [],
         created_at: Timestamp.now(),
         role: 'user',
+        ...extra,
       },
     ],
     quick_replies: [],
     role: 'user',
     created_at: Timestamp.now(),
   } satisfies GroupedMessage);
+  // History lists chats by their last question, not by when they began;
+  // the answer does not wait for it.
+  void updateDoc(doc(db, 'chat_sessions', sessionId), {
+    updated_at: Timestamp.now(),
+  }).catch((error) => console.error('Failed to bump the chat', error));
 }
 
 export async function updateQuickRepliesOfMessage(
@@ -467,6 +524,18 @@ export async function updateQuickRepliesOfMessage(
   await setDoc(
     doc(db, 'chat_sessions', sessionId, 'messages', messageId),
     { quick_replies: quickReplies },
+    { merge: true },
+  );
+}
+
+export async function updateRelatedItemsOfMessage(
+  sessionId: string,
+  messageId: string,
+  itemIds: string[],
+) {
+  await setDoc(
+    doc(db, 'chat_sessions', sessionId, 'messages', messageId),
+    { related_item_ids: itemIds },
     { merge: true },
   );
 }

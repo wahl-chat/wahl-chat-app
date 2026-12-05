@@ -12,6 +12,15 @@ import { GROUP_PARTY_ID, WAHL_CHAT_PARTY_ID } from '@/lib/constants';
 import { speakerPhotos } from '@/lib/daily/politicians';
 import { editionIdOf, pageStart } from '@/lib/daily/window';
 import type { PartyDetails } from '@/lib/party-details';
+import {
+  type StimmtsContent,
+  parseStimmtsContent,
+} from '@/lib/stimmts/content';
+import {
+  type StimmtsStatus,
+  parseStimmtsStatus,
+  readStimmtsStatus,
+} from '@/lib/stimmts/status';
 import type {
   GroupedMessage,
   MessageItem,
@@ -1113,6 +1122,45 @@ export async function getEditionDates(
   );
 }
 
+async function getEditionItemIdsImpl(
+  parliament: DigestParliamentId,
+): Promise<EditionItemIds[]> {
+  const serverDb = await getServerFirestore({ useHeaders: false });
+  const editions = await getDocs(
+    query(
+      collection(serverDb, 'feed_editions'),
+      where('parliament', '==', parliament),
+      orderBy('date', 'desc'),
+    ),
+  );
+  return rejectEmpty(
+    editions.docs
+      .map((d) => d.data() as FeedEdition)
+      .filter((edition) => edition.item_ids.length > 0)
+      .map((edition) => ({ date: edition.date, itemIds: edition.item_ids })),
+  );
+}
+
+export type EditionItemIds = { date: string; itemIds: string[] };
+
+/** Every item the parliament's feed has published, by day, newest first: each
+ * has its own page. The same few dozen small documents a year as
+ * `getEditionDates`; the items themselves are not read. */
+export async function getEditionItemIds(
+  parliament: DigestParliamentId,
+): Promise<EditionItemIds[]> {
+  return uncachedFallback(
+    () =>
+      cachedRead(
+        getEditionItemIdsImpl,
+        ['getEditionItemIds', 'v1', parliament],
+        [CacheTags.FEED],
+      )(parliament),
+    [],
+    `FAILED to fetch the edition item ids for "${parliament}"`,
+  );
+}
+
 export async function getSystemStatus() {
   const path = '/system_status/llm_status';
   try {
@@ -1133,6 +1181,75 @@ export async function getSystemStatus() {
     return {
       is_at_rate_limit: false,
     } as LlmSystemStatus;
+  }
+}
+
+const STIMMTS_STATUS_REVALIDATE_SECONDS = 60 * 5;
+
+// Cached for minutes only: the switch must follow a console edit quickly, and
+// the feed page that shows the entry is itself cached. A failed read throws
+// inside the cache, so one Firestore blip is not served to every reader as
+// "off" until the entry expires.
+const getStimmtsStatusCached = cache(
+  async (): Promise<StimmtsStatus> => {
+    const serverDb = await getServerFirestore({ useHeaders: false });
+    const snapshot = await getDoc(doc(serverDb, 'system_status', 'stimmts'));
+    return parseStimmtsStatus(snapshot.data());
+  },
+  ['getStimmtsStatus', 'v1'],
+  {
+    revalidate: STIMMTS_STATUS_REVALIDATE_SECONDS,
+    tags: [CacheTags.STIMMTS_STATUS],
+  },
+);
+
+export async function getStimmtsStatus(): Promise<StimmtsStatus> {
+  return readStimmtsStatus(getStimmtsStatusCached, (error) =>
+    console.error(
+      '[Firestore] FAILED to fetch the Stimmt\'s? status "/system_status/stimmts":',
+      error,
+    ),
+  );
+}
+
+const STIMMTS_CONTENT_REVALIDATE_SECONDS = 60 * 60;
+
+// The content seed busts the tag, so the hour only bounds how long a missed
+// bust can go unnoticed. Parsed inside the cache: a bad or failed read throws
+// there and is never stored.
+const getStimmtsContentCached = cache(
+  async (): Promise<StimmtsContent> => {
+    const serverDb = await getServerFirestore({ useHeaders: false });
+    const [puzzles, schedule] = await Promise.all([
+      getDocs(collection(serverDb, 'stimmts_puzzles')),
+      getDoc(doc(serverDb, 'stimmts_schedule', 'current')),
+    ]);
+    return parseStimmtsContent(
+      puzzles.docs.map((snapshot) => snapshot.data()),
+      schedule.data(),
+    );
+  },
+  ['getStimmtsContent', 'v1'],
+  {
+    revalidate: STIMMTS_CONTENT_REVALIDATE_SECONDS,
+    tags: [CacheTags.STIMMTS_CONTENT],
+  },
+);
+
+/**
+ * The puzzles and their running order, or null when they cannot be read.
+ * Callers treat null like the switch being off: no game is better than a
+ * broken one.
+ */
+export async function getStimmtsContent(): Promise<StimmtsContent | null> {
+  try {
+    return await getStimmtsContentCached();
+  } catch (error) {
+    console.error(
+      "[Firestore] FAILED to fetch the Stimmt's? content (stimmts_puzzles, stimmts_schedule):",
+      error,
+    );
+    return null;
   }
 }
 

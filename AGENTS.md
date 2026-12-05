@@ -142,9 +142,30 @@ Outside the registry (bespoke runner, like the manifesto bulk CLIs):
   `pledge_record` vector per pledge, timelines never embedded). Runner:
   `ingestion/src/ingestion/connectors/pledgetracker/bulk.py` (see "Running
   PledgeTracker ingestion").
+- `procedures` — Bundestag procedures (DIP Vorgänge) for WP 20 and 21:
+  every Gesetzgebung, Antrag, Entschließungsantrag and plenary debate, plus any
+  Vorgang that reached the plenary (single Fragestunde questions excluded).
+  Firestore `procedures/{vorgang_id}` holds the record (stages, decisions,
+  Drucksachen, Sachgebiete); Qdrant holds one `procedure` profile vector each
+  and `drucksache` chunks of each Vorblatt, Antrag and committee Bericht
+  (`doc_section` overview/report; law text and Begründung are not stored). The same job links votes (date +
+  tally against DIP decisions) and speeches (DIP `aktivitaet`) by writing
+  `vorgang_ids`, `sachgebiete` and `procedure_link` payload-only, and attaches
+  procedure summaries to feed items (`--revalidate` then clears the web cache
+  tag `feed`: the feed build finds those items unchanged and would not). For
+  laws in the feed or with a recent stage it writes checked step summaries of
+  their Drucksachen (`step_summaries`, one LLM call per law), then translates
+  each such procedure's title and summaries (`translations`, one call per
+  language when the German changed; see "Languages"). `--no-summaries` skips
+  both. What a synced change still needs from the later steps is kept
+  in `procedures_meta/sync` (`pending_*`) until that step succeeds, so a
+  failed or stopped run leaves it to the next one. Runs after the speech and
+  vote ingestion (it links what they wrote) and before the feed build.
+  Runner: `ingestion/src/ingestion/procedures/bulk.py`; reader:
+  `ai-backend/src/services/procedure_service.py`.
 
 The **data contract** for a corpus chunk is `ChunkRecord` and the per-source
-`meta` builders (`VoteMeta`, `SpeechMeta`) in
+`meta` builders (`VoteMeta`, `SpeechMeta`, `DrucksacheMeta`) in
 `ingestion/src/ingestion/schemas.py`.
 `AuthorityTier` and `SourceType` are defined in `wahlchat_common.enums`.
 `schemas.py` re-exports them.
@@ -178,11 +199,44 @@ SSE is used instead of WebSockets/Socket.IO because WebSockets fail behind some
 corporate networks. Other routers: `pro_con`, `voting_behavior`, `misc`, plus a
 `/healthz` check.
 
+### Generic chat
+
+A context of `type: general` (`bundestag-aktuell`, served at `/chat`) is
+answered by a tool-calling agent instead of the election RAG pipeline:
+`services/chat/service.py` hands the request to
+`generic_chat/stream.stream_generic_chat`. The agent (pydantic-ai) searches the
+corpus, votes, debates, procedures and the feed, and the web (Perplexity).
+`ChatRequestDto` carries `anchor` (the feed item, vote or procedure the chat
+was opened from), `preset` (a feed button's fixed question) and `language`.
+The stream adds a `tool_status` event per tool call.
+
+- **Press coverage.** A procedure the agent looks up also brings up to three
+  dated, on-topic results from preferred outlets and Fraktion sites
+  (`generic_chat/web_context.py`). `GENERIC_CHAT_WEB_CONTEXT=off` turns it off.
+- **Citation check.** After the answer, one small-model call re-points a
+  citation to the source that supports its sentence, or drops the number; the
+  text stays (`generic_chat/citation_check.py`). Fails open after 5 s.
+  `GENERIC_CHAT_CITATION_CHECK=off` turns it off.
+- **Related feed items.** A turn without an anchor searches the feed index
+  (`wahlchat_feed_{ENV}`, see `generic_chat/related.py`) alongside the answer
+  and, when items clearly match, sends `related_items` (`items: [{id}]`, up to
+  5 feed item ids) before `quick_replies_title`. Skipped for short follow-ups
+  and parliaments without a feed; fails open after 3 s.
+  `GENERIC_CHAT_RELATED_ITEMS=off` turns it off.
+- **Preset cache.** A feed button's answer (no web, no press) is stored in
+  Firestore `cached_chat_answers/{sha256}`, server-only (admin SDK). The key
+  holds the rendered prompt, so new data on the item misses the cache; entries
+  older than 7 days are ignored. Bump `presets._VERSION` when the answer path
+  changes.
+- `PERPLEXITY_API_KEY` is required for web search and press coverage;
+  without it both return nothing and the chat answers from the corpus.
+
 ## Repository layout
 
 | Path | What lives there |
 |------|------------------|
-| `web/` | Next.js frontend (app router in `web/app/`, shared code in `web/lib/`). Package manager: bun. |
+| `web/` | Next.js frontend (app router in `web/app/[locale]/`, shared code in `web/lib/`). Package manager: bun. |
+| `web/messages/`, `web/i18n/` | UI text per language (`messages/{locale}/{namespace}.json`) and the locale setup (next-intl); see "Languages". |
 | `pyproject.toml` (repo root) | uv workspace root: one lockfile (`uv.lock`) and one shared environment for the Python members `ai-backend` + `ingestion`. |
 | `ai-backend/` | Python chat backend. Depends on `wahlchat-common`, never on `ingestion`. Package manager: uv. |
 | `packages/wahlchat-common/` | Code shared by the Python components: corpus vector space + collection identity, embeddings factory, payload enums, governance levels, the 36 AW legislature periods, Vertex credentials. |
@@ -191,13 +245,15 @@ corporate networks. Other routers: `pro_con`, `voting_behavior`, `misc`, plus a
 | `ai-backend/src/config/` | LLM client setup (`llms.py`). |
 | `ai-backend/src/core/` | Cross-cutting helpers: auth, prompts, SSE framing, utils. |
 | `ai-backend/src/services/chat/service.py`, `chatbot_async.py` | RAG chat pipeline + LLM streaming. |
+| `ai-backend/src/generic_chat/` | The generic chat for `type: general` contexts: agent, tools, procedures, prompt, preset cache, press coverage, citation check (see "Generic chat"). |
 | `ai-backend/src/retrieve.py` | Query-time retrieval over the corpus: filtered vector search, two-pass term windows, vote re-rank, prefer-op dedup. |
 | `ingestion/` | Connectors + runner. Ships its own image for the scheduled Jobs. Depends on `wahlchat-common`, never on `ai-backend`. |
 | `ingestion/src/ingestion/` | Ingestion framework: `connector.py` (base class), `run.py` (runner), `registry.py`, `schemas.py` (data contract), `setup_collection.py`, `embeddings.py`, `vertex_credentials.py`, `governance_levels.py`, `legislature_config.py`, `ids.py`, `speech_key.py`, `speech_dedup.py`. |
 | `ingestion/src/ingestion/connectors/` | Per-source connectors: `abgeordnetenwatch/`, `bundestag_speeches/`, `openparliament_tv/`, `manifestos/`, `manifesto_uploads/`. Each has `connector.py`, a `client.py`, and `mappers/` that build `ChunkRecord`s. |
 | `ingestion/src/ingestion/feed/` | The parliament feed: builds feed items from the corpus, translates and indexes them (see "The parliament feed"). |
+| `ingestion/src/ingestion/procedures/` | Bundestag procedures: DIP sync, Drucksache text, links on votes/speeches/feed items, coverage report (`make run-procedures`, `make procedures-report`). |
 | `ingestion/tests/` | pytest suite for the corpus layer (runner, schema, connectors). |
-| `evals/` | Offline evaluations (uv workspace member `wahlchat-evals`): the feed eval (`make eval-feed`) and its gold set in `evals/data/feed_eval/`. Not part of any image. |
+| `evals/` | Offline evaluations (uv workspace member `wahlchat-evals`): the feed eval (`make eval-feed`) and its gold set in `evals/data/feed_eval/`; the Drucksache retrieval comparison (`make eval-procedure-documents`); the generic chat on procedure and "why" questions (`make eval-procedure-chat`), with and without press coverage for blind judging (`make eval-web-context`), and its citation check (`make eval-citation-check`). Not part of any image. |
 | `ingestion/data/` | Connector inputs: `manifesto_uploads/{env}.txt` manifests; MdB-Stammdaten XML (gitignored, fetched on demand). |
 | `ai-backend/src/models/` | Pydantic DTOs and domain models for the chat API. |
 | `ai-backend/tests/` | pytest suite for the chat service and retrieval (Qdrant/embeddings mocked in `conftest.py`). |
@@ -452,7 +508,8 @@ PledgeTracker change users' willingness to engage in political debate?
   study is on, the study questionnaire is the ONLY thing anyone is asked for,
   app-wide: `StudyStatusProvider` holds one kill-switch subscription and
   `useStudyRunning()` suppresses the general feedback banner, the newsletter
-  step after login, and the Wahl-Swiper feedback card. The rule ignores the
+  step after login, the Wahl-Swiper feedback card, and the Stimmt’s? feedback
+  question (once, in the feed). The rule ignores the
   cohort and consent, so no arm is exposed differently, and everything returns
   the moment the kill switch goes off.
 - **Analysis joins**: `study_participants/{uid}` ↔ `chat_sessions.user_id`
@@ -501,6 +558,93 @@ Ingestion must tolerate the 15-minute scheduled-job cap: runs are
 batch-windowed and time-budgeted (`--batch-size`, `--time-budget`) and resume
 from the Qdrant-derived cursor on the next run.
 
+### Stimmt's? (daily quiz at `/stimmts`)
+
+The game's analytics events and their props are listed in
+`docs/stimmts/DESIGN.md` under "Measuring".
+
+- **Switch**: Firestore doc `system_status/stimmts`
+  `{enabled: true, launch_date: "2026-11-15"}` (`launch_date` is a string,
+  `YYYY-MM-DD`). The launch date is day 1 in Berlin time, day N is
+  `launch_date + N − 1`, and the game runs for as many days as
+  `stimmts_schedule/current` lists puzzles. The puzzles live in Firestore
+  (`stimmts_puzzles/{id}`), not in the repo: they are uploaded from the
+  gitignored `web/lib/stimmts/content/` with `make seed-stimmts`, which
+  clears the web cache tag `stimmts-content` (changing them:
+  `docs/stimmts/CONTENT.md`). The doc is public-read
+  under the existing `system_status/{id}` rule; edit it in the console, no
+  deploy. Open pages follow it live.
+- **Server read.** The first paint of `/` and the other `(wide)` pages uses a
+  server read of the switch, `getStimmtsStatus()` in
+  `web/lib/firebase/firebase-server.ts`, cached for 5 minutes under the tag
+  `stimmts-status` (bust it via `/api/revalidate` with that tag). After a
+  flip, the feed card can take up to 5 minutes to appear in the HTML; until
+  then it appears client-side, from the live listener. The menu entry is not
+  in the first HTML at all: it is drawn only when the menu opens. A
+  failed server read counts as off and is not cached.
+- **Off is the default.** A missing doc, `enabled` not exactly `true`, or a
+  `launch_date` that is not a real date all hide the game. Before the launch
+  date it says when it starts. If Firestore cannot be reached (ad blocker,
+  firewall), `/stimmts` offers a retry after 8 seconds; on `/` the feed card
+  and, once the menu opens, the menu entry keep the server's reading.
+- **Feed card.** Above the Hot Topic on `/`
+  (`web/components/daily/stimmts-feed-card.tsx`), only while the switch is on
+  and a puzzle runs today. The page is shared, so the server draws the card
+  with empty slots and the browser fills in the name and countdown.
+- **Menu entry.** The main menu has a Stimmt's? entry right under "News"
+  (`web/components/navbar/stimmts-menu-entry.tsx`), while the switch is on. It
+  links to `/stimmts/karten`. It
+  is drawn only when the menu opens, never in the page's first HTML. The
+  feed header uses the server reading; every other page uses the live status.
+  Right after a game, the feed card shows the result once and flies into the
+  menu button (`stimmts-fly-in.tsx`). On a device's first finished game only,
+  the button pulses (not with reduced motion; the message still shows) and
+  says "Stimmt’s? findest du jetzt im Menü"; the next menu open makes the
+  entry glow three times (`stimmts:menu-hint` in `localStorage`,
+  `web/lib/stimmts/menu-hint.ts`). Without storage there is no
+  message and no glow.
+- **Deck page.** `/stimmts/karten` (`web/components/stimmts/deck-page.tsx`):
+  today's invite card until today is played, then the countdown; below it the
+  finished Stimmkarten, newest first. The newest is open, older ones are strips.
+- **Past days.** `/stimmts?tag=N` shows that day's full result screen in a past
+  mode: a static Stimmkarte instead of the urn, the vote, a fresh chat, the
+  Wahlperiode chamber, no share button, "Zurück zu den Karten" on top and
+  "Zurück zu den News" at the bottom. A day the player missed says "Verpasst".
+  A bad `tag` falls back to today (`web/lib/stimmts/past-day.ts`). `?day=N`
+  stays the preview parameter.
+- **Presence mark.** Whether this device played is device state on a shared,
+  cached page. An inline script in the root layout
+  (`web/lib/stimmts/presence.ts`) sets `data-stimmts` (`today` / `before`) and
+  `data-stimmts-fly` on `<html>` before first paint, and rules in
+  `web/app/globals.css` show or hide the card from those marks, so it neither
+  flashes nor shifts the feed. The menu keeps the mark current
+  (`web/lib/stimmts/use-todays-result.ts`).
+- **Chat card.** Follow-up questions on the result screen and under the
+  vote opened from it, one conversation for both, answered inside the card
+  (`web/components/stimmts/chat-card.tsx`) with the general chat's thinking
+  lines, Markdown and „Quellen“ button. Its one chip asks for the reasons
+  given, with the `why` preset. "Im Chat weiter" opens
+  the general chat at `/chat?q=…&poll_id=…` (the question and the vote's
+  Abgeordnetenwatch poll id, no `party_id`; `preset` for the chip), which `web/middleware.ts`
+  serves from the `bundestag-aktuell` context. The card asks the same
+  general chat through `/api/chat`, anchored on the poll. Two switches go
+  together: `STIMMTS_CHAT_ENABLED` in `web/lib/stimmts/chat-chips.ts` shows
+  the card, and `CHAT_ANSWERS` in `web/lib/stimmts/chat-answer.ts` picks
+  where its answers come from (`'general-chat'`, or a local placeholder for
+  trying the card without a backend); a test refuses the card on with the
+  placeholder. The ordered launch checklist (production switch doc,
+  indexing) is in `docs/stimmts/DESIGN.md` under "Status and rollout".
+- **Never change `launch_date` once anyone has played.** It renumbers every
+  day, so played days turn into missed ones. Switching off and on again does
+  not pause the calendar: the days keep counting from the launch date.
+- **Local**: the emulator UI is disabled, so write the doc over REST:
+
+  ```bash
+  curl -X PATCH 'http://localhost:8081/v1/projects/demo-wahl-chat/databases/(default)/documents/system_status/stimmts' \
+    -H 'Authorization: Bearer owner' -H 'Content-Type: application/json' \
+    -d '{"fields":{"enabled":{"booleanValue":true},"launch_date":{"stringValue":"2026-11-15"}}}'
+  ```
+
 ### The parliament feed
 
 The feed on `/` shows Bundestag debates and votes. It follows COPE (create
@@ -539,6 +683,44 @@ reuse the same item: the feed now, later briefings and social posts.
   (`feed/passages.py`). It links the video time when openparliament.tv has it,
   else the protocol page. The sources are facts (`debate.key_point_sources`,
   `parties[].position_sources`). They are the same in all languages.
+- **Video source.** Each debate links its page on openparliament.tv, where
+  its videos and aligned transcripts come from (`debate.video_source_url`,
+  `feed/op_links.py`). The bulk files name no agenda item, so the job looks
+  it up once per sitting in openparliament.tv's media search by each
+  speech's `origin_media_id`. A failed lookup keeps the stored link. Until
+  an item has one, the web links the sitting's page there.
+- **Sharing a day.** Each sitting header shares `/?tag=YYYY-MM-DD`; the feed
+  loads older slices until that day is there and scrolls to it.
+- **Item pages.** Every debate and vote has its own page at
+  `/news/{item_id}` (`app/[locale]/(wide)/news/[itemId]`), so search and
+  answer engines can index and cite it:
+  - The page has the headline as its h1, its own canonical and hreflang,
+    and `NewsArticle` JSON-LD with the protocol, video and vote record as
+    sources (`lib/daily/news-jsonld.ts`).
+  - In the feed, a card's headline links to that page. A plain click opens
+    the same content as a dialog over the feed instead. The share button
+    shares the page.
+  - While the dialog is open, the address bar shows `/?item={id}`, not the
+    page's URL. Back and Forward make the router ask the server for the
+    current URL, and the server answers a URL with the route it belongs to. On
+    `/news/…` that would replace the feed with the item's page. Keep the item
+    a query on the feed. `/?item=` links open the feed with the dialog; their
+    preview's `og:url` is the page.
+  - The dialog and the page render one component
+    (`components/daily/item-detail.tsx`).
+  - `/news` itself redirects temporarily (307) to the feed, so browsers do
+    not cache it and it can become a page of its own later.
+  - The sitemap lists every published item, read from `feed_editions`
+    (`getEditionItemIds`).
+  - The JSON-LD on `/` lists the items the page shows, built from the same
+    feed read as the cards and cleared with them by the cache tag `feed`.
+    Keep it that way, so it cannot name an item the page does not show.
+- **Answers.** One call per item answers its suggested questions
+  (`feed/answers.py`, `suggested_answers`) with the chat's own rules and
+  sources; a question without a valid answer stays a plain question, and
+  later runs retry it up to `MAX_ANSWER_ATTEMPTS`. Debates store their
+  `speech_ids`; `--backfill-speech-ids` fills them on stored items (no LLM
+  calls).
 - **Card video.** The job chooses the speech a debate card plays and the
   second it starts at (`feed/card_video.py`, stored as
   `debate.card_video`). After the run has published and cleared the web
@@ -577,6 +759,23 @@ reuse the same item: the feed now, later briefings and social posts.
     pass, not a new generation.
   - If a translation loses a number, a party or a field, the job does not
     publish it. The reader then sees German.
+  - Everything the job writes for display is translated in the same run, so
+    new data is never German-only for longer than one failed check:
+    - `content.en.speaker_roles` holds the government speakers' offices,
+      which stay German in `facts`.
+    - `content.en.terms` holds the English words for each German glossary
+      term in the text.
+    - Glossary entries carry `translations.en` (term and definition),
+      translated right after the German definition is verified.
+    - Politician records carry `translations.en`: offices, Gremien, roles,
+      Beruf, vote titles and disclosure headings. Names, parties, Wahlkreise
+      and the disclosed organisations stay as published.
+  - Each translation stores the hash of the German it came from and is
+    re-done when that changes. The web looks each text up on its own and
+    shows German where a pair is missing. An English reader sees only
+    glossary terms that have been translated.
+  - `--translate-backfill` fills all of these for stored data. Run it once
+    per environment after a change to what is translated.
 - **Ids and rebuilds.**
   - Ids are stable: `{edition}_v{poll_id}` for votes and
     `{edition}_d{session}-{agenda slug}` for debates.
@@ -856,6 +1055,107 @@ The two stores are seeded by different mechanisms, on purpose:
   and an `authority_tier` (`authoritative` | `factual_record` | `self_reported`
   | `promotional`). Preserve citations end-to-end; answers are grounded in
   retrieved chunks.
+
+## Languages
+
+The site speaks German and English. German is the default and keeps its URLs
+(`wahl.chat/…`); every other language sits under its prefix
+(`wahl.chat/en/…`), so links and search results stay language-specific.
+
+- **Library and routing.** next-intl. Every page route lives under
+  `web/app/[locale]/`; `web/i18n/routing.ts` sets `localePrefix: 'as-needed'`
+  and no Accept-Language detection (many German readers run English browsers,
+  and `/` must serve crawlers and visitors alike). The selector (flag + code in
+  the headers) sets the `NEXT_LOCALE` cookie; `middleware.ts` sends prefix-less
+  visits to the chosen language, runs its own rules on the path without the
+  prefix and keeps the prefix in every redirect.
+- **One registry.** `web/i18n/locales.ts` lists the locales with endonym,
+  `Intl` tag (`en-GB`) and Open Graph locale. Routing, the selector, dates,
+  hreflang and the sitemap all read from it.
+- **Where text goes.**
+  - Short UI strings: `web/messages/{locale}/{namespace}.json`, one namespace
+    per area, registered in `messages/{locale}/index.ts`. Components use
+    `useTranslations` / `getTranslations`; values are ICU messages (`{name}`,
+    `{count, plural, …}`, `t.rich` tags), never sentences glued from fragments.
+  - Long structured prose (the how-to guide, topic example questions, legal
+    pages): per-locale modules with one shared shape (`*.de.ts` / `*.en.ts`),
+    picked by locale.
+  - Links: `Link`, `useRouter`, `redirect` from `@/i18n/navigation`, so internal
+    links keep the language. ESLint refuses `next/link` and the redirecting
+    parts of `next/navigation` outside `web/i18n/`. Absolute URLs:
+    `localizedUrl(path, locale)`. Dates: `formatDate(value, locale)`.
+  - Render tests wrap components in `withIntl` (`web/lib/testing/with-intl.tsx`).
+- **German is the source and the compiler checks it.** `messages/de` types every
+  key (`i18n/global.d.ts`), so a missing or mistyped key fails `tsc`.
+  `messages/catalogs.test.ts` checks that every locale has exactly the German
+  keys and placeholders.
+- **Content the jobs translate.** Each job writes its own languages, so new
+  content reaches English readers without a manual step:
+  - The feed stores its texts per locale, including the suggested answers, the
+    glossary, speakers' offices and politician records (see "The parliament
+    feed").
+  - The procedures job translates each procedure's title and step summaries
+    right after writing the summaries (`procedures/translate.py`,
+    `ProcedureRecord.translations`), for the procedures it summarises. The
+    web labels DIP's fixed vocabulary (stage names, Vorgangstypen) from the
+    `procedures` catalog; `lib/daily/procedure-messages.test.ts` fails on a
+    value without a label.
+  - Stimmt's? puzzles carry `translations.en` (`docs/stimmts/CONTENT.md`).
+    `make seed-stimmts` runs `make translate-stimmts` first, and the validator
+    refuses a scheduled puzzle without a current translation.
+- **Chat answers.** The web sends the page's language. The general chat
+  answers in the language the question is written in, and in the page's when
+  it cannot tell (`generic_chat/language.py`); its preset cache key includes
+  the language. The election chat
+  answers in German, and English readers see a note saying so; before it
+  follows the language, the language must enter its answer cache key
+  (`ai-backend/src/services/chat/answer_cache.py`).
+- **Stays German.** Firestore content (election and party names, proposed
+  questions, swiper theses), the Fillout forms, quotes and sources.
+  `manifest.json` stays German: there is one per site.
+- **German is the reliable version, and readers are told.**
+  `TranslationNotice` (`web/components/locale/translation-notice.tsx`) renders
+  nothing in German. Elsewhere it says that the text is translated and that
+  German is the reliable version, with a "Read in German" switch. It appears
+  in the site's footers, on the legal pages, in the feed's AI notice (one
+  line: German sources, "Read in German", AI), next to a feed item's sources,
+  in glossary explanations, on Stimmt's? puzzles and under the general chat's
+  input; translated procedure prose carries a
+  "Translated" tag. A new surface that shows translated content needs it too.
+  "Read in German" goes through the language selector's own switch
+  (`useSwitchLocale`): a plain link to the prefix-less German page would be
+  sent back to the remembered language by the middleware.
+- **The opinions consent** (`opinions.consent`) is a courtesy translation of
+  an Art. 9 consent text, like the legal pages. Have changes to it, and to the
+  `translation` notices, reviewed.
+- **The legal pages** have English courtesy translations behind the `legal`
+  notice saying only the German version is binding. Have changes to them
+  reviewed.
+
+### Adding a language
+
+1. Add its code to `LOCALES` and an entry to `LOCALE_INFO` in
+   `web/i18n/locales.ts`, and its flag to `web/components/locale/flags.tsx`.
+2. `make translate-messages LOCALE=xx` fills `web/messages/xx/` from German
+   with the publication LLM roster. Only missing or changed messages are sent;
+   placeholders, plural branches and tags are checked, and anything that fails
+   is reported instead of written. Review the result.
+3. Create `web/messages/xx/index.ts` like the German one, and add the catalog
+   to `messages/catalogs.test.ts`.
+4. Translate the per-locale prose modules (`*.de.ts` siblings) and decide on the
+   legal pages.
+5. For the feed and the procedures, add the code to `TRANSLATED_LOCALES` in
+   `ingestion/src/ingestion/feed/models.py` and run `make build-feed` with
+   translation; the next `make run-procedures` translates the procedures.
+6. For Stimmt's?, add the code to `LOCALES` (and its short-name start to
+   `SHORT_NAME_START`) in `ingestion/src/ingestion/i18n_catalog/translate_stimmts.py`
+   and to the puzzle types and validator in `web/lib/stimmts/`, then run
+   `make translate-stimmts`.
+7. Check the `translation` notices read right in the new language.
+
+Hand-written catalogs are recorded as current with
+`make translate-messages LOCALE=xx ARGS="--adopt"`, so later runs only touch
+messages whose German changed.
 
 ## Coding guidelines
 

@@ -1,0 +1,191 @@
+{
+  "stage": {
+    "introduced": "Eingebracht",
+    "firstReading": "1. Lesung",
+    "secondReading": "2. Lesung",
+    "thirdReading": "3. Lesung",
+    "secondThirdReading": "2./3. Lesung",
+    "committeeRecommendation": "Ausschuss: Empfehlung",
+    "bundesratOpinion": "Bundesrat: Stellungnahme",
+    "bundesratDecision": "Bundesrat: Entscheidung",
+    "promulgated": "Verkündet",
+    "promulgation": "Verkündung"
+  },
+  "stepLabel": "{stage}{repeated, select, yes { (wiederholt)} other {}}{outcome, select, rejected {: abgelehnt} settled {: erledigt} agreed {: zugestimmt} referredBack {: zurückverwiesen} other {}}",
+  "facts": {
+    "introduced": {
+      "byBundesrat": "Der Bundesrat hat den Entwurf beschlossen und dem Bundestag vorgelegt.",
+      "anonymous": "Der Entwurf wurde {route, select, bundesratFirst {zuerst dem Bundesrat, dann dem Bundestag vorgelegt} other {im Bundestag eingebracht}}.",
+      "government": "Die Bundesregierung hat den Entwurf {route, select, bundesratFirst {zuerst dem Bundesrat, dann dem Bundestag vorgelegt} other {im Bundestag eingebracht}}.",
+      "authors": "{authors} {count, plural, one {hat den Entwurf} other {haben den Entwurf}} {route, select, bundesratFirst {zuerst dem Bundesrat, dann dem Bundestag vorgelegt} other {im Bundestag eingebracht}}."
+    },
+    "firstReading": "Erste Debatte im Bundestag.",
+    "firstReadingReferred": "Erste Debatte im Bundestag. Danach wurde der Entwurf an die Ausschüsse überwiesen.",
+    "bundesratNoObjections": "Der Bundesrat hat keine Einwände gegen den Entwurf erhoben.",
+    "bundesratOpinion": "Der Bundesrat hat zum Entwurf Stellung genommen.",
+    "committee": "Der zuständige Ausschuss hat beraten und dem Bundestag empfohlen, wie er abstimmen soll.",
+    "bundesrat": {
+      "refused": "Der Bundesrat hat dem Gesetz nicht zugestimmt.",
+      "mediation": "Der Bundesrat hat den Vermittlungsausschuss angerufen.",
+      "agreed": "Der Bundesrat hat dem Gesetz zugestimmt.",
+      "passed": "Der Bundesrat hat den Vermittlungsausschuss nicht angerufen. Das Gesetz kann damit verkündet werden.",
+      "deliberated": "Der Bundesrat hat über das beschlossene Gesetz beraten."
+    },
+    "promulgated": "Das Gesetz wurde im Bundesgesetzblatt verkündet.",
+    "regulation": {
+      "agreed": "Der Bundestag hat der Verordnung zugestimmt.",
+      "referredBack": "Der Bundestag hat die Verordnung zur weiteren Beratung an den Ausschuss zurückverwiesen.",
+      "rejected": "Der Bundestag hat die Verordnung abgelehnt."
+    },
+    "vote": {
+      "settled": "Der Bundestag hat den Entwurf für erledigt erklärt.",
+      "held": "Der Bundestag hat über das Gesetz abgestimmt.",
+      "inquorate": "Der Bundestag war nicht beschlussfähig, die Abstimmung wurde vertagt.",
+      "passed": "Angenommen{version, select, committee { in der Fassung des Ausschusses} other {}}{majority, select, twoThirds { mit Zweidrittelmehrheit} absolute { mit absoluter Mehrheit} other {}}{tally, select, none {} other {: {tally}}}.",
+      "rejected": "Abgelehnt{version, select, committee { in der Fassung des Ausschusses} other {}}{majority, select, twoThirds { mit Zweidrittelmehrheit} absolute { mit absoluter Mehrheit} other {}}{tally, select, none {} other {: {tally}}}.",
+      "tally": "{yes} Ja, {no} Nein, {abstain} Enthaltungen{rollCall, select, yes { (namentliche Abstimmung)} other {}}",
+      "deliberated": "Der Bundestag hat abschließend über das Gesetz beraten.",
+      "majorityUnsettled": "Ob {majority, select, twoThirds {die nötige Zweidrittelmehrheit} other {die nötige absolute Mehrheit}} erreicht war, wurde nicht festgestellt.",
+      "amendmentsRejected": "{count, plural, one {Ein Änderungsantrag wurde abgelehnt.} other {# Änderungsanträge wurden abgelehnt.}}",
+      "resolution": "Dazu wurde eine Entschließung angenommen."
+    }
+  },
+  "next": {
+    "firstReading": "Als Nächstes berät der Bundestag den Entwurf zum ersten Mal.",
+    "committeeRecommendation": "Als Nächstes berät der zuständige Ausschuss den Entwurf und legt dem Bundestag eine Empfehlung vor.",
+    "secondThirdReading": "Als Nächstes stimmt der Bundestag über das Gesetz ab.",
+    "bundesratDecision": "Als Nächstes berät der Bundesrat das beschlossene Gesetz.",
+    "promulgation": "Als Nächstes unterschreibt der Bundespräsident, dann wird das Gesetz verkündet.",
+    "noDate": "Ein Termin steht noch nicht fest."
+  },
+  "question": {
+    "introduced": "Was sieht der Entwurf vor?",
+    "firstReading": "Was wurde in der 1. Lesung{day, select, none {} other { am {day}}} gesagt?",
+    "bundesratOpinion": "Was hat der Bundesrat zum Entwurf gesagt?",
+    "committeeRecommendation": "Was hat der Ausschuss am Entwurf geändert?",
+    "promulgated": "Ab wann gilt das Gesetz?",
+    "vote": "Wie haben die Fraktionen am {day} abgestimmt?",
+    "other": "Was ist{day, select, none {} other { am {day}}} passiert?",
+    "next": "Was passiert als Nächstes?",
+    "whatAbout": "Worum geht es im Entwurf?",
+    "whatChanged": "Was wurde am Entwurf geändert?",
+    "howCameAbout": "Wie kam das Gesetz zustande?",
+    "bundesratNow": "Was passiert jetzt im Bundesrat?",
+    "howContinued": "Wie ging es weiter?"
+  },
+  "status": {
+    "promulgated": "Verkündet am {day}",
+    "passed": "Im Bundestag beschlossen am {day}",
+    "outcome": "{outcome, select, rejected {Im Bundestag abgelehnt} settled {Für erledigt erklärt} agreed {Im Bundestag zugestimmt} referredBack {An den Ausschuss zurückverwiesen} other {Im Bundestag beraten}} am {day}",
+    "stage": "Stand: {stage} am {day}",
+    "withNext": "{where} · als Nächstes: {next}"
+  },
+  "marker": {
+    "law": "Gesetz",
+    "amendment": "Änderungsantrag zum Gesetz",
+    "regulation": "Verordnung",
+    "stepOf": "Schritt {index} von {total}: {step}"
+  },
+  "feedLink": {
+    "vote": "Abstimmung im Feed",
+    "debate": "Debatte im Feed",
+    "passed": "Angenommen",
+    "rejected": "Abgelehnt",
+    "yes": "Ja: {parties}",
+    "no": "Nein: {parties}",
+    "abstain": "Enthalten: {parties}"
+  },
+  "documentLink": "{kind, select, Drucksache {Drucksache {number}} Plenarprotokoll {Plenarprotokoll {number}} other {Dokument {number}}}",
+  "section": {
+    "heading": "So ging es im Bundestag voran",
+    "chooseStep": "Wähle einen Schritt, um zu sehen, was dort passiert ist.",
+    "here": {
+      "debate": "Diese Debatte",
+      "vote": "Diese Abstimmung",
+      "amendmentVote": "Diese Abstimmung: über einen Änderungsantrag"
+    },
+    "note": {
+      "latest": "Aktueller Stand",
+      "next": "Als Nächstes",
+      "passed": "Beschlossen"
+    },
+    "dateOpen": "offen",
+    "dateRange": "{start}<until>bis</until>{end}",
+    "aiSummary": "KI-Zusammenfassung der Drucksache",
+    "moreInChat": "Mehr dazu im Chat",
+    "debatedMotions": "{count, plural, one {Debattiert: 1 Antrag} other {Debattiert: # Anträge}}",
+    "moreResolutions": "{count, plural, one {+ 1 Entschließungsantrag} other {+ # Entschließungsanträge}}",
+    "moreProcedures": "{count, plural, one {+ 1 weiteres Verfahren} other {+ # weitere Verfahren}}",
+    "dipLink": "Verfahren im Dokumentationssystem des Bundestags (DIP)"
+  },
+  "translatedTag": "Übersetzt",
+  "dip": {
+    "vorgangstyp": {
+      "gesetzgebung": "Gesetzgebung",
+      "rechtsverordnung": "Rechtsverordnung",
+      "rechtsverordnung_aussenwirtschaftsrecht": "Rechtsverordnung (Außenwirtschaftsrecht)",
+      "allgemeine_verwaltungsvorschrift": "Allgemeine Verwaltungsvorschrift",
+      "verwaltungsvorschrift": "Verwaltungsvorschrift",
+      "antrag": "Antrag",
+      "entschliessungsantrag_bt": "Entschließungsantrag BT",
+      "selbstaendiger_antrag_von_laendern_auf_entschliessung": "Selbständiger Antrag von Ländern auf Entschließung",
+      "enquete_kommission": "Enquete-Kommission",
+      "aktuelle_stunde": "Aktuelle Stunde",
+      "vereinbarte_debatte": "Vereinbarte Debatte",
+      "regierungserklaerung": "Regierungserklärung",
+      "befragung_der_bundesregierung": "Befragung der Bundesregierung",
+      "grosse_anfrage": "Große Anfrage",
+      "kleine_anfrage": "Kleine Anfrage",
+      "muendliche_frage": "Mündliche Frage",
+      "schriftliche_frage": "Schriftliche Frage",
+      "bericht_gutachten_programm": "Bericht, Gutachten, Programm",
+      "eu_vorlage": "EU-Vorlage",
+      "unterrichtung_durch_das_europaeische_parlament": "Unterrichtung durch das Europäische Parlament",
+      "entlastung_der_bundesregierung": "Entlastung der Bundesregierung",
+      "entlastung_des_bundesrechnungshofes": "Entlastung des Bundesrechnungshofes",
+      "ueber_und_ausserplanmaessige_haushaltsausgaben": "Über- und außerplanmäßige Haushaltsausgaben",
+      "ansprache_erklaerung_mitteilung": "Ansprache/Erklärung/Mitteilung",
+      "geschaeftsordnung": "Geschäftsordnung"
+    },
+    "beratungsstand": {
+      "noch_nicht_beraten": "Noch nicht beraten",
+      "ueberwiesen": "An Ausschuss überwiesen",
+      "beschlussempfehlung_liegt_vor": "Beschlussempfehlung liegt vor",
+      "dem_bundesrat_zugeleitet_noch_nicht_beraten": "Dem Bundesrat zugeleitet – noch nicht beraten",
+      "verabschiedet": "Verabschiedet",
+      "angenommen": "Angenommen",
+      "abgelehnt": "Abgelehnt",
+      "zurueckgezogen": "Zurückgezogen",
+      "erledigt": "Erledigt",
+      "erledigt_durch_ablauf_der_wahlperiode": "Erledigt durch Ablauf der Wahlperiode",
+      "fuer_erledigt_erklaert": "Für erledigt erklärt",
+      "verkuendet": "Verkündet",
+      "zustimmung_erteilt": "Zustimmung erteilt",
+      "zustimmung_versagt": "Zustimmung versagt",
+      "beantwortet": "Beantwortet",
+      "abgeschlossen": "Abgeschlossen",
+      "abgeschlossen_ergebnis_siehe_vorgangsablauf": "Abgeschlossen – Ergebnis siehe Vorgangsablauf",
+      "noch_nicht_abgeschlossen": "Noch nicht abgeschlossen",
+      "nicht_abgeschlossen_einzelheiten_siehe_vorgangsablauf": "Nicht abgeschlossen – Einzelheiten siehe Vorgangsablauf",
+      "kenntnisnahme": "Kenntnisnahme"
+    },
+    "stage": {
+      "beratung": "Beratung",
+      "abschliessende_beratung": "Abschließende Beratung",
+      "1_beratung_einzelplaene": "1. Beratung (Einzelpläne)",
+      "aktuelle_stunde": "Aktuelle Stunde",
+      "vereinbarte_debatte": "Vereinbarte Debatte",
+      "regierungserklaerung": "Regierungserklärung",
+      "befragung": "Befragung",
+      "befragung_der_bundesregierung": "Befragung der Bundesregierung",
+      "antrag_auf_entschliessung": "Antrag auf Entschließung",
+      "beschlussdrucksache": "Beschlussdrucksache",
+      "empfehlungen_der_ausschuesse": "Empfehlungen der Ausschüsse"
+    },
+    "initiative": {
+      "bundesregierung": "Bundesregierung",
+      "bundesrat": "Bundesrat",
+      "bundestag": "Bundestag"
+    }
+  }
+}

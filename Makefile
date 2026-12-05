@@ -3,12 +3,16 @@
 .PHONY: dev dev-web dev-backend install install-web install-backend \
         lint lint-web lint-backend test-backend test-smoke test-local-mode \
         stores-up stores-down seed seed-prod seed-local revalidate \
+        seed-stimmts seed-stimmts-local \
         dev-local auth bootstrap-collection \
         run-abgeordnetenwatch-votes run-all-landtage-votes run-speeches \
         run-manifestos run-manifesto-uploads upload-manifesto-uploads \
         collect-speeches fetch-mdb-stammdaten \
         update-speeches speeches-stats export-prod-slice \
-        build-feed setup-feed-collection backfill-feed eval-feed
+        build-feed setup-feed-collection backfill-feed eval-feed \
+        run-procedures procedures-report eval-procedure-documents \
+        eval-procedure-chat eval-web-context eval-citation-check \
+        translate-messages translate-stimmts
 
 # --- Install dependencies ---
 
@@ -127,6 +131,32 @@ seed-local:
 	cd ai-backend && FIRESTORE_EMULATOR_HOST=$(FIRESTORE_EMULATOR_HOST) \
 		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) \
 		uv run python ../firebase/scripts/seed_firestore.py
+
+# seed-stimmts: upload the Stimmt's? puzzles from the gitignored
+# web/lib/stimmts/content/ to ENV's Firebase project, after checking them with
+# the web app's validator. Busts the site's `stimmts-content` cache when
+# REVALIDATE_SECRET is set (see docs/stimmts/CONTENT.md).
+#   REVALIDATE_SECRET=... make seed-stimmts
+#   REVALIDATE_SECRET=... make seed-stimmts ENV=prod
+seed-stimmts:
+	@test -z "$(FIRESTORE_EMULATOR_HOST)" || (echo "ERROR: FIRESTORE_EMULATOR_HOST is set — use 'make seed-stimmts-local' for the emulator" && exit 1)
+	@test -f web/lib/stimmts/content/puzzles.json || (echo "ERROR: web/lib/stimmts/content/puzzles.json not found — nothing to upload" && exit 1)
+	@if [ "$(ENV)" = "prod" ]; then \
+		read -r -p "This uploads the puzzles to PRODUCTION Firestore (project wahl-chat). Continue? [y/N] " confirm < /dev/tty; \
+		case "$$confirm" in [yY]|[yY][eE][sS]) ;; *) echo "Aborted." && exit 1;; esac; \
+	fi
+	$(MAKE) translate-stimmts
+	cd web && bun test lib/stimmts/local-content.test.ts
+	cd ai-backend && ENV=$(ENV) uv run python ../firebase/scripts/seed_stimmts.py
+
+# Seeds the local working copy, or the test fixtures without one.
+seed-stimmts-local:
+	@test -n "$(FIRESTORE_EMULATOR_HOST)" || (echo "ERROR: FIRESTORE_EMULATOR_HOST not set — set it to localhost:8081 before seeding" && exit 1)
+	@if [ -f web/lib/stimmts/content/puzzles.json ]; then $(MAKE) translate-stimmts; fi
+	cd web && bun test lib/stimmts/local-content.test.ts
+	cd ai-backend && FIRESTORE_EMULATOR_HOST=$(FIRESTORE_EMULATOR_HOST) \
+		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) \
+		uv run python ../firebase/scripts/seed_stimmts.py
 
 # revalidate: bust the hosted app's election-config cache for ENV
 # (prod → wahl.chat, dev → dev.wahl.chat). Does not write Firestore.
@@ -260,6 +290,18 @@ run-speeches: bootstrap-collection fetch-mdb-stammdaten
 	cd ingestion && $(QDRANT_ENV) \
 		uv run python -m ingestion.run --connector bundestag_speeches $(ARGS)
 
+# Procedures (DIP Vorgänge): sync, Drucksache text, links on votes/speeches,
+# feed items, coverage report. First run: ARGS="--backfill". Writes Firestore,
+# so locally it needs FIRESTORE_EMULATOR_HOST=localhost:8081.
+# Requires: DIP_API_KEY in ingestion/.env (or ai-backend/.env).
+run-procedures: bootstrap-collection
+	cd ingestion && $(QDRANT_ENV) \
+		uv run python -m ingestion.procedures.bulk $(ARGS)
+
+procedures-report:
+	cd ingestion && $(QDRANT_ENV) \
+		uv run python -m ingestion.procedures.bulk --report $(ARGS)
+
 # --- Standalone ingestion scripts (NOT registry connectors) ---
 # Manifestos run as their own module (own argparse) — NOT a --connector ID in run.py.
 # Self-loads ingestion/.env (falling back to ai-backend/.env) and defaults
@@ -331,6 +373,49 @@ backfill-feed:
 #   make eval-feed ARGS="--make-gold"   # once: draft gold positions to check by hand
 eval-feed:
 	cd evals && uv run python -m wahlchat_evals.feed $(ARGS)
+
+# Procedures in answers: speeches + votes alone vs. with procedure profiles and
+# Drucksachen, on a fixed question set, side by side for a person to judge.
+# Needs procedures in the local store (make run-procedures).
+#   make eval-procedure-documents ARGS="--out /tmp/procedure-documents.md"
+eval-procedure-documents:
+	cd evals && $(QDRANT_ENV) uv run python -m wahlchat_evals.procedure_documents $(ARGS)
+
+# The generic chat's agent on procedure questions, one answer per question
+# (LLM calls, writes nothing). Reads the
+# local emulator and store, like the backend in local mode.
+#   make eval-procedure-chat ARGS="--out /tmp/procedure-chat.md"
+eval-procedure-chat:
+	cd ai-backend && $(QDRANT_ENV) FIRESTORE_EMULATOR_HOST=$${FIRESTORE_EMULATOR_HOST:-localhost:8081} \
+		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) PYTHONPATH=.:../evals/src \
+		uv run python -m wahlchat_evals.procedure_chat $(ARGS)
+
+# How many citations hold, and what the repair would change, on eval runs:
+#   make eval-citation-check ARGS="--runs DIR/runs.json --out-dir DIR2"
+eval-citation-check:
+	cd ai-backend && PYTHONPATH=.:../evals/src uv run python -m wahlchat_evals.citation_check $(ARGS)
+
+# The chat with and without press coverage, written out for blind judging:
+#   make eval-web-context ARGS="--out-dir /tmp/web-context"
+eval-web-context:
+	cd ai-backend && $(QDRANT_ENV) FIRESTORE_EMULATOR_HOST=$${FIRESTORE_EMULATOR_HOST:-localhost:8081} \
+		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) PYTHONPATH=.:../evals/src \
+		uv run python -m wahlchat_evals.web_context $(ARGS)
+# UI translations (web/messages): fill a language's catalogs from German. Only
+# missing or changed messages go to the model; see AGENTS.md "Adding a language".
+#   make translate-messages LOCALE=fr ARGS="--dry-run"
+#   make translate-messages LOCALE=fr
+translate-messages:
+	@test -n "$(LOCALE)" || (echo "ERROR: set LOCALE, e.g. make translate-messages LOCALE=fr" && exit 1)
+	cd ingestion && uv run python -m ingestion.i18n_catalog.translate_messages --locale $(LOCALE) $(ARGS)
+
+# Stimmt's? puzzles: translate the prose of every puzzle in the gitignored
+# web/lib/stimmts/content/puzzles.json whose translation is missing or whose
+# German changed, into that file. seed-stimmts runs it first, and the web's
+# validator refuses a scheduled puzzle without a current translation.
+#   make translate-stimmts ARGS="--dry-run"
+translate-stimmts:
+	cd ingestion && uv run python -m ingestion.i18n_catalog.translate_stimmts $(ARGS)
 
 # Uploaded manifestos: party PDFs supplied directly, for elections with no AW
 # coverage. Metadata comes from the object path + Firestore seed fixtures.

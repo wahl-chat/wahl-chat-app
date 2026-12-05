@@ -2,9 +2,11 @@
 
 import { cn } from '@/lib/utils';
 import { ArrowUp } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import Logo from './chat/logo';
 import MessageLoadingBorderTrail from './chat/message-loading-border-trail';
+import AutoGrowTextarea from './ui/auto-grow-textarea';
 import { Button } from './ui/button';
 
 type Props = {
@@ -13,18 +15,41 @@ type Props = {
   quickReplies?: string[];
   placeholder?: string;
   className?: string;
+  /** For an input that stays on screen after asking. */
+  clearOnSubmit?: boolean;
 };
 
 function StickyInput({
   isLoading,
   onSubmit,
   quickReplies,
-  placeholder = 'Frage die Parteien...',
+  placeholder: placeholderProp,
   className,
+  clearOnSubmit = false,
 }: Props) {
+  const t = useTranslations('chat.stickyInput');
+  const placeholder = placeholderProp ?? t('placeholder');
   const [input, setInput] = useState('');
   const [isSticky, setIsSticky] = useState(true);
+  const [focused, setFocused] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const onIn = () => setFocused(true);
+    const onOut = (event: FocusEvent) => {
+      if (!node.contains(event.relatedTarget as Node | null)) {
+        setFocused(false);
+      }
+    };
+    node.addEventListener('focusin', onIn);
+    node.addEventListener('focusout', onOut);
+    return () => {
+      node.removeEventListener('focusin', onIn);
+      node.removeEventListener('focusout', onOut);
+    };
+  }, []);
 
   useEffect(() => {
     const cachedRef = ref.current;
@@ -43,9 +68,11 @@ function StickyInput({
     };
   }, [ref]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = (e?: React.FormEvent<HTMLFormElement>) => {
+    e?.preventDefault();
+    if (!input.trim() || isLoading) return;
     onSubmit(input);
+    if (clearOnSubmit) setInput('');
   };
 
   const handleQuickReplyClick = (reply: string) => {
@@ -65,7 +92,9 @@ function StickyInput({
         onSubmit={handleSubmit}
         className={cn(
           'relative shadow-2xl transition-shadow duration-300 max-w-xl mx-auto w-full grid overflow-hidden rounded-[20px] border border-input dark:focus-within:border-zinc-700 focus-within:border-zinc-300 bg-chat-input ease-out md:shadow-none',
-          !isSticky && 'shadow-none',
+          // Typing, the box sits on the keyboard; a shadow there reads as a
+          // gap.
+          (!isSticky || focused) && 'shadow-none',
         )}
       >
         {isLoading && <MessageLoadingBorderTrail />}
@@ -93,14 +122,14 @@ function StickyInput({
           variant="small"
           className="absolute bottom-2 left-2 size-8 translate-y-0 rounded-full border border-border p-1"
         />
-        <input
+        <AutoGrowTextarea
           className="w-full bg-chat-input px-12 py-3 text-[16px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed"
           name="question"
           placeholder={placeholder}
           aria-label={placeholder}
           value={input}
-          type="text"
           onChange={(e) => setInput(e.target.value)}
+          onSubmit={() => handleSubmit()}
           maxLength={500}
         />
         <Button
@@ -109,7 +138,7 @@ function StickyInput({
             'absolute right-2 bottom-2 translate-y-0 flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-foreground/80 disabled:bg-foreground/20 disabled:text-muted',
           )}
           disabled={!input.length || isLoading}
-          aria-label="Frage senden"
+          aria-label={t('submit')}
         >
           <ArrowUp className="size-4 font-bold" />
         </Button>

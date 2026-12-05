@@ -12,6 +12,17 @@ import type { GroupedMessage } from '@/lib/stores/chat-store.types';
 import type { WahlSwiperResultHistory } from '@/lib/wahl-swiper/wahl-swiper.types';
 import type { Timestamp } from 'firebase/firestore';
 
+/** What a general chat is about: a feed item or a vote. Sent with every
+ * turn, so the backend resolves it again for follow-ups. */
+export type ChatAnchor =
+  | { feed_item_id: string }
+  | { poll_id: number }
+  | { vorgang_id: string };
+
+/** A question from a feed button rather than typed: "why" asks each
+ * Fraktion's reasons. The backend caches these answers. */
+export type ChatPreset = 'ask' | 'why';
+
 export type ChatSession = {
   id: string;
   user_id: string;
@@ -31,6 +42,7 @@ export type ChatSession = {
   tenant_id?: string;
   context_id?: string;
   visit_id?: string;
+  anchor?: ChatAnchor;
 };
 
 export type PageVisit = {
@@ -203,12 +215,15 @@ export type DigestVote = {
   parties: DigestVoteParty[];
   /** Absent on digests built before the feed's chat handoff. */
   suggested_questions?: string[];
+  suggested_answers?: (SuggestedAnswer | null)[];
   /** The `FeedItem` it came from; absent on local previews. */
   item_id?: string;
   /** The Drucksachen the poll was about, `"21/6130"`; absent until known. */
   drucksachen?: string[];
   /** Expert terms in the summary. */
   terms?: TermRef[];
+  /** Bundestag procedures the item is about; absent until linked. */
+  procedures?: ProcedureSummary[];
 };
 
 export type DigestCitation = {
@@ -324,14 +339,19 @@ export type DigestSessionSection = {
   /** Fraktion of the debate's first speaker. */
   opened_by?: string | null;
   suggested_questions?: string[];
+  suggested_answers?: (SuggestedAnswer | null)[];
   /** The `FeedItem` it came from; absent on local previews. */
   item_id?: string;
   /** The Drucksachen its agenda item deals with; absent until known. */
   drucksachen?: string[];
+  /** Bundestag procedures the item is about; absent until linked. */
+  procedures?: ProcedureSummary[];
   /** Conflict reactions during the debate; absent until counted. */
   interjections?: number | null;
   /** Expert terms in the summary, bullets and positions. */
   terms?: TermRef[];
+  /** The debate's page on openparliament.tv; absent until looked up. */
+  video_source_url?: string | null;
 };
 
 export type DigestSession = {
@@ -376,7 +396,34 @@ export type GlossaryEntry = {
   /** The official pages the definition was checked against; the first is
    * linked. */
   sources: GlossarySource[];
+  /** The term and its definition in other languages, translated from the
+   * verified German; absent until the feed job has translated it. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, { term: string; definition: string }>
+  >;
 };
+
+/** A German text as stored, and its translation. */
+export type TranslatedText = { source: string; text: string };
+/** A source of a precomputed answer, with the chat's source fields. */
+export type AnswerSource = {
+  source: string;
+  url?: string | null;
+  page?: number | null;
+  source_type?:
+    | 'party_manifesto'
+    | 'vote_record'
+    | 'parliamentary_speech'
+    | null;
+  party_id?: string | null;
+  snippet?: string | null;
+  video_url?: string | null;
+  pdf_url?: string | null;
+  document_publish_date?: string | null;
+};
+
+/** The answer to `suggested_questions[i]`; `[n]` cites `sources[n - 1]`. */
+export type SuggestedAnswer = { text: string; sources: AnswerSource[] };
 
 export type LocalizedContent = {
   headline: string;
@@ -384,12 +431,18 @@ export type LocalizedContent = {
   key_points: string[];
   positions: LocalizedPosition[];
   suggested_questions: string[];
+  /** Aligned with `suggested_questions` by index, `null` for a question
+   * without an answer; absent or empty when none has one. */
+  suggested_answers?: (SuggestedAnswer | null)[];
   /** Other locales only: the verbatim German quote stays in `debate`. */
   quote_translation: string | null;
   origin: 'generated' | 'translated';
-  /** Expert terms the glossary explains; German only, absent until the
-   * feed job has looked. */
+  /** Expert terms the glossary explains, as this locale's text writes
+   * them; absent until the feed job has looked. */
   terms?: TermRef[];
+  /** Other locales only: the speakers' offices (`DigestSpeaker.role`, which
+   * stays German in `debate`), translated. */
+  speaker_roles?: TranslatedText[];
 };
 
 export type DebateFacts = {
@@ -416,6 +469,10 @@ export type DebateFacts = {
   interjections?: number | null;
   key_point_sources?: { sources: SpeechSource[] }[];
   card_video?: CardVideo | null;
+  /** The corpus ids of the debate's speeches; absent before feed v7. */
+  speech_ids?: string[];
+  /** The debate's page on openparliament.tv; absent until looked up. */
+  video_source_url?: string | null;
 };
 
 export type VoteFacts = {
@@ -446,6 +503,87 @@ export type FeedItem = {
   /** German always; other locales once translated. */
   content: { de: LocalizedContent } & Partial<
     Record<FeedLocale, LocalizedContent>
+  >;
+  /** Bundestag procedures (DIP Vorgänge) the item is about; absent on items
+   * no procedures run has reached yet. */
+  procedure_ids?: string[];
+  procedures?: ProcedureSummary[];
+};
+
+/** Where a procedure stands, as feed items carry it
+ * (`wahlchat_common.procedures.ProcedureSummary`). */
+export type ProcedureSummary = {
+  vorgang_id: string;
+  titel: string;
+  vorgangstyp: string;
+  kind:
+    | 'legislation'
+    | 'motion'
+    | 'debate'
+    | 'questions'
+    | 'report'
+    | 'procedural';
+  beratungsstand: string | null;
+  /** Who tabled it; absent until the next procedures run writes it. */
+  initiative?: string[];
+  latest_stage: string | null;
+  /** ISO day, `YYYY-MM-DD`. */
+  latest_stage_on: string | null;
+  stage_changed_on: string | null;
+  milestones: ProcedureMilestone[];
+  dip_url: string;
+  /** Model translations of the German prose, per locale; absent until the
+   * feed job has translated this procedure. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, ProcedureTranslation>
+  >;
+};
+
+/** One locale's translation of a procedure's prose
+ * (`wahlchat_common.procedures.ProcedureTexts`). */
+export type ProcedureTranslation = {
+  titel: string;
+  /** Step summaries, keyed by `ProcedureMilestone.document_number`. */
+  summaries: Record<string, string>;
+};
+
+/** What a chamber decided at a stage (`wahlchat_common.procedures.StageDecision`). */
+export type StageDecision = {
+  /** e.g. "Annahme in Ausschussfassung". */
+  tenor: string;
+  /** e.g. "Namentliche Abstimmung"; null for a show of hands. */
+  vote_kind: string | null;
+  /** e.g. "308:190:71" (yes:no:abstain). */
+  result: string | null;
+  majority: string | null;
+};
+
+export type ProcedureMilestone = {
+  date: string;
+  chamber: 'BT' | 'BR' | 'BV' | 'EK';
+  name: string;
+  /** Absent on items written before documents and decisions were added. */
+  document_kind?: 'Drucksache' | 'Plenarprotokoll' | null;
+  document_number?: string | null;
+  url?: string | null;
+  /** 1-based PDF page; DIP's own anchor names the printed page. */
+  pdf_page?: number | null;
+  decisions?: StageDecision[];
+  /** A checked model summary of its Drucksache. */
+  summary?: string | null;
+};
+
+/** `procedures/{vorgang_id}` (`wahlchat_common.procedures.ProcedureRecord`),
+ * reduced to what the chat's anchor card shows. */
+export type StoredProcedure = {
+  vorgang_id: string;
+  titel: string;
+  latest_stage: string | null;
+  /** ISO day, `YYYY-MM-DD`. */
+  latest_stage_on: string | null;
+  /** As on `ProcedureSummary`: the procedures job's translations. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, ProcedureTranslation>
   >;
 };
 
@@ -547,6 +685,12 @@ export type Politician = {
   /** "roster" for a speaker from outside the Bundestag: only party and
    * office, kept by hand. Absent on records written before. */
   source?: 'bundestag' | 'roster';
+  /** The record's German texts (offices, Gremien and roles, Beruf, vote
+   * titles, disclosure headings) translated; names stay as published. A
+   * text without a pair is shown in German. */
+  translations?: Partial<
+    Record<Exclude<FeedLocale, 'de'>, { texts: TranslatedText[] }>
+  >;
 };
 
 /** One parliament's recent editions and their items. */

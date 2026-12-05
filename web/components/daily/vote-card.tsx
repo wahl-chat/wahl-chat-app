@@ -1,7 +1,5 @@
 import { type VoteItem, itemTeaser, itemTerms } from '@/lib/daily/items';
-import type { DigestVote } from '@/lib/firebase/firebase.types';
 import { cn } from '@/lib/utils';
-import { CheckIcon, XIcon } from 'lucide-react';
 import { CardFooter, ItemTeaser } from './card-footer';
 import {
   CARD_GROUP,
@@ -10,37 +8,12 @@ import {
   HEADLINE_POP,
   HEMICYCLE_POP,
 } from './card-styles';
+import { FeedItemLink } from './feed-nav';
 import { Hemicycle, SeatLegend } from './hemicycle';
 import HotTopicTrail from './hot-topic-trail';
+import { OutcomeBadge } from './outcome-badge';
+import { CardProcedureMarker } from './procedure-section';
 import { TopicMeta } from './topic-chip';
-
-export function OutcomeBadge({
-  outcome,
-  className,
-}: {
-  outcome: DigestVote['outcome'];
-  className?: string;
-}) {
-  if (!outcome) {
-    return null;
-  }
-  const passed = outcome === 'angenommen';
-  const Icon = passed ? CheckIcon : XIcon;
-  return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold',
-        passed
-          ? 'bg-[var(--daily-yes-bg)] text-[var(--daily-yes)]'
-          : 'bg-[var(--daily-no-bg)] text-[var(--daily-no)]',
-        className,
-      )}
-    >
-      <Icon className="size-3.5" strokeWidth={3} aria-hidden />
-      {passed ? 'Angenommen' : 'Abgelehnt'}
-    </span>
-  );
-}
 
 type Props = {
   item: VoteItem;
@@ -66,9 +39,16 @@ function VoteCard({ item, onOpen, hot = false }: Props) {
         <OutcomeBadge outcome={vote.outcome} />
       </div>
       <h3 className="hyphens-auto break-words text-[19px] font-bold leading-snug">
-        <button type="button" onClick={onOpen} className={CARD_LINK}>
+        <FeedItemLink
+          itemKey={item.key}
+          onOpen={() => {
+            onOpen();
+            return true;
+          }}
+          className={CARD_LINK}
+        >
           <span className={HEADLINE_POP}>{vote.short_title}</span>
-        </button>
+        </FeedItemLink>
       </h3>
       {/* Its hover transform lifts it above the card's stretched link, so it
           lets clicks through to open the detail. */}
@@ -82,7 +62,14 @@ function VoteCard({ item, onOpen, hot = false }: Props) {
         terms={itemTerms(item)}
         label={vote.short_title}
         onOpen={onOpen}
-      />
+        item={item}
+      >
+        <CardProcedureMarker
+          day={item.digest.date}
+          procedures={vote.procedures}
+          voteTitle={vote.title}
+        />
+      </ItemTeaser>
       <CardFooter item={item} />
       {hot && <HotTopicTrail />}
     </article>

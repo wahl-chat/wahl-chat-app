@@ -1,8 +1,14 @@
 import { useAnonymousAuth } from '@/components/anonymous-auth';
 import { useChatStore } from '@/components/providers/chat-store-provider';
+import {
+  useContextParties,
+  useCurrentContext,
+} from '@/components/providers/context-provider';
 import { Button } from '@/components/ui/button';
+import { focusLabel } from '@/lib/chat-focus';
 import type { MessageItem } from '@/lib/stores/chat-store.types';
 import { RotateCcwIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 export const INITIAL_MESSAGE_ID = 'initial-question';
@@ -22,12 +28,17 @@ function ChatSingleUserMessage({ message, isLastMessage }: Props) {
   });
   const addUserMessage = useChatStore((state) => state.addUserMessage);
   const { user } = useAnonymousAuth();
+  const t = useTranslations('chat.userMessage');
+  const isGeneral = useCurrentContext({ optional: true })?.type === 'general';
+  const parties = useContextParties();
+  const focus =
+    isGeneral && message.focus_party_ids?.length
+      ? focusLabel(message.focus_party_ids, parties)
+      : null;
 
   const handleResendMessage = () => {
     if (!user) {
-      toast.error(
-        'Bitte lade die Seite neu, um eine Nachricht erneut zu senden.',
-      );
+      toast.error(t('reloadToResend'));
       return;
     }
 
@@ -39,6 +50,11 @@ function ChatSingleUserMessage({ message, isLastMessage }: Props) {
       <div className="w-fit max-w-[90%] rounded-[20px] bg-muted px-4 py-2 text-foreground">
         {message.content ?? ''}
       </div>
+      {focus && (
+        <p className="px-2 text-xs text-muted-foreground">
+          {t('focus', { parties: focus })}
+        </p>
+      )}
       {shouldShowResendButton && (
         <Button
           onClick={handleResendMessage}
@@ -46,7 +62,7 @@ function ChatSingleUserMessage({ message, isLastMessage }: Props) {
           variant="ghost"
         >
           <RotateCcwIcon className="!size-3" />
-          Erneut senden
+          {t('resend')}
         </Button>
       )}
     </article>

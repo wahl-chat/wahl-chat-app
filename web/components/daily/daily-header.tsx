@@ -2,8 +2,9 @@ import LoginButton from '@/components/auth/login-button';
 import UserAvatar from '@/components/auth/user-avatar';
 import Logo from '@/components/chat/logo';
 import MobileNavbar from '@/components/navbar/mobile-navbar';
+import { Link } from '@/i18n/navigation';
+import { HEADER_ASK_SLOT } from '@/lib/daily/chat-handoff';
 import { IS_EMBEDDED, cn } from '@/lib/utils';
-import Link from 'next/link';
 import { FOCUS_RING } from './card-styles';
 import WeeklySignupButton from './weekly-signup-button';
 
@@ -11,12 +12,14 @@ import WeeklySignupButton from './weekly-signup-button';
  * The site header on the feed's column width, so the logo and the login
  * button line up with the cards: "wahl.chat / News", the product's name next
  * to the brand. "Meine Woche" asks readers to sign up for the weekly digest.
- * The rest (Chat, Anleitung, Spenden, Feedback) sits in the menu, which the
- * feed shows at every width since its column reads as the phone layout.
+ * Stimmt's? sits in the menu while the game is switched on
+ * (`stimmtsEnabled`, the server's reading of the switch), with the rest
+ * (Chat, Anleitung, Spenden, Feedback, theme and language). The menu is shown
+ * at every width, since the feed's column reads as the phone layout.
  */
-function DailyHeader() {
+function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
   return (
-    <header className="sticky top-0 z-30 h-header border-b border-[var(--daily-border)] bg-[var(--daily-canvas)]">
+    <header className="daily-header sticky top-0 z-30 h-header border-b border-[var(--daily-border)] bg-[var(--daily-canvas)]">
       <div className="mx-auto flex size-full max-w-screen-sm items-center justify-between gap-2 px-4 sm:gap-4">
         <Link
           href="/"
@@ -39,6 +42,11 @@ function DailyHeader() {
           </span>
         </Link>
 
+        <div
+          id={HEADER_ASK_SLOT}
+          className="hidden min-w-0 flex-1 justify-center md:flex"
+        />
+
         {!IS_EMBEDDED && (
           <nav className="flex items-center gap-1 sm:gap-2">
             {/* The root layout seeds the auth state from the session, so a
@@ -48,7 +56,7 @@ function DailyHeader() {
               noUserChildren={<WeeklySignupButton />}
               userChildren={<UserAvatar />}
             />
-            <MobileNavbar alwaysVisible />
+            <MobileNavbar alwaysVisible stimmtsServerEnabled={stimmtsEnabled} />
           </nav>
         )}
       </div>

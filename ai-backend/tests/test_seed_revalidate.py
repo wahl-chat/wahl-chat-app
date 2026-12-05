@@ -322,3 +322,27 @@ def test_post_revalidate_raises_on_project_mismatch(
         seed.frontend_cache.post_revalidate(
             ["bundestagswahl-2025"], firestore_project="wahl-chat"
         )
+
+
+def test_post_revalidate_sends_only_the_given_tags(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seed = _load_seed_module(
+        monkeypatch,
+        ENV="dev",
+        REVALIDATE_SECRET="test-secret",
+    )
+    captured: dict[str, object] = {}
+
+    def _urlopen(request: object, timeout: int = 0) -> _FakeResponse:
+        captured["url"] = request.full_url  # type: ignore[attr-defined]
+        captured["body"] = json.loads(request.data.decode())  # type: ignore[attr-defined]
+        return _FakeResponse()
+
+    _patch_urlopen(seed, monkeypatch, _urlopen)
+    seed.frontend_cache.post_revalidate(
+        [], firestore_project="wahl-chat-dev", tags=["stimmts-content"]
+    )
+
+    assert captured["url"] == "https://dev.wahl.chat/api/revalidate"
+    assert captured["body"] == {"tags": ["stimmts-content"]}

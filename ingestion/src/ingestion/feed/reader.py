@@ -179,6 +179,11 @@ class Speech:
     # The chunk's party when the feed filed the speech under another one
     # (see ``speaker_parties``); the debate is rebuilt when it is set.
     reattributed_from: Optional[str] = None
+    # Procedures the speech is linked to (see ingestion.procedures).
+    vorgang_ids: list[str] = field(default_factory=list)
+    # The Bundestag's media id, which openparliament.tv lists its speeches
+    # by (see ``op_links``); None on DIP speeches.
+    origin_media_id: Optional[str] = None
 
 
 @dataclass
@@ -198,6 +203,9 @@ class AgendaItem:
     # See ``DebateFacts`` in ``models.py``; None until a protocol is read.
     drucksachen: Optional[list[str]] = None
     interjections: Optional[int] = None
+    # The debate's page on openparliament.tv; None until looked up (see
+    # ``op_links.apply_video_sources``).
+    video_source_url: Optional[str] = None
 
     @property
     def video_url(self) -> Optional[str]:
@@ -286,6 +294,12 @@ def _speech_from_chunks(chunks: list[dict]) -> Optional[Speech]:
         sentences=_spoken_sentences(chunks),
         mdb_id=str(meta["person_id"]) if is_dip and meta.get("person_id") else None,
         duration=_spoken_duration(chunks),
+        vorgang_ids=list(head.get("vorgang_ids") or []),
+        origin_media_id=(
+            str(meta["origin_media_id"])
+            if not is_dip and meta.get("origin_media_id")
+            else None
+        ),
     )
 
 
