@@ -6,6 +6,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Radix's scroll lock adds the gap between innerWidth and clientWidth as a
+   right margin, to make room for the scrollbar it hides. Touch browsers have
+   no scrollbar to replace, but a page zoomed out to fit anything wider than
+   the screen still reports a gap, and the margin then pushes every header's
+   right side inward.
+   `html` outranks the library's rule, which is injected after this file. */
+@media (hover: none) and (pointer: coarse) {
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

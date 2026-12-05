@@ -29,8 +29,11 @@ export function BorderTrail({
     ease: 'linear' as const,
   };
 
+  // The mask hides the square off the border, but only clipping stops it
+  // from widening the page while it passes the edge: on phones that zooms
+  // the page out and skews the scroll lock's scrollbar gap.
   return (
-    <div className="pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent [mask-clip:padding-box,border-box] [mask-composite:intersect] [mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000)]">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] border border-transparent [mask-clip:padding-box,border-box] [mask-composite:intersect] [mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000)]">
       <motion.div
         className={cn('absolute aspect-square bg-zinc-500', className)}
         style={{
