@@ -482,8 +482,11 @@ sharing, robustness, accessibility, analytics and the more-games question; the
 landing-page card on `/`, the menu entry, the deck page and the past days; the exporter; the 30 puzzles,
 reviewed in three batches, and their running order (see
 [puzzle-selection.md](puzzle-selection.md) for why each vote was picked); the
-chat card, on the general chat. The game is switched off and stays `noindex`
-until launch.
+chat card, on the general chat; indexing (`/stimmts` is in the sitemap and
+names the plain game as canonical; the share image route keeps its
+`X-Robots-Tag: noindex`, and `/stimmts/karten` stays `noindex`).
+
+**Launched** on 2026-12-05 (`launch_date`), for 30 days.
 
 **Launch checklist.** In this order.
 
@@ -495,11 +498,6 @@ until launch.
    `system_status/stimmts`: `{enabled: true, launch_date: "YYYY-MM-DD"}`.
    Never change `launch_date` once anyone has played. Then bust the cache tag
    `stimmts-status` through `/api/revalidate`, or wait up to 5 minutes.
-3. *Indexing.* In `web/app/(wide)/stimmts/page.tsx` (`generateMetadata`),
-   replace `robots: 'noindex'` with `productionRobots` from
-   `web/lib/seo.ts` and add `alternates: { canonical: '/stimmts' }`. Add
-   `${BASE_URL}/stimmts` to `staticPages` in `web/app/sitemap.ts`. The
-   share image route keeps its `X-Robots-Tag: noindex`.
 
 **Judging the pilot.** Return rate, completion, shares and the answers to the
 more-games question over the 30 days.

@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/locales';
+import { localeAlternates, productionRobots } from '@/lib/seo';
 import type { Metadata } from 'next';
 import {
   SHARE_FORMATS,
@@ -26,6 +27,9 @@ function single(params: Params, key: string): string | null {
  * the root layout's template appends the site's name. There is no `og:url`:
  * chat apps re-read the page at that address, and the root layout's is the
  * bare home page. The texts and the card speak the page's language.
+ *
+ * Every variant of the page (a shared result, a past day) names the plain
+ * game in its language as canonical, so search engines list the game once.
  */
 export function stimmtsShareMetadata({
   params,
@@ -68,8 +72,8 @@ export function stimmtsShareMetadata({
   return {
     title: texts.title,
     description: texts.description,
-    // Stays out of search results until the game is released.
-    robots: 'noindex',
+    robots: productionRobots,
+    alternates: localeAlternates('/stimmts', locale),
     openGraph: {
       title: { absolute: texts.title },
       description: texts.description,
