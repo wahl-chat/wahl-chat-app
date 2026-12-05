@@ -1,14 +1,10 @@
 import { PERIOD_LENGTH } from '@/lib/stimmts/period';
 import { cn } from '@/lib/utils';
-import { type CSSProperties, type Ref, useId } from 'react';
+import type { CSSProperties, Ref } from 'react';
 
 const CARD_WIDTH = 40;
 const CARD_HEIGHT = 24;
 
-// The slot in the lid, in the drawing's own coordinates (before it is
-// shifted to centre the box on the page).
-const SLOT_CENTRE_X = 135;
-const SLOT_TOP = 53.5;
 /** Just under the lid: where a card that went through starts to fall. */
 const FALL_START_Y = 76;
 
@@ -36,12 +32,12 @@ type Props = {
   /** Stimmkarten in the urn, including one that is falling in. */
   cards: number;
   /**
-   * Where the card being cast is: sliding through the slot, or falling
-   * inside onto the pile, or, with reduced motion, simply appearing on it
-   * (it is then the last of `cards`).
+   * Where the card being cast is, once it has gone through the slot:
+   * falling inside onto the pile, or, with reduced motion, simply appearing
+   * on it (it is then the last of `cards`).
    */
-  casting?: 'inserting' | 'falling' | 'appearing' | null;
-  /** The slot in the lid, which the cast card flies to. */
+  casting?: 'falling' | 'appearing' | null;
+  /** The slot in the lid, which the cast card is dragged to. */
   slotRef?: Ref<SVGPolygonElement>;
 };
 
@@ -52,7 +48,6 @@ type Props = {
  */
 function Urn({ cards, casting = null, slotRef }: Props) {
   const shown = Math.min(cards, PERIOD_LENGTH);
-  const lidClip = useId();
   return (
     <svg
       viewBox="0 36 240 182"
@@ -62,88 +57,76 @@ function Urn({ cards, casting = null, slotRef }: Props) {
       {/* Shifted so the box, perspective included, is centred on the page,
           and the slot sits right under the card's line of flight. */}
       <g transform="translate(-15 0)">
-        {/* The glass, and its hidden back edges. */}
-        <path d="M40 70 H200 V210 H40 Z" className="fill-foreground/[0.04]" />
-        <path
-          d="M70 40 V180 L40 210 M70 180 H230"
-          fill="none"
-          strokeWidth={1.5}
-          strokeDasharray="4 5"
-          className="stroke-muted-foreground/50"
-        />
-        {Array.from({ length: shown }, (_, index) => {
-          const { x, y, angle } = cardSpot(index);
-          const last = index === shown - 1;
-          const falling = casting === 'falling' && last;
-          const appearing = casting === 'appearing' && last;
-          return (
-            <g
-              // biome-ignore lint/suspicious/noArrayIndexKey: a card's place is its index.
-              key={index}
-              transform={`translate(${x} ${y})`}
-            >
+        {/* Its own group: a CSS transform would replace the SVG one above.
+            The box gives a little as the card drops in. */}
+        <g
+          className={cn(
+            '[transform-box:fill-box] origin-bottom',
+            casting === 'falling' &&
+              'animate-stimmts-squash motion-reduce:animate-none',
+          )}
+        >
+          {/* The glass, and its hidden back edges. */}
+          <path d="M40 70 H200 V210 H40 Z" className="fill-foreground/[0.04]" />
+          <path
+            d="M70 40 V180 L40 210 M70 180 H230"
+            fill="none"
+            strokeWidth={1.5}
+            strokeDasharray="4 5"
+            className="stroke-muted-foreground/50"
+          />
+          {Array.from({ length: shown }, (_, index) => {
+            const { x, y, angle } = cardSpot(index);
+            const last = index === shown - 1;
+            const falling = casting === 'falling' && last;
+            const appearing = casting === 'appearing' && last;
+            return (
               <g
-                className={cn(
-                  falling && 'animate-stimmts-fall',
-                  appearing && 'duration-500 animate-in fade-in',
-                )}
-                style={
-                  falling
-                    ? ({ '--fall': `${FALL_START_Y - y}px` } as CSSProperties)
-                    : undefined
-                }
+                // biome-ignore lint/suspicious/noArrayIndexKey: a card's place is its index.
+                key={index}
+                transform={`translate(${x} ${y})`}
               >
-                <rect
-                  x={-CARD_WIDTH / 2}
-                  y={-CARD_HEIGHT / 2}
-                  width={CARD_WIDTH}
-                  height={CARD_HEIGHT}
-                  rx={3}
-                  transform={`rotate(${angle})`}
-                  strokeWidth={1.5}
-                  className="fill-[var(--daily-ink)] stroke-[var(--daily-canvas)]"
-                />
+                <g
+                  className={cn(
+                    falling && 'animate-stimmts-fall',
+                    appearing && 'duration-500 animate-in fade-in',
+                  )}
+                  style={
+                    falling
+                      ? ({ '--fall': `${FALL_START_Y - y}px` } as CSSProperties)
+                      : undefined
+                  }
+                >
+                  <rect
+                    x={-CARD_WIDTH / 2}
+                    y={-CARD_HEIGHT / 2}
+                    width={CARD_WIDTH}
+                    height={CARD_HEIGHT}
+                    rx={3}
+                    transform={`rotate(${angle})`}
+                    strokeWidth={1.5}
+                    className="fill-[var(--daily-ink)] stroke-[var(--daily-canvas)]"
+                  />
+                </g>
               </g>
-            </g>
-          );
-        })}
-        {/* The front edges, drawn over the cards. */}
-        <path
-          d="M40 70 H200 V210 H40 Z M40 70 L70 40 H230 L200 70 M200 210 L230 180 V40"
-          fill="none"
-          strokeWidth={3}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          className="stroke-[var(--daily-ink)]"
-        />
-        {casting === 'inserting' && (
-          // The cast card slides down through the slot; the lid hides the
-          // part that has gone through.
-          <>
-            <defs>
-              <clipPath id={lidClip}>
-                <rect x={0} y={-60} width={260} height={SLOT_TOP + 62} />
-              </clipPath>
-            </defs>
-            <g clipPath={`url(#${lidClip})`}>
-              <rect
-                x={SLOT_CENTRE_X - 23}
-                y={SLOT_TOP - 28}
-                width={46}
-                height={26}
-                rx={3}
-                strokeWidth={1.5}
-                className="animate-stimmts-insert fill-[var(--daily-ink)] stroke-[var(--daily-canvas)]"
-              />
-            </g>
-          </>
-        )}
-        {/* A narrow slit in the middle of the lid. */}
-        <polygon
-          ref={slotRef}
-          points="110,57.5 114,53.5 160,53.5 156,57.5"
-          className="fill-[var(--daily-ink)]"
-        />
+            );
+          })}
+          {/* The front edges, drawn over the cards. */}
+          <path
+            d="M40 70 H200 V210 H40 Z M40 70 L70 40 H230 L200 70 M200 210 L230 180 V40"
+            fill="none"
+            strokeWidth={3}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            className="stroke-[var(--daily-ink)]"
+          />
+          {/* A narrow slit in the middle of the lid. */}
+          <polygon
+            ref={slotRef}
+            points="110,57.5 114,53.5 160,53.5 156,57.5"
+            className="fill-[var(--daily-ink)]"
+          />
+        </g>
       </g>
     </svg>
   );

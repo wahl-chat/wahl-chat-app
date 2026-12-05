@@ -1,6 +1,6 @@
 'use client';
 
-import { CARD_SURFACE, FOCUS_RING } from '@/components/daily/card-styles';
+import { FOCUS_RING } from '@/components/daily/card-styles';
 import { Link } from '@/i18n/navigation';
 import type { DeckCard } from '@/lib/stimmts/deck';
 import { shortFeedDate, voteDateShort } from '@/lib/stimmts/labels';
@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import Stimmkarte from './stimmkarte';
+import { INK_CARD, INK_MUTED, INK_RULE } from './stimmkarte-styles';
 import { StimmtsMark } from './stimmts-logo';
 
 const STRIP_HEIGHT = 62;
@@ -54,13 +55,15 @@ function OpenCard({
         topic={card.topic}
         score={card.score}
         verdicts={card.verdicts}
-        // The link, not the card, carries the border's weight here.
-        className="rounded-b-none border-b-0 border-[var(--daily-muted)]"
+        // The footer below closes the card.
+        className="rounded-b-none border-b-0"
       />
       <span
         aria-hidden
         className={cn(
-          'flex items-center justify-between gap-2 rounded-b-xl border border-[var(--daily-muted)] border-t-[var(--daily-border)] bg-[var(--daily-canvas)] px-4 py-3 text-[15px] font-semibold',
+          INK_CARD,
+          INK_RULE,
+          'flex items-center justify-between gap-2 rounded-t-none px-4 py-3 text-[15px] font-semibold',
         )}
       >
         {t('viewResult')}
@@ -81,13 +84,18 @@ function Strip({ card, onOpen }: { card: DeckCard; onOpen: () => void }) {
       aria-label={t('unfold', values)}
       style={{ height: STRIP_HEIGHT }}
       className={cn(
-        CARD_SURFACE,
-        'flex w-full cursor-pointer items-center gap-3 px-3.5 text-left text-[var(--daily-ink)] shadow-[0_8px_16px_rgba(0,0,0,0.35)] hover:border-[var(--daily-muted)]',
+        INK_CARD,
+        'flex w-full cursor-pointer items-center gap-3 px-3.5 text-left shadow-[0_8px_16px_rgba(0,0,0,0.35)] hover:border-[var(--daily-muted)]',
         FOCUS_RING,
       )}
     >
       <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-xs leading-4 text-[var(--daily-muted)]">
+        <span
+          className={cn(
+            'flex items-center gap-1.5 text-xs leading-4',
+            INK_MUTED,
+          )}
+        >
           <StimmtsMark className="flex-none text-[9px]" />
           <span className="min-w-0 truncate">
             {shortFeedDate(card.playDate, locale)}
