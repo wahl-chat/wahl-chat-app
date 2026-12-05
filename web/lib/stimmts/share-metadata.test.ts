@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { productionRobots } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { stimmtsShareMetadata } from './share-metadata';
 
@@ -77,8 +78,15 @@ describe('stimmtsShareMetadata', () => {
     expect(meta.openGraph?.url).toBeUndefined();
   });
 
-  it('stays out of search results', () => {
-    expect(metadata(RESULT).robots).toBe('noindex');
+  it('is indexable wherever the site is', () => {
+    expect(metadata(RESULT).robots).toBe(productionRobots);
+  });
+
+  it('names the plain game in its language as canonical, even for a shared result', () => {
+    expect(metadata(RESULT).alternates?.canonical).toBe('/stimmts');
+    expect(metadata({}, DEV, 30, 'en').alternates?.canonical).toBe(
+      '/en/stimmts',
+    );
   });
 
   it('draws an English page’s card in English', () => {
