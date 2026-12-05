@@ -1,0 +1,74 @@
+{
+  "emptyView": {
+    "intro": "Ask about what is happening in the Bundestag: debates, votes and the positions of the parliamentary groups."
+  },
+  "starters": {
+    "week": "What happened in the Bundestag this week?",
+    "debating": "What is the Bundestag debating right now?",
+    "lawMaking": "How does a bill become law in the Bundestag?",
+    "recentVotes": "Which votes has the Bundestag held recently?"
+  },
+  "kind": {
+    "vote": "Vote",
+    "debate": "Debate",
+    "procedure": "Procedure"
+  },
+  "outcome": {
+    "angenommen": "passed",
+    "abgelehnt": "rejected"
+  },
+  "anchor": {
+    "pollTitle": "Vote no. {id}",
+    "stage": "Status: {stage}",
+    "stageOn": "Status: {stage}, {date}",
+    "toItem": "{kind, select, vote {To the vote} other {To the debate}}",
+    "backToItem": "{kind, select, vote {Back to the vote} other {Back to the debate}}",
+    "backToFeed": "Back to the feed",
+    "back": "Back",
+    "details": "Details"
+  },
+  "feedRow": {
+    "title": "On a topic from the feed",
+    "all": "All"
+  },
+  "feedPicker": {
+    "title": "From the feed",
+    "description": "Choose a debate or vote from the last two weeks as the topic of the chat.",
+    "searchPlaceholder": "Search by topic…",
+    "searchLabel": "Search the feed",
+    "loadFailed": "The feed could not be loaded.",
+    "empty": "There is nothing in the feed right now.",
+    "noMatch": "Nothing found."
+  },
+  "related": {
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "thumb": {
+    "minutes": "{minutes} min"
+  },
+  "focus": {
+    "label": "Focus:",
+    "remove": "Remove {party} from the focus",
+    "dialogTitle": "Parties in focus",
+    "dialogDescription": "Answers address the selected parties until you remove them.",
+    "apply": "Apply focus",
+    "continueWithout": "Continue without focus"
+  },
+  "inputMenu": {
+    "label": "Choose parties or a topic from the feed",
+    "parties": "Parties",
+    "feed": "From the feed"
+  },
+  "liveElection": {
+    "askParties": "Ask the parties about the election"
+  },
+  "nav": {
+    "newChat": "New chat",
+    "elections": "Elections",
+    "allElections": "All elections",
+    "generalChat": "General chat",
+    "generalShort": "General"
+  },
+  "yourChat": "Your chat"
+}

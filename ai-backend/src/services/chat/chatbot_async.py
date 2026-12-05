@@ -823,6 +823,8 @@ async def generate_chat_title_and_chick_replies(
     parties_in_chat: List[ContextParty],
     wahl_chat_assistant_last_responded: bool = False,
     is_comparing: bool = False,
+    quick_reply_guidelines: Optional[str] = None,
+    reply_language: str = "Deutsch",
 ) -> GroupChatTitleQuickReplyGenerator:
     # filter wahl-chat party out of the list of parties
     parties_in_chat = [
@@ -837,9 +839,8 @@ async def generate_chat_title_and_chick_replies(
         system_prompt = (
             generate_wahl_chat_title_and_quick_replies_system_prompt_str.format(
                 party_list=party_list,
-                quick_reply_guidelines=get_quick_reply_guidelines(
-                    is_comparing=is_comparing
-                ),
+                quick_reply_guidelines=quick_reply_guidelines
+                or get_quick_reply_guidelines(is_comparing=is_comparing),
             )
         )
     else:
@@ -850,6 +851,7 @@ async def generate_chat_title_and_chick_replies(
     user_prompt = generate_chat_title_and_quick_replies_user_prompt.format(
         current_chat_title=chat_title,
         conversation_history=chat_history_str,
+        reply_language=reply_language,
     )
     messages = [
         SystemMessage(content=system_prompt),

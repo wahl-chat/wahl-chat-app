@@ -129,6 +129,37 @@ def vote_input_hash(payload: dict, *, legacy: bool = False) -> str:
 def content_hash(content: LocalizedContent) -> str:
     """Hash of the reader-facing text only, not of its provenance."""
     payload = content.model_dump(mode="json", include=set(_HASHED_FIELDS))
+    # Only when there are answers, so the hashes stored before them still hold.
+    if content.suggested_answers:
+        payload["suggested_answers"] = [
+            a.text if a is not None else None for a in content.suggested_answers
+        ]
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+
+def item_roles(item: FeedItem) -> list[str]:
+    """The offices the item's speakers spoke in, once each, in speech order."""
+    roles = (
+        s.role
+        for p in (item.debate.parties if item.debate else [])
+        for s in p.speakers
+        if s.role
+    )
+    return list(dict.fromkeys(roles))
+
+
+def translation_source_hash(item: FeedItem) -> str:
+    """What a translation of ``item`` is made from: its German text, and the
+    offices its speakers spoke in, which sit in ``facts`` and so outside the
+    German hash. An item without offices keeps the German hash itself, so its
+    stored translation stays current."""
+    canonical = item.content[CANONICAL_LOCALE].source_hash
+    roles = item_roles(item)
+    if not roles:
+        return canonical
+    payload = {"content": canonical, "roles": roles}
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
     ).hexdigest()

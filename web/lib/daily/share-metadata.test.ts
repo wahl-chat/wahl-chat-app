@@ -90,6 +90,17 @@ describe('itemShareMetadata', () => {
     );
   });
 
+  it('labels the chamber in the language the link was shared in', () => {
+    const images = itemShareMetadata(voteItem, ORIGIN, FALLBACK, 'en').openGraph
+      ?.images;
+    const [first] = Array.isArray(images) ? images : [images];
+    expect(
+      first && typeof first === 'object' && 'url' in first && first.url,
+    ).toBe(
+      'https://dev.wahl.chat/api/og/feed/bundestag_2026-07-10_v42?locale=en',
+    );
+  });
+
   it("leads with the debate's headline and the text under it", () => {
     const { openGraph } = itemShareMetadata(debate({}), ORIGIN, FALLBACK);
     expect(openGraph?.title).toEqual({ absolute: 'Debatte über Wohnungsbau' });
@@ -138,9 +149,12 @@ describe('itemShareMetadata', () => {
     ).toBe(FALLBACK);
   });
 
-  it("names no og:url, which would lose the link's item", () => {
+  it("points og:url at the item's own page, in the shared language", () => {
+    expect(itemShareMetadata(voteItem, ORIGIN, FALLBACK).openGraph?.url).toBe(
+      `https://wahl.chat/news/${voteItem.key}`,
+    );
     expect(
-      itemShareMetadata(voteItem, ORIGIN, FALLBACK).openGraph?.url,
-    ).toBeUndefined();
+      itemShareMetadata(voteItem, ORIGIN, FALLBACK, 'en').openGraph?.url,
+    ).toBe(`https://wahl.chat/en/news/${voteItem.key}`);
   });
 });

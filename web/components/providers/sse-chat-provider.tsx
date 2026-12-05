@@ -1,9 +1,15 @@
 'use client';
 
+import { FEED_ITEM_ID } from '@/lib/chat-anchor';
 import { getAuthHeader } from '@/lib/firebase/firebase';
-import type { PledgeTrackerSuggestions } from '@/lib/stores/chat-store.types';
+import type { ChatAnchor, ChatPreset } from '@/lib/firebase/firebase.types';
+import type {
+  PledgeTrackerSuggestions,
+  ToolStatus,
+} from '@/lib/stores/chat-store.types';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useChatStore } from './chat-store-provider';
@@ -17,6 +23,9 @@ type AppendBody = {
   context_id: string;
   party_ids: string[];
   chat_history?: unknown[];
+  anchor?: ChatAnchor;
+  preset?: ChatPreset;
+  language?: 'de' | 'en';
 };
 
 // Expose append globally so store actions can call it without prop-drilling.
@@ -38,6 +47,7 @@ export function getSseChatStop() {
 }
 
 function SseChatProvider({ children }: Props) {
+  const t = useTranslations('errors');
   // Bind all Zustand store actions at the top for stable refs in useChat callbacks.
   const selectRespondingParties = useChatStore(
     (state) => state.selectRespondingParties,
@@ -45,9 +55,11 @@ function SseChatProvider({ children }: Props) {
   const streamingMessageSourcesReady = useChatStore(
     (state) => state.streamingMessageSourcesReady,
   );
+  const updateToolStatus = useChatStore((state) => state.updateToolStatus);
   const mergeStreamingChunkPayloadForMessage = useChatStore(
     (state) => state.mergeStreamingChunkPayloadForMessage,
   );
+  const setRelatedItems = useChatStore((state) => state.setRelatedItems);
   const updateQuickRepliesAndTitleForCurrentStreamingMessage = useChatStore(
     (state) => state.updateQuickRepliesAndTitleForCurrentStreamingMessage,
   );
@@ -132,6 +144,13 @@ function SseChatProvider({ children }: Props) {
           ann.party_id as string,
           ann.sources as Parameters<typeof streamingMessageSourcesReady>[2],
         );
+      } else if (type === 'tool_status') {
+        updateToolStatus(ann.session_id as string, {
+          call_id: ann.call_id as string,
+          tool: ann.tool as string,
+          label: ann.label as string,
+          state: ann.state as ToolStatus['state'],
+        });
       } else if (type === 'party_chunk') {
         // V1: 'party_response_chunk_ready' event for secondary parties
         mergeStreamingChunkPayloadForMessage(
@@ -163,6 +182,15 @@ function SseChatProvider({ children }: Props) {
             ann.pledge_tracker as PledgeTrackerSuggestions | undefined,
           );
         }
+      } else if (type === 'related_items') {
+        const items = Array.isArray(ann.items) ? ann.items : [];
+        const ids = items
+          .map((item) => (item as { id?: unknown })?.id)
+          .filter(
+            (id): id is string =>
+              typeof id === 'string' && FEED_ITEM_ID.test(id),
+          );
+        setRelatedItems(ann.session_id as string, ids);
       } else if (type === 'quick_replies_title') {
         // V1: 'quick_replies_and_title_ready' event
         updateQuickRepliesAndTitleForCurrentStreamingMessage(
@@ -180,7 +208,7 @@ function SseChatProvider({ children }: Props) {
         // Surface mid-stream backend error parts instead of silently dropping
         // them (generate_chat_stream emits them from its error paths).
         console.error('[SseChatProvider] backend stream error:', ann.message);
-        toast.error('Es ist ein Fehler aufgetreten.');
+        toast.error(t('generic'));
         // Clear the streaming state so loading.newMessage does not stay stuck
         // until the watchdog fires (the backend ends the stream after an error
         // part, so nothing else would ever clear it).
@@ -193,9 +221,7 @@ function SseChatProvider({ children }: Props) {
       // streaming state immediately instead of leaving a frozen UI until the
       // inactivity watchdog silently clears it.
       cancelStreamingMessages();
-      toast.error(
-        'Die Antwort konnte nicht geladen werden. Bitte versuche es erneut.',
-      );
+      toast.error(t('answerLoadFailed'));
     },
   });
 

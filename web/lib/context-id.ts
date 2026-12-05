@@ -5,7 +5,7 @@
  *
  * Shape only — whether the context exists is Firestore's call. It separates a
  * stale election link, which still deserves an election page, from a path
- * that was never one (`/news`, `/foo`), which should 404 rather than land on
+ * that was never one (`/foo`, `/wahlen`), which should 404 rather than land on
  * an arbitrary election.
  */
 export function looksLikeContextId(segment: string): boolean {

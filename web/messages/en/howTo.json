@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "How wahl.chat works",
+    "description": "Find out how to use wahl.chat: read the parliament feed, ask in the chat, compare parties and get answers backed by sources."
+  },
+  "heading": "How <underline>wahl.chat</underline> works",
+  "dialogDescription": "Tips and tricks for getting the most out of wahl.chat.",
+  "positionButton": {
+    "tooltip": "Assess the position's pros and cons",
+    "label": "Put position into context"
+  },
+  "votingBehaviorButton": {
+    "tooltip": "Analyse the party's voting behaviour",
+    "label": "Voting behaviour"
+  },
+  "exportPdf": {
+    "idle": "Export as PDF",
+    "busy": "Creating PDF..."
+  },
+  "aboutHeading": "About <underline>wahl.chat</underline>"
+}

@@ -1,0 +1,191 @@
+{
+  "stage": {
+    "introduced": "Introduced",
+    "firstReading": "First reading",
+    "secondReading": "Second reading",
+    "thirdReading": "Third reading",
+    "secondThirdReading": "Second/third reading",
+    "committeeRecommendation": "Committee's recommendation",
+    "bundesratOpinion": "Bundesrat: first passage",
+    "bundesratDecision": "Bundesrat: second passage",
+    "promulgated": "Promulgated",
+    "promulgation": "Promulgation"
+  },
+  "stepLabel": "{stage}{repeated, select, yes { (repeated)} other {}}{outcome, select, rejected {: rejected} settled {: declared settled} agreed {: approved} referredBack {: referred back} other {}}",
+  "facts": {
+    "introduced": {
+      "byBundesrat": "The Bundesrat adopted the draft and submitted it to the Bundestag.",
+      "anonymous": "The draft was {route, select, bundesratFirst {submitted first to the Bundesrat, then to the Bundestag} other {introduced in the Bundestag}}.",
+      "government": "The Federal Government {route, select, bundesratFirst {submitted the draft first to the Bundesrat, then to the Bundestag} other {introduced the draft in the Bundestag}}.",
+      "authors": "{authors} {count, plural, one {submitted the draft} other {submitted the draft}} {route, select, bundesratFirst {first to the Bundesrat, then to the Bundestag} other {to the Bundestag}}."
+    },
+    "firstReading": "First debate in the Bundestag.",
+    "firstReadingReferred": "First debate in the Bundestag. The draft was then referred to the committees.",
+    "bundesratNoObjections": "The Bundesrat raised no objections to the draft.",
+    "bundesratOpinion": "The Bundesrat issued an opinion on the draft.",
+    "committee": "The committee responsible deliberated and recommended to the Bundestag how to vote.",
+    "bundesrat": {
+      "refused": "The Bundesrat refused its consent to the law.",
+      "mediation": "The Bundesrat called on the Mediation Committee.",
+      "agreed": "The Bundesrat gave its consent to the law.",
+      "passed": "The Bundesrat did not call on the Mediation Committee. The law can now be promulgated.",
+      "deliberated": "The Bundesrat deliberated on the law passed by the Bundestag."
+    },
+    "promulgated": "The law was promulgated in the Federal Law Gazette.",
+    "regulation": {
+      "agreed": "The Bundestag approved the statutory instrument.",
+      "referredBack": "The Bundestag referred the statutory instrument back to the committee for further deliberation.",
+      "rejected": "The Bundestag rejected the statutory instrument."
+    },
+    "vote": {
+      "settled": "The Bundestag declared the draft settled.",
+      "held": "The Bundestag voted on the bill.",
+      "inquorate": "The Bundestag was inquorate; the vote was postponed.",
+      "passed": "Passed{version, select, committee { as amended by the committee} other {}}{majority, select, twoThirds { by a two-thirds majority} absolute { by an absolute majority} other {}}{tally, select, none {} other {: {tally}}}.",
+      "rejected": "Rejected{version, select, committee { as amended by the committee} other {}}{majority, select, twoThirds { by a two-thirds majority} absolute { by an absolute majority} other {}}{tally, select, none {} other {: {tally}}}.",
+      "tally": "{yes} yes, {no} no, {abstain} abstentions{rollCall, select, yes { (roll-call vote)} other {}}",
+      "deliberated": "The Bundestag held its final debate on the bill.",
+      "majorityUnsettled": "Whether the required {majority, select, twoThirds {two-thirds majority} other {absolute majority}} was reached was not established.",
+      "amendmentsRejected": "{count, plural, one {One amendment was rejected.} other {# amendments were rejected.}}",
+      "resolution": "A resolution was also adopted."
+    }
+  },
+  "next": {
+    "firstReading": "Next, the Bundestag debates the draft for the first time.",
+    "committeeRecommendation": "Next, the committee responsible deliberates on the draft and submits a recommendation to the Bundestag.",
+    "secondThirdReading": "Next, the Bundestag votes on the bill.",
+    "bundesratDecision": "Next, the Bundesrat deliberates on the law passed by the Bundestag.",
+    "promulgation": "Next, the Federal President signs the law, and it is then promulgated.",
+    "noDate": "No date has been set yet."
+  },
+  "question": {
+    "introduced": "What does the draft propose?",
+    "firstReading": "What was said in the first reading{day, select, none {} other { on {day}}}?",
+    "bundesratOpinion": "What did the Bundesrat say about the draft?",
+    "committeeRecommendation": "What did the committee change in the draft?",
+    "promulgated": "When does the law take effect?",
+    "vote": "How did the parliamentary groups vote on {day}?",
+    "other": "What happened{day, select, none {} other { on {day}}}?",
+    "next": "What happens next?",
+    "whatAbout": "What is the draft about?",
+    "whatChanged": "What was changed in the draft?",
+    "howCameAbout": "How did the law come about?",
+    "bundesratNow": "What happens now in the Bundesrat?",
+    "howContinued": "What happened after that?"
+  },
+  "status": {
+    "promulgated": "Promulgated on {day}",
+    "passed": "Passed by the Bundestag on {day}",
+    "outcome": "{outcome, select, rejected {Rejected by the Bundestag} settled {Declared settled} agreed {Approved by the Bundestag} referredBack {Referred back to the committee} other {Debated in the Bundestag}} on {day}",
+    "stage": "Status: {stage} on {day}",
+    "withNext": "{where} · next: {next}"
+  },
+  "marker": {
+    "law": "Bill",
+    "amendment": "Amendment to the bill",
+    "regulation": "Statutory instrument",
+    "stepOf": "Step {index} of {total}: {step}"
+  },
+  "feedLink": {
+    "vote": "Vote in the feed",
+    "debate": "Debate in the feed",
+    "passed": "Passed",
+    "rejected": "Rejected",
+    "yes": "Yes: {parties}",
+    "no": "No: {parties}",
+    "abstain": "Abstained: {parties}"
+  },
+  "documentLink": "{kind, select, Drucksache {Drucksache {number}} Plenarprotokoll {Plenary record {number}} other {Document {number}}}",
+  "section": {
+    "heading": "How it progressed in the Bundestag",
+    "chooseStep": "Choose a step to see what happened there.",
+    "here": {
+      "debate": "This debate",
+      "vote": "This vote",
+      "amendmentVote": "This vote: on an amendment"
+    },
+    "note": {
+      "latest": "Current status",
+      "next": "Next",
+      "passed": "Passed"
+    },
+    "dateOpen": "open",
+    "dateRange": "{start}<until>to</until>{end}",
+    "aiSummary": "AI summary of the Drucksache",
+    "moreInChat": "More in the chat",
+    "debatedMotions": "{count, plural, one {Debated: 1 motion} other {Debated: # motions}}",
+    "moreResolutions": "{count, plural, one {+ 1 motion for a resolution} other {+ # motions for resolutions}}",
+    "moreProcedures": "{count, plural, one {+ 1 more procedure} other {+ # more procedures}}",
+    "dipLink": "Procedure in the Bundestag's documentation system (DIP, German)"
+  },
+  "translatedTag": "Translated",
+  "dip": {
+    "vorgangstyp": {
+      "gesetzgebung": "Legislation",
+      "rechtsverordnung": "Statutory instrument",
+      "rechtsverordnung_aussenwirtschaftsrecht": "Statutory instrument (foreign trade law)",
+      "allgemeine_verwaltungsvorschrift": "General administrative regulation",
+      "verwaltungsvorschrift": "Administrative regulation",
+      "antrag": "Motion",
+      "entschliessungsantrag_bt": "Motion for a resolution",
+      "selbstaendiger_antrag_von_laendern_auf_entschliessung": "Motion for a resolution by the Länder",
+      "enquete_kommission": "Study commission",
+      "aktuelle_stunde": "Debate on a topical issue",
+      "vereinbarte_debatte": "Agreed debate",
+      "regierungserklaerung": "Government statement",
+      "befragung_der_bundesregierung": "Questioning of the Federal Government",
+      "grosse_anfrage": "Major interpellation",
+      "kleine_anfrage": "Minor interpellation",
+      "muendliche_frage": "Oral question",
+      "schriftliche_frage": "Written question",
+      "bericht_gutachten_programm": "Report, expert opinion, programme",
+      "eu_vorlage": "EU document",
+      "unterrichtung_durch_das_europaeische_parlament": "Information from the European Parliament",
+      "entlastung_der_bundesregierung": "Discharge of the Federal Government",
+      "entlastung_des_bundesrechnungshofes": "Discharge of the Federal Court of Audit",
+      "ueber_und_ausserplanmaessige_haushaltsausgaben": "Unbudgeted and extra-budgetary expenditure",
+      "ansprache_erklaerung_mitteilung": "Address, statement, announcement",
+      "geschaeftsordnung": "Rules of procedure"
+    },
+    "beratungsstand": {
+      "noch_nicht_beraten": "Not yet debated",
+      "ueberwiesen": "Referred to committee",
+      "beschlussempfehlung_liegt_vor": "Committee's recommendation available",
+      "dem_bundesrat_zugeleitet_noch_nicht_beraten": "Sent to the Bundesrat – not yet debated",
+      "verabschiedet": "Passed",
+      "angenommen": "Adopted",
+      "abgelehnt": "Rejected",
+      "zurueckgezogen": "Withdrawn",
+      "erledigt": "Settled",
+      "erledigt_durch_ablauf_der_wahlperiode": "Lapsed at the end of the electoral term",
+      "fuer_erledigt_erklaert": "Declared settled",
+      "verkuendet": "Promulgated",
+      "zustimmung_erteilt": "Consent given",
+      "zustimmung_versagt": "Consent refused",
+      "beantwortet": "Answered",
+      "abgeschlossen": "Concluded",
+      "abgeschlossen_ergebnis_siehe_vorgangsablauf": "Concluded – see the procedure for the result",
+      "noch_nicht_abgeschlossen": "Not yet concluded",
+      "nicht_abgeschlossen_einzelheiten_siehe_vorgangsablauf": "Not concluded – see the procedure for details",
+      "kenntnisnahme": "Noted"
+    },
+    "stage": {
+      "beratung": "Debate",
+      "abschliessende_beratung": "Final debate",
+      "1_beratung_einzelplaene": "First reading (individual budgets)",
+      "aktuelle_stunde": "Debate on a topical issue",
+      "vereinbarte_debatte": "Agreed debate",
+      "regierungserklaerung": "Government statement",
+      "befragung": "Questioning",
+      "befragung_der_bundesregierung": "Questioning of the Federal Government",
+      "antrag_auf_entschliessung": "Motion for a resolution",
+      "beschlussdrucksache": "Bundesrat resolution",
+      "empfehlungen_der_ausschuesse": "Committee recommendations (Bundesrat)"
+    },
+    "initiative": {
+      "bundesregierung": "Federal Government",
+      "bundesrat": "Bundesrat",
+      "bundestag": "Bundestag"
+    }
+  }
+}

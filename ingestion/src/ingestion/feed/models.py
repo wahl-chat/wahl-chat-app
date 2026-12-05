@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ingestion.feed.parliaments import ParliamentId
 from ingestion.feed.topics import DigestTopic
+from wahlchat_common.procedures import ProcedureSummary
 
 
 class DigestVoteParty(BaseModel):
@@ -130,7 +131,7 @@ FeedItemStatus = Literal["published", "retracted"]
 
 # Bump when the stored feed shape gains or changes a field, and migrate the
 # stored items to it. Recorded on each item; it does not trigger a rebuild.
-FEED_FORMAT_VERSION = "6"
+FEED_FORMAT_VERSION = "8"
 
 
 class LocalizedPosition(BaseModel):
@@ -149,6 +150,46 @@ class TermRef(BaseModel):
     surface: str
 
 
+class TranslatedText(BaseModel):
+    """A German text that stays German in the data, and its translation. The
+    web looks the German text up and shows it untranslated when it finds no
+    pair. A list of pairs rather than a map keyed by the German text: such a
+    key is an indexed field path in Firestore and may not hold every
+    character a text does."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: str
+    text: str
+
+
+class AnswerSource(BaseModel):
+    """One source an answer cites, in the chat's source fields, so the web
+    shows it with the chat's source viewer."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # The source's title.
+    source: str
+    url: Optional[str] = None
+    page: Optional[int] = None
+    source_type: Optional[str] = None
+    party_id: Optional[str] = None
+    snippet: Optional[str] = None
+    # The speech's video at the cited passage, and the Plenarprotokoll.
+    video_url: Optional[str] = None
+    pdf_url: Optional[str] = None
+    document_publish_date: Optional[str] = None
+
+
+class SuggestedAnswer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Cites ``sources`` as [1], [2], … in their order.
+    text: str
+    sources: list[AnswerSource] = Field(min_length=1)
+
+
 class LocalizedContent(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -158,18 +199,28 @@ class LocalizedContent(BaseModel):
     key_points: list[str] = Field(default_factory=list)
     positions: list[LocalizedPosition] = Field(default_factory=list)
     suggested_questions: list[str] = Field(default_factory=list)
+    # Answers to ``suggested_questions``, by index, from the item's own
+    # sources; None for a question without a valid answer, empty when none
+    # has one. A translation keeps the sources.
+    suggested_answers: list[Optional[SuggestedAnswer]] = Field(default_factory=list)
     # The opening quote stays verbatim German in ``facts``; other locales carry
     # a faithful translation next to it, never in place of it.
     quote_translation: Optional[str] = None
+    # Likewise the offices government speakers spoke in (``DigestSpeaker.role``):
+    # German in ``facts``, translated here in every other locale.
+    speaker_roles: list[TranslatedText] = Field(default_factory=list)
     origin: Literal["generated", "translated"]
     # Hash of the German content this text was made from (for German itself,
-    # its own hash), so a stale translation is detectable without a diff.
+    # its own hash; see ``items.translation_source_hash`` for the others), so a
+    # stale translation is detectable without a diff.
     source_hash: str
     prompt_version: str
     generated_by: Optional[str] = None
     generated_at: datetime
     # Expert terms in the text the glossary explains (see ``glossary``), and
-    # the hash of the text they were found in. German only for now.
+    # the hash of the text they were found in. In a translation, ``surface``
+    # is the words that render the German term there, and the hash also
+    # covers the German refs they were mapped from.
     terms: list[TermRef] = Field(default_factory=list)
     terms_hash: Optional[str] = None
 
@@ -234,6 +285,12 @@ class DebateFacts(BaseModel):
     # Chosen from the facts above by ``card_video.choose_card_video``; None on
     # items no run has given one yet.
     card_video: Optional[CardVideo] = None
+    # The corpus ``source_item_id`` of each speech, in debate order. Empty
+    # until a run has seen the debate's protocol.
+    speech_ids: list[str] = Field(default_factory=list)
+    # The debate's page on openparliament.tv, the source of its videos and
+    # aligned transcripts. None until a run has looked it up.
+    video_source_url: Optional[str] = None
 
 
 class VoteFacts(BaseModel):
@@ -278,6 +335,13 @@ class FeedItem(BaseModel):
     # other text as it was written, so the card does not change from run to run.
     pending_positions: list[str] = Field(default_factory=list)
     position_attempts: int = 0
+    # The Bundestag procedures (DIP Vorgänge) the item is about, and where
+    # each stands; facts from the source, refreshed when a procedure moves.
+    procedure_ids: list[str] = Field(default_factory=list)
+    procedures: list[ProcedureSummary] = Field(default_factory=list)
+    # Runs that tried to answer the questions; later runs fill the gaps only
+    # up to ``MAX_ANSWER_ATTEMPTS``.
+    answer_attempts: int = 0
     format_version: str = FEED_FORMAT_VERSION
     generated_at: datetime
 

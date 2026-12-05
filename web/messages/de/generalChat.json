@@ -1,0 +1,74 @@
+{
+  "emptyView": {
+    "intro": "Stelle Fragen zum aktuellen Geschehen im Bundestag: zu Debatten, Abstimmungen und den Positionen der Fraktionen."
+  },
+  "starters": {
+    "week": "Was ist diese Woche im Bundestag passiert?",
+    "debating": "Worüber wird im Bundestag gerade diskutiert?",
+    "lawMaking": "Wie entsteht ein Gesetz im Bundestag?",
+    "recentVotes": "Welche Abstimmungen gab es zuletzt im Bundestag?"
+  },
+  "kind": {
+    "vote": "Abstimmung",
+    "debate": "Debatte",
+    "procedure": "Verfahren"
+  },
+  "outcome": {
+    "angenommen": "angenommen",
+    "abgelehnt": "abgelehnt"
+  },
+  "anchor": {
+    "pollTitle": "Abstimmung Nr. {id}",
+    "stage": "Stand: {stage}",
+    "stageOn": "Stand: {stage}, {date}",
+    "toItem": "{kind, select, vote {Zur Abstimmung} other {Zur Debatte}}",
+    "backToItem": "{kind, select, vote {Zurück zur Abstimmung} other {Zurück zur Debatte}}",
+    "backToFeed": "Zurück zum Feed",
+    "back": "Zurück",
+    "details": "Details"
+  },
+  "feedRow": {
+    "title": "Über ein Thema aus dem Feed",
+    "all": "Alle"
+  },
+  "feedPicker": {
+    "title": "Aus dem Feed",
+    "description": "Wähle eine Debatte oder Abstimmung der letzten zwei Wochen als Thema des Chats.",
+    "searchPlaceholder": "Nach Thema suchen…",
+    "searchLabel": "Feed durchsuchen",
+    "loadFailed": "Der Feed konnte nicht geladen werden.",
+    "empty": "Im Feed ist gerade nichts.",
+    "noMatch": "Nichts gefunden."
+  },
+  "related": {
+    "previous": "Zurück",
+    "next": "Weiter"
+  },
+  "thumb": {
+    "minutes": "{minutes} Min."
+  },
+  "focus": {
+    "label": "Fokus:",
+    "remove": "{party} aus dem Fokus entfernen",
+    "dialogTitle": "Parteien im Fokus",
+    "dialogDescription": "Die Antworten gehen auf die gewählten Parteien ein, bis du sie wieder entfernst.",
+    "apply": "Fokus übernehmen",
+    "continueWithout": "Ohne Fokus fortfahren"
+  },
+  "inputMenu": {
+    "label": "Parteien oder Thema aus dem Feed wählen",
+    "parties": "Parteien",
+    "feed": "Aus dem Feed"
+  },
+  "liveElection": {
+    "askParties": "Frag die Parteien zur Wahl"
+  },
+  "nav": {
+    "newChat": "Neuer Chat",
+    "elections": "Wahlen",
+    "allElections": "Alle Wahlen",
+    "generalChat": "Allgemeiner Chat",
+    "generalShort": "Allgemein"
+  },
+  "yourChat": "Dein Chat"
+}

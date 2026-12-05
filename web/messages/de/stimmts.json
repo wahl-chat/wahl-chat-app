@@ -1,0 +1,290 @@
+{
+  "meta": {
+    "title": "Stimmt’s?",
+    "description": "Das tägliche Quiz von wahl.chat: Wie haben die Parteien im Bundestag abgestimmt?",
+    "imageAlt": "Stimmt’s?, das tägliche Quiz von wahl.chat",
+    "deckTitle": "Deine Stimmkarten · Stimmt’s?"
+  },
+  "question": "Wie haben die Parteien im Bundestag abgestimmt?",
+  "answers": {
+    "yes": "Ja",
+    "no": "Nein",
+    "abstain": "Enthaltung",
+    "abstainShort": "Enth.",
+    "absent": "Abwesend"
+  },
+  "outcome": {
+    "accepted": "angenommen",
+    "rejected": "abgelehnt"
+  },
+  "dates": {
+    "shortDay": "{weekday} {day}.{month}.",
+    "pastResult": "Ergebnis vom {date}"
+  },
+  "topics": {
+    "energy": "Energie",
+    "environment": "Umwelt",
+    "migration": "Migration",
+    "asylum": "Asyl",
+    "transport": "Verkehr",
+    "health": "Gesundheit",
+    "taxes": "Steuern",
+    "budget": "Haushalt",
+    "consumerProtection": "Verbraucherschutz",
+    "housing": "Wohnen",
+    "pensions": "Rente",
+    "social": "Soziales",
+    "labour": "Arbeit",
+    "law": "Recht",
+    "internalSecurity": "Innere Sicherheit",
+    "education": "Bildung",
+    "foreignPolicy": "Außenpolitik",
+    "defence": "Verteidigung",
+    "sport": "Sport"
+  },
+  "status": {
+    "loading": "Lädt …",
+    "unreachableTitle": "Gerade nicht erreichbar",
+    "unreachableReload": "Stimmt’s? lässt sich im Moment nicht laden. Versuch es gleich noch einmal.",
+    "unreachableCheck": "Stimmt’s? lässt sich im Moment nicht laden. Prüf deine Verbindung und versuch es noch einmal.",
+    "retry": "Erneut versuchen",
+    "comingSoonTitle": "Kommt bald",
+    "comingSoonText": "Das tägliche Quiz von wahl.chat: Wie haben die Parteien im Bundestag abgestimmt? Schau bald wieder vorbei.",
+    "runOverTitle": "Die Wahlperiode ist vorbei",
+    "runOverText": "{count, plural, one {Das eine Quiz dieser Runde ist gelaufen. Weitere Quizze sind in Arbeit. Bleib dran!} other {Alle # Quizze dieser Runde sind gelaufen. Weitere Quizze sind in Arbeit. Bleib dran!}}",
+    "beforeLaunchTitle": "Bald geht’s los",
+    "beforeLaunchText": "Stimmt’s? startet am {date}. Ab dann jeden Tag ein neues Quiz: Wie haben die Parteien im Bundestag abgestimmt?",
+    "startsIn": "Stimmt’s? startet in",
+    "nextIn": "Nächstes Quiz in"
+  },
+  "preview": {
+    "bar": "Vorschau-Modus · Tag {day} · mit ?day=N einen anderen Tag öffnen",
+    "resetPuzzle": "Dieses Quiz zurücksetzen",
+    "resetAll": "Alles zurücksetzen"
+  },
+  "newDay": {
+    "leftOpen": "<b>Neuer Tag, neues Quiz.</b> Das Quiz von gestern ist um Mitternacht abgelaufen, deine angefangenen Tipps zählen leider nicht.",
+    "ended": "<b>Neuer Tag, neues Quiz.</b> Das Quiz von gestern ist um Mitternacht zu Ende gegangen.",
+    "close": "Hinweis schließen"
+  },
+  "howTo": {
+    "title": "So funktioniert’s",
+    "step1": "Jeden Tag eine echte namentliche Abstimmung des aktuellen Bundestags (seit 2025). Sie kann auch schon ein paar Monate zurückliegen.",
+    "step2": "Tippe für jede Fraktion: Ja, Nein oder Enthaltung, so wie du denkst, dass die Mehrheit der Mitglieder abgestimmt hat.",
+    "step3": "Dann siehst du, wie wirklich abgestimmt wurde und wie viele deiner Tipps richtig waren.",
+    "step4": "Um Mitternacht kommt das nächste Quiz.",
+    "ok": "Verstanden"
+  },
+  "start": {
+    "task": "Rate, wie die 5 Fraktionen abgestimmt haben.",
+    "parties": "Fünf Fraktionen, noch nicht getippt",
+    "daily": "Tagesquiz",
+    "yesIs": "heißt: {meaning}",
+    "more": "Mehr Info",
+    "less": "Weniger anzeigen",
+    "go": "Los geht’s"
+  },
+  "moreInfo": {
+    "back": "Zurück zu den Punkten",
+    "documentHeading": "Drucksache {number} vom {date}",
+    "voteHeading": "Namentliche Abstimmung vom {date}",
+    "document": "Das Dokument",
+    "kind": "Art",
+    "documentKind": "{type} {submitter}, {period}. Wahlperiode",
+    "submitterFraktion": "der Fraktion {fraktion}",
+    "officialTitle": "Amtlicher Titel",
+    "voted": "Abgestimmt",
+    "votedOn": "{date}, namentlich",
+    "votedOnIn": "{date}, namentlich, in der Fassung der {label}",
+    "pdf": "Drucksache {number} (PDF)",
+    "votedInPdf": "{number} (PDF)",
+    "summaryBy": "Zusammenfassung von wahl.chat"
+  },
+  "keyPoints": {
+    "label": "Kernpunkte",
+    "source": "{document} · S. {page}",
+    "sourceContext": ", Quelle: Drucksache {document}, Seite {page}"
+  },
+  "yesMeans": {
+    "means": "bedeutet: {meaning}",
+    "full": "Ja bedeutet: {meaning}"
+  },
+  "screens": {
+    "heading": "Stimmt’s? Nr. {number}: {screen}",
+    "result": "Dein Ergebnis",
+    "answering": "Tipps abgeben",
+    "review": "Deine Tipps",
+    "votes": "So wurde abgestimmt",
+    "reveal": "Auflösung"
+  },
+  "guess": {
+    "announce": "Partei {current} von {total}: {party}",
+    "progress": "Partei {current} von {total} · {seats} Sitze",
+    "question": "Wie hat die Partei abgestimmt?",
+    "edit": "{party}: {answer}. Ändern"
+  },
+  "review": {
+    "title": "Deine Tipps",
+    "hint": "Tippe auf eine Partei, um den Tipp zu ändern.",
+    "reveal": "Auflösen"
+  },
+  "reveal": {
+    "outcome": "{outcome, select, accepted {Der Bundestag hat angenommen.} other {Der Bundestag hat abgelehnt.}}",
+    "tips": "Deine Tipps",
+    "votes": "So wurde abgestimmt",
+    "revealAll": "Auflösen",
+    "orTap": "Oder tippe auf eine Partei.",
+    "backToResult": "Zurück zum Ergebnis",
+    "correct": "Richtig",
+    "wrong": "Falsch",
+    "rowHidden": "{party}, aufdecken",
+    "rowHiddenTip": "{party}, dein Tipp {tip}, aufdecken",
+    "rowShown": "{party}, abgestimmt {vote}",
+    "rowRight": "{party}, abgestimmt {vote}, richtig",
+    "rowWrong": "{party}, abgestimmt {vote}, falsch",
+    "rowTipRight": "{party}, dein Tipp {tip}, abgestimmt {vote}, richtig",
+    "rowTipWrong": "{party}, dein Tipp {tip}, abgestimmt {vote}, falsch"
+  },
+  "legend": {
+    "tipYes": "Tipp Ja",
+    "tipNo": "Tipp Nein",
+    "tipAbstain": "Tipp Enthaltung",
+    "unaffiliated": "fraktionslos"
+  },
+  "chamber": {
+    "summary": "Sitzverteilung im Bundestag, {total} Sitze.",
+    "party": "{party}: {state}",
+    "revealed": "{yes} Ja, {no} Nein, {abstain} Enthaltung, {absent} abwesend",
+    "guessed": "dein Tipp: {answer}",
+    "active": "wird gerade gefragt",
+    "pending": "noch offen",
+    "unaffiliated": "{count} fraktionslose Abgeordnete am rechten Rand.",
+    "seats": "Sitze",
+    "parties": "Parteien",
+    "yesNo": "Ja : Nein"
+  },
+  "voteCard": {
+    "kind": "{topic} · Namentliche Abstimmung",
+    "votes": "Stimmen",
+    "yes": "{count} Ja",
+    "no": "{count} Nein",
+    "abstain": "{count} Enthalten",
+    "noShow": "{count} Nicht beteiligt",
+    "source": "Quelle",
+    "sourceLabel": "Quelle: {label}"
+  },
+  "result": {
+    "region": "Dein Ergebnis",
+    "regionPeriod": "Deine Wahlperiode",
+    "score": "{correct} von {total} <label>richtig</label>",
+    "tipsPerParty": "Deine Tipps je Partei",
+    "cardsCast": "<num>{count}/{total}</num> Stimmkarten abgegeben",
+    "day": "Tag {day}",
+    "ofDays": "von {total}",
+    "castHint": "Stimmkarte einwerfen",
+    "backToNews": "Zurück zu den News",
+    "backToDeck": "Zurück zu den Karten"
+  },
+  "closing": {
+    "summary": "<num>{played}/{days}</num> Tage gespielt · <num>{correct}/{possible}</num> richtig"
+  },
+  "card": {
+    "label": "Stimmkarte vom {date}",
+    "labelScore": "Stimmkarte vom {date}, {score} von {max} richtig",
+    "labelMissed": "Stimmkarte vom {date}, verpasst",
+    "cast": "{label}. In die Urne werfen",
+    "stamp": "{score}/{max} richtig",
+    "missed": "Verpasst"
+  },
+  "deck": {
+    "heading": "Deine Stimmkarten",
+    "empty": "Hier sammeln sich deine Stimmkarten",
+    "open": "Stimmkarte vom {date}, {score} von {max} richtig. Ergebnis ansehen",
+    "unfold": "Stimmkarte vom {date}, {score} von {max} richtig. Aufklappen",
+    "viewResult": "Ergebnis ansehen"
+  },
+  "period": {
+    "played": "Nr. {number}, {score} von {max} richtig",
+    "missed": "Nr. {number}, verpasst",
+    "future": "Noch nicht gespielt",
+    "open": "{label}. Quiz ansehen"
+  },
+  "share": {
+    "button": "Ergebnis teilen",
+    "copied": "Kopiert ✓",
+    "copiedStatus": "Ergebnis kopiert",
+    "copyFailed": "Das Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn selbst:",
+    "invitationPerfect": "Schaffst du das auch?",
+    "invitationMore": "Schaffst du mehr?",
+    "resultText": "{title}: Wie haben die Fraktionen abgestimmt? Ich hatte {correct} von {total}. {invitation}",
+    "closingLine": "Stimmt's? · {played} von {days} Tagen gespielt · {correct}/{possible} richtig",
+    "closingText": "Das Quiz von wahl.chat: Wie haben die Parteien im Bundestag abgestimmt?",
+    "challengePerfect": "Schaffst du auch {score}/{max}?",
+    "challengeMore": "Schaffst du mehr als {score}/{max}?"
+  },
+  "shareImage": {
+    "card": "STIMMKARTE",
+    "number": "Nr. {number} · {day}",
+    "score": "{score} von {max}",
+    "right": "richtig getippt",
+    "stamp": "Abgestimmt",
+    "everyDay": "Jeden Tag ein neues Quiz.",
+    "period": "Tag {day} von {total}"
+  },
+  "chat": {
+    "heading": "Mehr über diese Abstimmung erfahren",
+    "expanded": "Antwort ausgeklappt · einklappen",
+    "collapsed": "Antwort eingeklappt · anzeigen",
+    "continue": "Im Chat weiter",
+    "suggestions": "Vorgeschlagene Fragen",
+    "inputLabel": "Frage zu dieser Abstimmung",
+    "placeholder": "Frage zu dieser Abstimmung …",
+    "send": "Frage senden",
+    "failed": "Das hat nicht geklappt.",
+    "askInChat": "Im Chat weiterfragen →",
+    "reasons": "Welche Gründe wurden für die Abstimmung genannt?"
+  },
+  "style": {
+    "change": "Stil ändern",
+    "changeFresh": "Stil ändern. Neuer Stil freigeschaltet",
+    "close": "Schließen",
+    "description": "Wähle den Stil für dein Ergebnis und das Bild zum Teilen.",
+    "daysPlayed": "{count, plural, one {<b>#</b> Tag gespielt} other {<b>#</b> Tage gespielt}}",
+    "group": "Stil für Ergebnis und Teilbild",
+    "use": "{style} verwenden",
+    "new": "Neu",
+    "newLower": "neu",
+    "always": "immer",
+    "fromDays": "ab {days} Tagen",
+    "days": "{days} Tage",
+    "bar": "{days} von {total} Tagen. Stile bei {milestones} und {last} Tagen",
+    "names": {
+      "standard": "Standard",
+      "papier": "Papier",
+      "kuppel": "Kuppel",
+      "nacht": "Nacht",
+      "festlich": "Festlich",
+      "gold": "Gold"
+    }
+  },
+  "feedCard": {
+    "staticLabel": "Stimmt’s?: Jeden Tag ein neues Quiz. Los geht’s",
+    "label": "Stimmt’s?: Heute: {name}. Jeden Tag ein neues Quiz. Noch {remaining}. Los geht’s",
+    "today": "Heute: {name}",
+    "everyDay": "Jeden Tag ein neues Quiz",
+    "go": "Los geht’s",
+    "playedLabel": "Stimmt’s? heute gespielt: {correct} von {total} richtig. Ergebnis ansehen",
+    "played": "· Heute gespielt",
+    "lessThanMinute": "weniger als 1 Minute",
+    "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
+    "minutes": "{count, plural, one {# Minute} other {# Minuten}}"
+  },
+  "feedback": {
+    "label": "Kurze Frage zu Stimmt’s?",
+    "thanks": "Danke dir!",
+    "question": "<b>Stimmt’s? ist neu.</b> Sollen wir mehr kleine Spiele machen?",
+    "yes": "Ja, gern",
+    "no": "Eher nicht",
+    "close": "Schließen"
+  }
+}

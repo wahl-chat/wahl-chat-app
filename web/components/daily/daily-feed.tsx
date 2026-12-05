@@ -1,6 +1,7 @@
 'use client';
 
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
+import type { Locale } from '@/i18n/locales';
 import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import { feedToDigests } from '@/lib/daily/editions';
 import {
@@ -11,6 +12,7 @@ import {
   rankFeed,
   windowedDigests,
 } from '@/lib/daily/feed';
+import { deeperState, trailDepth } from '@/lib/daily/feed-trail';
 import {
   DEFAULT_FILTER,
   type FeedFilter,
@@ -18,7 +20,7 @@ import {
   isDefaultFilter,
   kindParamValue,
 } from '@/lib/daily/filter';
-import { type DetailItem, findItem } from '@/lib/daily/items';
+import { findItem } from '@/lib/daily/items';
 import {
   type OlderCursor,
   type Pages,
@@ -35,8 +37,12 @@ import {
   parliamentsFor,
   parseStateParam,
 } from '@/lib/daily/region';
+import { landingDay } from '@/lib/daily/share';
 import { TOPICS_PARAM } from '@/lib/daily/topics';
-import { getOlderParliamentFeed } from '@/lib/firebase/firebase-server';
+import {
+  getLinkedFeedDay,
+  getOlderParliamentFeed,
+} from '@/lib/firebase/firebase-server';
 import type {
   DailyDigest,
   DigestParliamentId,
@@ -45,15 +51,22 @@ import type {
   ParliamentFeed,
   SittingCalendar,
 } from '@/lib/firebase/firebase.types';
+import type { StimmtsContent } from '@/lib/stimmts/content';
+import type { StimmtsStatus } from '@/lib/stimmts/status';
 import { cn } from '@/lib/utils';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { FOCUS_RING, MUTED_TEXT } from './card-styles';
 import DailyDaySection from './daily-day-section';
-import { AskPanel, DailyDetailDialog } from './daily-detail-dialog';
+import { DailyDetailDialog } from './daily-detail-dialog';
 import { FeedFilters, FilterBar, ParliamentSelector } from './daily-filters';
 import DaySkeleton from './day-skeleton';
+import { FeedAskBar, FeedChatProvider, HeaderAsk } from './feed-chat';
+import { OpenFeedItemContext } from './feed-nav';
 import { GlossaryProvider } from './glossary-text';
+import StimmtsFeedCard from './stimmts-feed-card';
+import StimmtsFeedbackCard from './stimmts-feedback-card';
 
 const ITEM_PARAM = 'item';
 
@@ -66,6 +79,8 @@ type Props = {
   initialStates: StateSelection | undefined;
   initialFilter: FeedFilter;
   initialItem: string | undefined;
+  /** A shared day (`?tag=`), scrolled to once the feed is there. */
+  initialDay?: string;
   /** The day of a shared item, which may be older than the first slice. */
   linkedDay?: ParliamentFeed | null;
   /** The Bundestag's sitting weeks, for the parliament field. */
@@ -76,6 +91,10 @@ type Props = {
   glossary?: GlossaryEntry[];
   /** Whether readers may rate positions and votes, see `DailyDetailDialog`. */
   opinionsEnabled?: boolean;
+  /** The Stimmt's? switch as the server read it; the card follows it live. */
+  stimmtsStatus?: StimmtsStatus;
+  /** The puzzles, read on the server; without them there is no card. */
+  stimmtsContent?: StimmtsContent | null;
 };
 
 type View = {
@@ -84,8 +103,12 @@ type View = {
   item: string | null;
 };
 
-/** Mirror the view into the URL without a server round-trip, so a shared
- * link reproduces it, down to an opened item. */
+/**
+ * Mirror the view into the URL without a server round-trip, so a shared
+ * link reproduces it, down to an opened item. The item stays a query on the
+ * feed, not its own page's address: the router may ask the server for this
+ * URL (Back and Forward do), and the feed's own route answers with the feed.
+ */
 function syncUrl({ states, filter, item }: View) {
   const url = new URL(window.location.href);
   const set = (key: string, value: string | null) =>
@@ -94,7 +117,8 @@ function syncUrl({ states, filter, item }: View) {
   set(TOPICS_PARAM, filter.topics.join(',') || null);
   set(KIND_PARAM, kindParamValue(filter.kinds));
   set(ITEM_PARAM, item);
-  window.history.replaceState(null, '', url);
+  // Keeps the entry's state: the router's and the item trail's depth.
+  window.history.replaceState(window.history.state, '', url);
 }
 
 function storedStates(): StateSelection {
@@ -114,27 +138,6 @@ function storeStates(states: StateSelection) {
   } catch {
     // Storage blocked: the choice still holds for this visit via the URL.
   }
-}
-
-/** The card most in view, so the floating input asks about what is read. */
-function useItemInView(deps: unknown): string | null {
-  const [key, setKey] = useState<string | null>(null);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((e) => e.isIntersecting);
-        if (visible) {
-          setKey((visible.target as HTMLElement).dataset.itemKey ?? null);
-        }
-      },
-      { rootMargin: '-40% 0px -40% 0px' },
-    );
-    for (const el of document.querySelectorAll('[data-item-key]')) {
-      observer.observe(el);
-    }
-    return () => observer.disconnect();
-  }, [deps]);
-  return key;
 }
 
 /**
@@ -168,18 +171,24 @@ function useNearViewport(onReach: () => void, enabled: boolean, deps: unknown) {
   return ref;
 }
 
-function digestsOf(pages: FeedPage[]): DailyDigest[] {
-  return feedToDigests({
-    editions: pages.flatMap((p) => p.editions),
-    items: pages.flatMap((p) => p.items),
-  });
+function digestsOf(pages: FeedPage[], locale: Locale): DailyDigest[] {
+  return feedToDigests(
+    {
+      editions: pages.flatMap((p) => p.editions),
+      items: pages.flatMap((p) => p.items),
+    },
+    locale,
+  );
 }
 
-function digestsIn(pages: Pages): Record<DigestParliamentId, DailyDigest[]> {
+function digestsIn(
+  pages: Pages,
+  locale: Locale,
+): Record<DigestParliamentId, DailyDigest[]> {
   return {
-    bundestag: digestsOf(pages.bundestag),
-    landtag_st: digestsOf(pages.landtag_st),
-    landtag_bw: digestsOf(pages.landtag_bw),
+    bundestag: digestsOf(pages.bundestag, locale),
+    landtag_st: digestsOf(pages.landtag_st, locale),
+    landtag_bw: digestsOf(pages.landtag_bw, locale),
   };
 }
 
@@ -189,17 +198,26 @@ function DailyFeed({
   initialStates,
   initialFilter,
   initialItem,
+  initialDay,
   linkedDay,
   calendar = null,
   editionDates = [],
   glossary = [],
   opinionsEnabled = true,
+  stimmtsStatus = { enabled: false },
+  stimmtsContent = null,
 }: Props) {
+  // Both languages are loaded with the feed; the page's locale picks one.
+  const locale = useLocale();
+  const t = useTranslations('feed');
   const [states, setStates] = useState<StateSelection>(
     initialStates ?? DEFAULT_SELECTION,
   );
   const [filter, setFilter] = useState(initialFilter);
   const [openKey, setOpenKey] = useState<string | null>(initialItem ?? null);
+  const [depth, setDepth] = useState(0);
+  // A back already asked for; a second close before it lands is ignored.
+  const backPending = useRef(false);
   const [pages, setPages] = useState<Pages>(() => ({
     bundestag: [feeds.bundestag],
     landtag_st: [feeds.landtag_st],
@@ -236,7 +254,7 @@ function DailyFeed({
     }
   }, [initialStates]);
 
-  const digests = useMemo(() => digestsIn(pages), [pages]);
+  const digests = useMemo(() => digestsIn(pages, locale), [pages, locale]);
   // The server already cut the stored slices; only previews need a window.
   const lists = useMemo(
     () =>
@@ -315,7 +333,7 @@ function DailyFeed({
       );
       setPages((current) => appendPages(current, loaded));
     } catch {
-      toast.error('Ältere Tage konnten nicht geladen werden.');
+      toast.error(t('olderFailed'));
       setOlderFailed(true);
     } finally {
       busy.current = false;
@@ -331,15 +349,35 @@ function DailyFeed({
   const allDigests = useMemo(() => lists.flat(), [lists]);
   // Only for opening a shared item the loaded slices do not reach; the feed
   // itself never shows it out of order.
+  // An item restored from the URL (Back from the chat page) may lie in a
+  // day the remounted feed has not loaded again.
+  const [restoredDay, setRestoredDay] = useState<ParliamentFeed | null>(null);
   const linkedDigests = useMemo(
-    () => (linkedDay ? feedToDigests(linkedDay) : []),
-    [linkedDay],
+    () =>
+      [linkedDay, restoredDay].flatMap((day) =>
+        day ? feedToDigests(day, locale) : [],
+      ),
+    [linkedDay, restoredDay, locale],
   );
   const openItem = openKey
     ? (findItem(allDigests, openKey) ??
       findItem(linkedDigests, openKey) ??
       null)
     : null;
+  const missing = openKey !== null && openItem === null;
+  useEffect(() => {
+    if (!missing || !openKey) return;
+    let live = true;
+    getLinkedFeedDay(openKey)
+      .then((day) => {
+        if (live && day) setRestoredDay(day);
+      })
+      // Offline: the feed stays as it is, as with any closed item.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [missing, openKey]);
   // A linked item may lie outside the loaded days; its heat is then ranked
   // within its own day.
   const openHeat = [
@@ -349,11 +387,19 @@ function DailyFeed({
     .map((d) => (openItem ? d.heat.get(openItem.key) : undefined))
     .find((h) => h !== undefined);
 
-  const inViewKey = useItemInView(days);
-  const askItem: DetailItem | null =
-    (inViewKey && findItem(allDigests, inViewKey)) ||
-    days.find((d) => d.hot)?.hot ||
-    null;
+  useEffect(() => {
+    setDepth(trailDepth(window.history.state));
+    // The URL names the open item, or none: a feed restored by the router
+    // (Back from the chat page) would show the state it was left in.
+    setOpenKey(new URL(window.location.href).searchParams.get(ITEM_PARAM));
+    const onPop = (event: PopStateEvent) => {
+      backPending.current = false;
+      setDepth(trailDepth(event.state));
+      setOpenKey(new URL(window.location.href).searchParams.get(ITEM_PARAM));
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const view: View = { states, filter, item: openKey };
   const changeStates = (next: StateSelection) => {
@@ -366,7 +412,7 @@ function DailyFeed({
    * then scroll to it. */
   const jumpToDay = async (date: string) => {
     if (busy.current) {
-      toast.info('Einen Moment, ältere Tage werden noch geladen.');
+      toast.info(t('olderStillLoading'));
       return;
     }
     busy.current = true;
@@ -380,7 +426,7 @@ function DailyFeed({
         loaded.push(await fetchOlder(['bundestag', last.from]));
       }
     } catch {
-      toast.error('Dieser Tag konnte nicht geladen werden.');
+      toast.error(t('dayFailed'));
       return;
     } finally {
       busy.current = false;
@@ -392,6 +438,20 @@ function DailyFeed({
     setJumpTarget(date);
   };
 
+  // A shared day, once. It runs in the first commit, before the scroll
+  // observer can report, so its load holds `busy` rather than losing to it.
+  // A shared item wins: the link opens that instead.
+  const jumpRef = useRef(jumpToDay);
+  jumpRef.current = jumpToDay;
+  const sharedDayJumped = useRef(false);
+  useEffect(() => {
+    if (sharedDayJumped.current || !initialDay || initialItem) {
+      return;
+    }
+    sharedDayJumped.current = true;
+    void jumpRef.current(landingDay(initialDay, editionDates) ?? initialDay);
+  }, [initialDay, initialItem, editionDates]);
+
   const changeFilter = (next: FeedFilter) => {
     setFilter(next);
     syncUrl({ ...view, filter: next });
@@ -400,92 +460,130 @@ function DailyFeed({
     setOpenKey(key);
     syncUrl({ ...view, item: key });
   };
+  // Items opened from within another item, each one a history entry.
+  const openFromItem = (key: string) => {
+    if (!findItem(allDigests, key) && !findItem(linkedDigests, key)) {
+      return false;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set(ITEM_PARAM, key);
+    const state = deeperState(window.history.state);
+    window.history.pushState(state, '', url);
+    setDepth(trailDepth(state));
+    setOpenKey(key);
+    return true;
+  };
+  const close = () => {
+    if (backPending.current) {
+      return;
+    }
+    if (depth > 0) {
+      backPending.current = true;
+      window.history.back();
+    } else {
+      open(null);
+    }
+  };
 
   return (
     <GlossaryProvider entries={glossary}>
-      <div className="flex flex-col gap-4 pt-4">
-        <FilterBar>
-          {(onOpenChange) => (
-            <>
-              <div className="min-w-0 flex-1">
-                <ParliamentSelector
-                  states={states}
-                  onChange={changeStates}
-                  calendar={calendar}
-                  editionDates={editionDates}
-                  waitingEditions={waitingEditions}
-                  onJumpToDay={jumpToDay}
-                  onOpenChange={onOpenChange}
-                />
-              </div>
-              <FeedFilters
-                filter={filter}
-                onChange={changeFilter}
-                onOpenChange={onOpenChange}
-              />
-            </>
-          )}
-        </FilterBar>
+      <FeedChatProvider openItemId={openKey}>
+        <OpenFeedItemContext.Provider value={openFromItem}>
+          <div className="flex flex-col gap-4 pt-4">
+            {/* The page's one h1, for search engines and screen readers; on
+                screen the header names the page. */}
+            <h1 className="sr-only">{t('pageHeading')}</h1>
+            <FilterBar>
+              {(onOpenChange) => (
+                <>
+                  <div className="min-w-0 flex-1">
+                    <ParliamentSelector
+                      states={states}
+                      onChange={changeStates}
+                      calendar={calendar}
+                      editionDates={editionDates}
+                      waitingEditions={waitingEditions}
+                      onJumpToDay={jumpToDay}
+                      onOpenChange={onOpenChange}
+                    />
+                  </div>
+                  <FeedFilters
+                    filter={filter}
+                    onChange={changeFilter}
+                    onOpenChange={onOpenChange}
+                  />
+                </>
+              )}
+            </FilterBar>
 
-        <AiDisclaimer
-          variant="feed"
-          className={cn('-mt-2 mb-0 text-left text-[13px]', MUTED_TEXT)}
-        />
+            <AiDisclaimer
+              variant="feed"
+              className={cn('-mt-2 mb-0 text-left text-[13px]', MUTED_TEXT)}
+            />
 
-        <div className="flex flex-col gap-12 pt-2">
-          {visibleDays.length === 0 ? (
-            <p className={cn('py-12 text-center text-[15px]', MUTED_TEXT)}>
-              Noch keine Inhalte zu deiner Auswahl. Schau bald wieder vorbei.
-            </p>
-          ) : (
-            visibleDays.map((day) => (
-              <DailyDaySection
-                key={day.date}
-                day={day}
-                onOpen={(item) => open(item.key)}
+            {stimmtsContent && (
+              <StimmtsFeedCard
+                initialStatus={stimmtsStatus}
+                content={stimmtsContent}
               />
-            ))
-          )}
-          {older.length > 0 && (
-            <div
-              ref={olderRef}
-              aria-live="polite"
-              className="flex min-h-10 items-center justify-center"
-            >
-              {olderFailed ? (
-                <button
-                  type="button"
-                  onClick={loadOlder}
-                  className={cn(
-                    'h-10 rounded-lg border border-[var(--daily-border)] px-4 text-[15px] transition-colors hover:bg-[var(--daily-surface)]',
-                    MUTED_TEXT,
-                    FOCUS_RING,
-                  )}
-                >
-                  Erneut versuchen
-                </button>
+            )}
+            <StimmtsFeedbackCard />
+
+            <div className="flex flex-col gap-12 pt-2">
+              {visibleDays.length === 0 ? (
+                <p className={cn('py-12 text-center text-[15px]', MUTED_TEXT)}>
+                  {t('empty')}
+                </p>
               ) : (
-                loadingOlder && <DaySkeleton />
+                visibleDays.map((day) => (
+                  <DailyDaySection
+                    key={day.date}
+                    day={day}
+                    onOpen={(item) => open(item.key)}
+                  />
+                ))
+              )}
+              {older.length > 0 && (
+                <div
+                  ref={olderRef}
+                  aria-live="polite"
+                  className="flex min-h-10 items-center justify-center"
+                >
+                  {olderFailed ? (
+                    <button
+                      type="button"
+                      onClick={loadOlder}
+                      className={cn(
+                        'h-10 rounded-lg border border-[var(--daily-border)] px-4 text-[15px] transition-colors hover:bg-[var(--daily-surface)]',
+                        MUTED_TEXT,
+                        FOCUS_RING,
+                      )}
+                    >
+                      {t('retry')}
+                    </button>
+                  ) : (
+                    loadingOlder && <DaySkeleton />
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </div>
 
-        {FEED_CHAT_ENABLED && askItem && (
-          <AskPanel
-            item={askItem}
-            withSuggestions={false}
-            className="sticky bottom-0 z-30 -mx-2 mt-4"
-          />
-        )}
+            {/* The open item has its own ask bar. */}
+            {FEED_CHAT_ENABLED && !openItem && (
+              <FeedAskBar className="sticky bottom-0 z-30 -mx-2 mt-4 md:hidden" />
+            )}
+            {FEED_CHAT_ENABLED && <HeaderAsk />}
 
-        <DailyDetailDialog
-          item={openItem}
-          heat={openHeat}
-          onClose={() => open(null)}
-          opinionsEnabled={opinionsEnabled}
-        />
-      </div>
+            <DailyDetailDialog
+              item={openItem}
+              heat={openHeat}
+              onClose={close}
+              backToItem={depth > 0}
+              opinionsEnabled={opinionsEnabled}
+            />
+          </div>
+        </OpenFeedItemContext.Provider>
+      </FeedChatProvider>
     </GlossaryProvider>
   );
 }
