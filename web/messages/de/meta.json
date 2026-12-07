@@ -12,6 +12,10 @@
   "news": {
     "title": "{headline} | Hallo Politik"
   },
+  "generalChat": {
+    "title": "Bundestag-Chat: Debatten, Abstimmungen und Gesetze erklärt",
+    "description": "Stelle Fragen zu dem, was im Bundestag passiert: Debatten, Abstimmungen, Gesetze und die Positionen der Fraktionen. Die Antworten belegen jede Aussage mit Plenarprotokollen, Drucksachen und Abstimmungsergebnissen."
+  },
   "context": {
     "title": "{name} – Parteipositionen im Chat vergleichen",
     "pageTitle": "{page} – {name}",

@@ -12,6 +12,10 @@
   "news": {
     "title": "{headline} | Hello Politik"
   },
+  "generalChat": {
+    "title": "Bundestag chat: debates, votes and laws explained",
+    "description": "Ask about what is happening in the German Bundestag: debates, votes, laws and the positions of the parliamentary groups. Answers back every statement with plenary records, Drucksachen and vote results."
+  },
   "context": {
     "title": "{name} – compare party positions in the chat",
     "pageTitle": "{page} – {name}",
