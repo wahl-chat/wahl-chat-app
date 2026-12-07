@@ -18,6 +18,7 @@ export async function upsertPageVisitFromServer(payload: {
   contextId?: string;
   tenantId?: string;
   embedded?: boolean;
+  displayMode?: 'standalone' | 'browser';
 }): Promise<void> {
   const ref = getAdminDb().collection('page_visits').doc(payload.visitId);
   const existing = await ref.get();
@@ -46,6 +47,9 @@ export async function upsertPageVisitFromServer(payload: {
     }
     if (payload.embedded) {
       data.embedded = true;
+    }
+    if (payload.displayMode) {
+      data.display_mode = payload.displayMode;
     }
   }
   if (payload.lastPath) {

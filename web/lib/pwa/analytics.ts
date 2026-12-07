@@ -1,4 +1,6 @@
+import { claimOnce } from '@/lib/stimmts/claim-once';
 import { track } from '@vercel/analytics/react';
+import { detectPlatform } from './detect';
 import type { Selection } from './guides';
 import type { InstallOutcome } from './install-store';
 
@@ -43,4 +45,28 @@ export function trackLaunch(standalone: boolean) {
     // Without storage the event may repeat on reloads; still worth sending.
   }
   track('pwa_launch', { display_mode: standalone ? 'standalone' : 'browser' });
+}
+
+/**
+ * Once per installed app: its first launch. Counts installs on every
+ * platform, where `pwa_installed` only fires in Chromium. On iOS and Safari
+ * on macOS the app has storage of its own, so this is exactly its install;
+ * elsewhere it shares the browser's, and a reinstall is not counted again.
+ */
+export function trackFirstLaunch() {
+  let storage: Storage | null = null;
+  try {
+    storage = localStorage;
+  } catch {
+    // Storage blocked: claimOnce counts it rather than lose it.
+  }
+  if (!claimOnce(storage, 'pwa:first-launch')) return;
+  const platform = detectPlatform({
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
+  });
+  track('pwa_first_launch', {
+    device: platform.device,
+    browser: platform.browser,
+  });
 }

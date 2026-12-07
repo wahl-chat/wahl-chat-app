@@ -806,6 +806,53 @@ export function DatenschutzDe() {
         </li>
       </ul>
       <DeleteOpinionsButton />
+      <h2 id="mPush">Push-Benachrichtigungen</h2>
+      <p>
+        Wenn Sie es erlauben, schicken wir Ihnen Push-Benachrichtigungen: zum
+        neuen Rätsel von Stimmt’s? (einmal am Tag um 8 Uhr) und zum Hot Topic
+        eines Sitzungstags im Bundestag. Welche davon Sie erhalten, wählen Sie
+        selbst. Wir fragen zuerst in wahl.chat, danach fragt Ihr Gerät oder Ihr
+        Browser noch einmal. Die Angabe ist freiwillig.
+      </p>
+      <p>
+        Für die Zustellung erzeugt Ihr Browser eine Adresse für dieses Gerät
+        (ein Push-Token). Wir speichern es mit Ihrer Nutzer-ID, Ihrer Auswahl,
+        der Sprache der Seite und der Angabe, ob Sie die App oder den Browser
+        nutzen. Gespeichert wird bei Google (Firebase) in Rechenzentren in der
+        EU. Zugestellt werden die Benachrichtigungen über Firebase Cloud
+        Messaging (Google) und den Push-Dienst Ihres Browsers oder Geräts (etwa
+        Apple, Google oder Mozilla). Diese Dienste erhalten das Token und den
+        Text der Benachrichtigung. Google handelt in unserem Auftrag und ist
+        nach dem EU-US Data Privacy Framework zertifiziert.
+      </p>
+      <ul className="m-elements">
+        <li>
+          <strong>Verarbeitete Datenarten:</strong> Meta-, Kommunikations- und
+          Verfahrensdaten (Push-Token, Nutzer-ID, gewählte Benachrichtigungen,
+          Sprache, App oder Browser, Zeitpunkte der Anmeldung und der letzten
+          Nutzung).
+        </li>
+        <li>
+          <strong>Betroffene Personen:</strong> Nutzer.
+        </li>
+        <li>
+          <strong>Zwecke der Verarbeitung:</strong> Zustellung der von Ihnen
+          gewählten Benachrichtigungen.
+        </li>
+        <li>
+          <strong>Aufbewahrung und Löschung:</strong> Bis Sie die
+          Benachrichtigungen ausschalten, im Menü unter „Benachrichtigungen“
+          oder in den Einstellungen Ihres Geräts oder Browsers. Hat das Gerät
+          wahl.chat 90 Tage lang nicht geöffnet oder meldet der Push-Dienst das
+          Token als ungültig, löschen wir es automatisch.
+        </li>
+        <li>
+          <strong>Rechtsgrundlagen:</strong> Einwilligung (Art. 6 Abs. 1 S. 1
+          lit. a) DSGVO; § 25 Abs. 1 TDDDG). Sie können Ihre Einwilligung
+          jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3
+          DSGVO), indem Sie die Benachrichtigungen ausschalten.
+        </li>
+      </ul>
       <h2 id="m182">Kontakt- und Anfrageverwaltung</h2>
       <p>
         Bei der Kontaktaufnahme mit uns (z. B. per Post, Kontaktformular,

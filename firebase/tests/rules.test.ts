@@ -166,3 +166,46 @@ describe("chat_sessions/{id}/messages access is scoped to owner/public", () => {
     );
   });
 });
+
+describe("page_visits/{id} records how the page ran", () => {
+  const visit = (displayMode: string) => ({
+    user_id: "visitor1",
+    started_at: new Date(0),
+    last_seen_at: new Date(0),
+    visible_ms: 1000,
+    display_mode: displayMode,
+  });
+
+  it("accepts standalone and browser", async () => {
+    const visitor = testEnv.authenticatedContext("visitor1").firestore();
+    await assertSucceeds(visitor.doc("page_visits/v-app").set(visit("standalone")));
+    await assertSucceeds(visitor.doc("page_visits/v-tab").set(visit("browser")));
+  });
+
+  it("rejects any other display mode", async () => {
+    const visitor = testEnv.authenticatedContext("visitor1").firestore();
+    await assertFails(visitor.doc("page_visits/v-bad").set(visit("fullscreen")));
+  });
+});
+
+describe("push_subscriptions and push_sends are server-only", () => {
+  it("denies clients every read and write", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx
+        .firestore()
+        .doc("push_subscriptions/h1")
+        .set({ user_id: "reader1", token: "t", topics: ["stimmts"] });
+    });
+    const reader = testEnv.authenticatedContext("reader1").firestore();
+    await assertFails(reader.doc("push_subscriptions/h1").get());
+    await assertFails(
+      reader
+        .doc("push_subscriptions/h2")
+        .set({ user_id: "reader1", token: "t", topics: [] })
+    );
+    await assertFails(reader.doc("push_sends/stimmts_2026-12-07").get());
+    await assertFails(
+      reader.doc("push_sends/stimmts_2026-12-07").set({ sent: 1 })
+    );
+  });
+});

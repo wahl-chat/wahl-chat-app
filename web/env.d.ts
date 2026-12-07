@@ -14,6 +14,7 @@ declare global {
       NEXT_PUBLIC_FIREBASE_APP_ID: string;
       NEXT_PUBLIC_STREAMING_MESSAGE_TIMEOUT_MS?: string;
       NEXT_PUBLIC_APPLE_SIGN_IN?: TruthyKinda;
+      NEXT_PUBLIC_FIREBASE_VAPID_KEY?: string;
       FIREBASE_PRIVATE_KEY: string;
       FIREBASE_CLIENT_EMAIL: string;
       STRIPE_SECRET_KEY: string;

@@ -8,6 +8,7 @@ import {
 } from '@/components/daily/stimmts-fly-in';
 import DeleteOpinionsDialog from '@/components/delete-opinions-dialog';
 import FeedbackDialog from '@/components/feedback-dialog';
+import { usePushPrompt } from '@/components/push/push-prompt-provider';
 import { markWeeklySignupOpened } from '@/lib/daily/weekly-signup';
 import { claimButtonHint } from '@/lib/stimmts/menu-hint';
 import { usePlayedToday } from '@/lib/stimmts/use-todays-result';
@@ -89,6 +90,7 @@ function MobileNavbar({
   const [isDeleteOpinionsOpen, setIsDeleteOpinionsOpen] = useState(false);
   const [isWeeklySignupOpen, setIsWeeklySignupOpen] = useState(false);
   const { user } = useAnonymousAuth();
+  const push = usePushPrompt();
   const reduceMotion = useReducedMotion() ?? false;
   const { pulse, hint } = useLanding(reduceMotion);
   // Keeps the presence mark current on every page that has this menu.
@@ -108,6 +110,11 @@ function MobileNavbar({
     markWeeklySignupOpened();
     setIsOpen(false);
     setIsWeeklySignupOpen(true);
+  };
+
+  const handleNotifications = () => {
+    setIsOpen(false);
+    push.openSettings();
   };
 
   const handleDeleteOpinions = () => {
@@ -188,6 +195,7 @@ function MobileNavbar({
               onWeeklySignup={
                 user && !user.isAnonymous ? undefined : handleWeeklySignup
               }
+              onNotifications={push.available ? handleNotifications : undefined}
               onDeleteOpinions={
                 user?.feed_opinion_consent ? handleDeleteOpinions : undefined
               }

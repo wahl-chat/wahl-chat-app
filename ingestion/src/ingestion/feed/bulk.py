@@ -707,10 +707,11 @@ def _firestore_client() -> Any:
     return firestore_client()
 
 
-def post_revalidate(env: str) -> None:
-    """Bust the web's feed cache tag, so what a run wrote shows at once.
+def _web_target(env: str) -> Optional[tuple[str, dict[str, str]]]:
+    """The web deployment's base URL and the headers its job routes accept,
+    or None when this run has no secret or does not know the deployment.
 
-    A deployment behind Vercel's Deployment Protection (dev) turns the POST
+    A deployment behind Vercel's Deployment Protection (dev) turns a POST
     away before it reaches the route; ``VERCEL_AUTOMATION_BYPASS_SECRET`` is
     Vercel's token for letting automation through.
     """
@@ -721,23 +722,53 @@ def post_revalidate(env: str) -> None:
         or _DEFAULT_SITE_URLS.get(env)
     )
     if not secret or not base:
+        return None
+    headers = {"Authorization": f"Bearer {secret}"}
+    bypass = os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET")
+    if bypass:
+        headers["x-vercel-protection-bypass"] = bypass
+    return base.rstrip("/"), headers
+
+
+def post_revalidate(env: str) -> None:
+    """Bust the web's feed cache tag, so what a run wrote shows at once."""
+    target = _web_target(env)
+    if target is None:
         logger.warning(
             "Skipping cache revalidation: set REVALIDATE_SECRET (and SITE_URL "
             "outside dev/prod). The web cache refreshes within 24h on its own."
         )
         return
-    headers = {"Authorization": f"Bearer {secret}"}
-    bypass = os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET")
-    if bypass:
-        headers["x-vercel-protection-bypass"] = bypass
+    base, headers = target
     response = httpx.post(
-        f"{base.rstrip('/')}/api/revalidate",
+        f"{base}/api/revalidate",
         json={"tags": [FEED_CACHE_TAG]},
         headers=headers,
         timeout=30,
     )
     response.raise_for_status()
     print(f"revalidated {FEED_CACHE_TAG} on {base}")
+
+
+def post_hot_topic_push(env: str) -> None:
+    """Ask the web to push the newest sitting day's Hot Topic to subscribers.
+
+    The route sends each sitting day once, so every run that published may
+    ask. A failure is logged and never fails the job: the feed is published
+    either way, and a missed push is not worth a red run.
+    """
+    target = _web_target(env)
+    if target is None:
+        return
+    base, headers = target
+    try:
+        response = httpx.post(
+            f"{base}/api/push/hot-topic", headers=headers, timeout=120
+        )
+        response.raise_for_status()
+        print(f"hot topic push: {response.json()}")
+    except (httpx.HTTPError, ValueError) as error:
+        logger.warning("Hot Topic push failed: %s", error)
 
 
 def refresh_calendar(db: Any, now: Optional[datetime] = None) -> None:
@@ -1127,7 +1158,8 @@ def main(argv: Optional[list[str]] = None) -> int:
 
         # Only a run that wrote something has anything to show; the later runs of
         # a morning usually find every day unchanged.
-        if db is not None and args.revalidate and any(p.wrote for _, p in runs):
+        wrote = any(p.wrote for _, p in runs)
+        if db is not None and args.revalidate and wrote:
             post_revalidate(env)
 
         # After the feed's own cache bust, so neither a slow video host nor a slow
@@ -1159,6 +1191,15 @@ def main(argv: Optional[list[str]] = None) -> int:
             wrote_late = wrote_late or bool(speakers.written)
         if args.revalidate and wrote_late:
             post_revalidate(env)
+        # Last, so the push carries the poster cut above and a tap on it lands
+        # on a feed that already shows the day.
+        if (
+            db is not None
+            and args.revalidate
+            and in_bundestag
+            and (wrote or wrote_late)
+        ):
+            post_hot_topic_push(env)
 
         if runs and all(run.window is None for run, _ in runs):
             print("No corpus data in any selected parliament.", file=sys.stderr)

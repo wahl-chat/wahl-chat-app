@@ -1,4 +1,5 @@
-import { trackInstalled, trackLaunch } from './analytics';
+import { trackFirstLaunch, trackInstalled, trackLaunch } from './analytics';
+import { displayMode, standaloneQuery } from './display-mode';
 import { EARLY_PROMPT_KEY } from './early-prompt';
 
 /** Chromium's install prompt; not in TypeScript's DOM types. */
@@ -61,16 +62,8 @@ function takeEarlyPrompt(): BeforeInstallPromptEvent | null {
   return prompt;
 }
 
-function standaloneQuery() {
-  return window.matchMedia('(display-mode: standalone)');
-}
-
 function isStandalone(): boolean {
-  // navigator.standalone is iOS's older flag for home-screen launches.
-  return (
-    standaloneQuery().matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
+  return displayMode() === 'standalone';
 }
 
 /**
@@ -86,6 +79,7 @@ export function startInstallTracking(): () => void {
     canOneTap: hasInstallApi() || deferredPrompt !== null,
   });
   trackLaunch(state.isStandalone);
+  if (state.isStandalone) trackFirstLaunch();
 
   const onPrompt = (event: Event) => {
     event.preventDefault();

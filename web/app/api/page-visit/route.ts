@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
       contextId: parsed.data.contextId,
       tenantId: parsed.data.tenantId,
       embedded: parsed.data.embedded,
+      displayMode: parsed.data.displayMode,
     });
 
     return new NextResponse(null, { status: 204 });

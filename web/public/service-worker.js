@@ -1,6 +1,48 @@
+// Taps on push notifications. Registered before the messaging script loads,
+// so this listener runs first and stops the SDK's own, which would open the
+// link for every tap, the „Später" button included.
+self.addEventListener('notificationclick', (event) => {
+  event.stopImmediatePropagation();
+  event.notification.close();
+  if (event.action === 'later') {
+    return;
+  }
+  // The messaging SDK keeps the sent message under FCM_MSG; `data.url` is
+  // set by the server (web/lib/push/fcm.ts).
+  const sent = event.notification.data && event.notification.data.FCM_MSG;
+  const url =
+    (sent && sent.data && sent.data.url) ||
+    (sent && sent.fcmOptions && sent.fcmOptions.link) ||
+    '/';
+  event.waitUntil(openOrFocus(url));
+});
+
+const openOrFocus = (url) => {
+  const target = new URL(url, self.location.origin);
+  // Only our own pages: a push never sends anyone elsewhere.
+  if (target.origin !== self.location.origin) {
+    return Promise.resolve();
+  }
+  return clients
+    .matchAll({ type: 'window', includeUncontrolled: true })
+    .then((windows) => {
+      const open = windows.find(
+        (client) => new URL(client.url).origin === target.origin,
+      );
+      if (!open) {
+        return clients.openWindow(target.href);
+      }
+      return open
+        .focus()
+        .then((client) => client.navigate(target.href))
+        .catch(() => clients.openWindow(target.href));
+    });
+};
+
 importScripts(
   'https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js',
-  'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js'
+  'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js',
+  'https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging-compat.js'
 );
 
 const urlParams = new URLSearchParams(location.search);
@@ -16,6 +58,17 @@ delete config.authEmulatorUrl;
 firebase.initializeApp(config);
 if (authEmulatorUrl) {
   firebase.auth().useEmulator(authEmulatorUrl);
+}
+
+// Receives pushes and shows them: every message carries a notification, so
+// the SDK displays it without code here. Browsers without push (Safari in a
+// tab, older engines) and a config without a sender id skip it.
+try {
+  if (firebase.messaging.isSupported()) {
+    firebase.messaging();
+  }
+} catch (error) {
+  // No push on this device; the worker's other jobs go on.
 }
 
 /**

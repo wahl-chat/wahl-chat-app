@@ -753,6 +753,51 @@ export function DatenschutzEn() {
         </li>
       </ul>
       <DeleteOpinionsButton />
+      <h2 id="mPush">Push notifications</h2>
+      <p>
+        If you allow it, we send you push notifications: about the new Stimmt’s?
+        puzzle (once a day at 8 am German time) and about the Hot Topic of a
+        sitting day in the Bundestag. You choose which of them you receive. We
+        ask first in wahl.chat; your device or browser then asks again. Allowing
+        them is voluntary.
+      </p>
+      <p>
+        To deliver them, your browser creates an address for this device (a push
+        token). We store it with your user ID, your choice, the language of the
+        page and whether you use the app or the browser. It is stored with
+        Google (Firebase) in data centres in the EU. The notifications are
+        delivered via Firebase Cloud Messaging (Google) and the push service of
+        your browser or device (such as Apple, Google or Mozilla). These
+        services receive the token and the text of the notification. Google acts
+        on our behalf and is certified under the EU-US Data Privacy Framework.
+      </p>
+      <ul className="m-elements">
+        <li>
+          <strong>Types of data processed:</strong> Meta, communication and
+          procedural data (push token, user ID, chosen notifications, language,
+          app or browser, times of sign-up and last use).
+        </li>
+        <li>
+          <strong>Data subjects:</strong> Users.
+        </li>
+        <li>
+          <strong>Purposes of processing:</strong> Delivering the notifications
+          you chose.
+        </li>
+        <li>
+          <strong>Retention and deletion:</strong> Until you turn the
+          notifications off, in the menu under “Notifications” or in the
+          settings of your device or browser. If the device has not opened
+          wahl.chat for 90 days, or the push service reports the token as
+          invalid, we delete it automatically.
+        </li>
+        <li>
+          <strong>Legal bases:</strong> Consent (Art. 6 para. 1 sentence 1 lit.
+          a) GDPR; Section 25 para. 1 TDDDG). You can withdraw your consent at
+          any time with effect for the future (Art. 7 para. 3 GDPR) by turning
+          the notifications off.
+        </li>
+      </ul>
       <h2 id="m182">Contact and Enquiry Management</h2>
       <p>
         When you contact us (e.g. by post, contact form, email, telephone or via

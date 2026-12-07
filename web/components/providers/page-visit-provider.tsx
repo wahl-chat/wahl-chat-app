@@ -13,6 +13,7 @@ import {
   flushPageVisit,
   flushPageVisitOnHide,
 } from '@/lib/page-visit/page-visit-flush';
+import { displayMode } from '@/lib/pwa/display-mode';
 import { useParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
@@ -46,6 +47,7 @@ function PageVisitProvider({ embedded = false }: Props) {
     }
 
     let cancelled = false;
+    const visitDisplayMode = displayMode();
 
     const refreshToken = async () => {
       try {
@@ -65,6 +67,7 @@ function PageVisitProvider({ embedded = false }: Props) {
       contextId:
         typeof params.contextId === 'string' ? params.contextId : undefined,
       embedded,
+      displayMode: visitDisplayMode,
       idToken: tokenRef.current,
     });
 

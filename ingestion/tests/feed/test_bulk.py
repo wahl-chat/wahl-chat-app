@@ -715,6 +715,9 @@ def _main(
     monkeypatch.setattr(bulk, "card_posters", lambda *_, **__: None)
     monkeypatch.setattr(bulk, "build_and_publish", lambda *_, **__: runs)
     monkeypatch.setattr(bulk, "post_revalidate", post_revalidate)
+    monkeypatch.setattr(
+        bulk, "post_hot_topic_push", lambda env: calls.append(f"push {env}")
+    )
     return bulk.main(["--revalidate", "--allow-remote"]), revalidated
 
 
@@ -755,10 +758,19 @@ def test_the_feed_is_shown_before_posters_and_speakers_are_refreshed(
     runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published(retracted=1))]
     calls: list[str] = []
     _main(monkeypatch, runs, written=["11005000"], calls=calls, posters=[TOP1])
-    assert calls == ["revalidate", "posters", "speakers", "revalidate"]
+    assert calls == ["revalidate", "posters", "speakers", "revalidate", "push dev"]
     calls.clear()
     _main(monkeypatch, runs, calls=calls)
-    assert calls == ["revalidate", "posters", "speakers"]
+    assert calls == ["revalidate", "posters", "speakers", "push dev"]
+
+
+def test_a_run_that_wrote_nothing_pushes_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published())]
+    calls: list[str] = []
+    _main(monkeypatch, runs, calls=calls)
+    assert "push dev" not in calls
 
 
 def test_a_failed_item_fails_the_run_after_publishing_the_rest(
@@ -795,6 +807,28 @@ def test_revalidation_passes_vercel_protection_with_the_bypass_token(
     headers = _revalidate_headers(monkeypatch)
     assert headers["x-vercel-protection-bypass"] == "bypass"
     assert headers["Authorization"] == "Bearer secret"
+
+
+def test_a_failed_hot_topic_push_does_not_fail_the_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def post(url: str, **kwargs: Any) -> _Response:
+        raise bulk.httpx.ConnectError("down")
+
+    monkeypatch.setenv("REVALIDATE_SECRET", "secret")
+    monkeypatch.setattr(bulk.httpx, "post", post)
+    bulk.post_hot_topic_push("dev")
+
+
+def test_the_hot_topic_push_is_skipped_without_a_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def post(url: str, **kwargs: Any) -> _Response:
+        raise AssertionError("no call without a secret")
+
+    monkeypatch.delenv("REVALIDATE_SECRET", raising=False)
+    monkeypatch.setattr(bulk.httpx, "post", post)
+    bulk.post_hot_topic_push("dev")
 
 
 def test_revalidation_sends_no_bypass_header_without_a_token(

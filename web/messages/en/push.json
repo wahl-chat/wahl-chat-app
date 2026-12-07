@@ -1,0 +1,50 @@
+{
+  "notification": {
+    "stimmts": {
+      "title": "Stimmt’s? Test your knowledge.",
+      "body": "Today: {name}",
+      "play": "Play now"
+    },
+    "hotTopic": {
+      "title": "Hot Topic",
+      "read": "Read",
+      "later": "Later"
+    }
+  },
+  "sheet": {
+    "welcome": {
+      "title": "Welcome to the app",
+      "description": "What may we notify you about?"
+    },
+    "stimmts": {
+      "title": "A new puzzle tomorrow",
+      "description": "Shall we remind you at 8 am German time?"
+    },
+    "settings": {
+      "title": "Notifications",
+      "description": "What may we notify you about?"
+    },
+    "topics": {
+      "stimmts": {
+        "name": "Stimmt’s?",
+        "hint": "A new quiz every day"
+      },
+      "hot_topic": {
+        "name": "Hot Topics",
+        "hint": "Where the debate ran hottest."
+      }
+    },
+    "allow": "Allow notifications",
+    "save": "Save",
+    "turnOff": "Turn off notifications",
+    "later": "Not now",
+    "footer": "You can change this any time in the menu under “Notifications”. <link>Privacy</link>",
+    "denied": "Notifications for wahl.chat are blocked. Allow them in your device or browser settings, then you can switch them on here.",
+    "failed": "That didn’t work. Please try again later."
+  },
+  "menu": "Notifications",
+  "installForReminder": {
+    "text": "Install the app and we’ll remind you of the next puzzle.",
+    "button": "Install the app"
+  }
+}
