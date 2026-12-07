@@ -160,7 +160,11 @@ describe('the budget kill switch', () => {
   test('never diverts the metadata routes', async () => {
     process.env.BUDGET_SPENT = 'true';
 
-    for (const path of ['/sitemap.xml', '/robots.txt', '/manifest.json']) {
+    for (const path of [
+      '/sitemap.xml',
+      '/robots.txt',
+      '/manifest.webmanifest',
+    ]) {
       const response = await middleware(
         requestFrom(`https://wahl.chat${path}`),
       );

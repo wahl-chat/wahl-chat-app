@@ -79,6 +79,10 @@ const getBodyContent = (req) => {
     });
 };
 
+// Bump the version when offline.html changes.
+const OFFLINE_CACHE = 'offline-v1';
+const OFFLINE_URL = '/offline.html';
+
 self.addEventListener('fetch', (event) => {
   /** @type {FetchEvent} */
   const evt = event;
@@ -142,9 +146,19 @@ self.addEventListener('fetch', (event) => {
     });
   };
   // Fetch the resource after checking for the ID token.
-  // This can also be integrated with existing logic to serve cached files
-  // in offline mode.
-  evt.respondWith(getIdToken().then(requestProcessor, requestProcessor));
+  const response = getIdToken().then(requestProcessor, requestProcessor);
+  // A page that cannot load gets the offline page instead of the browser's
+  // error, which in the installed app has no address bar to retry from.
+  // Nothing else is cached: data and chat answers always come from the net.
+  evt.respondWith(
+    evt.request.mode === 'navigate'
+      ? response.catch(() =>
+          caches
+            .match(OFFLINE_URL)
+            .then((offline) => offline || Response.error()),
+        )
+      : response,
+  );
 });
 
 self.addEventListener('message', (event) => {
@@ -163,6 +177,28 @@ self.addEventListener('message', (event) => {
   }
 });
 
+self.addEventListener('install', (event) => {
+  // A failed precache must not fail the install: the worker's real job is
+  // the auth header above, and the offline page is a nicety.
+  event.waitUntil(
+    caches
+      .open(OFFLINE_CACHE)
+      .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: 'reload' })))
+      .catch(() => {}),
+  );
+});
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(clients.claim());
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('offline-') && key !== OFFLINE_CACHE)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => clients.claim()),
+  );
 });

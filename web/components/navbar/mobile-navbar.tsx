@@ -1,12 +1,14 @@
 'use client';
 
 import { useAnonymousAuth } from '@/components/anonymous-auth';
+import LoginDialog from '@/components/auth/login-dialog';
 import {
   FLY_LANDED_EVENT,
   FLY_TARGET_ATTRIBUTE,
 } from '@/components/daily/stimmts-fly-in';
 import DeleteOpinionsDialog from '@/components/delete-opinions-dialog';
 import FeedbackDialog from '@/components/feedback-dialog';
+import { markWeeklySignupOpened } from '@/lib/daily/weekly-signup';
 import { claimButtonHint } from '@/lib/stimmts/menu-hint';
 import { usePlayedToday } from '@/lib/stimmts/use-todays-result';
 import { type UserDetails, cn } from '@/lib/utils';
@@ -85,6 +87,7 @@ function MobileNavbar({
   const [isOpen, setIsOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isDeleteOpinionsOpen, setIsDeleteOpinionsOpen] = useState(false);
+  const [isWeeklySignupOpen, setIsWeeklySignupOpen] = useState(false);
   const { user } = useAnonymousAuth();
   const reduceMotion = useReducedMotion() ?? false;
   const { pulse, hint } = useLanding(reduceMotion);
@@ -98,6 +101,13 @@ function MobileNavbar({
   const handleFeedback = () => {
     setIsOpen(false);
     setIsFeedbackOpen(true);
+  };
+
+  const handleWeeklySignup = () => {
+    // Clears the "new" dot the header button shows in the installed app.
+    markWeeklySignupOpened();
+    setIsOpen(false);
+    setIsWeeklySignupOpen(true);
   };
 
   const handleDeleteOpinions = () => {
@@ -175,6 +185,9 @@ function MobileNavbar({
               userDetails={userDetails}
               mobileClose={handleClose}
               onFeedback={handleFeedback}
+              onWeeklySignup={
+                user && !user.isAnonymous ? undefined : handleWeeklySignup
+              }
               onDeleteOpinions={
                 user?.feed_opinion_consent ? handleDeleteOpinions : undefined
               }
@@ -187,6 +200,11 @@ function MobileNavbar({
 
       {/* Outside the menu, whose content unmounts when it closes. */}
       <FeedbackDialog open={isFeedbackOpen} onOpenChange={setIsFeedbackOpen} />
+      <LoginDialog
+        open={isWeeklySignupOpen}
+        onOpenChange={setIsWeeklySignupOpen}
+        purpose="briefings"
+      />
       <DeleteOpinionsDialog
         open={isDeleteOpinionsOpen}
         onOpenChange={setIsDeleteOpinionsOpen}

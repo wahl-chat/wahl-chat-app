@@ -6,7 +6,7 @@ import { MediaViewerProvider } from '@/components/providers/media-viewer-provide
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Analytics } from '@vercel/analytics/react';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import '../globals.css';
 // pdf.js text-layer positioning for the citation PDF viewer. Imported here, NOT
 // in the dynamically imported viewer chunk: CSS imported only from a
@@ -16,12 +16,15 @@ import 'react-pdf/dist/esm/Page/TextLayer.css';
 import PageVisitProvider from '@/components/providers/page-visit-provider';
 import StudyStatusProvider from '@/components/providers/study-status-provider';
 import TenantProvider from '@/components/providers/tenant-provider';
+import PwaInstallProvider from '@/components/pwa/pwa-install-provider';
 import { LOCALES, LOCALE_INFO } from '@/i18n/locales';
 import { routing } from '@/i18n/routing';
 import { TENANT_ID_HEADER } from '@/lib/constants';
 import { socialMediaConfig } from '@/lib/contact-config';
 import { getTenant } from '@/lib/firebase/firebase-admin';
 import { getUser } from '@/lib/firebase/firebase-server';
+import { appIdentity } from '@/lib/pwa/app-env';
+import { EARLY_PROMPT_SCRIPT } from '@/lib/pwa/early-prompt';
 import {
   BASE_URL,
   LOGO_IMAGE_URL,
@@ -48,6 +51,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'meta' });
   const title = t('title');
   const description = t('description');
+  const app = appIdentity();
 
   return {
     metadataBase: new URL('https://wahl.chat'),
@@ -57,6 +61,21 @@ export async function generateMetadata({
     },
     description,
     applicationName: 'wahl.chat',
+    // Lets iOS open the home-screen app standalone, under the app's name.
+    appleWebApp: {
+      capable: true,
+      title: app.shortName,
+      statusBarStyle: 'default',
+    },
+    // Listed by hand: setting `icons` at all makes Next drop the app/icon.*
+    // files it would otherwise link, and the apple icon differs per build.
+    icons: {
+      icon: [
+        { url: '/icon.svg', type: 'image/svg+xml' },
+        { url: '/icon.png', type: 'image/png', sizes: '96x96' },
+      ],
+      apple: `${app.iconDir}/apple-touch-icon.png`,
+    },
     keywords: t('keywords').split(', '),
     robots: productionRobots,
     openGraph: {
@@ -84,6 +103,12 @@ export async function generateMetadata({
     },
   };
 }
+
+// Without viewport-fit=cover, env(safe-area-inset-*) is always 0, and the
+// installed iOS app puts fixed bottom bars under the home indicator.
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+};
 
 const LIGHT_THEME_COLOR = 'hsl(0 0% 100%)';
 const DARK_THEME_COLOR = 'hsl(240deg 10% 3.92%)';
@@ -140,6 +165,13 @@ export default async function RootLayout({
             __html: PRESENCE_SCRIPT,
           }}
         />
+        {!IS_EMBEDDED && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: EARLY_PROMPT_SCRIPT,
+            }}
+          />
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -182,6 +214,7 @@ export default async function RootLayout({
       </head>
       <NextIntlClientProvider>
         <AuthServiceWorkerProvider />
+        {!IS_EMBEDDED && <PwaInstallProvider />}
         <TooltipProvider>
           <AnonymousAuthProvider user={user}>
             <TenantProvider tenant={tenant}>

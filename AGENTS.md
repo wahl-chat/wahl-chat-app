@@ -945,6 +945,67 @@ reuse the same item: the feed now, later briefings and social posts.
   5. After a manual build or backfill (`make backfill-feed`), make sure the
      web cache tag `feed` was cleared.
 
+### The installable app (`/`, "Installier die App")
+
+wahl.chat installs to the home screen, dock or taskbar as a web app (PWA).
+The research behind the install paths is summarised in
+`web/lib/pwa/guides.ts`.
+
+- **One app per environment.** `web/app/manifest.ts` builds the manifest
+  from `web/lib/pwa/app-env.ts`. On a Vercel production deployment the app
+  is "wahl.chat". Everywhere else (dev.wahl.chat, previews, local) it is
+  "wahl.chat (Dev)", short name "DEV wahl.chat", with an amber DEV badge on
+  its icon. The two are different origins, so browsers keep them apart.
+  `VERCEL_ENV` is read at build time on the server only.
+- **Icons.** `web/public/pwa/{prod,dev}/` holds the "any" and "maskable"
+  icons and the apple touch icon. They are rendered from `web/app/icon.svg`
+  by `node web/scripts/generate-pwa-icons.mjs` and committed. The manifest
+  `id` is `/`: changing it makes browsers treat the app as a new one.
+- **Install button.** `InstallAppButton` sits in the feed header. In the
+  installed app CSS hides it (`display-mode: standalone`), and "Meine Woche"
+  takes its place from the first paint. Outside the app, "Meine Woche" is in
+  the menu.
+- **Install card.** `web/components/pwa/install-guide-dialog.tsx`. It
+  names what it detected from the user agent (`web/lib/pwa/detect.ts`):
+  „Erkannt: iPhone · Safari · iOS 26“. A tap on that line opens the pickers
+  to correct it: device (iPhone/iPad, Android, Computer), browser, and for
+  Safari on iPhone and iPad the iOS version, shown as pictures, since
+  Safari's page menu moved between iOS 26 and 27. Safari reports a frozen
+  OS number in its user agent, so the version is read from `Version/`.
+  The steps come from the matrix in `web/lib/pwa/guides.ts`. **When a
+  browser moves its menus, change the matrix there.**
+- **Step drawings.** `web/components/pwa/drawings.tsx`, converted from the
+  "PWA" page of the design canvas: one SVG per distinct screen, 144×88, the
+  element to tap ringed in red. Their labels come from `pwa.ui`, the
+  browser's own words in German and English, so text and picture agree; the
+  font shrinks for longer German labels. A test fails when a drawing is
+  missing or unused.
+- **One-tap install.** Only Chromium can install from our button
+  (`navigator.install()`, else a kept `beforeinstallprompt` event, caught
+  early by a head script). The card offers it when the selection matches the
+  detected browser. Everywhere else the reader follows the steps.
+- **Offline.** The auth service worker (`web/public/service-worker.js`)
+  precaches `web/public/offline.html` and serves it when a page cannot load.
+  Nothing else is cached. Bump `OFFLINE_CACHE` when the page changes.
+- **Analytics.** `pwa_install_opened`, `pwa_selection_changed`,
+  `pwa_install_prompted`, `pwa_install_result`, `pwa_installed`,
+  `pwa_launch` (`display_mode`), categories only (`web/lib/pwa/analytics.ts`).
+- **Separate storage on Apple systems.** On iOS, iPadOS and Safari on macOS
+  the installed app does not share storage with the browser. It starts with
+  a new anonymous uid, so browser chats are not there, and for the
+  PledgeTracker study it is a new participant, like a second device. The
+  card says so.
+- **Dev behind Deployment Protection.** Chrome on Android builds its full
+  app (WebAPK) on Google's servers, which cannot pass Vercel's protection,
+  so the dev app may install as a shortcut. Prod is not affected.
+- **Sign in with Apple.** The login form offers Apple next to Google and
+  GitHub when `NEXT_PUBLIC_APPLE_SIGN_IN=true`. Set it on a deployment only
+  after the Apple Developer account has a Services ID with that domain and
+  the Firebase `authDomain`, the return URL
+  `https://<authDomain>/__/auth/handler` and a key, and the Apple provider
+  is switched on in that deployment's Firebase project. The Auth emulator
+  fakes the Apple sign-in.
+
 ### Seeding dev/prod
 
 The two stores are seeded by different mechanisms, on purpose:
@@ -1112,7 +1173,8 @@ The site speaks German and English. German is the default and keeps its URLs
   (`ai-backend/src/services/chat/answer_cache.py`).
 - **Stays German.** Firestore content (election and party names, proposed
   questions, swiper theses), the Fillout forms, quotes and sources.
-  `manifest.json` stays German: there is one per site.
+  The web app manifest (`app/manifest.ts`) stays German: there is one per
+  site.
 - **German is the reliable version, and readers are told.**
   `TranslationNotice` (`web/components/locale/translation-notice.tsx`) renders
   nothing in German. Elsewhere it says that the text is translated and that

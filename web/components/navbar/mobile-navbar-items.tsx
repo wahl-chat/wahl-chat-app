@@ -9,6 +9,7 @@ import { type UserDetails, cn } from '@/lib/utils';
 import {
   HeartHandshakeIcon,
   HelpCircleIcon,
+  MailIcon,
   MessageCircleIcon,
   MessageSquareIcon,
   NewspaperIcon,
@@ -29,6 +30,8 @@ type Props = {
   userDetails?: UserDetails;
   mobileClose?: () => void;
   onFeedback: () => void;
+  /** The weekly digest sign-up; left out for readers with an account. */
+  onWeeklySignup?: () => void;
   /** Shown only to readers who consented to storing their opinions. */
   onDeleteOpinions?: () => void;
   stimmtsServerEnabled?: boolean;
@@ -40,11 +43,13 @@ function MobileNavbarItems({
   userDetails,
   mobileClose,
   onFeedback,
+  onWeeklySignup,
   onDeleteOpinions,
   stimmtsServerEnabled,
   showLocaleSwitcher = true,
 }: Props) {
   const t = useTranslations('nav');
+  const tWeekly = useTranslations('feed.weekly');
   const [news, ...rest] = [
     // The start page is the parliament feed, wahl.chat's News.
     {
@@ -87,6 +92,16 @@ function MobileNavbarItems({
         serverEnabled={stimmtsServerEnabled}
         mobileClose={mobileClose}
       />
+      {onWeeklySignup && (
+        <button
+          type="button"
+          onClick={onWeeklySignup}
+          className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
+        >
+          <MailIcon className={ICON} aria-hidden />
+          {tWeekly('button')}
+        </button>
+      )}
       {rest.map((tab) => (
         <NavbarItem key={tab.href} details={tab} mobileClose={mobileClose} />
       ))}
