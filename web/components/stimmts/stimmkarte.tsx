@@ -1,4 +1,4 @@
-import { CARD_SURFACE, FOCUS_RING } from '@/components/daily/card-styles';
+import { FOCUS_RING } from '@/components/daily/card-styles';
 import { feedDate, voteDateShort } from '@/lib/stimmts/labels';
 import { MAX_SCORE } from '@/lib/stimmts/share-image';
 import { topicLabel } from '@/lib/stimmts/topic';
@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 import PartyTile from './party-tile';
+import { INK_CARD, INK_MUTED } from './stimmkarte-styles';
 import StimmtsLogo from './stimmts-logo';
 import { Verdict } from './verdict';
 
@@ -49,8 +50,8 @@ function Stimmkarte(props: Props) {
         ? t('labelMissed', { date })
         : t('label', { date });
   const card = cn(
-    CARD_SURFACE,
-    'relative flex w-full flex-col gap-2.5 px-4 py-3.5 text-left text-[var(--daily-ink)]',
+    INK_CARD,
+    'relative flex w-full flex-col gap-2.5 px-4 py-3.5 text-left',
   );
 
   if (onCast) {
@@ -105,7 +106,7 @@ function CardFace({
     <>
       <span
         aria-hidden
-        className="flex items-center gap-1.5 text-[13px] text-[var(--daily-muted)]"
+        className={cn('flex items-center gap-1.5 text-[13px]', INK_MUTED)}
       >
         <StimmtsLogo className="text-[13px]" />
         <span>·</span>
@@ -144,7 +145,7 @@ function CardFace({
           ))}
         </span>
       )}
-      <span aria-hidden className="text-[13px] text-[var(--daily-muted)]">
+      <span aria-hidden className={cn('text-[13px]', INK_MUTED)}>
         {topicLabel(topic, locale)}
       </span>
     </>
