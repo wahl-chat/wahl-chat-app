@@ -82,6 +82,21 @@ function metaTranslator(locale: Locale) {
   });
 }
 
+/** The feed, its days and its items share as Hallo Politik, in the reader's
+ * language; the rest of the site shares as wahl.chat. */
+export function feedSiteName(locale: Locale): string {
+  return createTranslator({
+    locale,
+    messages: CATALOGS[locale],
+    namespace: 'nav',
+  })('feedBrand');
+}
+
+/** The feed's link-preview image: the Hallo Politik wordmark, 1200×630. */
+export function feedImageUrl(locale: Locale): string {
+  return `${BASE_URL}/images/hallo-politik/og_${locale}.png`;
+}
+
 type ContextMetadataOptions = {
   /** Already translated page name shown before the context name, e.g. 'Quellen'. */
   pageSuffix?: string;
