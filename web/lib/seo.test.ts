@@ -4,6 +4,8 @@ import {
   buildContextCanonical,
   buildContextJsonLd,
   buildContextMetadata,
+  generalChatMetadata,
+  isGeneralChatEntry,
   localeAlternates,
   localizedUrl,
 } from './seo';
@@ -65,5 +67,44 @@ describe('context metadata', () => {
     const jsonLd = buildContextJsonLd(context, undefined, 'en');
     expect(jsonLd.url).toBe('https://wahl.chat/en/landtagswahl-berlin-2026');
     expect(jsonLd.inLanguage).toBe('en');
+  });
+});
+
+describe('isGeneralChatEntry', () => {
+  it('accepts the empty chat, with or without campaign parameters', () => {
+    expect(isGeneralChatEntry({})).toBe(true);
+    expect(isGeneralChatEntry({ utm_source: 'x' })).toBe(true);
+  });
+
+  it('rejects every question and conversation', () => {
+    for (const key of [
+      'session_id',
+      'party_id',
+      'q',
+      'prefill',
+      'feed_item',
+      'procedure',
+      'poll_id',
+      'preset',
+    ]) {
+      expect(isGeneralChatEntry({ [key]: 'x' })).toBe(false);
+    }
+  });
+});
+
+describe('generalChatMetadata', () => {
+  it('points the empty chat at /chat in its own language', () => {
+    const metadata = generalChatMetadata('en', { indexable: true });
+    expect(metadata.alternates?.canonical).toBe('/en/chat');
+    expect(metadata.openGraph?.url).toBe('https://wahl.chat/en/chat');
+    expect(metadata.title).toEqual({
+      absolute: 'Bundestag chat: debates, votes and laws explained | wahl.chat',
+    });
+  });
+
+  it('keeps a question out of search and gives it no canonical', () => {
+    const metadata = generalChatMetadata('de', { indexable: false });
+    expect(metadata.robots).toBe('noindex');
+    expect(metadata.alternates).toBeUndefined();
   });
 });

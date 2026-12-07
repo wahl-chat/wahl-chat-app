@@ -56,6 +56,9 @@ function GeneralChatEmptyView({ feedPicks }: Props) {
       <div className="relative flex size-28 items-center justify-center rounded-md border border-muted-foreground/20 bg-background md:size-36">
         <Logo className="size-full p-4" />
       </div>
+      {/* The page's one h1, for search engines and screen readers: /chat
+          is indexed, and the intro below says the rest. */}
+      <h1 className="sr-only">{t('emptyView.heading')}</h1>
       <p className="px-5 text-center md:px-0">{t('emptyView.intro')}</p>
       <div className="flex max-w-xl flex-wrap justify-center gap-2">
         {questions.map((starter) => (

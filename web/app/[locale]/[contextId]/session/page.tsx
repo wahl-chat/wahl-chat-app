@@ -1,12 +1,18 @@
 import ChatView from '@/components/chat/chat-view';
 import { redirectLocalized } from '@/i18n/server-navigation';
 import { chatAnchorFromParams, chatPresetFromParam } from '@/lib/chat-anchor';
+import { GENERAL_CONTEXT_ID } from '@/lib/constants';
 import {
   getContext,
   getPartiesForContext,
 } from '@/lib/firebase/firebase-server';
-import { resolveLocale } from '@/lib/seo';
+import {
+  generalChatMetadata,
+  isGeneralChatEntry,
+  resolveLocale,
+} from '@/lib/seo';
 import { generateOgImageUrl } from '@/lib/utils';
+import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 type Props = {
@@ -38,15 +44,23 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ locale: string; contextId: string }>;
-  searchParams: Promise<{
-    party_id: string[];
-    q?: string;
-  }>;
-}) {
+  searchParams: Props['searchParams'];
+}): Promise<Metadata> {
   const { locale, contextId } = await params;
-  const { party_id } = await searchParams;
+  const query = await searchParams;
+  const { party_id } = query;
+  const resolvedLocale = resolveLocale(locale);
+
+  // The general chat is served at /chat. Its empty page explains what it
+  // answers and may be listed; every question and conversation stays out.
+  if (contextId === GENERAL_CONTEXT_ID) {
+    return generalChatMetadata(resolvedLocale, {
+      indexable: isGeneralChatEntry(query),
+    });
+  }
+
   const t = await getTranslations({
-    locale: resolveLocale(locale),
+    locale: resolvedLocale,
     namespace: 'chat.metadata',
   });
 

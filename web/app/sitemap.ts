@@ -2,7 +2,7 @@ import { LOCALES } from '@/i18n/locales';
 import { newsItemPath } from '@/lib/daily/news-path';
 import { electionContexts, isUpcomingElection } from '@/lib/elections';
 import { getContexts, getEditionItemIds } from '@/lib/firebase/firebase-server';
-import { localizedUrl } from '@/lib/seo';
+import { GENERAL_CHAT_PATH, localizedUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
@@ -51,7 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Only indexable pages belong here. /topics is deliberately excluded: it is
   // context-less and not tied to a current election. The swiper, session, share
-  // and agent routes are noindex by design and must never be listed.
+  // and agent routes are noindex by design and must never be listed; of the
+  // session routes only the empty general chat is listed.
   const staticPages: PageEntry[] = [
     { path: '/', lastModified: now, changeFrequency: 'daily', priority: 1 },
     {
@@ -59,6 +60,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: 'daily',
       priority: 0.9,
+    },
+    {
+      path: GENERAL_CHAT_PATH,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
     },
     {
       path: '/stimmts',
