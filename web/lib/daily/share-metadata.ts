@@ -1,5 +1,5 @@
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales';
-import { LOGO_IMAGE_URL, localizedUrl } from '@/lib/seo';
+import { feedImageUrl, feedSiteName, localizedUrl } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { type DetailItem, itemTeaser, itemTitle } from './items';
 import { newsItemPath } from './news-path';
@@ -33,7 +33,7 @@ export function previewImage(item: DetailItem, origin: string, locale: Locale) {
       alt: itemTitle(item),
     };
   }
-  return { url: item.section.card_video?.poster_url ?? LOGO_IMAGE_URL };
+  return { url: item.section.card_video?.poster_url ?? feedImageUrl(locale) };
 }
 
 /** The item's text for a preview or a search result: the text the detail
@@ -66,6 +66,7 @@ export function itemShareMetadata(
       title: { absolute: title },
       description,
       url: localizedUrl(newsItemPath(item.key), locale),
+      siteName: feedSiteName(locale),
       type: 'article',
       publishedTime: item.digest.date,
       images: [image],
@@ -83,17 +84,23 @@ export function itemShareMetadata(
  * feed's own description. There is no `og:url`: Facebook and WhatsApp
  * re-read the page at that address, and Next writes a URL on `/` as the
  * bare origin, dropping the `?tag=` that makes this preview. */
-export function dayShareMetadata(title: string, description: string): Metadata {
+export function dayShareMetadata(
+  title: string,
+  description: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Metadata {
+  const image = feedImageUrl(locale);
   return {
     openGraph: {
       title: { absolute: title },
       description,
-      images: [LOGO_IMAGE_URL],
+      siteName: feedSiteName(locale),
+      images: [image],
     },
     twitter: {
       title,
       description,
-      images: [LOGO_IMAGE_URL],
+      images: [image],
     },
   };
 }

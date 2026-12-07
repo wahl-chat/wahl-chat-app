@@ -167,6 +167,9 @@ export default async function RootLayout({
                   '@type': 'WebSite',
                   '@id': WEBSITE_ID,
                   name: 'wahl.chat',
+                  // The feed on / is published as Hallo Politik; naming it
+                  // here ties searches for the brand to this site.
+                  alternateName: ['Hallo Politik', 'Hello Politik'],
                   url: BASE_URL,
                   inLanguage: locale,
                   publisher: { '@id': ORGANIZATION_ID },
