@@ -80,4 +80,17 @@ describe('Stimmkarte', () => {
     expect(markup).toContain('Energy');
     expect(markup).not.toContain('Energie');
   });
+
+  it('is drawn in ink, like the cards in the urn, castable or not', () => {
+    for (const props of [{ onCast: () => {} }, { verdicts: V }]) {
+      const markup = renderToStaticMarkup(
+        withIntl(<Stimmkarte {...CARD} score={4} {...props} />),
+      );
+      expect(markup).toContain('bg-[var(--daily-ink)]');
+      expect(markup).toContain('text-[var(--daily-canvas)]');
+      expect(markup).not.toContain('bg-[var(--daily-canvas)]');
+      // The page's muted grey is made for the page, not for an ink card.
+      expect(markup).not.toContain('text-[var(--daily-muted)]');
+    }
+  });
 });

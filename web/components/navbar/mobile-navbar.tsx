@@ -23,6 +23,8 @@ type Props = {
   alwaysVisible?: boolean;
   /** The server's reading of the Stimmt’s? switch, where the page has one. */
   stimmtsServerEnabled?: boolean;
+  /** Off where the header shows the language switcher itself. */
+  showLocaleSwitcher?: boolean;
 };
 
 const HINT_MS = 4000;
@@ -77,6 +79,7 @@ function MobileNavbar({
   userDetails,
   alwaysVisible = false,
   stimmtsServerEnabled,
+  showLocaleSwitcher,
 }: Props) {
   const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
@@ -176,6 +179,7 @@ function MobileNavbar({
                 user?.feed_opinion_consent ? handleDeleteOpinions : undefined
               }
               stimmtsServerEnabled={stimmtsServerEnabled}
+              showLocaleSwitcher={showLocaleSwitcher}
             />
           </Dialog.Content>
         </Dialog.Portal>

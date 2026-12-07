@@ -182,6 +182,8 @@
     "day": "Day {day}",
     "ofDays": "of {total}",
     "castHint": "Cast your ballot card",
+    "castHintDrag": "Drag your ballot card into the box",
+    "castDone": "Your ballot card is in the box",
     "backToNews": "Back to the news",
     "backToDeck": "Back to the cards"
   },

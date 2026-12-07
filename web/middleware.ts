@@ -24,6 +24,7 @@ const STATIC_PAGES = [
   '/topics',
   '/aktuell',
   '/news',
+  '/hallo-politik',
   '/election-chat',
   '/stimmts',
   '/api',

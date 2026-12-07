@@ -182,6 +182,8 @@
     "day": "Tag {day}",
     "ofDays": "von {total}",
     "castHint": "Stimmkarte einwerfen",
+    "castHintDrag": "Stimmkarte in die Urne ziehen",
+    "castDone": "Stimmkarte ist in der Urne",
     "backToNews": "Zurück zu den News",
     "backToDeck": "Zurück zu den Karten"
   },

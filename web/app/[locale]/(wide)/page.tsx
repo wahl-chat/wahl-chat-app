@@ -26,9 +26,10 @@ import type { DailyDigest, FeedPage } from '@/lib/firebase/firebase.types';
 import { requestOrigin } from '@/lib/request-origin';
 import {
   BASE_URL,
-  LOGO_IMAGE_URL,
   ORGANIZATION_ID,
   WEBSITE_ID,
+  feedImageUrl,
+  feedSiteName,
   localeAlternates,
   localizedPath,
   localizedUrl,
@@ -44,9 +45,9 @@ import { getTranslations } from 'next-intl/server';
 type FeedCopy = { title: string; description: string; keywords: string };
 
 async function feedCopy(locale: Locale): Promise<FeedCopy> {
-  // The search terms lead the title, the product name closes it. A results
-  // page shows about 60 characters of a title and 155 of a description, so
-  // the brand at the end is what gets cut first.
+  // The brand leads the title, so a search for Hallo Politik finds the feed.
+  // A results page shows about 60 characters of a title and 155 of a
+  // description, which the title fits.
   const t = await getTranslations({ locale, namespace: 'meta.feed' });
   return {
     title: t('title'),
@@ -81,6 +82,7 @@ function pageJsonLd(
 
 function feedMetadata(locale: Locale, copy: FeedCopy): Metadata {
   const { title, description } = copy;
+  const image = feedImageUrl(locale);
   return {
     title: { absolute: title },
     description,
@@ -91,13 +93,15 @@ function feedMetadata(locale: Locale, copy: FeedCopy): Metadata {
       title: { absolute: title },
       description,
       url: localizedUrl('/', locale),
-      // This openGraph replaces the root layout's whole, image included.
-      images: [LOGO_IMAGE_URL],
+      // This openGraph replaces the root layout's whole, image and site name
+      // included.
+      siteName: feedSiteName(locale),
+      images: [image],
     },
     twitter: {
       title,
       description,
-      images: [LOGO_IMAGE_URL],
+      images: [image],
     },
   };
 }
@@ -135,7 +139,11 @@ export async function generateMetadata({
   if (!item && day) {
     return {
       ...metadata,
-      ...dayShareMetadata(await dayTitle(locale, day), copy.description),
+      ...dayShareMetadata(
+        await dayTitle(locale, day),
+        copy.description,
+        locale,
+      ),
     };
   }
   if (!item) {

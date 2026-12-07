@@ -4,12 +4,12 @@ import type {
   DigestSessionSection,
   DigestVote,
 } from '@/lib/firebase/firebase.types';
-import { LOGO_IMAGE_URL } from '@/lib/seo';
 import type { DetailItem } from './items';
-import { itemShareMetadata } from './share-metadata';
+import { dayShareMetadata, itemShareMetadata } from './share-metadata';
 
 const ORIGIN = 'https://dev.wahl.chat';
 const FALLBACK = 'Debatten und Abstimmungen.';
+const FEED_IMAGE = 'https://wahl.chat/images/hallo-politik/og_de.png';
 
 const DIGEST: DailyDigest = {
   id: 'bundestag_2026-07-10',
@@ -57,8 +57,12 @@ function debate(section: Partial<DigestSessionSection>): DetailItem {
   };
 }
 
-function imageUrl(item: DetailItem): string | undefined {
-  const images = itemShareMetadata(item, ORIGIN, FALLBACK).openGraph?.images;
+function imageUrl(
+  item: DetailItem,
+  locale: 'de' | 'en' = 'de',
+): string | undefined {
+  const images = itemShareMetadata(item, ORIGIN, FALLBACK, locale).openGraph
+    ?.images;
   const [first] = Array.isArray(images) ? images : [images];
   if (!first) {
     return undefined;
@@ -122,8 +126,11 @@ describe('itemShareMetadata', () => {
     );
   });
 
-  it('falls back to the logo for a debate without a poster', () => {
-    expect(imageUrl(debate({}))).toBe(LOGO_IMAGE_URL);
+  it('falls back to the feed image for a debate without a poster', () => {
+    expect(imageUrl(debate({}))).toBe(FEED_IMAGE);
+    expect(imageUrl(debate({}), 'en')).toBe(
+      'https://wahl.chat/images/hallo-politik/og_en.png',
+    );
     const card_video = {
       video_url: 'https://example.org/v.mp4',
       start: 0,
@@ -131,7 +138,7 @@ describe('itemShareMetadata', () => {
       speaker: null,
       party_name: null,
     };
-    expect(imageUrl(debate({ card_video }))).toBe(LOGO_IMAGE_URL);
+    expect(imageUrl(debate({ card_video }))).toBe(FEED_IMAGE);
   });
 
   it('cuts a long text at a word', () => {
@@ -156,5 +163,20 @@ describe('itemShareMetadata', () => {
     expect(
       itemShareMetadata(voteItem, ORIGIN, FALLBACK, 'en').openGraph?.url,
     ).toBe(`https://wahl.chat/en/news/${voteItem.key}`);
+  });
+});
+
+describe('site name', () => {
+  it('shares items and days as Hallo Politik, in the shared language', () => {
+    expect(
+      itemShareMetadata(voteItem, ORIGIN, FALLBACK).openGraph,
+    ).toMatchObject({ siteName: 'Hallo Politik' });
+    expect(
+      itemShareMetadata(voteItem, ORIGIN, FALLBACK, 'en').openGraph,
+    ).toMatchObject({ siteName: 'Hello Politik' });
+    expect(dayShareMetadata('Tag', FALLBACK, 'en').openGraph).toMatchObject({
+      siteName: 'Hello Politik',
+      images: ['https://wahl.chat/images/hallo-politik/og_en.png'],
+    });
   });
 });

@@ -15,16 +15,12 @@ import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CARD_SURFACE, FOCUS_RING } from './card-styles';
+import { FOCUS_RING } from './card-styles';
+import { ANSWER_BUTTON, FEEDBACK_SURFACE } from './stimmts-feedback-styles';
 
 // The card waits a moment so it never competes with the feed's first paint.
 const SLIDE_IN_DELAY_MS = 1200;
 const THANKS_MS = 2500;
-
-const ANSWER_BUTTON = cn(
-  'min-h-11 flex-1 rounded-full border border-[var(--daily-border)] px-4 text-sm font-semibold text-[var(--daily-ink)] hover:bg-[var(--daily-border)]/40',
-  FOCUS_RING,
-);
 
 /**
  * Asks once, on a feed visit after the first finished puzzle, whether we
@@ -123,7 +119,7 @@ function StimmtsFeedbackCard() {
       }}
       className={cn(
         'daily-theme fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-[400px] animate-stimmts-screen flex-col gap-3 p-4 shadow-lg motion-reduce:animate-none',
-        CARD_SURFACE,
+        FEEDBACK_SURFACE,
       )}
     >
       <div className="flex items-start justify-between gap-2">

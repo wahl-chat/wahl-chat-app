@@ -32,6 +32,8 @@ type Props = {
   /** Shown only to readers who consented to storing their opinions. */
   onDeleteOpinions?: () => void;
   stimmtsServerEnabled?: boolean;
+  /** Off where the header shows the language switcher itself. */
+  showLocaleSwitcher?: boolean;
 };
 
 function MobileNavbarItems({
@@ -40,6 +42,7 @@ function MobileNavbarItems({
   onFeedback,
   onDeleteOpinions,
   stimmtsServerEnabled,
+  showLocaleSwitcher = true,
 }: Props) {
   const t = useTranslations('nav');
   const [news, ...rest] = [
@@ -120,11 +123,13 @@ function MobileNavbarItems({
           otherwise align its dropdown to the start. */}
       <ThemeModeToggle align="center" />
       {/* Sized like the theme toggle above, so the two read as a pair. */}
-      <LocaleSwitcher
-        align="center"
-        chevron={false}
-        className="size-8 justify-center border-0 px-0 hover:bg-muted"
-      />
+      {showLocaleSwitcher && (
+        <LocaleSwitcher
+          align="center"
+          chevron={false}
+          className="size-8 justify-center border-0 px-0 hover:bg-muted"
+        />
+      )}
     </nav>
   );
 }
