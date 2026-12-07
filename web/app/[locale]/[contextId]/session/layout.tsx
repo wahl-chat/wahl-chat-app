@@ -7,7 +7,8 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import type { Metadata } from 'next';
 
 // Covers both /[contextId]/session and /[contextId]/session/[chatSessionId]: chat
-// sessions are user-generated and must never be indexed.
+// sessions are user-generated and must never be indexed. The one exception is
+// the empty general chat at /chat, which its page opts back in.
 export const metadata: Metadata = {
   robots: 'noindex, nofollow',
 };

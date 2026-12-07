@@ -97,6 +97,74 @@ export function feedImageUrl(locale: Locale): string {
   return `${BASE_URL}/images/hallo-politik/og_${locale}.png`;
 }
 
+/** The address the general chat is linked and indexed under. */
+export const GENERAL_CHAT_PATH = '/chat';
+
+// Each of these turns the general chat into one question or conversation:
+// user-generated, with an unbounded URL space, so never indexable.
+const CHAT_QUERY_PARAMS = [
+  'session_id',
+  'party_id',
+  'q',
+  'prefill',
+  'feed_item',
+  'procedure',
+  'poll_id',
+  'preset',
+] as const;
+
+/** Whether a general chat URL is the empty chat itself, the one page of it
+ * that search engines may list. Other parameters (utm_*) leave it the same
+ * page; the canonical folds them in. */
+export function isGeneralChatEntry(
+  searchParams: Record<string, unknown>,
+): boolean {
+  return CHAT_QUERY_PARAMS.every((key) => searchParams[key] === undefined);
+}
+
+/**
+ * Metadata of the general chat's session page. Its title is absolute: the
+ * context layout's plain title in between drops the root template.
+ */
+export function generalChatMetadata(
+  locale: Locale,
+  { indexable }: { indexable: boolean },
+): Metadata {
+  const t = createTranslator({
+    locale,
+    messages: CATALOGS[locale],
+    namespace: 'meta.generalChat',
+  });
+  const title = `${t('title')} | wahl.chat`;
+  const description = t('description');
+
+  return {
+    title: { absolute: title },
+    description,
+    ...(indexable
+      ? {
+          robots: productionRobots,
+          alternates: localeAlternates(GENERAL_CHAT_PATH, locale),
+        }
+      : { robots: 'noindex' }),
+    // Replaces the context layout's, which points at the context's URL.
+    openGraph: {
+      title: { absolute: title },
+      description,
+      url: localizedUrl(GENERAL_CHAT_PATH, locale),
+      siteName: 'wahl.chat',
+      images: [LOGO_IMAGE_URL],
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [LOGO_IMAGE_URL],
+    },
+  };
+}
+
 type ContextMetadataOptions = {
   /** Already translated page name shown before the context name, e.g. 'Quellen'. */
   pageSuffix?: string;
