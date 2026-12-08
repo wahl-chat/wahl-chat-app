@@ -78,14 +78,12 @@ function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
           <nav className="flex items-center gap-1 sm:gap-2">
             <InstallAppButton />
             {/* The root layout seeds the auth state from the session, so a
-                signed-in reader gets the avatar on first paint. Display
-                mode is known in CSS before hydration, so neither button
-                flashes in the wrong place. */}
+                signed-in reader gets the avatar on first paint. The
+                installed app is marked on <html> before hydration, so
+                neither button flashes in the wrong place. */}
             <LoginButton
               purpose="briefings"
-              noUserChildren={
-                <WeeklySignupButton className="hidden [@media(display-mode:standalone)]:flex" />
-              }
+              noUserChildren={<WeeklySignupButton className="pwa-app-only" />}
               userChildren={<UserAvatar />}
             />
             <MobileNavbar

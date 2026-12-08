@@ -53,6 +53,10 @@ const DrawerContent = React.forwardRef<
     >
       <div className="mx-auto mt-4 min-h-2 w-[100px] rounded-full bg-muted" />
       {children}
+      {/* Keeps the last row above the home indicator in the installed app,
+          where the page runs under it (viewport-fit=cover). A spacer, not
+          padding: callers set their own, which would replace it. */}
+      <div aria-hidden className="h-[env(safe-area-inset-bottom)] shrink-0" />
     </DrawerPrimitive.Content>
   </DrawerPortal>
 ));
