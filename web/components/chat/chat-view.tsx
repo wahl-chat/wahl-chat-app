@@ -68,7 +68,9 @@ async function ChatView({
           />
         </Suspense>
 
-        <div className="relative px-3 md:px-4">
+        {/* Clears the home indicator in the installed app, where the page
+            runs under it (viewport-fit=cover). */}
+        <div className="relative px-3 pb-[env(safe-area-inset-bottom)] md:px-4 md:pb-0">
           <ChatJumpBackPill />
           <ChatProlificWrapper />
           <ChatStudyWrapper />

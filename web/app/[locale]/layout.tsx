@@ -25,6 +25,7 @@ import { socialMediaConfig } from '@/lib/contact-config';
 import { getTenant } from '@/lib/firebase/firebase-admin';
 import { getUser } from '@/lib/firebase/firebase-server';
 import { appIdentity } from '@/lib/pwa/app-env';
+import { DISPLAY_MODE_SCRIPT } from '@/lib/pwa/display-mode';
 import { EARLY_PROMPT_SCRIPT } from '@/lib/pwa/early-prompt';
 import {
   BASE_URL,
@@ -164,6 +165,11 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: PRESENCE_SCRIPT,
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: DISPLAY_MODE_SCRIPT,
           }}
         />
         {!IS_EMBEDDED && (

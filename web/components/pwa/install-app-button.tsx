@@ -13,8 +13,8 @@ import { InstallGuideDialog } from './install-guide-dialog';
 
 /**
  * "Installier die App" in the feed header. Hidden in CSS inside the installed
- * app, where display-mode is standalone from the first paint; a JS check
- * would flash the button until hydration.
+ * app (`.pwa-browser-only`, from a mark set before the first paint); a JS
+ * check would flash the button until hydration.
  */
 // Below these widths the label shortens to „App“, so the header still fits
 // beside the wordmark; a signed-in reader's avatar takes another 40px.
@@ -48,7 +48,7 @@ export function InstallAppButton({ className }: { className?: string }) {
         aria-label={t('button')}
         className={cn(
           FOCUS_RING,
-          'flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--daily-ink)] px-3 text-[14px] font-semibold text-[var(--daily-canvas)] sm:gap-2 sm:px-4 sm:text-[15px] [@media(display-mode:standalone)]:hidden',
+          'flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--daily-ink)] px-3 text-[14px] font-semibold text-[var(--daily-canvas)] sm:gap-2 sm:px-4 sm:text-[15px] pwa-browser-only',
           className,
         )}
       >

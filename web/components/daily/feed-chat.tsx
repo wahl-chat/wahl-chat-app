@@ -8,6 +8,7 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from '@/components/chat/responsive-drawer-dialog';
+import { FROSTED } from '@/components/daily/card-styles';
 import StickyInput from '@/components/sticky-input';
 import AutoGrowTextarea from '@/components/ui/auto-grow-textarea';
 import { LOCALE_INFO } from '@/i18n/locales';
@@ -184,7 +185,8 @@ function ChatBubble({
       onClick={onClick}
       aria-label={t('yourChatNamed', { name })}
       className={cn(
-        'mx-auto flex min-h-10 w-[80%] min-w-0 items-center justify-center gap-1.5 rounded-full border border-[var(--daily-border)] bg-[var(--daily-canvas)]/70 px-3 text-[13px] text-[var(--daily-muted)] shadow-sm backdrop-blur-md transition-colors hover:text-[var(--daily-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]',
+        FROSTED,
+        'mx-auto flex min-h-10 w-[80%] min-w-0 items-center justify-center gap-1.5 rounded-full border border-[var(--daily-border)] px-3 text-[13px] text-[var(--daily-muted)] shadow-sm transition-colors hover:text-[var(--daily-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]',
         className,
       )}
     >
@@ -324,7 +326,10 @@ function MyChats() {
           type="button"
           aria-label={t('recentChats')}
           title={t('recentChats')}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--daily-border)] bg-[var(--daily-canvas)]/70 text-[var(--daily-muted)] shadow-sm backdrop-blur-md transition-colors hover:text-[var(--daily-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]"
+          className={cn(
+            FROSTED,
+            'flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--daily-border)] text-[var(--daily-muted)] shadow-sm transition-colors hover:text-[var(--daily-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]',
+          )}
         >
           <HistoryIcon className="size-4" aria-hidden />
         </button>
@@ -354,7 +359,16 @@ export function FeedAskBar({ className }: { className?: string }) {
   const t = useTranslations('feed.chat');
   const { ask, general, saved } = useFeedChat();
   return (
-    <div className={className}>
+    <div className={cn('relative', className)}>
+      {/* The feed runs on under the bar to the screen's edge, and fades into
+          a blur there instead of ending in a hard cut. */}
+      <div
+        aria-hidden
+        className={cn(
+          FROSTED,
+          'pointer-events-none absolute inset-x-0 -top-6 bottom-0 -z-10 [mask-image:linear-gradient(to_top,#000_55%,transparent)]',
+        )}
+      />
       {saved.length > 0 && (
         <div className="mx-auto mb-1.5 flex w-[80%] min-w-0 justify-center gap-2">
           {general && (
@@ -374,7 +388,7 @@ export function FeedAskBar({ className }: { className?: string }) {
           if (question.trim()) ask({ question });
         }}
         placeholder={t('askPlaceholder')}
-        className="relative mx-2 pb-3 md:pb-3"
+        className="relative mx-2 pb-[max(12px,env(safe-area-inset-bottom))] md:pb-3"
       />
     </div>
   );

@@ -329,6 +329,24 @@ html[data-stimmts-fly] .stimmts-feed-card:not([data-variant="played"]) {
   visibility: hidden;
 }
 
+/* The installed app and a browser tab get different header buttons. The
+   media query follows Chromium moving a tab into the app window; the mark
+   from the display-mode script in the root layout covers iOS, which reports
+   standalone only when it read the manifest at install. */
+@media (display-mode: standalone) {
+  html .pwa-browser-only {
+    display: none;
+  }
+}
+html[data-display-mode="standalone"] .pwa-browser-only {
+  display: none;
+}
+@media not all and (display-mode: standalone) {
+  html:not([data-display-mode="standalone"]) .pwa-app-only {
+    display: none;
+  }
+}
+
 .stimmts-icon-pulse {
   position: absolute;
   inset: 0;

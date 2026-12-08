@@ -965,9 +965,19 @@ The research behind the install paths is summarised in
   by `node web/scripts/generate-pwa-icons.mjs` and committed. The manifest
   `id` is `/`: changing it makes browsers treat the app as a new one.
 - **Install button.** `InstallAppButton` sits in the feed header. In the
-  installed app CSS hides it (`display-mode: standalone`), and "Meine Woche"
-  takes its place from the first paint. Outside the app, "Meine Woche" is in
-  the menu.
+  installed app CSS hides it, and "Meine Woche" takes its place from the
+  first paint. Outside the app, "Meine Woche" is in the menu.
+  - The classes `.pwa-browser-only` and `.pwa-app-only` in
+    `web/app/globals.css` switch them.
+  - They follow `display-mode: standalone`, or the `data-display-mode` mark
+    that `DISPLAY_MODE_SCRIPT` (`web/lib/pwa/display-mode.ts`) sets on
+    `<html>` before the first paint.
+  - iOS needs the mark: it reports standalone only when it read the
+    manifest at install, and `navigator.standalone` covers the rest.
+- **Bottom edge.** With `viewport-fit=cover` the installed app runs under
+  the home indicator. Everything anchored to the bottom adds
+  `env(safe-area-inset-bottom)`. Phone sheets get it from `DrawerContent`,
+  and the ask bars from `pb-[max(12px,env(safe-area-inset-bottom))]`.
 - **Install card.** `web/components/pwa/install-guide-dialog.tsx`. It
   names what it detected from the user agent (`web/lib/pwa/detect.ts`):
   „Erkannt: iPhone · Safari · iOS 26“. A tap on that line opens the pickers

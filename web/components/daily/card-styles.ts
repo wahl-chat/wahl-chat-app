@@ -9,6 +9,9 @@ export const CARD_SURFACE =
 export const SHEET_SURFACE =
   'border-[var(--daily-border)] bg-[var(--daily-canvas)] text-[var(--daily-ink)] md:max-w-md';
 
+/** Frosted glass over the scrolling feed. */
+export const FROSTED = 'bg-[var(--daily-canvas)]/70 backdrop-blur-md';
+
 export const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--daily-canvas)]';
 

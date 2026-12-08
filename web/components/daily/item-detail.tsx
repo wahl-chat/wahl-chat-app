@@ -127,7 +127,7 @@ export function AskPanel({
         onSubmit={ask}
         quickReplies={suggestions}
         placeholder={item.kind === 'vote' ? t('askVote') : t('askDebate')}
-        className="relative mx-2 pb-3 md:pb-3"
+        className="relative mx-2 pb-[max(12px,env(safe-area-inset-bottom))] md:pb-3"
       />
     </div>
   );
