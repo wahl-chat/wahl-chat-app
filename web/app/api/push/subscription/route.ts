@@ -1,6 +1,7 @@
 import { callerUid } from '@/lib/firebase/auth-admin';
 import {
   deleteSubscription,
+  tokenAccepted,
   upsertSubscription,
 } from '@/lib/firebase/push-admin';
 import {
@@ -24,6 +25,9 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
   try {
+    if (!(await tokenAccepted(parsed.data.token))) {
+      return NextResponse.json({ error: 'Invalid token' }, { status: 400 });
+    }
     await upsertSubscription(parsed.data);
     return new NextResponse(null, { status: 204 });
   } catch (error) {

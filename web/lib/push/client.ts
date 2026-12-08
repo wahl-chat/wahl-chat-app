@@ -194,7 +194,6 @@ async function register(topics: PushTopic[], locale: Locale): Promise<void> {
     token,
     topics,
     locale,
-    display_mode: displayMode(),
   });
   // A rotated token leaves the old one on the server; FCM would report it
   // gone on the next send, but removing it now keeps the list exact.

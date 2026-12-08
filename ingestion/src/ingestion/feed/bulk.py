@@ -720,15 +720,16 @@ def _firestore_client() -> Any:
     return firestore_client()
 
 
-def _web_target(env: str) -> Optional[tuple[str, dict[str, str]]]:
-    """The web deployment's base URL and the headers its job routes accept,
-    or None when this run has no secret or does not know the deployment.
+def _web_target(env: str, secret_name: str) -> Optional[tuple[str, dict[str, str]]]:
+    """The web deployment's base URL and the headers a job route accepts with
+    the secret ``secret_name``, or None when this run has no such secret or
+    does not know the deployment.
 
     A deployment behind Vercel's Deployment Protection (dev) turns a POST
     away before it reaches the route; ``VERCEL_AUTOMATION_BYPASS_SECRET`` is
     Vercel's token for letting automation through.
     """
-    secret = os.getenv("REVALIDATE_SECRET")
+    secret = os.getenv(secret_name)
     base = (
         os.getenv("REVALIDATE_URL")
         or os.getenv("SITE_URL")
@@ -745,7 +746,7 @@ def _web_target(env: str) -> Optional[tuple[str, dict[str, str]]]:
 
 def post_revalidate(env: str) -> None:
     """Bust the web's feed cache tag, so what a run wrote shows at once."""
-    target = _web_target(env)
+    target = _web_target(env, "REVALIDATE_SECRET")
     if target is None:
         logger.warning(
             "Skipping cache revalidation: set REVALIDATE_SECRET (and SITE_URL "
@@ -768,10 +769,12 @@ def post_hot_topic_push(env: str) -> None:
 
     The route sends each sitting day once, so every run that published may
     ask. A failure is logged and never fails the job: the feed is published
-    either way, and a missed push is not worth a red run.
+    either way, and a missed push is not worth a red run. The route takes
+    ``PUSH_SECRET``, not the cache-bust secret developers seed with.
     """
-    target = _web_target(env)
+    target = _web_target(env, "PUSH_SECRET")
     if target is None:
+        logger.info("Skipping the Hot Topic push: PUSH_SECRET is not set.")
         return
     base, headers = target
     try:

@@ -4,7 +4,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 
 /** The secrets our schedulers and jobs call the web with. */
-type SecretName = 'CRON_SECRET' | 'REVALIDATE_SECRET';
+type SecretName = 'CRON_SECRET' | 'REVALIDATE_SECRET' | 'PUSH_SECRET';
 
 /** Whether an Authorization header carries `secret`, compared in constant
  * time. */

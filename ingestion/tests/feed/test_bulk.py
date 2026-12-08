@@ -848,6 +848,9 @@ class _Response:
     def raise_for_status(self) -> None:
         pass
 
+    def json(self) -> dict[str, Any]:
+        return {}
+
 
 def _revalidate_headers(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
     sent: dict[str, str] = {}
@@ -877,20 +880,38 @@ def test_a_failed_hot_topic_push_does_not_fail_the_run(
     def post(url: str, **kwargs: Any) -> _Response:
         raise bulk.httpx.ConnectError("down")
 
-    monkeypatch.setenv("REVALIDATE_SECRET", "secret")
+    monkeypatch.setenv("PUSH_SECRET", "push")
     monkeypatch.setattr(bulk.httpx, "post", post)
     bulk.post_hot_topic_push("dev")
 
 
-def test_the_hot_topic_push_is_skipped_without_a_secret(
+def test_the_hot_topic_push_is_skipped_without_its_own_secret(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # The cache-bust secret alone must not reach the push route.
     def post(url: str, **kwargs: Any) -> _Response:
-        raise AssertionError("no call without a secret")
+        raise AssertionError("no call without PUSH_SECRET")
 
-    monkeypatch.delenv("REVALIDATE_SECRET", raising=False)
+    monkeypatch.setenv("REVALIDATE_SECRET", "secret")
+    monkeypatch.delenv("PUSH_SECRET", raising=False)
     monkeypatch.setattr(bulk.httpx, "post", post)
     bulk.post_hot_topic_push("dev")
+
+
+def test_the_hot_topic_push_sends_the_push_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent: dict[str, str] = {}
+
+    def post(url: str, **kwargs: Any) -> _Response:
+        sent.update(kwargs["headers"])
+        return _Response()
+
+    monkeypatch.setenv("REVALIDATE_SECRET", "secret")
+    monkeypatch.setenv("PUSH_SECRET", "push")
+    monkeypatch.setattr(bulk.httpx, "post", post)
+    bulk.post_hot_topic_push("dev")
+    assert sent["Authorization"] == "Bearer push"
 
 
 def test_revalidation_sends_no_bypass_header_without_a_token(

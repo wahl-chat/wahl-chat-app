@@ -763,20 +763,19 @@ export function DatenschutzEn() {
       </p>
       <p>
         To deliver them, your browser creates an address for this device (a push
-        token). We store it with your choice, the language of the page and
-        whether you use the app or the browser, not with your user ID. It is
-        stored with Google (Firebase) in data centres in the EU. The
-        notifications are delivered via Firebase Cloud Messaging (Google) and
-        the push service of your browser or device (such as Apple, Google or
-        Mozilla). These services receive the token and the text of the
+        token). We store it with your choice and the language of the page, not
+        with your user ID. It is stored with Google (Firebase) in data centres
+        in the EU. The notifications are delivered via Firebase Cloud Messaging
+        (Google) and the push service of your browser or device (such as Apple,
+        Google or Mozilla). These services receive the token and the text of the
         notification. Google acts on our behalf and is certified under the EU-US
         Data Privacy Framework.
       </p>
       <ul className="m-elements">
         <li>
           <strong>Types of data processed:</strong> Meta, communication and
-          procedural data (push token, chosen notifications, language, app or
-          browser, times of sign-up and last use).
+          procedural data (push token, chosen notifications, language, times of
+          sign-up and last use).
         </li>
         <li>
           <strong>Data subjects:</strong> Users.

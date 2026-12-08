@@ -23,7 +23,6 @@ export type SubscriptionUpsert = {
   token: string;
   topics: PushTopic[];
   locale: Locale;
-  displayMode: 'standalone' | 'browser';
 };
 
 type Parsed<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -69,8 +68,6 @@ export function parseSubscriptionUpsert(
       token,
       topics: normalizeTopics(topics),
       locale,
-      displayMode:
-        record.display_mode === 'standalone' ? 'standalone' : 'browser',
     },
   };
 }

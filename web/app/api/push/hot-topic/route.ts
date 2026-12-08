@@ -11,14 +11,15 @@ import { getTranslations } from 'next-intl/server';
 import { type NextRequest, NextResponse } from 'next/server';
 
 // The feed job calls this after a run that wrote items, once the newest day
-// is final and the web cache is cleared, with the secret it uses for that
-// (REVALIDATE_SECRET). Each sitting day is pushed once.
+// is final and the web cache is cleared. Each sitting day is pushed once, so
+// an early call would fix the wrong debate for good: the route has its own
+// secret (PUSH_SECRET), not the cache-bust one every seeding developer holds.
 export const maxDuration = 300;
 
 const TTL_SECONDS = 24 * 60 * 60;
 
 export async function POST(request: NextRequest) {
-  const rejected = rejectUnlessBearer(request, 'REVALIDATE_SECRET');
+  const rejected = rejectUnlessBearer(request, 'PUSH_SECRET');
   if (rejected) {
     return rejected;
   }

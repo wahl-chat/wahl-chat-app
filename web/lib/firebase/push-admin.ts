@@ -2,7 +2,12 @@ import 'server-only';
 
 import { createHash } from 'node:crypto';
 import type { Locale } from '@/i18n/locales';
-import { isGoneToken, toFcmMessage } from '@/lib/push/fcm';
+import {
+  isGoneToken,
+  isRejectedToken,
+  toFcmMessage,
+  tokenCheckMessage,
+} from '@/lib/push/fcm';
 import type { PushMessage } from '@/lib/push/messages';
 import type { PushTopic, SubscriptionUpsert } from '@/lib/push/topics';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
@@ -28,6 +33,25 @@ type StoredSubscription = {
 };
 
 /**
+ * Whether FCM knows `token`, checked with a dry run that delivers nothing.
+ * Any string would otherwise be stored and then sent to on every push until
+ * retention: FCM answers a malformed token with `invalid-argument`, which a
+ * real send never takes as a reason to delete. Other failures are thrown, so
+ * the device tries again on its next refresh.
+ */
+export async function tokenAccepted(token: string): Promise<boolean> {
+  try {
+    await getMessaging(getAdminApp()).send(tokenCheckMessage(token), true);
+    return true;
+  } catch (error) {
+    if (isRejectedToken((error as { code?: string }).code)) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+/**
  * Stores the device's token with what it wants. No uid: sending never needs
  * one, and storing it would tie a delivery address to the reader's chats and
  * opinions.
@@ -45,7 +69,6 @@ export async function upsertSubscription(
       token: data.token,
       topics: data.topics,
       locale: data.locale,
-      display_mode: data.displayMode,
       created_at: existing.exists ? existing.get('created_at') : now,
       updated_at: now,
       last_seen_at: now,

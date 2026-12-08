@@ -10,7 +10,6 @@ describe('parseSubscriptionUpsert', () => {
     token: 'fcm-token',
     topics: ['hot_topic', 'stimmts', 'stimmts'],
     locale: 'en',
-    display_mode: 'standalone',
   };
 
   it('accepts a choice and puts its topics in list order, each once', () => {
@@ -21,14 +20,8 @@ describe('parseSubscriptionUpsert', () => {
         token: 'fcm-token',
         topics: ['stimmts', 'hot_topic'],
         locale: 'en',
-        displayMode: 'standalone',
       },
     });
-  });
-
-  it('reads an unknown display mode as the browser', () => {
-    const parsed = parseSubscriptionUpsert({ ...valid, display_mode: 'x' });
-    expect(parsed.ok && parsed.data.displayMode).toBe('browser');
   });
 
   it('refuses no topics: turning push off is a DELETE', () => {

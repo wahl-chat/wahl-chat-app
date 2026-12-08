@@ -224,9 +224,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // "Interessant? Ja/Nein" on parliament feed items: one doc per user and
-    // item, id `{uid}_{item_id}`, so a changed answer overwrites instead of
-    // piling up. Write-only for clients; analysis reads via the admin SDK.
     // Push notification subscriptions: an FCM token with its topics, no uid.
     // Only the web server reads and writes them (admin SDK), after checking
     // the caller's ID token; the token is a delivery address and never
@@ -239,6 +236,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // "Interessant? Ja/Nein" on parliament feed items: one doc per user and
+    // item, id `{uid}_{item_id}`, so a changed answer overwrites instead of
+    // piling up. Write-only for clients; analysis reads via the admin SDK.
     match /feed_interest/{doc_id} {
       function feedInterestOk() {
         let data = request.resource.data;

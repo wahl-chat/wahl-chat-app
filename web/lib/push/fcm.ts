@@ -82,3 +82,17 @@ const GONE_TOKEN_CODES = new Set([
 export function isGoneToken(code: string | undefined): boolean {
   return code !== undefined && GONE_TOKEN_CODES.has(code);
 }
+
+/** The data-only message a new token is checked with, in a dry run. */
+export function tokenCheckMessage(token: string): TokenMessage {
+  return { token, data: { kind: 'check' } };
+}
+
+/**
+ * Whether a dry run of `tokenCheckMessage` failed for its token. Unlike a
+ * real send, `messaging/invalid-argument` counts here: the check message is
+ * fixed and valid, so only a malformed token can draw it.
+ */
+export function isRejectedToken(code: string | undefined): boolean {
+  return isGoneToken(code) || code === 'messaging/invalid-argument';
+}

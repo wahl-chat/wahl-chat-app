@@ -7,7 +7,7 @@ region     = "europe-west1"
 
 # These secrets get a sentinel version so an apply never depends on a real key;
 # the value is added out of band.
-bootstrap_secret_ids = ["dip-api-key", "revalidate-secret"]
+bootstrap_secret_ids = ["dip-api-key", "revalidate-secret", "push-secret"]
 
 # The prod deployer creates the per-secret accessor grants and the scheduler
 # service account's run.invoker bindings. Turning this off removes those grants.
@@ -184,9 +184,11 @@ jobs = {
       ELECTION_FIXTURES_SOURCE = "firestore"
     }
     # --revalidate busts the web's feed cache after a run that wrote, so new
-    # items show at once.
+    # items show at once, then asks the web to push the day's Hot Topic with
+    # its own secret.
     secret_env = {
       REVALIDATE_SECRET = "revalidate-secret"
+      PUSH_SECRET       = "push-secret"
     }
     args     = ["--days", "14", "--time-budget", "780", "--revalidate"]
     schedule = "*/30 6-7 * * *"

@@ -914,7 +914,9 @@ reuse the same item: the feed now, later briefings and social posts.
     runs several times each morning. Unchanged items cost no LLM calls.
   - After a run that wrote items, the job clears the web cache tag `feed`
     (`--revalidate`, with `REVALIDATE_SECRET`; dev also needs
-    `VERCEL_AUTOMATION_BYPASS_SECRET`).
+    `VERCEL_AUTOMATION_BYPASS_SECRET`). Then it asks the web to push the
+    day's Hot Topic with `PUSH_SECRET`, a secret of its own, so the
+    developers who seed with `REVALIDATE_SECRET` cannot push.
   - If a model call fails (not a time-budget stop), the job publishes the
     rest and then exits with an error.
   - The job does not need `GOOGLE_API_KEY`. The AI Studio models join the
@@ -1029,7 +1031,7 @@ sitting day. They are sent with Firebase Cloud Messaging.
   A topic is stored with the reader's push token, so nothing that says what
   someone thinks, or which political subjects they follow, may become one.
 - **Store.** `push_subscriptions/{sha256(token)}` holds `{token, topics,
-  locale, display_mode, created_at, updated_at, last_seen_at}`.
+  locale, created_at, updated_at, last_seen_at}`.
   - No uid: sending never needs one, and it would tie a delivery address to
     the reader's chats and feed opinions. Holding the token is the proof of
     ownership for a `DELETE`.
@@ -1048,7 +1050,7 @@ sitting day. They are sent with Firebase Cloud Messaging.
     while the game is on and a puzzle runs today.
   - Hot Topic: the feed job calls `POST /api/push/hot-topic` after a run that
     wrote, last, after its cache busts (`post_hot_topic_push`, with
-    `REVALIDATE_SECRET`), and only once the newest day is final
+    `PUSH_SECRET`), and only once the newest day is final
     (`ParliamentRun.newest_day_final`: no debate waits for its protocol,
     none failed, the budget did not cut the day short). A day is published
     in parts, and an earlier call would push a debate a later run may no

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'bun:test';
-import { isGoneToken, messageUrl, pushOrigin, toFcmMessage } from './fcm';
+import {
+  isGoneToken,
+  isRejectedToken,
+  messageUrl,
+  pushOrigin,
+  toFcmMessage,
+} from './fcm';
 import { hotTopicMessage, stimmtsMessage } from './messages';
 
 const STIMMTS = stimmtsMessage({ title: 'T', body: 'B', play: 'Play' });
@@ -62,6 +68,20 @@ describe('isGoneToken', () => {
   it('keeps tokens when FCM refuses the message itself', () => {
     expect(isGoneToken('messaging/invalid-argument')).toBe(false);
     expect(isGoneToken(undefined)).toBe(false);
+  });
+});
+
+describe('isRejectedToken', () => {
+  it('refuses a malformed or gone token when it is first stored', () => {
+    expect(isRejectedToken('messaging/invalid-argument')).toBe(true);
+    expect(isRejectedToken('messaging/registration-token-not-registered')).toBe(
+      true,
+    );
+  });
+
+  it('leaves other failures to the caller', () => {
+    expect(isRejectedToken('messaging/internal-error')).toBe(false);
+    expect(isRejectedToken(undefined)).toBe(false);
   });
 });
 

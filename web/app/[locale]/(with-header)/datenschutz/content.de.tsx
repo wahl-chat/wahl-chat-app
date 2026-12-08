@@ -817,20 +817,20 @@ export function DatenschutzDe() {
       </p>
       <p>
         Für die Zustellung erzeugt Ihr Browser eine Adresse für dieses Gerät
-        (ein Push-Token). Wir speichern es mit Ihrer Auswahl, der Sprache der
-        Seite und der Angabe, ob Sie die App oder den Browser nutzen, nicht mit
-        Ihrer Nutzer-ID. Gespeichert wird bei Google (Firebase) in Rechenzentren
-        in der EU. Zugestellt werden die Benachrichtigungen über Firebase Cloud
-        Messaging (Google) und den Push-Dienst Ihres Browsers oder Geräts (etwa
-        Apple, Google oder Mozilla). Diese Dienste erhalten das Token und den
-        Text der Benachrichtigung. Google handelt in unserem Auftrag und ist
-        nach dem EU-US Data Privacy Framework zertifiziert.
+        (ein Push-Token). Wir speichern es mit Ihrer Auswahl und der Sprache der
+        Seite, nicht mit Ihrer Nutzer-ID. Gespeichert wird bei Google (Firebase)
+        in Rechenzentren in der EU. Zugestellt werden die Benachrichtigungen
+        über Firebase Cloud Messaging (Google) und den Push-Dienst Ihres
+        Browsers oder Geräts (etwa Apple, Google oder Mozilla). Diese Dienste
+        erhalten das Token und den Text der Benachrichtigung. Google handelt in
+        unserem Auftrag und ist nach dem EU-US Data Privacy Framework
+        zertifiziert.
       </p>
       <ul className="m-elements">
         <li>
           <strong>Verarbeitete Datenarten:</strong> Meta-, Kommunikations- und
-          Verfahrensdaten (Push-Token, gewählte Benachrichtigungen, Sprache, App
-          oder Browser, Zeitpunkte der Anmeldung und der letzten Nutzung).
+          Verfahrensdaten (Push-Token, gewählte Benachrichtigungen, Sprache,
+          Zeitpunkte der Anmeldung und der letzten Nutzung).
         </li>
         <li>
           <strong>Betroffene Personen:</strong> Nutzer.

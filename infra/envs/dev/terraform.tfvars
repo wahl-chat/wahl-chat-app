@@ -7,7 +7,7 @@ region     = "europe-west1"
 
 # dip-api-key gets a sentinel version so an apply never depends on a real key;
 # the value is added out of band.
-bootstrap_secret_ids = ["dip-api-key"]
+bootstrap_secret_ids = ["dip-api-key", "push-secret"]
 # Superseded by VERTEX_SA_JSON; kept under prevent_destroy while revisions still read it
 # (README: renaming).
 retained_secret_ids = ["vertex-sa-json"]
@@ -212,10 +212,12 @@ jobs = {
     # ENV=dev writes the deployed dev Firestore, which the target guard only
     # allows when asked to explicitly.
     # --revalidate busts the web's feed cache after a run that wrote, so new
-    # items show at once. dev.wahl.chat is behind Vercel's Deployment
-    # Protection; the bypass token lets the POST through it.
+    # items show at once, then asks the web to push the day's Hot Topic with
+    # its own secret. dev.wahl.chat is behind Vercel's Deployment
+    # Protection; the bypass token lets the POSTs through it.
     secret_env = {
       REVALIDATE_SECRET               = "revalidate-secret"
+      PUSH_SECRET                     = "push-secret"
       VERCEL_AUTOMATION_BYPASS_SECRET = "vercel-automation-bypass"
     }
     args     = ["--days", "14", "--time-budget", "780", "--allow-remote", "--revalidate"]
