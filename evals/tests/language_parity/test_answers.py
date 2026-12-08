@@ -63,3 +63,19 @@ def test_citation_numbers_map_to_their_sources_once_each() -> None:
     cited = cited_sources([1, 0, 1, 7], SOURCES)
     assert [source.title for source in cited] == ["Rede B", "Abstimmung A"]
     assert cited[0].key == "https://b|Rede B|1"
+
+
+def test_an_empty_answer_is_named_as_such() -> None:
+    turn = read_events(
+        [
+            _event({"type": "sources_ready", "sources": SOURCES}),
+            _event(
+                {
+                    "type": "party_complete",
+                    "complete_message": "",
+                    "status": {"indicator": "success"},
+                }
+            ),
+        ]
+    )
+    assert turn.error == "the chat returned an empty answer"

@@ -64,6 +64,10 @@ def read_events(payloads: Iterable[str]) -> Turn:
             turn.error = str(data.get("message") or "the turn failed")
     if not turn.completed and turn.error is None:
         turn.error = "the stream ended without party_complete"
+    elif turn.error is None and not turn.text.strip():
+        # Named here: the chat skips its citation check for an empty answer,
+        # so ``ask`` would otherwise report its source texts as not captured.
+        turn.error = "the chat returned an empty answer"
     return turn
 
 
