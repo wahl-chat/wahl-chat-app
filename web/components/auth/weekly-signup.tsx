@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { MailIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { AppleSignInButton } from './apple-sign-in-button';
 
 /** What a "Meine Woche" email will look like. Made up, and marked so. */
 function SampleEmail() {
@@ -63,17 +64,20 @@ function SampleEmail() {
 
 /**
  * The "Meine Woche" sign-up: a sample of the email, the pitch, and the ways
- * to sign up, Google first. Holds no sign-in logic; the login form passes
+ * to sign up, Google and Apple first. Holds no sign-in logic; the login form passes
  * its own handlers in.
  */
 function WeeklySignup({
   onGoogle,
+  onApple,
   onGithub,
   onEmail,
   onLogin,
   disabled,
 }: {
   onGoogle: () => void;
+  /** Left out where Sign in with Apple is not set up. */
+  onApple?: () => void;
   onGithub: () => void;
   onEmail: () => void;
   onLogin: () => void;
@@ -105,6 +109,15 @@ function WeeklySignup({
           </span>
           {t('google')}
         </Button>
+        {onApple && (
+          <AppleSignInButton
+            className="h-11 w-full gap-2.5 text-[15px] font-semibold"
+            onClick={onApple}
+            disabled={disabled}
+          >
+            {t('apple')}
+          </AppleSignInButton>
+        )}
         <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:border-t after:border-border">
           <span className="relative z-10 bg-background px-2 text-muted-foreground">
             {t('or')}

@@ -508,8 +508,9 @@ PledgeTracker change users' willingness to engage in political debate?
   study is on, the study questionnaire is the ONLY thing anyone is asked for,
   app-wide: `StudyStatusProvider` holds one kill-switch subscription and
   `useStudyRunning()` suppresses the general feedback banner, the newsletter
-  step after login, the Wahl-Swiper feedback card, and the Stimmt’s? feedback
-  question (once, in the feed). The rule ignores the
+  step after login, the Wahl-Swiper feedback card, the Stimmt’s? feedback
+  question (once, in the feed), and the push offers (the menu entry stays,
+  since the reader opens it). The rule ignores the
   cohort and consent, so no arm is exposed differently, and everything returns
   the moment the kill switch goes off.
 - **Analysis joins**: `study_participants/{uid}` ↔ `chat_sessions.user_id`
@@ -913,7 +914,9 @@ reuse the same item: the feed now, later briefings and social posts.
     runs several times each morning. Unchanged items cost no LLM calls.
   - After a run that wrote items, the job clears the web cache tag `feed`
     (`--revalidate`, with `REVALIDATE_SECRET`; dev also needs
-    `VERCEL_AUTOMATION_BYPASS_SECRET`).
+    `VERCEL_AUTOMATION_BYPASS_SECRET`). Then it asks the web to push the
+    day's Hot Topic with `PUSH_SECRET`, a secret of its own, so the
+    developers who seed with `REVALIDATE_SECRET` cannot push.
   - If a model call fails (not a time-budget stop), the job publishes the
     rest and then exits with an error.
   - The job does not need `GOOGLE_API_KEY`. The AI Studio models join the
@@ -944,6 +947,163 @@ reuse the same item: the feed now, later briefings and social posts.
      only, start the build by hand.
   5. After a manual build or backfill (`make backfill-feed`), make sure the
      web cache tag `feed` was cleared.
+
+### The installable app (`/`, "Installier die App")
+
+wahl.chat installs to the home screen, dock or taskbar as a web app (PWA).
+The research behind the install paths is summarised in
+`web/lib/pwa/guides.ts`.
+
+- **One app per environment.** `web/app/manifest.ts` builds the manifest
+  from `web/lib/pwa/app-env.ts`. On a Vercel production deployment the app
+  is "wahl.chat". Everywhere else (dev.wahl.chat, previews, local) it is
+  "wahl.chat (Dev)", short name "DEV wahl.chat", with an amber DEV badge on
+  its icon. The two are different origins, so browsers keep them apart.
+  `VERCEL_ENV` is read at build time on the server only.
+- **Icons.** `web/public/pwa/{prod,dev}/` holds the "any" and "maskable"
+  icons and the apple touch icon. They are rendered from `web/app/icon.svg`
+  by `node web/scripts/generate-pwa-icons.mjs` and committed. The manifest
+  `id` is `/`: changing it makes browsers treat the app as a new one.
+- **Install button.** `InstallAppButton` sits in the feed header. In the
+  installed app CSS hides it (`display-mode: standalone`), and "Meine Woche"
+  takes its place from the first paint. Outside the app, "Meine Woche" is in
+  the menu.
+- **Install card.** `web/components/pwa/install-guide-dialog.tsx`. It
+  names what it detected from the user agent (`web/lib/pwa/detect.ts`):
+  „Erkannt: iPhone · Safari · iOS 26“. A tap on that line opens the pickers
+  to correct it: device (iPhone/iPad, Android, Computer), browser, and for
+  Safari on iPhone and iPad the iOS version, shown as pictures, since
+  Safari's page menu moved between iOS 26 and 27. Safari reports a frozen
+  OS number in its user agent, so the version is read from `Version/`.
+  The steps come from the matrix in `web/lib/pwa/guides.ts`. **When a
+  browser moves its menus, change the matrix there.**
+- **Step drawings.** `web/components/pwa/drawings.tsx`, converted from the
+  "PWA" page of the design canvas: one SVG per distinct screen, 144×88, the
+  element to tap ringed in red. Their labels come from `pwa.ui`, the
+  browser's own words in German and English, so text and picture agree; the
+  font shrinks for longer German labels. A test fails when a drawing is
+  missing or unused.
+- **One-tap install.** Only Chromium can install from our button
+  (`navigator.install()`, else a kept `beforeinstallprompt` event, caught
+  early by a head script). The card offers it when the selection matches the
+  detected browser. Everywhere else the reader follows the steps.
+- **Offline.** The auth service worker (`web/public/service-worker.js`)
+  precaches `web/public/offline.html` and serves it when a page cannot load.
+  Nothing else is cached. Bump `OFFLINE_CACHE` when the page changes.
+- **Analytics.** `pwa_install_opened`, `pwa_selection_changed`,
+  `pwa_install_prompted`, `pwa_install_result`, `pwa_installed`,
+  `pwa_launch` (`display_mode`), categories only (`web/lib/pwa/analytics.ts`).
+- **Counting installs and app users.** Two layers, and no flag in the
+  reader's storage kept only for counting:
+  - Every page view and event from the installed app carries
+    `utm_source=app` (`beforeSend` in
+    `web/components/providers/vercel-analytics.tsx`), so the analytics
+    dashboard splits app and browser on any metric.
+  - `page_visits` docs store `display_mode` (`standalone` | `browser`) when
+    the visit starts. Distinct `user_id`s with standalone visits are the app
+    users, and the first standalone visit of a uid counts an install on
+    every platform (`pwa_installed` fires in Chromium only). On Apple
+    systems the app has its own uid, so a reinstall counts again; elsewhere
+    it shares the browser's and does not.
+- **Separate storage on Apple systems.** On iOS, iPadOS and Safari on macOS
+  the installed app does not share storage with the browser. It starts with
+  a new anonymous uid, so browser chats are not there, and for the
+  PledgeTracker study it is a new participant, like a second device. The
+  card says so.
+- **Dev behind Deployment Protection.** Chrome on Android builds its full
+  app (WebAPK) on Google's servers, which cannot pass Vercel's protection,
+  so the dev app may install as a shortcut. Prod is not affected.
+- **Sign in with Apple.** The login form offers Apple next to Google and
+  GitHub when `NEXT_PUBLIC_APPLE_SIGN_IN=true`. Set it on a deployment only
+  after the Apple Developer account has a Services ID with that domain and
+  the Firebase `authDomain`, the return URL
+  `https://<authDomain>/__/auth/handler` and a key, and the Apple provider
+  is switched on in that deployment's Firebase project. The Auth emulator
+  fakes the Apple sign-in.
+
+### Push notifications
+
+The installed app, and browsers that support it, can get push notifications
+for two topics: the daily Stimmt's? puzzle and the Hot Topic of a Bundestag
+sitting day. They are sent with Firebase Cloud Messaging.
+
+- **Topics.** `PUSH_TOPICS` in `web/lib/push/topics.ts` is a closed list.
+  A topic is stored with the reader's push token, so nothing that says what
+  someone thinks, or which political subjects they follow, may become one.
+- **Store.** `push_subscriptions/{sha256(token)}` holds `{token, topics,
+  locale, created_at, updated_at, last_seen_at}`.
+  - No uid: sending never needs one, and it would tie a delivery address to
+    the reader's chats and feed opinions. Holding the token is the proof of
+    ownership for a `DELETE`.
+  - Only the web server writes it, through `PUT`/`DELETE
+    /api/push/subscription`, for a caller with a valid ID token. The rules
+    deny every client access.
+  - The device keeps its own copy of the choice in localStorage
+    (`push:device`, `web/lib/push/client.ts`). It refreshes the token once a
+    day while the site is used, which also moves `last_seen_at`.
+  - A daily cron (`/api/push/retention`) deletes subscriptions not seen for
+    90 days. A send deletes tokens FCM reports as gone.
+- **Sends.** `push_sends/{kind}_{date}` is claimed with `create()` before a
+  send, so a retry or a second trigger never pushes twice.
+  - Stimmt's?: Vercel Cron calls `/api/push/stimmts` at 06:00 and 07:00 UTC.
+    The route goes on only in the hour that is 8 o'clock in Berlin, and only
+    while the game is on and a puzzle runs today.
+  - Hot Topic: the feed job calls `POST /api/push/hot-topic` after a run that
+    wrote, last, after its cache busts (`post_hot_topic_push`, with
+    `PUSH_SECRET`), and only once the newest day is final
+    (`ParliamentRun.newest_day_final`: no debate waits for its protocol,
+    none failed, the budget did not cut the day short). A day is published
+    in parts, and an earlier call would push a debate a later run may no
+    longer crown. The route ranks the newest Bundestag day with `rankFeed`,
+    as `/` does, and pushes its Hot Topic once. Days older than two days are
+    not pushed. A failed call never fails the job.
+  - A test send on a dev deployment: `/api/push/stimmts?force=1` with the
+    cron secret skips the hour check.
+- **Messages.** Built in `web/lib/push/messages.ts`, texts in
+  `messages/{locale}/push.json`, read per language with `getTranslations`
+  (`messagesByLocale` in `web/lib/push/i18n.ts`), so a new language needs no
+  step here. iOS shows only icon, title and body, so the
+  title is cut to 40 characters and the body to 110. A tap opens the page
+  with `?via=push-{kind}`, which the page counts (`push_opened`) and removes.
+  Our own `notificationclick` handler in `web/public/service-worker.js`
+  runs before the messaging SDK's: „Später" only closes the notification.
+  While a window of the site is visible, the SDK hands a push to the page
+  instead of showing it. `PushPromptProvider` shows it as a toast then
+  (`useForegroundPush`, read by `web/lib/push/foreground.ts`, which drops
+  anything that would lead off the site); its button loads the push's URL,
+  so the tap counts as `push_opened` like a tap on the notification.
+  - Token cleanup deletes only tokens FCM reports as unregistered or
+    invalid, never on `messaging/invalid-argument`: FCM also answers a bad
+    message with it, and one bad send would delete every subscriber.
+- **Asking.** Never with the system dialog first: a „Nicht erlauben" there
+  can be undone only in the system settings. Our sheet
+  (`web/components/push/push-consent-sheet.tsx`) asks first, and only its
+  button opens the system dialog. Offers come from
+  `web/components/push/push-prompt-provider.tsx`; the rules are in
+  `web/lib/push/eligibility.ts`:
+  - On the installed app's first launch.
+  - After the first finished Stimmt's? game. On an iPhone in Safari, which
+    has no push outside the app, it offers the install card instead.
+  - Each offer comes once per device, never while another dialog is open,
+    and never while the PledgeTracker study runs.
+  - The menu entry „Benachrichtigungen" changes the choice at any time.
+- **Setup per Firebase project.**
+  1. Generate a Web Push certificate (Project settings → Cloud Messaging).
+  2. Set its public key as `NEXT_PUBLIC_FIREBASE_VAPID_KEY` on the
+     deployment.
+  3. Without the key, no offer and no menu entry show.
+  The emulators cannot issue push tokens.
+- **Privacy.** Legal basis: a service the reader requested (Art. 6 (1) b
+  GDPR, § 25 (2) Nr. 2 TDDDG), not consent: they choose the topics in our
+  sheet and allow the system dialog. That holds only while every topic is
+  one they can see in the sheet, so:
+  - A new topic starts off for existing subscribers; they switch it on in
+    the menu.
+  - Nothing that reveals political opinions or interests (subjects such as
+    Klima or Migration) may become a topic without an explicit Art. 9
+    consent of its own, as feed opinions have.
+  - The `#mPush` section of `/datenschutz` describes the data. Have changes
+    to it reviewed.
 
 ### Seeding dev/prod
 
@@ -1112,7 +1272,8 @@ The site speaks German and English. German is the default and keeps its URLs
   (`ai-backend/src/services/chat/answer_cache.py`).
 - **Stays German.** Firestore content (election and party names, proposed
   questions, swiper theses), the Fillout forms, quotes and sources.
-  `manifest.json` stays German: there is one per site.
+  The web app manifest (`app/manifest.ts`) stays German: there is one per
+  site.
 - **German is the reliable version, and readers are told.**
   `TranslationNotice` (`web/components/locale/translation-notice.tsx`) renders
   nothing in German. Elsewhere it says that the text is translated and that

@@ -20,6 +20,8 @@ import meta from './meta.json';
 import nav from './nav.json';
 import opinions from './opinions.json';
 import procedures from './procedures.json';
+import push from './push.json';
+import pwa from './pwa.json';
 import share from './share.json';
 import sources from './sources.json';
 import stimmts from './stimmts.json';
@@ -50,6 +52,7 @@ const messages = {
   meta,
   nav,
   opinions,
+  push,
   swiper,
   topics,
   topicsPage,
@@ -59,6 +62,7 @@ const messages = {
   disclaimer,
   generalChat,
   procedures,
+  pwa,
   stimmts,
   translation,
 };

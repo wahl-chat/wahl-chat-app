@@ -1,5 +1,7 @@
 'use client';
 
+import { usePushPrompt } from '@/components/push/push-prompt-provider';
+import { browserSession } from '@/lib/browser-storage';
 import {
   trackPuzzleCompleted,
   trackPuzzleStarted,
@@ -16,7 +18,7 @@ import {
   selectParty,
 } from '@/lib/stimmts/game-view';
 import { pastResultHeading } from '@/lib/stimmts/labels';
-import { browserSession, markJustPlayed } from '@/lib/stimmts/presence';
+import { markJustPlayed } from '@/lib/stimmts/presence';
 import { getGame } from '@/lib/stimmts/progress';
 import { resultSections } from '@/lib/stimmts/result-layout';
 import { isComplete, scorePuzzle } from '@/lib/stimmts/score';
@@ -185,6 +187,16 @@ function PuzzleGame({
         finished,
         showResult,
       });
+
+  // The daily reminder is offered on the result of a game finished on this
+  // page, not on a reload of one finished earlier; the prompt itself makes
+  // sure it is offered only once per device.
+  const { offerStimmtsReminder } = usePushPrompt();
+  useEffect(() => {
+    if (!past && phase === 'result' && countedFinish.current) {
+      offerStimmtsReminder();
+    }
+  }, [past, phase, offerStimmtsReminder]);
 
   // An answered party asked again from the row of tips. Ends with its next
   // answer: the card then goes on to the first party without a tip, or back
