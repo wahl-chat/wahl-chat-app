@@ -11,6 +11,8 @@ import { getAdminApp, getAdminDb } from './firebase-admin-app';
 
 const SUBSCRIPTIONS = 'push_subscriptions';
 const SENDS = 'push_sends';
+// Bounds one retention run; the next day's run takes the rest.
+const RETENTION_SCAN_LIMIT = 2000;
 // FCM's limit for one sendEach call.
 const BATCH = 500;
 
@@ -21,18 +23,16 @@ export function tokenDocId(token: string): string {
 
 type StoredSubscription = {
   token: string;
-  user_id: string;
   topics: PushTopic[];
   locale: Locale;
 };
 
 /**
- * Stores the device's token with what it wants. A token already held by
- * another uid moves to this one: the token names the browser, and the
- * browser now belongs to whoever is signed in there.
+ * Stores the device's token with what it wants. No uid: sending never needs
+ * one, and storing it would tie a delivery address to the reader's chats and
+ * opinions.
  */
 export async function upsertSubscription(
-  userId: string,
   data: SubscriptionUpsert,
 ): Promise<void> {
   const ref = getAdminDb()
@@ -43,7 +43,6 @@ export async function upsertSubscription(
     const existing = await tx.get(ref);
     tx.set(ref, {
       token: data.token,
-      user_id: userId,
       topics: data.topics,
       locale: data.locale,
       display_mode: data.displayMode,
@@ -54,18 +53,10 @@ export async function upsertSubscription(
   });
 }
 
-/** Removes the device's subscription, if it is this uid's. */
-export async function deleteSubscription(
-  userId: string,
-  token: string,
-): Promise<void> {
-  const ref = getAdminDb().collection(SUBSCRIPTIONS).doc(tokenDocId(token));
-  await getAdminDb().runTransaction(async (tx) => {
-    const existing = await tx.get(ref);
-    if (existing.exists && existing.get('user_id') === userId) {
-      tx.delete(ref);
-    }
-  });
+/** Removes the device's subscription. Holding the token is the proof of
+ * ownership: it never leaves the device and this server. */
+export async function deleteSubscription(token: string): Promise<void> {
+  await getAdminDb().collection(SUBSCRIPTIONS).doc(tokenDocId(token)).delete();
 }
 
 /**
@@ -97,19 +88,18 @@ export type SendReport = {
 };
 
 /**
- * Sends to every device subscribed to `topic`, each in its own language.
- * `build` returns null for a language without a message; those devices are
- * skipped.
+ * Sends to every device subscribed to `topic`, each in its own language. A
+ * device whose stored language has no message is skipped.
  */
 export async function sendToTopic({
   topic,
-  build,
+  messages,
   origin,
   iconDir,
   ttlSeconds,
 }: {
   topic: PushTopic;
-  build: (locale: Locale) => PushMessage | null;
+  messages: Partial<Record<Locale, PushMessage>>;
   origin: string;
   iconDir: string;
   ttlSeconds: number;
@@ -119,7 +109,6 @@ export async function sendToTopic({
     .collection(SUBSCRIPTIONS)
     .where('topics', 'array-contains', topic)
     .get();
-  const messages = new Map<Locale, PushMessage | null>();
   const report: SendReport = {
     recipients: snapshot.size,
     delivered: 0,
@@ -130,10 +119,7 @@ export async function sendToTopic({
   for (let start = 0; start < docs.length; start += BATCH) {
     const batch = docs.slice(start, start + BATCH).flatMap((doc) => {
       const data = doc.data() as StoredSubscription;
-      if (!messages.has(data.locale)) {
-        messages.set(data.locale, build(data.locale));
-      }
-      const message = messages.get(data.locale);
+      const message = messages[data.locale];
       return message ? [{ doc, data, message }] : [];
     });
     if (batch.length === 0) continue;
@@ -180,6 +166,8 @@ export async function expireStaleSubscriptions(
   const stale = await db
     .collection(SUBSCRIPTIONS)
     .where('last_seen_at', '<', cutoff)
+    .select()
+    .limit(RETENTION_SCAN_LIMIT)
     .get();
   if (stale.empty) return 0;
   const writer = db.bulkWriter();

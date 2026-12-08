@@ -1,9 +1,6 @@
+import { browserStorage } from '@/lib/browser-storage';
 import { useStore } from 'zustand';
-import {
-  type ProgressState,
-  browserStorage,
-  createProgressStore,
-} from './progress-store';
+import { type ProgressState, createProgressStore } from './progress-store';
 
 // One store for the whole page. It is only ever filled in the browser, after
 // mount (see `hydrate`), so the instance the server creates stays empty and

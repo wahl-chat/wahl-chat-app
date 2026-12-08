@@ -1,6 +1,7 @@
 'use client';
 
 import { useStudyRunning } from '@/components/providers/study-status-provider';
+import { browserStorage } from '@/lib/browser-storage';
 import { type MoreGamesAnswer, trackMoreGames } from '@/lib/stimmts/analytics';
 import {
   finishedGameCount,
@@ -8,7 +9,6 @@ import {
   shouldShowFeedCard,
   wasAsked,
 } from '@/lib/stimmts/feedback';
-import { browserStorage } from '@/lib/stimmts/progress-store';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
 import { cn } from '@/lib/utils';

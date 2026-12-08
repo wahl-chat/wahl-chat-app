@@ -159,6 +159,10 @@ class ParliamentRun:
     out_of_time: bool = False
     # What a model call failed to generate (see ``FeedBuilder.record_failure``).
     failed: list[str] = field(default_factory=list)
+    # The newest day's edition lists every debate it will: none waits for its
+    # protocol, none failed and the time budget did not cut the day short. Its
+    # Hot Topic is final then; before, a later run can crown another debate.
+    newest_day_final: bool = False
 
 
 @dataclass
@@ -547,10 +551,11 @@ def build_for_parliament(
         read_edition_item_ids(db, [p.edition_id for p in plans]) if db else {}
     )
     display = load_party_display(parliament, env)
-    for plan in plans:
+    for index, plan in enumerate(plans):
         if out_of_time():
             run.out_of_time = True
             break
+        deferred, failed = run.deferred, len(builder.failed)
         day = plan_day(
             builder,
             parliament,
@@ -565,6 +570,14 @@ def build_for_parliament(
             lookup_poll=lookup_poll,
             procedures=procedures if parliament.id == "bundestag" else None,
         )
+        if index == 0:
+            # A debate deferred, failed or left for lack of time is not
+            # listed yet; positions still pending do not change the ranking.
+            run.newest_day_final = (
+                run.deferred == deferred
+                and len(builder.failed) == failed
+                and not out_of_time()
+            )
         if day is None:
             run.unchanged += 1
             continue
@@ -1192,11 +1205,17 @@ def main(argv: Optional[list[str]] = None) -> int:
         if args.revalidate and wrote_late:
             post_revalidate(env)
         # Last, so the push carries the poster cut above and a tap on it lands
-        # on a feed that already shows the day.
+        # on a feed that already shows the day. Only once the day is final: the
+        # route sends each day once, so an early call would push a debate a
+        # later run may no longer crown.
+        bundestag_run = next(
+            (run for run, _ in runs if run.parliament.id == "bundestag"), None
+        )
         if (
             db is not None
             and args.revalidate
-            and in_bundestag
+            and bundestag_run is not None
+            and bundestag_run.newest_day_final
             and (wrote or wrote_late)
         ):
             post_hot_topic_push(env)

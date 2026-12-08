@@ -1,12 +1,7 @@
 import 'server-only';
 
-import { getAuth } from 'firebase-admin/auth';
 import { Timestamp } from 'firebase-admin/firestore';
-import { getAdminApp, getAdminDb } from './firebase-admin-app';
-
-export async function verifyFirebaseIdToken(idToken: string) {
-  return getAuth(getAdminApp()).verifyIdToken(idToken);
-}
+import { getAdminDb } from './firebase-admin-app';
 
 export async function upsertPageVisitFromServer(payload: {
   visitId: string;

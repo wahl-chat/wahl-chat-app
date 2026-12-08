@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { claimOnce } from './claim-once';
-import type { StorageLike } from './progress-store';
+import { type StorageLike, claimOnce } from './browser-storage';
 
 function fakeStorage(): StorageLike {
   const data: Record<string, string> = {};

@@ -55,7 +55,12 @@ describe('isGoneToken', () => {
     expect(isGoneToken('messaging/registration-token-not-registered')).toBe(
       true,
     );
+    expect(isGoneToken('messaging/invalid-registration-token')).toBe(true);
     expect(isGoneToken('messaging/internal-error')).toBe(false);
+  });
+
+  it('keeps tokens when FCM refuses the message itself', () => {
+    expect(isGoneToken('messaging/invalid-argument')).toBe(false);
     expect(isGoneToken(undefined)).toBe(false);
   });
 });

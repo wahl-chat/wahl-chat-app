@@ -1,4 +1,4 @@
-import { verifyFirebaseIdToken } from '@/lib/firebase/page-visit-admin';
+import { callerUid } from '@/lib/firebase/auth-admin';
 import {
   deleteSubscription,
   upsertSubscription,
@@ -9,24 +9,12 @@ import {
 } from '@/lib/push/topics';
 import { type NextRequest, NextResponse } from 'next/server';
 
-// The device's push token, written only here so a client can never read or
-// rewrite another device's subscription.
-
-async function callerUid(request: NextRequest): Promise<string | null> {
-  const token = request.headers.get('authorization')?.split(' ')[1];
-  if (!token) {
-    return null;
-  }
-  try {
-    return (await verifyFirebaseIdToken(token)).uid;
-  } catch {
-    return null;
-  }
-}
+// The device's push token, written only here so a client can never read
+// another device's subscription. A signed-in caller (anonymous counts) keeps
+// strangers out; the uid itself is not stored.
 
 export async function PUT(request: NextRequest) {
-  const uid = await callerUid(request);
-  if (!uid) {
+  if (!(await callerUid(request))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const parsed = parseSubscriptionUpsert(
@@ -36,7 +24,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
   try {
-    await upsertSubscription(uid, parsed.data);
+    await upsertSubscription(parsed.data);
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     console.error('Failed to store push subscription', error);
@@ -48,8 +36,7 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const uid = await callerUid(request);
-  if (!uid) {
+  if (!(await callerUid(request))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const parsed = parseSubscriptionDelete(
@@ -59,7 +46,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
   try {
-    await deleteSubscription(uid, parsed.data.token);
+    await deleteSubscription(parsed.data.token);
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     console.error('Failed to delete push subscription', error);

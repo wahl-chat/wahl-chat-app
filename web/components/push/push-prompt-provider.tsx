@@ -3,6 +3,7 @@
 import { useStudyRunning } from '@/components/providers/study-status-provider';
 import { InstallGuideDialog } from '@/components/pwa/install-guide-dialog';
 import type { Locale } from '@/i18n/locales';
+import { browserStorage, claimOnce } from '@/lib/browser-storage';
 import {
   type SheetMode,
   trackInstallNudge,
@@ -12,6 +13,7 @@ import {
 } from '@/lib/push/analytics';
 import {
   type PushSupport,
+  listenForForegroundPush,
   notificationPermission,
   pushConfigured,
   pushSupport,
@@ -21,10 +23,10 @@ import {
   subscribedTopics,
 } from '@/lib/push/client';
 import { type PromptTrigger, promptDecision } from '@/lib/push/eligibility';
+import type { ForegroundPush } from '@/lib/push/foreground';
 import { OPENED_PARAM, openedKind } from '@/lib/push/messages';
 import { displayMode } from '@/lib/pwa/display-mode';
-import { claimOnce } from '@/lib/stimmts/claim-once';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   type ReactNode,
   createContext,
@@ -36,6 +38,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { toast } from 'sonner';
 import { PushConsentSheet, type SheetResult } from './push-consent-sheet';
 
 type PushPrompt = {
@@ -71,14 +74,6 @@ function askedKey(trigger: PromptTrigger) {
   return `push:asked:${trigger}`;
 }
 
-function browserStorage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /** Without storage nothing can be remembered, so the device counts as asked:
  * an offer on every launch would be worse than none. */
 function wasAsked(trigger: PromptTrigger): boolean {
@@ -105,6 +100,47 @@ function useOpenedFromPush() {
     url.searchParams.delete(OPENED_PARAM);
     window.history.replaceState(window.history.state, '', url.toString());
   }, []);
+}
+
+// Long enough to read a headline; the Toaster's default is for confirmations.
+const FOREGROUND_TOAST_MS = 10_000;
+
+/** Shows a push that arrives while the page is in view as a toast: the
+ * system would not show it then. A tap opens it as the notification would. */
+function useForegroundPush(subscribed: boolean) {
+  const t = useTranslations('push.notification');
+  useEffect(() => {
+    if (!subscribed || !pushConfigured()) return;
+    const show = (push: ForegroundPush) => {
+      // Every open window gets the push; only the one in view shows it.
+      if (document.visibilityState !== 'visible') return;
+      toast(push.title, {
+        // One per kind, as the notification's tag: a newer push replaces it.
+        id: `push-${push.kind}`,
+        description: push.body,
+        duration: FOREGROUND_TOAST_MS,
+        action: {
+          label:
+            push.kind === 'stimmts' ? t('stimmts.play') : t('hotTopic.read'),
+          // A full load: the page counts `via` and the feed reads `item`
+          // only when it loads.
+          onClick: () => window.location.assign(push.url),
+        },
+      });
+    };
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    void listenForForegroundPush(show)
+      .then((unsubscribe) => {
+        if (cancelled) unsubscribe();
+        else stop = unsubscribe;
+      })
+      .catch((error) => console.error('Failed to listen for pushes', error));
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [subscribed, t]);
 }
 
 /**
@@ -140,6 +176,7 @@ function ActivePushPrompt({ children }: { children: ReactNode }) {
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useOpenedFromPush();
+  useForegroundPush(topics.length > 0);
 
   useEffect(() => {
     setSupport(pushSupport());

@@ -1,4 +1,14 @@
-import type { StorageLike } from './progress-store';
+/** The part of localStorage most callers need; tests pass a fake. */
+export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
+
+/** The browser's localStorage, or null where it is missing or blocked. */
+export function browserStorage(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * True the first time a key is claimed in this browser and false ever after,

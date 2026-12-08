@@ -182,7 +182,8 @@ service cloud.firestore {
         ]);
       }
 
-      // Installed app or browser tab, fixed when the visit is created.
+      // Installed app or browser tab. Chromium can move a tab into the app
+      // window, so a later write may correct it.
       function pageVisitDisplayModeOk() {
         return !('display_mode' in request.resource.data)
           || request.resource.data.display_mode in ['standalone', 'browser'];
@@ -226,7 +227,7 @@ service cloud.firestore {
     // "Interessant? Ja/Nein" on parliament feed items: one doc per user and
     // item, id `{uid}_{item_id}`, so a changed answer overwrites instead of
     // piling up. Write-only for clients; analysis reads via the admin SDK.
-    // Push notification subscriptions: an FCM token with its uid and topics.
+    // Push notification subscriptions: an FCM token with its topics, no uid.
     // Only the web server reads and writes them (admin SDK), after checking
     // the caller's ID token; the token is a delivery address and never
     // leaves the server. `push_sends` records which pushes went out.

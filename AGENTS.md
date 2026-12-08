@@ -508,8 +508,9 @@ PledgeTracker change users' willingness to engage in political debate?
   study is on, the study questionnaire is the ONLY thing anyone is asked for,
   app-wide: `StudyStatusProvider` holds one kill-switch subscription and
   `useStudyRunning()` suppresses the general feedback banner, the newsletter
-  step after login, the Wahl-Swiper feedback card, and the Stimmt’s? feedback
-  question (once, in the feed). The rule ignores the
+  step after login, the Wahl-Swiper feedback card, the Stimmt’s? feedback
+  question (once, in the feed), and the push offers (the menu entry stays,
+  since the reader opens it). The rule ignores the
   cohort and consent, so no arm is exposed differently, and everything returns
   the moment the kill switch goes off.
 - **Analysis joins**: `study_participants/{uid}` ↔ `chat_sessions.user_id`
@@ -990,17 +991,18 @@ The research behind the install paths is summarised in
 - **Analytics.** `pwa_install_opened`, `pwa_selection_changed`,
   `pwa_install_prompted`, `pwa_install_result`, `pwa_installed`,
   `pwa_launch` (`display_mode`), categories only (`web/lib/pwa/analytics.ts`).
-- **Counting installs and app users.** Three layers:
-  - `pwa_first_launch` fires once per installed app, on its first launch.
-    It counts installs on every platform; `pwa_installed` fires in Chromium
-    only.
+- **Counting installs and app users.** Two layers, and no flag in the
+  reader's storage kept only for counting:
   - Every page view and event from the installed app carries
     `utm_source=app` (`beforeSend` in
     `web/components/providers/vercel-analytics.tsx`), so the analytics
     dashboard splits app and browser on any metric.
   - `page_visits` docs store `display_mode` (`standalone` | `browser`) when
     the visit starts. Distinct `user_id`s with standalone visits are the app
-    users.
+    users, and the first standalone visit of a uid counts an install on
+    every platform (`pwa_installed` fires in Chromium only). On Apple
+    systems the app has its own uid, so a reinstall counts again; elsewhere
+    it shares the browser's and does not.
 - **Separate storage on Apple systems.** On iOS, iPadOS and Safari on macOS
   the installed app does not share storage with the browser. It starts with
   a new anonymous uid, so browser chats are not there, and for the
@@ -1026,10 +1028,13 @@ sitting day. They are sent with Firebase Cloud Messaging.
 - **Topics.** `PUSH_TOPICS` in `web/lib/push/topics.ts` is a closed list.
   A topic is stored with the reader's push token, so nothing that says what
   someone thinks, or which political subjects they follow, may become one.
-- **Store.** `push_subscriptions/{sha256(token)}` holds `{token, user_id,
-  topics, locale, display_mode, created_at, updated_at, last_seen_at}`.
+- **Store.** `push_subscriptions/{sha256(token)}` holds `{token, topics,
+  locale, display_mode, created_at, updated_at, last_seen_at}`.
+  - No uid: sending never needs one, and it would tie a delivery address to
+    the reader's chats and feed opinions. Holding the token is the proof of
+    ownership for a `DELETE`.
   - Only the web server writes it, through `PUT`/`DELETE
-    /api/push/subscription`, after checking the caller's ID token. The rules
+    /api/push/subscription`, for a caller with a valid ID token. The rules
     deny every client access.
   - The device keeps its own copy of the choice in localStorage
     (`push:device`, `web/lib/push/client.ts`). It refreshes the token once a
@@ -1043,17 +1048,31 @@ sitting day. They are sent with Firebase Cloud Messaging.
     while the game is on and a puzzle runs today.
   - Hot Topic: the feed job calls `POST /api/push/hot-topic` after a run that
     wrote, last, after its cache busts (`post_hot_topic_push`, with
-    `REVALIDATE_SECRET`). The route ranks the newest Bundestag day with
-    `rankFeed`, as `/` does, and pushes its Hot Topic once. Days older than
-    two days are not pushed. A failed call never fails the job.
+    `REVALIDATE_SECRET`), and only once the newest day is final
+    (`ParliamentRun.newest_day_final`: no debate waits for its protocol,
+    none failed, the budget did not cut the day short). A day is published
+    in parts, and an earlier call would push a debate a later run may no
+    longer crown. The route ranks the newest Bundestag day with `rankFeed`,
+    as `/` does, and pushes its Hot Topic once. Days older than two days are
+    not pushed. A failed call never fails the job.
   - A test send on a dev deployment: `/api/push/stimmts?force=1` with the
     cron secret skips the hour check.
 - **Messages.** Built in `web/lib/push/messages.ts`, texts in
-  `messages/{locale}/push.json`. iOS shows only icon, title and body, so the
+  `messages/{locale}/push.json`, read per language with `getTranslations`
+  (`messagesByLocale` in `web/lib/push/i18n.ts`), so a new language needs no
+  step here. iOS shows only icon, title and body, so the
   title is cut to 40 characters and the body to 110. A tap opens the page
   with `?via=push-{kind}`, which the page counts (`push_opened`) and removes.
   Our own `notificationclick` handler in `web/public/service-worker.js`
   runs before the messaging SDK's: „Später" only closes the notification.
+  While a window of the site is visible, the SDK hands a push to the page
+  instead of showing it. `PushPromptProvider` shows it as a toast then
+  (`useForegroundPush`, read by `web/lib/push/foreground.ts`, which drops
+  anything that would lead off the site); its button loads the push's URL,
+  so the tap counts as `push_opened` like a tap on the notification.
+  - Token cleanup deletes only tokens FCM reports as unregistered or
+    invalid, never on `messaging/invalid-argument`: FCM also answers a bad
+    message with it, and one bad send would delete every subscriber.
 - **Asking.** Never with the system dialog first: a „Nicht erlauben" there
   can be undone only in the system settings. Our sheet
   (`web/components/push/push-consent-sheet.tsx`) asks first, and only its
@@ -1072,8 +1091,17 @@ sitting day. They are sent with Firebase Cloud Messaging.
      deployment.
   3. Without the key, no offer and no menu entry show.
   The emulators cannot issue push tokens.
-- **Privacy.** The `#mPush` section of `/datenschutz` describes the data.
-  Have changes to it reviewed.
+- **Privacy.** Legal basis: a service the reader requested (Art. 6 (1) b
+  GDPR, § 25 (2) Nr. 2 TDDDG), not consent: they choose the topics in our
+  sheet and allow the system dialog. That holds only while every topic is
+  one they can see in the sheet, so:
+  - A new topic starts off for existing subscribers; they switch it on in
+    the menu.
+  - Nothing that reveals political opinions or interests (subjects such as
+    Klima or Migration) may become a topic without an explicit Art. 9
+    consent of its own, as feed opinions have.
+  - The `#mPush` section of `/datenschutz` describes the data. Have changes
+    to it reviewed.
 
 ### Seeding dev/prod
 

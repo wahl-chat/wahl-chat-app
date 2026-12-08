@@ -1,18 +1,16 @@
-import type { Locale } from '@/i18n/locales';
-import de from '@/messages/de/push.json';
-import en from '@/messages/en/push.json';
-import { createTranslator } from 'next-intl';
+import 'server-only';
 
-// The notification texts, for the send routes, which run outside any page.
-const CATALOGS: Record<Locale, { push: typeof de }> = {
-  de: { push: de },
-  en: { push: en },
-};
+import { LOCALES, type Locale } from '@/i18n/locales';
+import type { PushMessage } from './messages';
 
-export function pushT(locale: Locale) {
-  return createTranslator({
-    locale,
-    messages: CATALOGS[locale],
-    namespace: 'push.notification',
-  });
+/** One message per language the site speaks, built before a send so each
+ * subscriber gets theirs. The send routes run outside any page, so `build`
+ * reads its texts with `getTranslations({ locale })`. */
+export async function messagesByLocale(
+  build: (locale: Locale) => Promise<PushMessage>,
+): Promise<Record<Locale, PushMessage>> {
+  const entries = await Promise.all(
+    LOCALES.map(async (locale) => [locale, await build(locale)] as const),
+  );
+  return Object.fromEntries(entries) as Record<Locale, PushMessage>;
 }

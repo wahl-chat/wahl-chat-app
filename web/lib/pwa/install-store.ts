@@ -1,4 +1,4 @@
-import { trackFirstLaunch, trackInstalled, trackLaunch } from './analytics';
+import { trackInstalled, trackLaunch } from './analytics';
 import { displayMode, standaloneQuery } from './display-mode';
 import { EARLY_PROMPT_KEY } from './early-prompt';
 
@@ -79,7 +79,6 @@ export function startInstallTracking(): () => void {
     canOneTap: hasInstallApi() || deferredPrompt !== null,
   });
   trackLaunch(state.isStandalone);
-  if (state.isStandalone) trackFirstLaunch();
 
   const onPrompt = (event: Event) => {
     event.preventDefault();

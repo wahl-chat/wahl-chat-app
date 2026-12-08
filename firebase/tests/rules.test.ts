@@ -194,14 +194,14 @@ describe("push_subscriptions and push_sends are server-only", () => {
       await ctx
         .firestore()
         .doc("push_subscriptions/h1")
-        .set({ user_id: "reader1", token: "t", topics: ["stimmts"] });
+        .set({ token: "t", topics: ["stimmts"] });
     });
     const reader = testEnv.authenticatedContext("reader1").firestore();
     await assertFails(reader.doc("push_subscriptions/h1").get());
     await assertFails(
       reader
         .doc("push_subscriptions/h2")
-        .set({ user_id: "reader1", token: "t", topics: [] })
+        .set({ token: "t", topics: [] })
     );
     await assertFails(reader.doc("push_sends/stimmts_2026-12-07").get());
     await assertFails(

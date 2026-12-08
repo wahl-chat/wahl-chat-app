@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'bun:test';
+import type { StorageLike } from '@/lib/browser-storage';
 import { FIXTURE_PUZZLES as PUZZLES } from './fixtures';
 import { getGame } from './progress';
-import {
-  STORAGE_KEY,
-  type StorageLike,
-  createProgressStore,
-} from './progress-store';
+import { STORAGE_KEY, createProgressStore } from './progress-store';
 
 const puzzle = PUZZLES[0];
 const TODAY = '2026-11-01';

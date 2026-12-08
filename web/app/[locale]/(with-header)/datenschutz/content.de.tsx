@@ -810,16 +810,17 @@ export function DatenschutzDe() {
       <p>
         Wenn Sie es erlauben, schicken wir Ihnen Push-Benachrichtigungen: zum
         neuen Rätsel von Stimmt’s? (einmal am Tag um 8 Uhr) und zum Hot Topic
-        eines Sitzungstags im Bundestag. Welche davon Sie erhalten, wählen Sie
-        selbst. Wir fragen zuerst in wahl.chat, danach fragt Ihr Gerät oder Ihr
-        Browser noch einmal. Die Angabe ist freiwillig.
+        eines Sitzungstags im Bundestag. Sie erhalten sie nur, wenn Sie sie
+        anfordern: Sie wählen in wahl.chat, worüber wir Sie benachrichtigen,
+        danach fragt Ihr Gerät oder Ihr Browser noch einmal. Die Nutzung ist
+        freiwillig.
       </p>
       <p>
         Für die Zustellung erzeugt Ihr Browser eine Adresse für dieses Gerät
-        (ein Push-Token). Wir speichern es mit Ihrer Nutzer-ID, Ihrer Auswahl,
-        der Sprache der Seite und der Angabe, ob Sie die App oder den Browser
-        nutzen. Gespeichert wird bei Google (Firebase) in Rechenzentren in der
-        EU. Zugestellt werden die Benachrichtigungen über Firebase Cloud
+        (ein Push-Token). Wir speichern es mit Ihrer Auswahl, der Sprache der
+        Seite und der Angabe, ob Sie die App oder den Browser nutzen, nicht mit
+        Ihrer Nutzer-ID. Gespeichert wird bei Google (Firebase) in Rechenzentren
+        in der EU. Zugestellt werden die Benachrichtigungen über Firebase Cloud
         Messaging (Google) und den Push-Dienst Ihres Browsers oder Geräts (etwa
         Apple, Google oder Mozilla). Diese Dienste erhalten das Token und den
         Text der Benachrichtigung. Google handelt in unserem Auftrag und ist
@@ -828,9 +829,8 @@ export function DatenschutzDe() {
       <ul className="m-elements">
         <li>
           <strong>Verarbeitete Datenarten:</strong> Meta-, Kommunikations- und
-          Verfahrensdaten (Push-Token, Nutzer-ID, gewählte Benachrichtigungen,
-          Sprache, App oder Browser, Zeitpunkte der Anmeldung und der letzten
-          Nutzung).
+          Verfahrensdaten (Push-Token, gewählte Benachrichtigungen, Sprache, App
+          oder Browser, Zeitpunkte der Anmeldung und der letzten Nutzung).
         </li>
         <li>
           <strong>Betroffene Personen:</strong> Nutzer.
@@ -847,10 +847,12 @@ export function DatenschutzDe() {
           Token als ungültig, löschen wir es automatisch.
         </li>
         <li>
-          <strong>Rechtsgrundlagen:</strong> Einwilligung (Art. 6 Abs. 1 S. 1
-          lit. a) DSGVO; § 25 Abs. 1 TDDDG). Sie können Ihre Einwilligung
-          jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3
-          DSGVO), indem Sie die Benachrichtigungen ausschalten.
+          <strong>Rechtsgrundlagen:</strong> Erbringung des von Ihnen
+          angeforderten Dienstes (Art. 6 Abs. 1 S. 1 lit. b) DSGVO). Das
+          Push-Token auf Ihrem Gerät ist für diesen Dienst unbedingt
+          erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können die
+          Benachrichtigungen jederzeit ausschalten; das Token wird dann
+          gelöscht.
         </li>
       </ul>
       <h2 id="m182">Kontakt- und Anfrageverwaltung</h2>

@@ -232,6 +232,57 @@ def test_a_spent_budget_stops_between_days(monkeypatch: pytest.MonkeyPatch) -> N
     assert run.out_of_time
 
 
+def _newest_day_final(
+    monkeypatch: pytest.MonkeyPatch,
+    ordered: bool = True,
+    out_of_time: Any = lambda: False,
+) -> bool:
+    monkeypatch.setattr(
+        bulk,
+        "load_sources",
+        lambda *_, **__: bulk.WindowSources(
+            (date(2026, 9, 24), date(2026, 9, 24)),
+            [],
+            sittings(default_speeches(), ordered=ordered),
+        ),
+    )
+    monkeypatch.setattr(bulk, "load_party_display", lambda *_: DISPLAY)
+    builder = FeedBuilder(FakeLLM())
+    try:
+        run = bulk.build_for_parliament(
+            None,  # type: ignore[arg-type]
+            BUNDESTAG,
+            builder,
+            days=14,
+            env="dev",
+            db=None,
+            force=False,
+            publish_day=lambda *_: None,
+            out_of_time=out_of_time,
+            now=NOW,
+        )
+    finally:
+        builder.close()
+    return run.newest_day_final
+
+
+def test_a_fully_built_newest_day_is_final(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _newest_day_final(monkeypatch)
+
+
+def test_a_newest_day_waiting_for_its_protocol_is_not_final(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert not _newest_day_final(monkeypatch, ordered=False)
+
+
+def test_a_newest_day_cut_short_by_the_budget_is_not_final(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = iter([False])
+    assert not _newest_day_final(monkeypatch, out_of_time=lambda: next(calls, True))
+
+
 def test_only_the_bundestag_is_built_by_default() -> None:
     assert FEED_PARLIAMENTS == ["bundestag"]
 
@@ -755,7 +806,8 @@ def test_the_feed_is_shown_before_posters_and_speakers_are_refreshed(
 ) -> None:
     # Neither a slow video host nor a slow bundestag.de may hold back what the
     # run published; their own writes share one second bust.
-    runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published(retracted=1))]
+    run = bulk.ParliamentRun(BUNDESTAG, WINDOW, newest_day_final=True)
+    runs = [(run, bulk.Published(retracted=1))]
     calls: list[str] = []
     _main(monkeypatch, runs, written=["11005000"], calls=calls, posters=[TOP1])
     assert calls == ["revalidate", "posters", "speakers", "revalidate", "push dev"]
@@ -767,7 +819,17 @@ def test_the_feed_is_shown_before_posters_and_speakers_are_refreshed(
 def test_a_run_that_wrote_nothing_pushes_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published())]
+    run = bulk.ParliamentRun(BUNDESTAG, WINDOW, newest_day_final=True)
+    calls: list[str] = []
+    _main(monkeypatch, [(run, bulk.Published())], calls=calls)
+    assert "push dev" not in calls
+
+
+def test_a_day_still_being_built_pushes_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A later run may still add a hotter debate; the route sends a day once.
+    runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published(retracted=1))]
     calls: list[str] = []
     _main(monkeypatch, runs, calls=calls)
     assert "push dev" not in calls

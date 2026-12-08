@@ -1,7 +1,5 @@
-import {
-  upsertPageVisitFromServer,
-  verifyFirebaseIdToken,
-} from '@/lib/firebase/page-visit-admin';
+import { verifyFirebaseIdToken } from '@/lib/firebase/auth-admin';
+import { upsertPageVisitFromServer } from '@/lib/firebase/page-visit-admin';
 import { parsePageVisitFlushBody } from '@/lib/page-visit/page-visit-request';
 import { type NextRequest, NextResponse } from 'next/server';
 

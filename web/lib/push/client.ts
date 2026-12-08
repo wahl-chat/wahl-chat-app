@@ -1,6 +1,9 @@
 import type { Locale } from '@/i18n/locales';
+import { browserStorage } from '@/lib/browser-storage';
 import { app, auth } from '@/lib/firebase/firebase';
+import { detectPlatform } from '@/lib/pwa/detect';
 import { displayMode } from '@/lib/pwa/display-mode';
+import { type ForegroundPush, parseForegroundPush } from './foreground';
 import { type PushTopic, isPushTopic, normalizeTopics } from './topics';
 
 // The browser half of push: permission, the FCM token, and this device's
@@ -31,10 +34,11 @@ export function pushSupport(): PushSupport {
   ) {
     return 'supported';
   }
-  const appleMobile =
-    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  return appleMobile && displayMode() === 'browser'
+  const { device } = detectPlatform({
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
+  });
+  return device === 'apple' && displayMode() === 'browser'
     ? 'needs-install'
     : 'unsupported';
 }
@@ -59,17 +63,9 @@ const STATE_KEY = 'push:device';
 const listeners = new Set<() => void>();
 let cached: DeviceState | null | undefined;
 
-function storage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 function readState(): DeviceState | null {
   try {
-    const raw = storage()?.getItem(STATE_KEY);
+    const raw = browserStorage()?.getItem(STATE_KEY);
     const parsed = raw ? (JSON.parse(raw) as Partial<DeviceState>) : null;
     if (
       parsed &&
@@ -93,9 +89,9 @@ function writeState(next: DeviceState | null) {
   cached = next;
   try {
     if (next) {
-      storage()?.setItem(STATE_KEY, JSON.stringify(next));
+      browserStorage()?.setItem(STATE_KEY, JSON.stringify(next));
     } else {
-      storage()?.removeItem(STATE_KEY);
+      browserStorage()?.removeItem(STATE_KEY);
     }
   } catch {
     // Without storage the choice lives for this page only; the server has it.
@@ -147,6 +143,26 @@ async function messagingToken(): Promise<string> {
   return getToken(getMessaging(app), {
     vapidKey: VAPID_KEY,
     serviceWorkerRegistration: registration,
+  });
+}
+
+/**
+ * Pushes that arrive while a window of the site is visible: the service
+ * worker hands them to the page instead of showing them. Resolves to the
+ * function that stops listening.
+ */
+export async function listenForForegroundPush(
+  onPush: (push: ForegroundPush) => void,
+): Promise<() => void> {
+  const { getMessaging, isSupported, onMessage } = await import(
+    'firebase/messaging'
+  );
+  if (!(await isSupported())) {
+    return () => {};
+  }
+  return onMessage(getMessaging(app), (payload) => {
+    const push = parseForegroundPush(payload, window.location.origin);
+    if (push) onPush(push);
   });
 }
 

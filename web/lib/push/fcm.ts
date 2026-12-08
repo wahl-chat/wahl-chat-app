@@ -70,11 +70,13 @@ export function toFcmMessage({
 }
 
 // The token no longer reaches a device: the app was uninstalled, the
-// permission revoked, or the browser rotated the token.
+// permission revoked, or the browser rotated the token. Not
+// `messaging/invalid-argument`: FCM also answers a bad message with it (an
+// image it refuses, a payload too large), and one bad send would then delete
+// every subscriber.
 const GONE_TOKEN_CODES = new Set([
   'messaging/registration-token-not-registered',
   'messaging/invalid-registration-token',
-  'messaging/invalid-argument',
 ]);
 
 export function isGoneToken(code: string | undefined): boolean {

@@ -1,15 +1,16 @@
+import { rejectUnlessBearer } from '@/lib/bearer-secret';
 import {
   getStimmtsContent,
   getStimmtsStatus,
 } from '@/lib/firebase/firebase-server';
 import { claimSend, sendToTopic } from '@/lib/firebase/push-admin';
-import { bearerMatches } from '@/lib/push/bearer';
 import { pushOrigin } from '@/lib/push/fcm';
-import { pushT } from '@/lib/push/i18n';
+import { messagesByLocale } from '@/lib/push/i18n';
 import { stimmtsMessage } from '@/lib/push/messages';
 import { planStimmtsPush } from '@/lib/push/schedule';
 import { appEnv, appIdentity } from '@/lib/pwa/app-env';
 import { localizedPuzzle } from '@/lib/stimmts/translation';
+import { getTranslations } from 'next-intl/server';
 import { type NextRequest, NextResponse } from 'next/server';
 
 // Vercel Cron calls this at two UTC hours (`vercel.json`) with `CRON_SECRET`;
@@ -20,13 +21,9 @@ export const maxDuration = 300;
 const TTL_SECONDS = 12 * 60 * 60;
 
 export async function GET(request: NextRequest) {
-  if (
-    !bearerMatches(
-      request.headers.get('authorization'),
-      process.env.CRON_SECRET,
-    )
-  ) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const rejected = rejectUnlessBearer(request, 'CRON_SECRET');
+  if (rejected) {
+    return rejected;
   }
   const now = new Date();
   // Test sends skip the hour, on a dev deployment only.
@@ -46,18 +43,22 @@ export async function GET(request: NextRequest) {
     if (!(await claimSend(`stimmts_${plan.date}`))) {
       return NextResponse.json({ sent: false, reason: 'already sent' });
     }
+    const messages = await messagesByLocale(async (locale) => {
+      const t = await getTranslations({
+        locale,
+        namespace: 'push.notification.stimmts',
+      });
+      return stimmtsMessage({
+        title: t('title'),
+        body: t('body', {
+          name: localizedPuzzle(plan.puzzle, locale).shortName,
+        }),
+        play: t('play'),
+      });
+    });
     const report = await sendToTopic({
       topic: 'stimmts',
-      build: (locale) => {
-        const t = pushT(locale);
-        return stimmtsMessage({
-          title: t('stimmts.title'),
-          body: t('stimmts.body', {
-            name: localizedPuzzle(plan.puzzle, locale).shortName,
-          }),
-          play: t('stimmts.play'),
-        });
-      },
+      messages,
       origin: pushOrigin(appEnv(), request.nextUrl.origin),
       iconDir: appIdentity().iconDir,
       ttlSeconds: TTL_SECONDS,

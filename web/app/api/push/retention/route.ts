@@ -1,5 +1,5 @@
+import { rejectUnlessBearer } from '@/lib/bearer-secret';
 import { expireStaleSubscriptions } from '@/lib/firebase/push-admin';
-import { bearerMatches } from '@/lib/push/bearer';
 import { type NextRequest, NextResponse } from 'next/server';
 
 // Vercel Cron calls this daily (`vercel.json`) with `CRON_SECRET` as bearer.
@@ -10,13 +10,9 @@ export const maxDuration = 300;
 const MAX_AGE_DAYS = 90;
 
 export async function GET(request: NextRequest) {
-  if (
-    !bearerMatches(
-      request.headers.get('authorization'),
-      process.env.CRON_SECRET,
-    )
-  ) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const rejected = rejectUnlessBearer(request, 'CRON_SECRET');
+  if (rejected) {
+    return rejected;
   }
   try {
     const removed = await expireStaleSubscriptions(new Date(), MAX_AGE_DAYS);

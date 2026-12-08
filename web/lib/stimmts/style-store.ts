@@ -1,9 +1,9 @@
+import { type StorageLike, browserStorage } from '@/lib/browser-storage';
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import { berlinMonth } from './berlin-time';
 import { finishedGameCount } from './feedback';
-import { type StorageLike, browserStorage } from './progress-store';
 import {
   type StyleId,
   effectiveStyle,
