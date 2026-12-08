@@ -29,6 +29,12 @@ def _number(value: Optional[float]) -> str:
     return "–" if value is None else f"{value:.2f}"
 
 
+def _related_cell(pair: PairResult, value: Optional[float]) -> str:
+    if any(search.error for search in pair.related.values()):
+        return "error"
+    return _number(value)
+
+
 def _counts(verdicts: Sequence[str]) -> str:
     counted = Counter(verdicts)
     return ", ".join(f"{verdict} {n}" for verdict, n in counted.most_common()) or "–"
@@ -147,8 +153,8 @@ def _table(results: RunResults) -> list[str]:
         comparison = pair.related_comparison
         lines.append(
             f"| {pair.id} "
-            f"| {_number(comparison.shown_overlap if comparison else None)} "
-            f"| {_number(comparison.top_overlap if comparison else None)} "
+            f"| {_related_cell(pair, comparison.shown_overlap if comparison else None)} "
+            f"| {_related_cell(pair, comparison.top_overlap if comparison else None)} "
             f"| {_number(pair.cited_overlap)} "
             f"| {_facts_verdict(pair)} | {_grounding_verdict(pair, 'de')} "
             f"| {_grounding_verdict(pair, 'en')} |"
@@ -225,6 +231,16 @@ def _judgement(pair: PairResult) -> list[str]:
     return lines
 
 
+def _related_status(pair: PairResult) -> list[str]:
+    """Why a pair has no related-items numbers, per language."""
+    lines = [
+        f"- Related items {language.upper()}: {status}"
+        for language in LANGUAGES
+        if language in pair.related and (status := pair.related[language].status())
+    ]
+    return [*lines, ""] if lines else []
+
+
 def _pair_details(pair: PairResult) -> list[str]:
     lines = [
         f"### {pair.id}",
@@ -232,6 +248,7 @@ def _pair_details(pair: PairResult) -> list[str]:
         f"- DE: {pair.question['de']}",
         f"- EN: {pair.question['en']}",
         "",
+        *_related_status(pair),
         *_judgement(pair),
     ]
     for language in LANGUAGES:

@@ -64,6 +64,11 @@ async def search(query: str, parliament: str) -> RelatedSearch:
     """The chat's own decision and search for an opening question."""
     from src.generic_chat import related
 
+    # The chat stops searching a parliament for a while after one failure
+    # (or a too small index). Every pair runs in this one process, so that
+    # pause would skip the following pairs' searches: each search starts
+    # without it, and a failure is recorded on its own pair.
+    related._unavailable_until.pop(parliament, None)
     if not related.wanted(parliament, query, has_history=False):
         return RelatedSearch(skipped=True)
     try:

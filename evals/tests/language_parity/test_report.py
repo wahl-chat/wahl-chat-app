@@ -82,6 +82,35 @@ def test_the_report_summarises_and_details_every_pair() -> None:
     assert "Cited: Rede" in report
 
 
+def test_a_failed_related_search_shows_as_an_error_with_its_reason() -> None:
+    pair = PairResult(
+        id="related-failed",
+        question={"de": "Frage", "en": "Question"},
+        related={
+            "de": RelatedSearch(error="ResponseHandlingException: timed out"),
+            "en": RelatedSearch(skipped=True),
+        },
+    )
+    report = render(
+        RunResults(started_at="2026-12-04T12:00:00+00:00", top_k=10, pairs=[pair])
+    )
+    assert "| related-failed | error | error | – |" in report
+    assert "- Related items DE: error: ResponseHandlingException: timed out" in report
+    assert "- Related items EN: not searched" in report
+
+
+def test_a_skipped_related_search_stays_a_dash() -> None:
+    pair = PairResult(
+        id="related-skipped",
+        question={"de": "Frage", "en": "Question"},
+        related={"de": RelatedSearch(skipped=True), "en": RelatedSearch(skipped=True)},
+    )
+    report = render(
+        RunResults(started_at="2026-12-04T12:00:00+00:00", top_k=10, pairs=[pair])
+    )
+    assert "| related-skipped | – | – | – |" in report
+
+
 def test_the_report_explains_itself() -> None:
     report = render(_results())
     assert "## How to read this report" in report

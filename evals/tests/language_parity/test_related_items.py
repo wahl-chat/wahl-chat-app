@@ -2,7 +2,19 @@
 #
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-from wahlchat_evals.language_parity.related_items import compare, overlap, rank_of
+import asyncio
+import sys
+import time
+from types import ModuleType, SimpleNamespace
+
+import pytest
+
+from wahlchat_evals.language_parity.related_items import (
+    compare,
+    overlap,
+    rank_of,
+    search,
+)
 from wahlchat_evals.language_parity.results import RelatedSearch
 
 
@@ -48,3 +60,43 @@ def test_a_search_that_did_not_run_says_why() -> None:
         == "error: RuntimeError: down"
     )
     assert RelatedSearch().status() is None
+
+
+def _fake_related(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
+    """The chat's ``related`` module, reduced to its pause: ``wanted`` says no
+    while the parliament is marked unavailable, as the real one does."""
+    unavailable: dict[str, float] = {}
+    hits = _hits(*"ab")
+
+    async def scored_hits(query: str, parliament: str) -> list:
+        if query == "fails":
+            unavailable[parliament] = time.monotonic() + 300
+            raise RuntimeError("qdrant down")
+        return hits
+
+    related = SimpleNamespace(
+        _unavailable_until=unavailable,
+        wanted=lambda parliament, query, has_history: (
+            unavailable.get(parliament, 0.0) <= time.monotonic()
+        ),
+        scored_hits=scored_hits,
+        select=lambda found: [found[0][0]],
+    )
+    generic_chat = ModuleType("src.generic_chat")
+    generic_chat.related = related  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "src", ModuleType("src"))
+    monkeypatch.setitem(sys.modules, "src.generic_chat", generic_chat)
+    return related
+
+
+def test_one_failed_search_does_not_skip_the_next(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _fake_related(monkeypatch)
+
+    failed = asyncio.run(search("fails", "bundestag"))
+    after = asyncio.run(search("Mindestlohn", "bundestag"))
+
+    assert failed.error == "RuntimeError: qdrant down"
+    assert after.status() is None
+    assert after.shown == ["a"]
