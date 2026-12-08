@@ -1,3 +1,4 @@
+import type { StorageLike } from '@/lib/browser-storage';
 import { createStore } from 'zustand/vanilla';
 import {
   EMPTY_PROGRESS,
@@ -13,9 +14,6 @@ import {
 import type { Puzzle, VoteAnswer } from './types';
 
 export const STORAGE_KEY = 'wahlchat.stimmts.progress';
-
-/** The part of localStorage the store needs; tests pass a fake. */
-export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
 export type ProgressState = {
   progress: Progress;
@@ -76,15 +74,6 @@ function save(storage: StorageLike | null, progress: Progress) {
   } catch {
     // Storage full or blocked (private mode): the game keeps working for this
     // visit, it just cannot be resumed after a reload.
-  }
-}
-
-/** The browser's localStorage, or null where it is missing or blocked. */
-export function browserStorage(): StorageLike | null {
-  try {
-    return typeof window === 'undefined' ? null : window.localStorage;
-  } catch {
-    return null;
   }
 }
 

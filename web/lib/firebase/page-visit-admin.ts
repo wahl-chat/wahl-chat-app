@@ -1,12 +1,7 @@
 import 'server-only';
 
-import { getAuth } from 'firebase-admin/auth';
 import { Timestamp } from 'firebase-admin/firestore';
-import { getAdminApp, getAdminDb } from './firebase-admin-app';
-
-export async function verifyFirebaseIdToken(idToken: string) {
-  return getAuth(getAdminApp()).verifyIdToken(idToken);
-}
+import { getAdminDb } from './firebase-admin-app';
 
 export async function upsertPageVisitFromServer(payload: {
   visitId: string;
@@ -18,6 +13,7 @@ export async function upsertPageVisitFromServer(payload: {
   contextId?: string;
   tenantId?: string;
   embedded?: boolean;
+  displayMode?: 'standalone' | 'browser';
 }): Promise<void> {
   const ref = getAdminDb().collection('page_visits').doc(payload.visitId);
   const existing = await ref.get();
@@ -46,6 +42,9 @@ export async function upsertPageVisitFromServer(payload: {
     }
     if (payload.embedded) {
       data.embedded = true;
+    }
+    if (payload.displayMode) {
+      data.display_mode = payload.displayMode;
     }
   }
   if (payload.lastPath) {

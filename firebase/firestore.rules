@@ -177,8 +177,16 @@ service cloud.firestore {
           'context_id',
           'tenant_id',
           'chat_session_ids',
-          'embedded'
+          'embedded',
+          'display_mode'
         ]);
+      }
+
+      // Installed app or browser tab. Chromium can move a tab into the app
+      // window, so a later write may correct it.
+      function pageVisitDisplayModeOk() {
+        return !('display_mode' in request.resource.data)
+          || request.resource.data.display_mode in ['standalone', 'browser'];
       }
 
       function pageVisitChatSessionsOk() {
@@ -202,6 +210,7 @@ service cloud.firestore {
         && pageVisitKeysOk()
         && pageVisitVisibleMsOk()
         && pageVisitChatSessionsOk()
+        && pageVisitDisplayModeOk()
         && request.resource.data.user_id == request.auth.uid;
       allow update: if request.auth != null
         && resource.data.user_id == request.auth.uid
@@ -210,6 +219,7 @@ service cloud.firestore {
         && pageVisitKeysOk()
         && pageVisitVisibleMsOk()
         && pageVisitChatSessionsOk()
+        && pageVisitDisplayModeOk()
         && request.resource.data.visible_ms >= resource.data.visible_ms;
       allow delete: if false;
     }
@@ -217,6 +227,18 @@ service cloud.firestore {
     // "Interessant? Ja/Nein" on parliament feed items: one doc per user and
     // item, id `{uid}_{item_id}`, so a changed answer overwrites instead of
     // piling up. Write-only for clients; analysis reads via the admin SDK.
+    // Push notification subscriptions: an FCM token with its topics, no uid.
+    // Only the web server reads and writes them (admin SDK), after checking
+    // the caller's ID token; the token is a delivery address and never
+    // leaves the server. `push_sends` records which pushes went out.
+    match /push_subscriptions/{token_hash} {
+      allow read, write: if false;
+    }
+
+    match /push_sends/{send_id} {
+      allow read, write: if false;
+    }
+
     match /feed_interest/{doc_id} {
       function feedInterestOk() {
         let data = request.resource.data;

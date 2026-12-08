@@ -1,5 +1,6 @@
 'use client';
 
+import { usePushPrompt } from '@/components/push/push-prompt-provider';
 import {
   trackPuzzleCompleted,
   trackPuzzleStarted,
@@ -185,6 +186,16 @@ function PuzzleGame({
         finished,
         showResult,
       });
+
+  // The daily reminder is offered on the result of a game finished on this
+  // page, not on a reload of one finished earlier; the prompt itself makes
+  // sure it is offered only once per device.
+  const { offerStimmtsReminder } = usePushPrompt();
+  useEffect(() => {
+    if (!past && phase === 'result' && countedFinish.current) {
+      offerStimmtsReminder();
+    }
+  }, [past, phase, offerStimmtsReminder]);
 
   // An answered party asked again from the row of tips. Ends with its next
   // answer: the card then goes on to the first party without a tip, or back

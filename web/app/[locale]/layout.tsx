@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/sonner';
 import AuthServiceWorkerProvider from '@/components/providers/auth-service-worker-provider';
 import { MediaViewerProvider } from '@/components/providers/media-viewer-provider';
 import { ThemeProvider } from '@/components/providers/theme-provider';
+import VercelAnalytics from '@/components/providers/vercel-analytics';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { Analytics } from '@vercel/analytics/react';
 import type { Metadata, Viewport } from 'next';
 import '../globals.css';
 // pdf.js text-layer positioning for the citation PDF viewer. Imported here, NOT
@@ -16,6 +16,7 @@ import 'react-pdf/dist/esm/Page/TextLayer.css';
 import PageVisitProvider from '@/components/providers/page-visit-provider';
 import StudyStatusProvider from '@/components/providers/study-status-provider';
 import TenantProvider from '@/components/providers/tenant-provider';
+import { PushPromptProvider } from '@/components/push/push-prompt-provider';
 import PwaInstallProvider from '@/components/pwa/pwa-install-provider';
 import { LOCALES, LOCALE_INFO } from '@/i18n/locales';
 import { routing } from '@/i18n/routing';
@@ -226,14 +227,16 @@ export default async function RootLayout({
                     disableTransitionOnChange
                   >
                     <StudyStatusProvider>
-                      <MediaViewerProvider>{children}</MediaViewerProvider>
+                      <PushPromptProvider enabled={!IS_EMBEDDED}>
+                        <MediaViewerProvider>{children}</MediaViewerProvider>
+                      </PushPromptProvider>
                     </StudyStatusProvider>
                   </ThemeProvider>
                   <Toaster expand duration={1500} position="top-right" />
                   {/* <LoginReminderToast /> */}
                   {/* TODO: implement again when problems are fixed <IframeChecker /> */}
                   <PageVisitProvider embedded={IS_EMBEDDED} />
-                  <Analytics />
+                  <VercelAnalytics />
                 </LazyMotion>
               </body>
             </TenantProvider>

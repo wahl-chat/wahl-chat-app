@@ -72,3 +72,17 @@ for (const env of ['prod', 'dev']) {
     console.log(`${env}/${file}`);
   }
 }
+
+// The small status bar icon of an Android push: Android keeps only the alpha
+// channel, so the whole mark in one colour on transparency. Same in both
+// environments: the notification's large icon already says which app it is.
+const BADGE_SIZE = 96;
+const badgeLogo = 0.84 * 100;
+const badgeSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g transform="translate(${50 - badgeLogo / 2} ${50 - (badgeLogo * LOGO_HEIGHT) / LOGO_WIDTH / 2}) scale(${badgeLogo / LOGO_WIDTH})">${LOGO_PATHS.replace(/fill="[^"]*"/g, 'fill="#fff"')}</g>
+</svg>`;
+await sharp(Buffer.from(badgeSvg), { density: (72 * BADGE_SIZE) / 100 })
+  .resize(BADGE_SIZE, BADGE_SIZE)
+  .png()
+  .toFile(path.join(OUT_DIR, 'badge-96.png'));
+console.log('badge-96.png');

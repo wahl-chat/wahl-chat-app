@@ -159,6 +159,10 @@ class ParliamentRun:
     out_of_time: bool = False
     # What a model call failed to generate (see ``FeedBuilder.record_failure``).
     failed: list[str] = field(default_factory=list)
+    # The newest day's edition lists every debate it will: none waits for its
+    # protocol, none failed and the time budget did not cut the day short. Its
+    # Hot Topic is final then; before, a later run can crown another debate.
+    newest_day_final: bool = False
 
 
 @dataclass
@@ -547,10 +551,11 @@ def build_for_parliament(
         read_edition_item_ids(db, [p.edition_id for p in plans]) if db else {}
     )
     display = load_party_display(parliament, env)
-    for plan in plans:
+    for index, plan in enumerate(plans):
         if out_of_time():
             run.out_of_time = True
             break
+        deferred, failed = run.deferred, len(builder.failed)
         day = plan_day(
             builder,
             parliament,
@@ -565,6 +570,14 @@ def build_for_parliament(
             lookup_poll=lookup_poll,
             procedures=procedures if parliament.id == "bundestag" else None,
         )
+        if index == 0:
+            # A debate deferred, failed or left for lack of time is not
+            # listed yet; positions still pending do not change the ranking.
+            run.newest_day_final = (
+                run.deferred == deferred
+                and len(builder.failed) == failed
+                and not out_of_time()
+            )
         if day is None:
             run.unchanged += 1
             continue
@@ -707,10 +720,11 @@ def _firestore_client() -> Any:
     return firestore_client()
 
 
-def post_revalidate(env: str) -> None:
-    """Bust the web's feed cache tag, so what a run wrote shows at once.
+def _web_target(env: str) -> Optional[tuple[str, dict[str, str]]]:
+    """The web deployment's base URL and the headers its job routes accept,
+    or None when this run has no secret or does not know the deployment.
 
-    A deployment behind Vercel's Deployment Protection (dev) turns the POST
+    A deployment behind Vercel's Deployment Protection (dev) turns a POST
     away before it reaches the route; ``VERCEL_AUTOMATION_BYPASS_SECRET`` is
     Vercel's token for letting automation through.
     """
@@ -721,23 +735,53 @@ def post_revalidate(env: str) -> None:
         or _DEFAULT_SITE_URLS.get(env)
     )
     if not secret or not base:
+        return None
+    headers = {"Authorization": f"Bearer {secret}"}
+    bypass = os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET")
+    if bypass:
+        headers["x-vercel-protection-bypass"] = bypass
+    return base.rstrip("/"), headers
+
+
+def post_revalidate(env: str) -> None:
+    """Bust the web's feed cache tag, so what a run wrote shows at once."""
+    target = _web_target(env)
+    if target is None:
         logger.warning(
             "Skipping cache revalidation: set REVALIDATE_SECRET (and SITE_URL "
             "outside dev/prod). The web cache refreshes within 24h on its own."
         )
         return
-    headers = {"Authorization": f"Bearer {secret}"}
-    bypass = os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET")
-    if bypass:
-        headers["x-vercel-protection-bypass"] = bypass
+    base, headers = target
     response = httpx.post(
-        f"{base.rstrip('/')}/api/revalidate",
+        f"{base}/api/revalidate",
         json={"tags": [FEED_CACHE_TAG]},
         headers=headers,
         timeout=30,
     )
     response.raise_for_status()
     print(f"revalidated {FEED_CACHE_TAG} on {base}")
+
+
+def post_hot_topic_push(env: str) -> None:
+    """Ask the web to push the newest sitting day's Hot Topic to subscribers.
+
+    The route sends each sitting day once, so every run that published may
+    ask. A failure is logged and never fails the job: the feed is published
+    either way, and a missed push is not worth a red run.
+    """
+    target = _web_target(env)
+    if target is None:
+        return
+    base, headers = target
+    try:
+        response = httpx.post(
+            f"{base}/api/push/hot-topic", headers=headers, timeout=120
+        )
+        response.raise_for_status()
+        print(f"hot topic push: {response.json()}")
+    except (httpx.HTTPError, ValueError) as error:
+        logger.warning("Hot Topic push failed: %s", error)
 
 
 def refresh_calendar(db: Any, now: Optional[datetime] = None) -> None:
@@ -1127,7 +1171,8 @@ def main(argv: Optional[list[str]] = None) -> int:
 
         # Only a run that wrote something has anything to show; the later runs of
         # a morning usually find every day unchanged.
-        if db is not None and args.revalidate and any(p.wrote for _, p in runs):
+        wrote = any(p.wrote for _, p in runs)
+        if db is not None and args.revalidate and wrote:
             post_revalidate(env)
 
         # After the feed's own cache bust, so neither a slow video host nor a slow
@@ -1159,6 +1204,21 @@ def main(argv: Optional[list[str]] = None) -> int:
             wrote_late = wrote_late or bool(speakers.written)
         if args.revalidate and wrote_late:
             post_revalidate(env)
+        # Last, so the push carries the poster cut above and a tap on it lands
+        # on a feed that already shows the day. Only once the day is final: the
+        # route sends each day once, so an early call would push a debate a
+        # later run may no longer crown.
+        bundestag_run = next(
+            (run for run, _ in runs if run.parliament.id == "bundestag"), None
+        )
+        if (
+            db is not None
+            and args.revalidate
+            and bundestag_run is not None
+            and bundestag_run.newest_day_final
+            and (wrote or wrote_late)
+        ):
+            post_hot_topic_push(env)
 
         if runs and all(run.window is None for run, _ in runs):
             print("No corpus data in any selected parliament.", file=sys.stderr)

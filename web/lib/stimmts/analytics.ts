@@ -1,3 +1,4 @@
+import { browserStorage, claimOnce } from '@/lib/browser-storage';
 import { track } from '@vercel/analytics/react';
 import {
   type ChatAskedProps,
@@ -8,10 +9,8 @@ import {
   retentionProps,
 } from './analytics-props';
 import type { ChatChipId } from './chat-chips';
-import { claimOnce } from './claim-once';
 import { browserSession } from './presence';
 import type { Progress } from './progress';
-import { browserStorage } from './progress-store';
 
 // Counts and categories only: never the tips, never typed text, never an id.
 // A player's tips are predictions, but a log of them per party could still be

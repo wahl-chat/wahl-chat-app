@@ -7,6 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { SITE_LINKS } from '@/lib/site-links';
 import { type UserDetails, cn } from '@/lib/utils';
 import {
+  BellIcon,
   HeartHandshakeIcon,
   HelpCircleIcon,
   MailIcon,
@@ -32,6 +33,8 @@ type Props = {
   onFeedback: () => void;
   /** The weekly digest sign-up; left out for readers with an account. */
   onWeeklySignup?: () => void;
+  /** Push settings; left out where this browser cannot get pushes. */
+  onNotifications?: () => void;
   /** Shown only to readers who consented to storing their opinions. */
   onDeleteOpinions?: () => void;
   stimmtsServerEnabled?: boolean;
@@ -44,12 +47,14 @@ function MobileNavbarItems({
   mobileClose,
   onFeedback,
   onWeeklySignup,
+  onNotifications,
   onDeleteOpinions,
   stimmtsServerEnabled,
   showLocaleSwitcher = true,
 }: Props) {
   const t = useTranslations('nav');
   const tWeekly = useTranslations('feed.weekly');
+  const tPush = useTranslations('push');
   const [news, ...rest] = [
     // The start page is the parliament feed, wahl.chat's News.
     {
@@ -100,6 +105,16 @@ function MobileNavbarItems({
         >
           <MailIcon className={ICON} aria-hidden />
           {tWeekly('button')}
+        </button>
+      )}
+      {onNotifications && (
+        <button
+          type="button"
+          onClick={onNotifications}
+          className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
+        >
+          <BellIcon className={ICON} aria-hidden />
+          {tPush('menu')}
         </button>
       )}
       {rest.map((tab) => (
