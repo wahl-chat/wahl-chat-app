@@ -1,4 +1,8 @@
-import { browserStorage, claimOnce } from '@/lib/browser-storage';
+import {
+  browserSession,
+  browserStorage,
+  claimOnce,
+} from '@/lib/browser-storage';
 import { track } from '@vercel/analytics/react';
 import {
   type ChatAskedProps,
@@ -9,7 +13,6 @@ import {
   retentionProps,
 } from './analytics-props';
 import type { ChatChipId } from './chat-chips';
-import { browserSession } from './presence';
 import type { Progress } from './progress';
 
 // Counts and categories only: never the tips, never typed text, never an id.

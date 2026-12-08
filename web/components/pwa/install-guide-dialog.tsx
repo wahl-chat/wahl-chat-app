@@ -8,6 +8,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from '@/components/chat/responsive-drawer-dialog';
+import { SHEET_SURFACE } from '@/components/daily/card-styles';
 import { useInstallState } from '@/components/pwa/pwa-install-provider';
 import { DAILY_THEME_CLASSES } from '@/lib/daily/fonts';
 import {
@@ -15,7 +16,7 @@ import {
   trackInstallResult,
   trackSelectionChanged,
 } from '@/lib/pwa/analytics';
-import { detectPlatform } from '@/lib/pwa/detect';
+import { detectCurrentPlatform } from '@/lib/pwa/detect';
 import { type Selection, getGuide, normalizeSelection } from '@/lib/pwa/guides';
 import { install } from '@/lib/pwa/install-store';
 import { cn } from '@/lib/utils';
@@ -54,7 +55,8 @@ export function InstallGuideDialog({ open, onOpenChange }: Props) {
       <ResponsiveDialogContent
         className={cn(
           DAILY_THEME_CLASSES,
-          'flex max-h-[95dvh] flex-col border-[var(--daily-border)] bg-[var(--daily-canvas)] text-[var(--daily-ink)] md:max-w-md',
+          SHEET_SURFACE,
+          'flex max-h-[95dvh] flex-col',
         )}
       >
         <InstallGuide onInstalled={() => onOpenChange(false)} />
@@ -70,12 +72,7 @@ export function InstallGuideDialog({ open, onOpenChange }: Props) {
 function InstallGuide({ onInstalled }: { onInstalled: () => void }) {
   const t = useTranslations('pwa');
   const { canOneTap, installs } = useInstallState();
-  const [detected] = useState(() =>
-    detectPlatform({
-      userAgent: navigator.userAgent,
-      maxTouchPoints: navigator.maxTouchPoints,
-    }),
-  );
+  const [detected] = useState(detectCurrentPlatform);
   const [selection, setSelection] = useState(detected);
   const [picking, setPicking] = useState(false);
   const [oneTapFailed, setOneTapFailed] = useState(false);

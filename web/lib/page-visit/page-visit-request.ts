@@ -1,5 +1,5 @@
 import { PAGE_VISIT_MAX_VISIBLE_MS } from '@/lib/page-visit/page-visit';
-import type { DisplayMode } from '@/lib/pwa/display-mode';
+import { type DisplayMode, parseDisplayMode } from '@/lib/pwa/display-mode';
 
 const VISIT_ID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -65,11 +65,7 @@ export function parsePageVisitFlushBody(
       contextId: optionalString(record.context_id),
       tenantId: optionalString(record.tenant_id),
       embedded: record.embedded === true,
-      displayMode:
-        record.display_mode === 'standalone' ||
-        record.display_mode === 'browser'
-          ? record.display_mode
-          : undefined,
+      displayMode: parseDisplayMode(record.display_mode),
       idToken: optionalIdToken(record.id_token),
     },
   };

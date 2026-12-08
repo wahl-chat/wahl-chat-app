@@ -10,6 +10,7 @@ import {
   BellIcon,
   HeartHandshakeIcon,
   HelpCircleIcon,
+  type LucideIcon,
   MailIcon,
   MessageCircleIcon,
   MessageSquareIcon,
@@ -26,6 +27,28 @@ import StimmtsMenuEntry from './stimmts-menu-entry';
 // header, chat sidebar, support card), so the menu reads like Stimmt's?
 // entry beside them.
 const ICON = 'size-4 shrink-0';
+
+/** A menu entry that opens something here instead of a page. */
+function MenuAction({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
+    >
+      <Icon className={ICON} aria-hidden />
+      {label}
+    </button>
+  );
+}
 
 type Props = {
   userDetails?: UserDetails;
@@ -98,45 +121,33 @@ function MobileNavbarItems({
         mobileClose={mobileClose}
       />
       {onWeeklySignup && (
-        <button
-          type="button"
+        <MenuAction
+          icon={MailIcon}
+          label={tWeekly('button')}
           onClick={onWeeklySignup}
-          className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
-        >
-          <MailIcon className={ICON} aria-hidden />
-          {tWeekly('button')}
-        </button>
+        />
       )}
       {onNotifications && (
-        <button
-          type="button"
+        <MenuAction
+          icon={BellIcon}
+          label={tPush('menu')}
           onClick={onNotifications}
-          className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
-        >
-          <BellIcon className={ICON} aria-hidden />
-          {tPush('menu')}
-        </button>
+        />
       )}
       {rest.map((tab) => (
         <NavbarItem key={tab.href} details={tab} mobileClose={mobileClose} />
       ))}
-      <button
-        type="button"
+      <MenuAction
+        icon={MessageCircleIcon}
+        label={t('feedback')}
         onClick={onFeedback}
-        className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
-      >
-        <MessageCircleIcon className={ICON} aria-hidden />
-        {t('feedback')}
-      </button>
+      />
       {onDeleteOpinions && (
-        <button
-          type="button"
+        <MenuAction
+          icon={Trash2Icon}
+          label={t('deleteOpinions')}
           onClick={onDeleteOpinions}
-          className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
-        >
-          <Trash2Icon className={ICON} aria-hidden />
-          {t('deleteOpinions')}
-        </button>
+        />
       )}
 
       <Separator orientation="horizontal" className="my-4 w-1/2" />

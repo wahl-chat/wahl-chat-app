@@ -5,7 +5,7 @@ import Logo from '@/components/chat/logo';
 import { FOCUS_RING } from '@/components/daily/card-styles';
 import { useInstallState } from '@/components/pwa/pwa-install-provider';
 import { trackGuideOpened } from '@/lib/pwa/analytics';
-import { detectPlatform } from '@/lib/pwa/detect';
+import { detectCurrentPlatform } from '@/lib/pwa/detect';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -36,13 +36,7 @@ export function InstallAppButton({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
 
   const openGuide = () => {
-    trackGuideOpened(
-      detectPlatform({
-        userAgent: navigator.userAgent,
-        maxTouchPoints: navigator.maxTouchPoints,
-      }),
-      canOneTap,
-    );
+    trackGuideOpened(detectCurrentPlatform(), canOneTap);
     setOpen(true);
   };
 

@@ -18,6 +18,14 @@ type Signals = {
   maxTouchPoints?: number;
 };
 
+/** `detectPlatform` for the browser this runs in. Browser only. */
+export function detectCurrentPlatform(): Selection {
+  return detectPlatform({
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
+  });
+}
+
 /** A best guess the reader can correct in the install card. */
 export function detectPlatform({
   userAgent: ua,

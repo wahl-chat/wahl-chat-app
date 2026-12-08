@@ -8,12 +8,13 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from '@/components/chat/responsive-drawer-dialog';
+import { SHEET_SURFACE } from '@/components/daily/card-styles';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { DAILY_THEME_CLASSES } from '@/lib/daily/fonts';
+import { useFirstAnswer } from '@/lib/hooks/use-first-answer';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
 
 /**
  * The opt-in to storing a reader's opinions on feed items, asked on their
@@ -33,21 +34,7 @@ export function OpinionConsentSheet({
   onAnswer: (accepted: boolean) => void;
 }) {
   const t = useTranslations('opinions.consent');
-  // ResponsiveDialog mounts a Drawer and a Dialog on the same handler, so a
-  // close event can still arrive after „Ja"; the first answer wins.
-  const answered = useRef(false);
-  useEffect(() => {
-    if (open) {
-      answered.current = false;
-    }
-  }, [open]);
-  const answer = (accepted: boolean) => {
-    if (answered.current) {
-      return;
-    }
-    answered.current = true;
-    onAnswer(accepted);
-  };
+  const answer = useFirstAnswer(open, onAnswer);
 
   return (
     <ResponsiveDialog
@@ -56,10 +43,7 @@ export function OpinionConsentSheet({
     >
       <ResponsiveDialogContent
         container={container}
-        className={cn(
-          DAILY_THEME_CLASSES,
-          'border-[var(--daily-border)] bg-[var(--daily-canvas)] text-[var(--daily-ink)] md:max-w-md',
-        )}
+        className={cn(DAILY_THEME_CLASSES, SHEET_SURFACE)}
       >
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>{t('title')}</ResponsiveDialogTitle>

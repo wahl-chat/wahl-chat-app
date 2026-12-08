@@ -10,6 +10,32 @@ export function browserStorage(): Storage | null {
   }
 }
 
+/** sessionStorage, or null where it is missing or blocked. */
+export function browserSession(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether `key` was claimed in this browser, or null where storage is
+ * missing or blocked and nobody can tell: each caller decides what that
+ * means for it. */
+export function isClaimed(
+  storage: StorageLike | null,
+  key: string,
+): boolean | null {
+  if (!storage) {
+    return null;
+  }
+  try {
+    return storage.getItem(key) !== null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * True the first time a key is claimed in this browser and false ever after,
  * across reloads and tabs. Without storage it is always true: an event may

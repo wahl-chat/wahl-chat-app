@@ -7,11 +7,12 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from '@/components/chat/responsive-drawer-dialog';
-import { FOCUS_RING } from '@/components/daily/card-styles';
+import { FOCUS_RING, SHEET_SURFACE } from '@/components/daily/card-styles';
 import { StimmtsMark } from '@/components/stimmts/stimmts-logo';
 import type { Locale } from '@/i18n/locales';
 import { Link } from '@/i18n/navigation';
 import { DAILY_THEME_CLASSES } from '@/lib/daily/fonts';
+import { useFirstAnswer } from '@/lib/hooks/use-first-answer';
 import type { SheetMode } from '@/lib/push/analytics';
 import {
   type EnableOutcome,
@@ -93,9 +94,6 @@ export function PushConsentSheet({
   const [blocked, setBlocked] = useState(false);
   // Read when an offer opens: the permission lives in the browser only.
   const [granted, setGranted] = useState(false);
-  // ResponsiveDialog mounts a Drawer and a Dialog on the same handler, so a
-  // close can still arrive after a button; the first answer wins.
-  const finished = useRef(false);
   // Read when an offer opens, not followed: the daily token refresh can
   // rewrite the stored choice while the sheet is open, and must not undo
   // the switches the reader is flipping.
@@ -104,7 +102,6 @@ export function PushConsentSheet({
 
   useEffect(() => {
     if (mode === null) return;
-    finished.current = false;
     setTopics(initialTopics(mode, currentRef.current));
     setBusy(false);
     setFailed(false);
@@ -112,11 +109,7 @@ export function PushConsentSheet({
     setGranted(notificationPermission() === 'granted');
   }, [mode]);
 
-  const finish = (result: SheetResult) => {
-    if (finished.current) return;
-    finished.current = true;
-    onDone(result);
-  };
+  const finish = useFirstAnswer(mode !== null, onDone);
 
   const toggle = (topic: PushTopic) =>
     setTopics((on) =>
@@ -173,10 +166,7 @@ export function PushConsentSheet({
       }
     >
       <ResponsiveDialogContent
-        className={cn(
-          DAILY_THEME_CLASSES,
-          'border-[var(--daily-border)] bg-[var(--daily-canvas)] text-[var(--daily-ink)] md:max-w-md',
-        )}
+        className={cn(DAILY_THEME_CLASSES, SHEET_SURFACE)}
       >
         <ResponsiveDialogHeader className="text-left">
           <ResponsiveDialogTitle className="text-[22px] font-extrabold tracking-[-0.01em]">

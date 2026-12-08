@@ -1,6 +1,11 @@
 /** How the page runs: as the installed app, or in a browser tab. */
 export type DisplayMode = 'standalone' | 'browser';
 
+/** A display mode a client sent, or undefined for anything else. */
+export function parseDisplayMode(value: unknown): DisplayMode | undefined {
+  return value === 'standalone' || value === 'browser' ? value : undefined;
+}
+
 export function standaloneQuery(): MediaQueryList {
   return window.matchMedia('(display-mode: standalone)');
 }

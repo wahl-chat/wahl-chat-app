@@ -1,4 +1,6 @@
+import { browserSession } from '@/lib/browser-storage';
 import { track } from '@vercel/analytics/react';
+import type { DisplayMode } from './display-mode';
 import type { Selection } from './guides';
 import type { InstallOutcome } from './install-store';
 
@@ -35,12 +37,13 @@ export function trackInstalled() {
 }
 
 /** Once per tab session: how many readers use the installed app. */
-export function trackLaunch(standalone: boolean) {
+export function trackLaunch(mode: DisplayMode) {
+  const session = browserSession();
   try {
-    if (sessionStorage.getItem('pwa:launch-tracked')) return;
-    sessionStorage.setItem('pwa:launch-tracked', '1');
+    if (session?.getItem('pwa:launch-tracked')) return;
+    session?.setItem('pwa:launch-tracked', '1');
   } catch {
     // Without storage the event may repeat on reloads; still worth sending.
   }
-  track('pwa_launch', { display_mode: standalone ? 'standalone' : 'browser' });
+  track('pwa_launch', { display_mode: mode });
 }

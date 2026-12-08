@@ -1,6 +1,7 @@
 'use client';
 
 import { usePushPrompt } from '@/components/push/push-prompt-provider';
+import { browserSession } from '@/lib/browser-storage';
 import {
   trackPuzzleCompleted,
   trackPuzzleStarted,
@@ -17,7 +18,7 @@ import {
   selectParty,
 } from '@/lib/stimmts/game-view';
 import { pastResultHeading } from '@/lib/stimmts/labels';
-import { browserSession, markJustPlayed } from '@/lib/stimmts/presence';
+import { markJustPlayed } from '@/lib/stimmts/presence';
 import { getGame } from '@/lib/stimmts/progress';
 import { resultSections } from '@/lib/stimmts/result-layout';
 import { isComplete, scorePuzzle } from '@/lib/stimmts/score';

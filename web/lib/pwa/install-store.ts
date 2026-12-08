@@ -78,7 +78,7 @@ export function startInstallTracking(): () => void {
     isStandalone: isStandalone(),
     canOneTap: hasInstallApi() || deferredPrompt !== null,
   });
-  trackLaunch(state.isStandalone);
+  trackLaunch(displayMode());
 
   const onPrompt = (event: Event) => {
     event.preventDefault();

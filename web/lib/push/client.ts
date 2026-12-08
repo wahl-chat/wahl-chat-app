@@ -1,7 +1,7 @@
 import type { Locale } from '@/i18n/locales';
 import { browserStorage } from '@/lib/browser-storage';
 import { app, auth } from '@/lib/firebase/firebase';
-import { detectPlatform } from '@/lib/pwa/detect';
+import { detectCurrentPlatform } from '@/lib/pwa/detect';
 import { displayMode } from '@/lib/pwa/display-mode';
 import { type ForegroundPush, parseForegroundPush } from './foreground';
 import { type PushTopic, isPushTopic, normalizeTopics } from './topics';
@@ -34,11 +34,8 @@ export function pushSupport(): PushSupport {
   ) {
     return 'supported';
   }
-  const { device } = detectPlatform({
-    userAgent: navigator.userAgent,
-    maxTouchPoints: navigator.maxTouchPoints,
-  });
-  return device === 'apple' && displayMode() === 'browser'
+  return detectCurrentPlatform().device === 'apple' &&
+    displayMode() === 'browser'
     ? 'needs-install'
     : 'unsupported';
 }

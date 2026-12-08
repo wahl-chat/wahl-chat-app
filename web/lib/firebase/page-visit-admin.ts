@@ -1,5 +1,6 @@
 import 'server-only';
 
+import type { DisplayMode } from '@/lib/pwa/display-mode';
 import { Timestamp } from 'firebase-admin/firestore';
 import { getAdminDb } from './firebase-admin-app';
 
@@ -13,7 +14,7 @@ export async function upsertPageVisitFromServer(payload: {
   contextId?: string;
   tenantId?: string;
   embedded?: boolean;
-  displayMode?: 'standalone' | 'browser';
+  displayMode?: DisplayMode;
 }): Promise<void> {
   const ref = getAdminDb().collection('page_visits').doc(payload.visitId);
   const existing = await ref.get();

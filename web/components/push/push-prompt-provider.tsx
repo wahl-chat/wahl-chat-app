@@ -3,7 +3,7 @@
 import { useStudyRunning } from '@/components/providers/study-status-provider';
 import { InstallGuideDialog } from '@/components/pwa/install-guide-dialog';
 import type { Locale } from '@/i18n/locales';
-import { browserStorage, claimOnce } from '@/lib/browser-storage';
+import { browserStorage, claimOnce, isClaimed } from '@/lib/browser-storage';
 import {
   type SheetMode,
   trackInstallNudge,
@@ -77,12 +77,7 @@ function askedKey(trigger: PromptTrigger) {
 /** Without storage nothing can be remembered, so the device counts as asked:
  * an offer on every launch would be worse than none. */
 function wasAsked(trigger: PromptTrigger): boolean {
-  const storage = browserStorage();
-  try {
-    return storage === null || storage.getItem(askedKey(trigger)) !== null;
-  } catch {
-    return true;
-  }
+  return isClaimed(browserStorage(), askedKey(trigger)) ?? true;
 }
 
 function dialogOpen(): boolean {
