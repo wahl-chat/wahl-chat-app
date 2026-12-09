@@ -203,17 +203,24 @@ function appleGuide({ browser, iosVersion }: Selection): Guide {
             },
           };
     case 'chrome':
+      // Chrome's share sheet fills its first row with its own actions, so
+      // "Zum Home-Bildschirm" always sits behind "Mehr anzeigen".
+      return {
+        kind: 'steps',
+        storageNote: true,
+        hints: ['addressBarBottom'],
+        steps: [
+          step('tapShareInAddressBar', 'share', 'ios-chrome-share'),
+          ...IOS_SHARE_TO_HOME,
+        ],
+      };
     case 'firefox':
       return {
         kind: 'steps',
         storageNote: true,
         hints: ['addressBarBottom'],
         steps: [
-          step(
-            'tapShareInAddressBar',
-            'share',
-            browser === 'chrome' ? 'ios-chrome-share' : 'ios-firefox-share',
-          ),
+          step('tapShareInAddressBar', 'share', 'ios-firefox-share'),
           step(
             'tapAddToHomeScreenOrMore',
             'addToHomeScreen',
