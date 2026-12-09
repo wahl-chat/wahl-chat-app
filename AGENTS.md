@@ -962,8 +962,11 @@ The research behind the install paths is summarised in
   `VERCEL_ENV` is read at build time on the server only.
 - **Icons.** `web/public/pwa/{prod,dev}/` holds the "any" and "maskable"
   icons and the apple touch icon. They are rendered from `web/app/icon.svg`
-  by `node web/scripts/generate-pwa-icons.mjs` and committed. The manifest
-  `id` is `/`: changing it makes browsers treat the app as a new one.
+  by `node web/scripts/generate-pwa-icons.mjs` and committed. The script
+  also copies prod's apple icon to `web/public/apple-touch-icon.png` (and
+  `-precomposed`): iOS asks the root for it when a page links none, such as
+  a tab loaded before a deploy. The manifest `id` is `/`: changing it makes
+  browsers treat the app as a new one.
 - **Install button.** `InstallAppButton` sits in the feed header. In the
   installed app CSS hides it, and "Meine Woche" takes its place from the
   first paint. Outside the app, "Meine Woche" is in the menu.
