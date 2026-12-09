@@ -146,8 +146,10 @@ export default {
           from: { opacity: '0', transform: 'translateY(6px)' },
           to: { opacity: '1', transform: 'none' },
         },
+        // Starts near full strength: a dark ring at half opacity on the light
+        // page is only a faint grey.
         'stimmts-pulse': {
-          '0%': { opacity: '0.55', transform: 'scale(1)' },
+          '0%': { opacity: '0.9', transform: 'scale(1)' },
           '100%': { opacity: '0', transform: 'scale(1.07)' },
         },
         'stimmts-hint': {
@@ -159,26 +161,61 @@ export default {
           '45%': { transform: 'translateY(-4px) scale(1)' },
           '60%': { transform: 'translateY(1px) scale(0.9)' },
         },
-        // Casting, in three moves: fly, insert, fall. The flight's offset and
-        // scale are measured into --dx, --dy and --s, so the card lands on the
-        // slot wherever the layout puts the urn.
-        'stimmts-fly': {
-          '0%': { transform: 'none' },
-          '30%': { transform: 'translateY(-12px) scale(0.96)' },
-          '100%': {
+        // The touch hint's finger: a downward stroke, toward the urn, that
+        // fades and starts over.
+        'stimmts-drag': {
+          '0%': { opacity: '0', transform: 'translateY(-6px)' },
+          '25%': { opacity: '1' },
+          '70%': { opacity: '1', transform: 'translateY(6px)' },
+          '100%': { opacity: '0', transform: 'translateY(8px)' },
+        },
+        // The waiting card, on a touch screen, slips toward the urn now and
+        // then and springs back: it can be moved, and which way.
+        'stimmts-nudge': {
+          '0%, 70%, 100%': { transform: 'none' },
+          '80%': { transform: 'translateY(12px)' },
+        },
+        // Casting after the drag, in two moves. The finish carries the card
+        // from where the finger let go (--0x … --0shadow) to its landing on
+        // the slot (--dx, --drop, --s), measured at release. Then it sinks
+        // by its own shrunken height (--sink) while the clip hides what has
+        // passed the slot line. Every transform lists the same functions, so
+        // the browser interpolates them one by one instead of as matrices.
+        'stimmts-finish': {
+          from: {
             transform:
-              'translate(var(--dx, 0px), var(--dy, 200px)) scale(var(--s, 0.12))',
+              'translate(var(--0x, 0px), var(--0y, 0px)) rotate(var(--0tilt, 0deg)) scale(var(--0scale, 1))',
+            boxShadow:
+              '0 calc(var(--0shadow, 0) * 14px) calc(var(--0shadow, 0) * 28px) rgb(0 0 0 / calc(var(--0shadow, 0) * 0.22))',
+          },
+          to: {
+            transform:
+              'translate(var(--dx, 0px), var(--drop, 200px)) rotate(0deg) scale(var(--s, 0.2))',
+            boxShadow: '0 0 0 rgb(0 0 0 / 0)',
           },
         },
-        'stimmts-insert': {
-          from: { transform: 'none' },
-          to: { transform: 'translateY(32px)' },
+        'stimmts-sink': {
+          from: {
+            transform:
+              'translate(var(--dx, 0px), var(--drop, 200px)) rotate(0deg) scale(var(--s, 0.2))',
+            clipPath: 'inset(0 0 0 0)',
+          },
+          to: {
+            transform:
+              'translate(var(--dx, 0px), calc(var(--drop, 200px) + var(--sink, 30px))) rotate(0deg) scale(var(--s, 0.2))',
+            clipPath: 'inset(0 0 100% 0)',
+          },
         },
         'stimmts-fall': {
           '0%': { transform: 'translateY(var(--fall, -100px))' },
           '78%': { transform: 'translateY(0)' },
           '88%': { transform: 'translateY(-4px)' },
           '100%': { transform: 'translateY(0)' },
+        },
+        // The urn as the card drops in: a slight squash from its floor.
+        'stimmts-squash': {
+          '0%, 100%': { transform: 'scaleY(1)' },
+          '35%': { transform: 'scaleY(0.96)' },
         },
         'stimmts-flip': {
           from: { opacity: '0', transform: 'rotateX(90deg) scale(0.9)' },
@@ -217,11 +254,15 @@ export default {
         'stimmts-pulse': 'stimmts-pulse 1.8s ease-out 1s infinite',
         'stimmts-hint': 'stimmts-hint 0.36s ease 0.9s both',
         'stimmts-tap': 'stimmts-tap 1.1s ease-in-out infinite',
-        'stimmts-fly':
-          'stimmts-fly 0.65s cubic-bezier(0.5, 0, 0.3, 1) forwards',
-        'stimmts-insert':
-          'stimmts-insert 0.38s cubic-bezier(0.5, 0, 1, 1) forwards',
+        'stimmts-drag': 'stimmts-drag 1.2s ease-out infinite',
+        'stimmts-nudge': 'stimmts-nudge 3s ease-in-out 1.5s infinite',
+        // The finish eases out, as a hand lets go. The sink must run
+        // linearly: its transform and clip only stay in step that way.
+        'stimmts-finish':
+          'stimmts-finish var(--finish-ms, 300ms) cubic-bezier(0.2, 0, 0, 1) forwards',
+        'stimmts-sink': 'stimmts-sink 0.25s linear forwards',
         'stimmts-fall': 'stimmts-fall 0.6s cubic-bezier(0.55, 0, 1, 0.45) both',
+        'stimmts-squash': 'stimmts-squash 0.4s ease-out',
         'stimmts-flip':
           'stimmts-flip 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both',
         'stimmts-stamp':

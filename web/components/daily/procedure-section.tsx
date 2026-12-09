@@ -1,11 +1,14 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
 import { handOffToChat } from '@/lib/daily/chat-handoff';
-import { feedItemKeyOf, isPlainClick } from '@/lib/daily/feed-trail';
+import { isPlainClick } from '@/lib/daily/feed-trail';
+import { shortDate } from '@/lib/daily/procedure-messages';
 import {
   type ProcedureMarker,
   type ProcedureRow,
   type StepFeedLink,
+  type StepKind,
   type TimelineStep,
   passedVote,
   procedureChatHref,
@@ -13,10 +16,9 @@ import {
   procedureSection,
   procedureTimeline,
   stepFeedLinks,
+  stepKind,
   votedOnAmendment,
 } from '@/lib/daily/procedures';
-import { feedItemHref } from '@/lib/daily/share';
-import { getFeedItemsForProcedure } from '@/lib/firebase/firebase';
 import type { FeedItem, ProcedureSummary } from '@/lib/firebase/firebase.types';
 import { cn } from '@/lib/utils';
 import {
@@ -33,50 +35,48 @@ import {
   UsersIcon,
   VoteIcon,
 } from 'lucide-react';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useState } from 'react';
 import { FOCUS_RING, MUTED_TEXT, PILL, SECTION_LABEL } from './card-styles';
-import { useOpenFeedItem } from './feed-nav';
+import { FeedItemLink, useOpenFeedItem } from './feed-nav';
 import { SourceLink } from './vote-panels';
 
-const shortDay = new Intl.DateTimeFormat('de-DE', {
-  day: '2-digit',
-  month: '2-digit',
-  year: '2-digit',
-  timeZone: 'UTC',
-});
-
-function dayLabel(iso: string | null): string {
-  return iso ? shortDay.format(new Date(`${iso}T00:00:00Z`)) : 'offen';
+/** Marks prose the feed job translated from German with a model. */
+function TranslatedTag() {
+  const t = useTranslations('procedures');
+  return (
+    <span
+      className={cn(
+        'inline-block rounded-sm border border-[var(--daily-border)] px-1 text-[11px] font-normal leading-4',
+        MUTED_TEXT,
+      )}
+    >
+      {t('translatedTag')}
+    </span>
+  );
 }
 
-const NOTE: Partial<Record<TimelineStep['state'], string>> = {
-  latest: 'Aktueller Stand',
-  next: 'Als Nächstes',
+const STEP_ICONS: Record<StepKind, LucideIcon> = {
+  introduced: FileTextIcon,
+  committee: UsersIcon,
+  bundesrat: LandmarkIcon,
+  promulgation: StampIcon,
+  vote: VoteIcon,
+  debate: MicIcon,
 };
 
-/** What kind of step it is, at a glance; the label names it. */
-function stepIcon(label: string): LucideIcon {
-  if (label === 'Eingebracht') return FileTextIcon;
-  if (label.startsWith('Ausschuss')) return UsersIcon;
-  if (label.startsWith('Bundesrat')) return LandmarkIcon;
-  if (label.startsWith('Verkünd')) return StampIcon;
-  if (/^((2\.\/3\.|2\.|3\.) Lesung|Beratung: )/.test(label)) return VoteIcon;
-  return MicIcon;
-}
-
 // The item's own step in the accent colour, the step still to come only
-// outlined.
+// outlined; the icon says what kind of step it is.
 function StepMark({
   state,
-  label,
+  kind,
   small = false,
 }: {
   state: TimelineStep['state'];
-  label: string;
+  kind: StepKind;
   small?: boolean;
 }) {
-  const Icon = stepIcon(label);
+  const Icon = STEP_ICONS[kind];
   return (
     <span
       aria-hidden
@@ -96,19 +96,13 @@ function StepMark({
 }
 
 function FeedLink({ link }: { link: StepFeedLink }) {
+  const t = useTranslations('procedures');
   const openItem = useOpenFeedItem();
-  // In the feed the item opens over this one; elsewhere a full load, and the
-  // feed opens it from the URL.
-  const onClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const key = feedItemKeyOf(link.href);
-    if (openItem && key && isPlainClick(event) && openItem(key)) {
-      event.preventDefault();
-    }
-  };
+  // In the feed the item opens over this one; elsewhere its own page.
   return (
-    <a
-      href={link.href}
-      onClick={onClick}
+    <FeedItemLink
+      itemKey={link.itemId}
+      onOpen={openItem ? () => openItem(link.itemId) : undefined}
       className={cn(
         FOCUS_RING,
         'grid grid-cols-[minmax(0,1fr)_16px] items-center gap-x-2 rounded-lg border border-[var(--daily-border)] bg-[var(--daily-canvas)] px-3 py-2',
@@ -116,7 +110,7 @@ function FeedLink({ link }: { link: StepFeedLink }) {
     >
       <span className="flex flex-col gap-0.5">
         <span className={cn('text-xs font-semibold', MUTED_TEXT)}>
-          {link.kind} im Feed
+          {t(`feedLink.${link.kind}`)}
         </span>
         <span className="text-[14px] font-semibold leading-snug text-[var(--daily-ink)]">
           {link.headline}
@@ -126,7 +120,7 @@ function FeedLink({ link }: { link: StepFeedLink }) {
         )}
       </span>
       <ChevronRightIcon className={cn('size-4', MUTED_TEXT)} aria-hidden />
-    </a>
+    </FeedItemLink>
   );
 }
 
@@ -173,6 +167,7 @@ function StepPanel({
   id: string;
   withChat: boolean;
 }) {
+  const t = useTranslations('procedures');
   return (
     <div
       id={id}
@@ -186,13 +181,14 @@ function StepPanel({
             className={cn('inline-flex items-center gap-1 text-xs', MUTED_TEXT)}
           >
             <SparklesIcon className="size-3.5" aria-hidden />
-            KI-Zusammenfassung der Drucksache
+            {t('section.aiSummary')}
+            {step.summaryTranslated && <TranslatedTag />}
           </span>
         </div>
       )}
       {step.facts && <p>{step.facts}</p>}
       {feed.map((link) => (
-        <FeedLink key={link.href} link={link} />
+        <FeedLink key={link.itemId} link={link} />
       ))}
       {step.links.length > 0 && (
         <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -225,7 +221,7 @@ function StepPanel({
           )}
         >
           <MessageCircleIcon className="size-3.5" aria-hidden />
-          Mehr dazu im Chat
+          {t('section.moreInChat')}
         </ProcedureChatLink>
       )}
     </div>
@@ -248,6 +244,8 @@ function Timeline({
   /** Off inside a chat, which the step questions would leave. */
   withChat?: boolean;
 }) {
+  const t = useTranslations('procedures');
+  const locale = useLocale();
   const vorgangId = procedure.vorgang_id;
   const [open, setOpen] = useState<number | null>(null);
   const baseId = useId();
@@ -258,8 +256,12 @@ function Timeline({
           step.state === 'here'
             ? here
             : step.state === 'latest' && passedVote(step, procedure)
-              ? 'Beschlossen'
-              : NOTE[step.state];
+              ? t('section.note.passed')
+              : step.state === 'latest'
+                ? t('section.note.latest')
+                : step.state === 'next'
+                  ? t('section.note.next')
+                  : null;
         const isOpen = open === i;
         const panelId = `${baseId}-${i}`;
         const toNext = steps[i + 1]?.state === 'next';
@@ -288,7 +290,7 @@ function Timeline({
               )}
             >
               <span className="flex h-6 items-center justify-center">
-                <StepMark state={step.state} label={step.label} />
+                <StepMark state={step.state} kind={stepKind(step)} />
               </span>
               <span
                 className={cn(
@@ -296,15 +298,21 @@ function Timeline({
                   MUTED_TEXT,
                 )}
               >
-                {dayLabel(step.date)}
-                {step.days.length > 1 && (
-                  <>
-                    <span aria-label="bis" className="leading-4">
-                      –
-                    </span>
-                    {dayLabel(step.days.at(-1) ?? null)}
-                  </>
-                )}
+                {!step.date
+                  ? t('section.dateOpen')
+                  : step.days.length > 1
+                    ? t.rich('section.dateRange', {
+                        start: shortDate(step.date, locale),
+                        end: shortDate(step.days.at(-1) ?? step.date, locale),
+                        // The dash for the eye, the word for a screen reader.
+                        until: (word) => (
+                          <span className="leading-4">
+                            <span aria-hidden>–</span>
+                            <span className="sr-only">{word}</span>
+                          </span>
+                        ),
+                      })
+                    : shortDate(step.date, locale)}
               </span>
               <span className="flex flex-col">
                 <span
@@ -344,9 +352,7 @@ function Timeline({
               <div className="pl-[30px]">
                 <StepPanel
                   step={step}
-                  feed={stepFeedLinks(step, related, itemId, (item) =>
-                    feedItemHref(item.id, item.region),
-                  )}
+                  feed={stepFeedLinks(step, related, itemId, locale)}
                   vorgangId={vorgangId}
                   from={itemId}
                   id={panelId}
@@ -362,10 +368,11 @@ function Timeline({
 }
 
 function RowLink({ row, from }: { row: ProcedureRow; from: string }) {
+  const t = useTranslations('procedures');
   return (
     <ProcedureChatLink
       vorgangId={row.procedure.vorgang_id}
-      question="Wie ging es weiter?"
+      question={t('question.howContinued')}
       from={from}
       className={cn(
         FOCUS_RING,
@@ -383,9 +390,9 @@ function RowLink({ row, from }: { row: ProcedureRow; from: string }) {
             <span
               className={cn(
                 'rounded-md px-2 py-0.5',
-                row.status === 'Angenommen'
+                row.statusTone === 'yes'
                   ? 'bg-[var(--daily-yes-bg)] text-[var(--daily-yes)]'
-                  : row.status === 'Abgelehnt'
+                  : row.statusTone === 'no'
                     ? 'bg-[var(--daily-no-bg)] text-[var(--daily-no)]'
                     : 'bg-[var(--daily-surface)]',
               )}
@@ -394,7 +401,15 @@ function RowLink({ row, from }: { row: ProcedureRow; from: string }) {
             </span>
           )}
         </span>
-        <span className="text-[15px] leading-snug">{row.procedure.titel}</span>
+        <span className="text-[15px] leading-snug">
+          {row.title}
+          {row.titleTranslated && (
+            <>
+              {' '}
+              <TranslatedTag />
+            </>
+          )}
+        </span>
       </span>
       <ChevronRightIcon className={cn('size-4', MUTED_TEXT)} />
     </ProcedureChatLink>
@@ -413,21 +428,9 @@ function Rows({ rows, from }: { rows: ProcedureRow[]; from: string }) {
   );
 }
 
-function moreLabel(more: ProcedureRow[]): string {
-  const resolutions = more.every((r) =>
-    r.procedure.titel.startsWith('Entschließungsantrag'),
-  );
-  if (resolutions) {
-    return more.length === 1
-      ? '+ 1 Entschließungsantrag'
-      : `+ ${more.length} Entschließungsanträge`;
-  }
-  return more.length === 1
-    ? '+ 1 weiteres Verfahren'
-    : `+ ${more.length} weitere Verfahren`;
-}
-
-const DIP_LABEL = 'Verfahren im Dokumentationssystem des Bundestags (DIP)';
+// DIP's German title names a resolution, whatever the reader's language.
+const isResolution = (row: ProcedureRow) =>
+  row.procedure.titel.startsWith('Entschließungsantrag');
 
 /** Where the item's law stands, with this item's step highlighted, each
  * step opening what happened there, and the ways into the chat about it.
@@ -441,8 +444,14 @@ function useRelatedItems(vorgangId: string | null): FeedItem[] {
       return;
     }
     let cancelled = false;
-    getFeedItemsForProcedure(vorgangId)
-      .catch(() => [])
+    // Loaded here rather than at the top: the Firebase client starts on
+    // import, which a render without a project (tests, the server pass)
+    // does not need.
+    import('@/lib/firebase/firebase')
+      .then(({ getFeedItemsForProcedure }) =>
+        getFeedItemsForProcedure(vorgangId),
+      )
+      .catch((): FeedItem[] => [])
       .then((items) => {
         if (!cancelled) {
           setLoaded({ id: vorgangId, items });
@@ -471,7 +480,9 @@ export function ProcedureSection({
   /** The vote's own title: tells an amendment from the law. */
   voteTitle?: string;
 }) {
-  const section = procedureSection(day, procedures);
+  const t = useTranslations('procedures');
+  const locale = useLocale();
+  const section = procedureSection(day, procedures, locale);
   const related = useRelatedItems(
     section?.type === 'timeline' ? section.main.vorgang_id : null,
   );
@@ -482,9 +493,7 @@ export function ProcedureSection({
     return (
       <section className="flex flex-col gap-1 px-4 pt-6">
         <h3 className={SECTION_LABEL}>
-          {section.rows.length === 1
-            ? 'Debattiert: 1 Antrag'
-            : `Debattiert: ${section.rows.length} Anträge`}
+          {t('section.debatedMotions', { count: section.rows.length })}
         </h3>
         <Rows rows={section.rows} from={itemId} />
       </section>
@@ -494,25 +503,33 @@ export function ProcedureSection({
   return (
     <section className="flex flex-col gap-3 px-4 pt-6">
       <div className="flex flex-col gap-0.5">
-        <p className={SECTION_LABEL}>So ging es im Bundestag voran</p>
-        <h3 className="text-[15px] font-semibold leading-snug">{main.titel}</h3>
+        <p className={SECTION_LABEL}>{t('section.heading')}</p>
+        <h3 className="text-[15px] font-semibold leading-snug">
+          {section.title}
+          {section.titleTranslated && (
+            <>
+              {' '}
+              <TranslatedTag />
+            </>
+          )}
+        </h3>
         {section.status && (
           <p className="text-[14px] font-semibold text-[var(--daily-accent)]">
             {section.status}
           </p>
         )}
         <p className={cn('text-[13px]', MUTED_TEXT)}>
-          Wähle einen Schritt, um zu sehen, was dort passiert ist.
+          {t('section.chooseStep')}
         </p>
       </div>
       <Timeline
         steps={steps}
         here={
           kind === 'debate'
-            ? 'Diese Debatte'
+            ? t('section.here.debate')
             : votedOnAmendment(voteTitle)
-              ? 'Diese Abstimmung: über einen Änderungsantrag'
-              : 'Diese Abstimmung'
+              ? t('section.here.amendmentVote')
+              : t('section.here.vote')
         }
         procedure={main}
         related={related}
@@ -546,13 +563,15 @@ export function ProcedureSection({
               'flex min-h-10 cursor-pointer items-center rounded-md text-[15px]',
             )}
           >
-            {moreLabel(more)}
+            {more.every(isResolution)
+              ? t('section.moreResolutions', { count: more.length })
+              : t('section.moreProcedures', { count: more.length })}
           </summary>
           <Rows rows={more} from={itemId} />
         </details>
       )}
       {main.dip_url.startsWith('https://') && (
-        <SourceLink href={main.dip_url}>{DIP_LABEL}</SourceLink>
+        <SourceLink href={main.dip_url}>{t('section.dipLink')}</SourceLink>
       )}
     </section>
   );
@@ -561,6 +580,7 @@ export function ProcedureSection({
 /** On a feed card: the law's type, its course as step icons and the step the item
  * belongs to, so a reader sees there is a timeline behind it. */
 export function ProcedureMarkerLine({ marker }: { marker: ProcedureMarker }) {
+  const t = useTranslations('procedures');
   return (
     <p
       className={cn('flex flex-col items-start gap-1 text-[13px]', MUTED_TEXT)}
@@ -586,7 +606,7 @@ export function ProcedureMarkerLine({ marker }: { marker: ProcedureMarker }) {
               )}
               {/* The name on hover, for a mouse; a tap opens the card. */}
               <span className="group/step flex">
-                <StepMark state={state} label={marker.labels[i]} small />
+                <StepMark state={state} kind={marker.kinds[i]} small />
                 <span
                   aria-hidden
                   className={cn(
@@ -604,7 +624,13 @@ export function ProcedureMarkerLine({ marker }: { marker: ProcedureMarker }) {
         </span>
       </span>
       <span className="sr-only">
-        {`Schritt ${marker.states.findIndex((s) => s === 'here') + 1 || marker.states.filter((s) => s !== 'next').length} von ${marker.states.length}: ${marker.step}`}
+        {t('marker.stepOf', {
+          index:
+            marker.states.findIndex((s) => s === 'here') + 1 ||
+            marker.states.filter((s) => s !== 'next').length,
+          total: marker.states.length,
+          step: marker.step,
+        })}
       </span>
     </p>
   );
@@ -619,7 +645,8 @@ export function CardProcedureMarker({
   procedures: ProcedureSummary[] | undefined;
   voteTitle?: string;
 }) {
-  const marker = procedureMarker(day, procedures, voteTitle);
+  const locale = useLocale();
+  const marker = procedureMarker(day, procedures, voteTitle, locale);
   return marker ? <ProcedureMarkerLine marker={marker} /> : null;
 }
 
@@ -630,7 +657,8 @@ export function ProcedureTimeline({
 }: {
   procedure: ProcedureSummary;
 }) {
-  const steps = procedureTimeline(procedure);
+  const locale = useLocale();
+  const steps = procedureTimeline(procedure, locale);
   if (!steps) return null;
   return (
     <Timeline

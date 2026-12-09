@@ -1,4 +1,3 @@
-import { BASE_URL } from '@/lib/seo';
 import { trackResultShared } from '@/lib/stimmts/analytics';
 import { periodSeats } from '@/lib/stimmts/logo';
 import {
@@ -7,7 +6,8 @@ import {
   summarizePeriod,
 } from '@/lib/stimmts/period';
 import { buildClosingShareText } from '@/lib/stimmts/share';
-import { RUN_OVER_TITLE, runOverText } from '@/lib/stimmts/status-copy';
+import { runOverText } from '@/lib/stimmts/status-copy';
+import { useLocale, useTranslations } from 'next-intl';
 import PeriodChamber from './period-chamber';
 import ShareButton from './share-button';
 import StatusScreen from './status-screen';
@@ -24,6 +24,8 @@ type Props = {
  * player who never played gets the message alone.
  */
 function ClosingScreen({ days, onOpenDay }: Props) {
+  const t = useTranslations('stimmts');
+  const locale = useLocale();
   const last = days.length;
   // The run's last Wahlperiode, with every day of it settled.
   const periodDays = days.slice(-(((last - 1) % PERIOD_LENGTH) + 1));
@@ -33,7 +35,10 @@ function ClosingScreen({ days, onOpenDay }: Props) {
   const summary = summarizePeriod(days);
 
   return (
-    <StatusScreen title={RUN_OVER_TITLE} text={runOverText(last)}>
+    <StatusScreen
+      title={t('status.runOverTitle')}
+      text={runOverText(last, locale)}
+    >
       {summary.played > 0 && (
         <div className="flex w-full flex-col items-center gap-8">
           <div className="flex w-full flex-col items-center gap-3">
@@ -46,22 +51,23 @@ function ClosingScreen({ days, onOpenDay }: Props) {
               className="mx-auto max-w-[300px]"
             />
             <p className="text-sm text-[var(--daily-muted)]">
-              <span className="font-display text-2xl font-extrabold tabular-nums text-[var(--daily-ink)]">
-                {summary.played}/{last}
-              </span>{' '}
-              Tage gespielt ·{' '}
-              <span className="font-display text-2xl font-extrabold tabular-nums text-[var(--daily-ink)]">
-                {summary.correct}/{summary.possible}
-              </span>{' '}
-              richtig
+              {t.rich('closing.summary', {
+                played: summary.played,
+                days: last,
+                correct: summary.correct,
+                possible: summary.possible,
+                num: (chunks) => (
+                  <span className="font-display text-2xl font-extrabold tabular-nums text-[var(--daily-ink)]">
+                    {chunks}
+                  </span>
+                ),
+              })}
             </p>
           </div>
           <ShareButton
-            text={buildClosingShareText({
-              summary,
-              days: last,
-              url: `${BASE_URL}/stimmts`,
-            })}
+            text={(url) =>
+              buildClosingShareText({ summary, days: last, url, locale })
+            }
             onShared={(method) => trackResultShared('closing', method)}
           />
         </div>

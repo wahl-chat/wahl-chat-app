@@ -1,5 +1,5 @@
+import type { StorageLike } from '@/lib/browser-storage';
 import type { Progress } from './progress';
-import type { StorageLike } from './progress-store';
 
 /**
  * Asked once, after this many finished puzzles. The question is whether the

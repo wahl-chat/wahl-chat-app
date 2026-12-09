@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/locales';
+import { stimmtsT } from './i18n';
 import { MAX_SCORE, parseShareParams } from './share-image';
 
 /**
@@ -28,11 +30,13 @@ export function shareChallenge({
   puzzleCount,
   today,
   playedToday,
+  locale,
 }: {
   search: string;
   puzzleCount: number;
   today: string;
   playedToday: boolean;
+  locale: Locale;
 }): { score: number; text: string } | null {
   if (playedToday) {
     return null;
@@ -49,9 +53,9 @@ export function shareChallenge({
   // A perfect score cannot be beaten, only matched.
   return {
     score,
-    text:
-      score === MAX_SCORE
-        ? `Schaffst du auch ${score}/${MAX_SCORE}?`
-        : `Schaffst du mehr als ${score}/${MAX_SCORE}?`,
+    text: stimmtsT(locale)(
+      score === MAX_SCORE ? 'share.challengePerfect' : 'share.challengeMore',
+      { score, max: MAX_SCORE },
+    ),
   };
 }

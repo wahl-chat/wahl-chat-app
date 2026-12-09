@@ -7,6 +7,7 @@ import {
   markPageVisitCreated,
   stopVisibleSegment,
 } from '@/lib/page-visit/page-visit';
+import type { DisplayMode } from '@/lib/pwa/display-mode';
 
 export type PageVisitFlushContext = {
   userId: string;
@@ -14,6 +15,8 @@ export type PageVisitFlushContext = {
   tenantId?: string;
   contextId?: string;
   embedded?: boolean;
+  /** Installed app or browser tab; stored when the visit is created. */
+  displayMode?: DisplayMode;
   idToken?: string;
 };
 
@@ -44,6 +47,7 @@ function buildPayload(ctx: PageVisitFlushContext, visibleMs: number) {
     contextId: resolveContextId(ctx),
     tenantId: ctx.tenantId,
     embedded: ctx.embedded,
+    displayMode: ctx.displayMode,
     includeCreateFields: !snapshot.firestoreCreated,
   };
 }
@@ -66,6 +70,7 @@ export function sendUnloadFlush(
     context_id: resolveContextId(ctx),
     tenant_id: ctx.tenantId,
     embedded: ctx.embedded === true,
+    display_mode: ctx.displayMode,
     id_token: ctx.idToken,
   };
   const json = JSON.stringify(body);

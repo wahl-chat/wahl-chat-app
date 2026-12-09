@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import VoteDot from './vote-dot';
 
 type Props = {
@@ -7,32 +8,36 @@ type Props = {
 };
 
 const GUESSES = [
-  { kind: 'yes', label: 'Tipp Ja' },
-  { kind: 'no', label: 'Tipp Nein' },
-  { kind: 'abstain', label: 'Tipp Enthaltung' },
+  { kind: 'yes', key: 'legend.tipYes' },
+  { kind: 'no', key: 'legend.tipNo' },
+  { kind: 'abstain', key: 'legend.tipAbstain' },
 ] as const;
 
 const VOTES = [
-  { kind: 'yes', label: 'Ja' },
-  { kind: 'no', label: 'Nein' },
-  { kind: 'abstain', label: 'Enthaltung' },
-  { kind: 'absent', label: 'Abwesend' },
+  { kind: 'yes', key: 'answers.yes' },
+  { kind: 'no', key: 'answers.no' },
+  { kind: 'abstain', key: 'answers.abstain' },
+  { kind: 'absent', key: 'answers.absent' },
 ] as const;
 
 /** The key under the chamber: colour never works without its word. */
 function ChamberLegend({ kind, unaffiliated }: Props) {
+  const t = useTranslations('stimmts');
   const items =
     kind === 'guess'
       ? GUESSES
       : unaffiliated > 0
-        ? [...VOTES, { kind: 'unaffiliated', label: 'fraktionslos' } as const]
+        ? [
+            ...VOTES,
+            { kind: 'unaffiliated', key: 'legend.unaffiliated' } as const,
+          ]
         : VOTES;
   return (
     <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-[var(--daily-muted)]">
       {items.map((item) => (
-        <li key={item.label} className="inline-flex items-center gap-1.5">
+        <li key={item.key} className="inline-flex items-center gap-1.5">
           <VoteDot kind={item.kind} ring={kind === 'guess'} />
-          {item.label}
+          {t(item.key)}
         </li>
       ))}
     </ul>

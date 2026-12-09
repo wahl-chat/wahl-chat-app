@@ -2,6 +2,7 @@
 
 import { ProcedureTimeline } from '@/components/daily/procedure-section';
 import { useChatStore } from '@/components/providers/chat-store-provider';
+import { useRouter } from '@/i18n/navigation';
 import { FEED_ITEM_ID, anchorCard } from '@/lib/chat-anchor';
 import { feedPicks } from '@/lib/chat-feed';
 import {
@@ -9,6 +10,7 @@ import {
   clearReturnChat,
   takeFromFeed,
 } from '@/lib/daily/chat-handoff';
+import { localized } from '@/lib/daily/editions';
 import { DAILY_THEME_CLASSES } from '@/lib/daily/fonts';
 import { procedureTimeline } from '@/lib/daily/procedures';
 import {
@@ -22,17 +24,9 @@ import type {
   StoredProcedure,
 } from '@/lib/firebase/firebase.types';
 import { cn } from '@/lib/utils';
-import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  LandmarkIcon,
-  ListChecksIcon,
-  VoteIcon,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
-import FeedPickThumb from './feed-pick-thumb';
+import { useLocale } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import AnchorCardView from './chat-anchor-card-view';
 
 /** A procedure as feed items carry it, with its steps; null until loaded
  * or when no item does. */
@@ -64,6 +58,7 @@ function useProcedureSummary(vorgangId: string | null) {
  * the conversation: its details one tap away, and the way back to the
  * feed. */
 function ChatAnchorCard() {
+  const locale = useLocale();
   const anchor = useChatStore((state) => state.anchor);
   const feedItemId =
     anchor && 'feed_item_id' in anchor ? anchor.feed_item_id : null;
@@ -76,10 +71,10 @@ function ChatAnchorCard() {
   // The feed item a procedure chat was opened from, for the way back.
   const [from, setFrom] = useState<FeedItem | null>(null);
   const router = useRouter();
-  const [expanded, setExpanded] = useState(false);
   const summary = useProcedureSummary(vorgangId);
-  const hasTimeline = summary ? procedureTimeline(summary) !== null : false;
-  const detailsId = useId();
+  const hasTimeline = summary
+    ? procedureTimeline(summary, locale) !== null
+    : false;
   const [origin, setOrigin] = useState<FeedOrigin | null>(null);
   const marksRead = useRef(false);
   useEffect(() => {
@@ -158,6 +153,7 @@ function ChatAnchorCard() {
   const item = loaded?.id === feedItemId ? loaded.item : null;
   const card = anchorCard(
     anchor,
+    locale,
     item,
     procedure?.vorgang_id === vorgangId ? procedure : null,
     from,
@@ -165,126 +161,28 @@ function ChatAnchorCard() {
   if (!card) {
     return null;
   }
-  const Icon =
-    card.kind === 'Abstimmung'
-      ? VoteIcon
-      : card.kind === 'Verfahren'
-        ? ListChecksIcon
-        : LandmarkIcon;
-  const meta = [card.kind, card.date, card.outcome].filter(Boolean).join(' · ');
-  const pick = item ? feedPicks([item])[0] : undefined;
-  const teaser = item?.content.de.teaser;
-
-  // Back leads where the reader came from: the item's view or the feed,
-  // keeping it as it was; without either, the link opens the item.
-  const back = card.back;
-  const backLabel = !back
-    ? null
-    : !origin
-      ? `Zur ${back.noun}`
-      : origin.itemId === null
-        ? 'Zurück zum Feed'
-        : origin.itemId === back.itemId
-          ? `Zurück zur ${back.noun}`
-          : 'Zurück';
-  const backLink = back && (
-    <Link
-      href={back.href}
-      onClick={(event) => {
-        if (origin) {
-          event.preventDefault();
-          router.back();
-        }
-      }}
-      className="-ml-1 flex shrink-0 items-center gap-0.5 self-start rounded-md px-1 py-1 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <ChevronLeftIcon className="size-4" aria-hidden />
-      {backLabel}
-    </Link>
-  );
-
+  const content = item ? localized(item, locale) : null;
   return (
-    <div className="mx-3 mt-3 flex flex-col gap-1.5 md:mx-[35px]">
-      {backLink}
-      <div className="flex flex-col rounded-xl border bg-muted/40">
-        <div className="flex items-center gap-3 p-2 pr-3">
-          {pick ? (
-            <FeedPickThumb pick={pick} className="w-20 md:w-24" />
-          ) : (
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-muted">
-              <Icon className="size-4" />
-            </span>
-          )}
-          <div className="flex min-w-0 grow flex-col gap-0.5">
-            <span
-              className={cn(
-                'text-xs text-muted-foreground',
-                !expanded && 'truncate',
-              )}
-            >
-              {meta}
-            </span>
-            <span
-              className={cn(
-                'text-sm font-semibold leading-snug',
-                !expanded && 'line-clamp-2',
-              )}
-            >
-              {card.title}
-            </span>
-            {teaser && !expanded && (
-              <span className="hidden text-xs text-muted-foreground md:line-clamp-1">
-                {teaser}
-              </span>
-            )}
-          </div>
-          {(item || hasTimeline) && (
-            <button
-              type="button"
-              onClick={() => setExpanded((open) => !open)}
-              aria-expanded={expanded}
-              aria-controls={detailsId}
-              className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-md px-2 text-sm font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Details
-              <ChevronDownIcon
-                className={cn(
-                  'size-4 transition-transform',
-                  expanded && 'rotate-180',
-                )}
-                aria-hidden
-              />
-            </button>
-          )}
-        </div>
-        {!item && summary && expanded && hasTimeline && (
-          <div
-            id={detailsId}
-            className={cn(
-              DAILY_THEME_CLASSES,
-              'border-t !bg-transparent px-2 py-2',
-            )}
-          >
+    <AnchorCardView
+      card={card}
+      origin={origin}
+      onBack={() => router.back()}
+      pick={item ? feedPicks([item], locale)[0] : undefined}
+      details={
+        content && {
+          teaser: content.teaser,
+          keyPoints: content.key_points,
+        }
+      }
+      timeline={
+        summary && hasTimeline ? (
+          // The feed's theme, without its background: the card keeps its own.
+          <div className={cn(DAILY_THEME_CLASSES, '!bg-transparent')}>
             <ProcedureTimeline procedure={summary} />
           </div>
-        )}
-        {item && expanded && (
-          <div
-            id={detailsId}
-            className="flex flex-col gap-2 border-t px-3 pb-3 pt-2.5 text-sm leading-relaxed"
-          >
-            {teaser && <p>{teaser}</p>}
-            {item.content.de.key_points.length > 0 && (
-              <ul className="ml-4 list-disc space-y-1 text-muted-foreground">
-                {item.content.de.key_points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+        ) : null
+      }
+    />
   );
 }
 

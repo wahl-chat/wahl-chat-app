@@ -16,10 +16,11 @@ import {
   voteTotals,
 } from '@/lib/stimmts/score';
 import { isAbgeordnetenwatch } from '@/lib/stimmts/source';
-import { feedTopicFor } from '@/lib/stimmts/topic';
+import { feedTopicFor, topicLabel } from '@/lib/stimmts/topic';
 import type { Puzzle, PuzzleOutcome } from '@/lib/stimmts/types';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useId } from 'react';
 import Hemicycle from './hemicycle';
@@ -52,8 +53,10 @@ function VoteResultCard({
   puzzle: Puzzle;
   onOpen: () => void;
 }) {
+  const t = useTranslations('stimmts.voteCard');
+  const locale = useLocale();
   const all = new Set(puzzle.parties.map((party) => party.partyId));
-  const counts = voteCountLabels(voteTotals(puzzle));
+  const counts = voteCountLabels(voteTotals(puzzle), locale);
   const headingId = useId();
 
   return (
@@ -69,7 +72,7 @@ function VoteResultCard({
         <p className={cn(META_TEXT, 'flex min-w-0 items-center gap-1.5')}>
           <TopicDot topic={feedTopicFor(puzzle.topic) ?? 'other'} />
           <span className="min-w-0 truncate">
-            {`${puzzle.topic} · Namentliche Abstimmung`}
+            {t('kind', { topic: topicLabel(puzzle.topic, locale) })}
           </span>
         </p>
         <OutcomeBadge
@@ -91,11 +94,11 @@ function VoteResultCard({
           parties={puzzle.parties}
           unaffiliated={puzzle.unaffiliated}
           states={chamberStates(puzzle, 'result', {}, all)}
-          center={chamberCenter(puzzle, 'result', {}, all)}
+          center={chamberCenter(puzzle, 'result', {}, all, locale)}
         />
       </div>
       <ul
-        aria-label="Stimmen"
+        aria-label={t('votes')}
         className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] tabular-nums"
       >
         {counts.map(({ vote, label }) => (
@@ -117,11 +120,11 @@ function VoteResultCard({
       >
         {isAbgeordnetenwatch(puzzle.source.url) ? (
           <span className="flex items-center gap-2">
-            Quelle
+            {t('source')}
             <AbgeordnetenwatchLogo />
           </span>
         ) : (
-          `Quelle: ${puzzle.source.label}`
+          t('sourceLabel', { label: puzzle.source.label })
         )}
         <ArrowUpRight aria-hidden className="size-3.5 flex-none" />
       </a>

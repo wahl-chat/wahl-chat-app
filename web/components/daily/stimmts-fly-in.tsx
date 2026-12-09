@@ -1,7 +1,8 @@
 'use client';
 
+import { browserSession } from '@/lib/browser-storage';
 import { flipTransform } from '@/lib/stimmts/flip';
-import { browserSession, clearJustPlayed } from '@/lib/stimmts/presence';
+import { clearJustPlayed } from '@/lib/stimmts/presence';
 import { useReducedMotion } from 'motion/react';
 import { type ReactNode, useEffect, useRef } from 'react';
 

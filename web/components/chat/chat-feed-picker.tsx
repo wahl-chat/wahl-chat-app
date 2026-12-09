@@ -3,9 +3,10 @@
 import LoadingSpinner from '@/components/loading-spinner';
 import { useChatStore } from '@/components/providers/chat-store-provider';
 import { Input } from '@/components/ui/input';
-import { type FeedPick, filterPicks, pickMeta } from '@/lib/chat-feed';
+import { type FeedPick, filterPicks } from '@/lib/chat-feed';
 import { getChatFeedPicks } from '@/lib/server-actions/chat-feed-picks';
 import { cn } from '@/lib/utils';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import FeedPickThumb from './feed-pick-thumb';
 import {
@@ -15,6 +16,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from './responsive-drawer-dialog';
+import { usePickMeta } from './use-pick-meta';
 
 type Props = {
   open: boolean;
@@ -23,14 +25,14 @@ type Props = {
 
 /** Picks the feed item the general chat is about; replaces its anchor. */
 function ChatFeedPicker({ open, onOpenChange }: Props) {
+  const t = useTranslations('generalChat.feedPicker');
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="md:max-w-lg">
         <ResponsiveDialogHeader className="text-left">
-          <ResponsiveDialogTitle>Aus dem Feed</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t('title')}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Wähle eine Debatte oder Abstimmung der letzten zwei Wochen als Thema
-            des Chats.
+            {t('description')}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         {open && <FeedPickList onPicked={() => onOpenChange(false)} />}
@@ -40,6 +42,9 @@ function ChatFeedPicker({ open, onOpenChange }: Props) {
 }
 
 function FeedPickList({ onPicked }: { onPicked: () => void }) {
+  const t = useTranslations('generalChat.feedPicker');
+  const locale = useLocale();
+  const pickMeta = usePickMeta();
   const anchor = useChatStore((state) => state.anchor);
   const setAnchor = useChatStore((state) => state.setAnchor);
   const anchorItemId =
@@ -50,7 +55,7 @@ function FeedPickList({ onPicked }: { onPicked: () => void }) {
 
   useEffect(() => {
     let cancelled = false;
-    getChatFeedPicks()
+    getChatFeedPicks(locale)
       .then((result) => {
         if (!cancelled) setPicks(result);
       })
@@ -61,11 +66,11 @@ function FeedPickList({ onPicked }: { onPicked: () => void }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   const shown = useMemo(
-    () => (picks ? filterPicks(picks, query) : []),
-    [picks, query],
+    () => (picks ? filterPicks(picks, query, locale) : []),
+    [picks, query, locale],
   );
 
   function handlePick(pick: FeedPick) {
@@ -79,15 +84,15 @@ function FeedPickList({ onPicked }: { onPicked: () => void }) {
     <div className="flex min-h-0 flex-col gap-2 px-4 pb-4 md:px-0 md:pb-0">
       <Input
         type="search"
-        placeholder="Nach Thema suchen…"
+        placeholder={t('searchPlaceholder')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        aria-label="Feed durchsuchen"
+        aria-label={t('searchLabel')}
       />
       <div className="max-h-[55vh] overflow-y-auto overscroll-contain md:max-h-[60vh]">
         {failed ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            Der Feed konnte nicht geladen werden.
+            {t('loadFailed')}
           </p>
         ) : !picks ? (
           <div className="flex justify-center py-6">
@@ -95,9 +100,7 @@ function FeedPickList({ onPicked }: { onPicked: () => void }) {
           </div>
         ) : shown.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            {picks.length === 0
-              ? 'Im Feed ist gerade nichts.'
-              : 'Nichts gefunden.'}
+            {picks.length === 0 ? t('empty') : t('noMatch')}
           </p>
         ) : (
           <ul className="flex flex-col gap-1">

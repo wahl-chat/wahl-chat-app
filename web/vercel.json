@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
-    { "path": "/api/feed-opinions/retention", "schedule": "30 3 * * *" }
+    { "path": "/api/feed-opinions/retention", "schedule": "30 3 * * *" },
+    { "path": "/api/push/retention", "schedule": "45 3 * * *" },
+    { "path": "/api/push/stimmts?utc=6", "schedule": "0 6 * * *" },
+    { "path": "/api/push/stimmts?utc=7", "schedule": "0 7 * * *" }
   ]
 }

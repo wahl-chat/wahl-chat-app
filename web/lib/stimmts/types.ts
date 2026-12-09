@@ -77,6 +77,20 @@ export type KeyPoint = {
   source: KeyPointSource;
 };
 
+/** A puzzle's prose in another language; facts (numbers, parties, the
+ * document and its official German title, the source) stay as they are. */
+export type PuzzleTranslation = {
+  title: string;
+  /** Starts with "The " in English, as the German one starts with its article. */
+  shortName: string;
+  briefing: string;
+  /** The three key point texts, in order; their sources are the German ones. */
+  keyPoints?: [string, string, string];
+  yesMeans: string;
+  /** puzzleSourceHash() of the German texts it was translated from. */
+  sourceHash: string;
+};
+
 export type Puzzle = {
   /** Stable slug; the schedule refers to puzzles by it. */
   id: string;
@@ -114,6 +128,11 @@ export type Puzzle = {
   unaffiliated: number;
   document?: BillDocument;
   source: SourceLink;
+  /**
+   * The prose in other languages. A translation whose `sourceHash` no longer
+   * matches the German texts is ignored, so an edit never shows stale text.
+   */
+  translations?: Partial<Record<'en', PuzzleTranslation>>;
 };
 
 /** A player's answers so far, by party slug. */

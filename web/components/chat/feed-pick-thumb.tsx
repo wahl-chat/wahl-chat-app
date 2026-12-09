@@ -5,6 +5,7 @@ import { layoutHemicycle } from '@/lib/daily/hemicycle';
 import { SEAT_FILLS } from '@/lib/daily/palette';
 import { cn } from '@/lib/utils';
 import { PlayIcon, VoteIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 type Props = {
@@ -60,6 +61,7 @@ function VoteThumb({ pick }: { pick: FeedPick }) {
 }
 
 function VideoThumb({ pick }: { pick: FeedPick }) {
+  const t = useTranslations('generalChat.thumb');
   const [broken, setBroken] = useState(false);
   return (
     <>
@@ -77,7 +79,7 @@ function VideoThumb({ pick }: { pick: FeedPick }) {
       </span>
       {pick.minutes != null && (
         <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[10px] font-medium tabular-nums leading-4 text-white">
-          {Math.round(pick.minutes)} Min.
+          {t('minutes', { minutes: Math.round(pick.minutes) })}
         </span>
       )}
     </>

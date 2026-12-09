@@ -87,11 +87,19 @@ describe('voteTotals', () => {
 
 describe('voteCountLabels', () => {
   it('names the four counts as the feed does, zeros included', () => {
-    expect(voteCountLabels(voteTotals(TANKRABATT_PUZZLE))).toEqual([
+    expect(voteCountLabels(voteTotals(TANKRABATT_PUZZLE), 'de')).toEqual([
       { vote: 'yes', label: '433 Ja' },
       { vote: 'no', label: '127 Nein' },
       { vote: 'abstain', label: '0 Enthalten' },
       { vote: 'noShow', label: '67 Nicht beteiligt' },
     ]);
+  });
+
+  it('names them in English on the English site', () => {
+    expect(
+      voteCountLabels(voteTotals(TANKRABATT_PUZZLE), 'en').map(
+        ({ label }) => label,
+      ),
+    ).toEqual(['433 Yes', '127 No', '0 Abstained', '67 Did not vote']);
   });
 });

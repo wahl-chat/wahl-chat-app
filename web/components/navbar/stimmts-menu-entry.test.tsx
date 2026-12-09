@@ -1,21 +1,24 @@
 import { describe, expect, it } from 'bun:test';
+import { withIntl } from '@/lib/testing/with-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StimmtsMenuEntryLink, glowWhenShown } from './stimmts-menu-entry-link';
 
 describe('StimmtsMenuEntryLink', () => {
   it('links to the deck under the game’s name', () => {
-    const markup = renderToStaticMarkup(<StimmtsMenuEntryLink glow={false} />);
+    const markup = renderToStaticMarkup(
+      withIntl(<StimmtsMenuEntryLink glow={false} />),
+    );
     expect(markup).toContain('href="/stimmts/karten"');
     expect(markup).toContain('Stimmt’s?');
     expect(markup).not.toContain('✓');
   });
 
   it('glows only when asked', () => {
-    expect(renderToStaticMarkup(<StimmtsMenuEntryLink glow />)).toContain(
-      'animate-stimmts-entry-glow',
-    );
     expect(
-      renderToStaticMarkup(<StimmtsMenuEntryLink glow={false} />),
+      renderToStaticMarkup(withIntl(<StimmtsMenuEntryLink glow />)),
+    ).toContain('animate-stimmts-entry-glow');
+    expect(
+      renderToStaticMarkup(withIntl(<StimmtsMenuEntryLink glow={false} />)),
     ).not.toContain('animate-stimmts-entry-glow');
   });
 });

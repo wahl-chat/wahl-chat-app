@@ -8,7 +8,7 @@ import {
   shareImagePath,
   shareTitleLines,
   shareTitleSize,
-  sharedResultPath,
+  sharedResultQuery,
 } from './share-image';
 
 describe('shareTitleSize', () => {
@@ -68,7 +68,15 @@ describe('parseShareParams', () => {
   });
 
   it('reads the plain game link, which shows no day', () => {
-    expect(parse('f=link')).toEqual({ format: 'link' });
+    expect(parse('f=link')).toEqual({ format: 'link', locale: 'de' });
+  });
+
+  it('reads the language, German unless English is asked for', () => {
+    expect(parse('f=link&l=en')?.locale).toBe('en');
+    expect(parse('f=square&n=4&s=4&d=2026-11-04&l=en')?.locale).toBe('en');
+    for (const value of ['de', 'fr', 'EN', '']) {
+      expect(parse(`f=link&l=${value}`)?.locale).toBe('de');
+    }
   });
 
   it('counts the period from its own first day after day 30', () => {
@@ -130,15 +138,38 @@ describe('share paths', () => {
     expect(shareImagePath('link')).toBe('/stimmts/share?f=link');
   });
 
-  it('links a result to the game with its number, score and day only', () => {
+  it('adds l only for a language other than German', () => {
+    const result = { number: 3, score: 2, playDate: '2026-11-03' };
+    expect(shareImagePath('square', { ...result, style: 'nacht' }, 'en')).toBe(
+      '/stimmts/share?f=square&n=3&s=2&d=2026-11-03&t=nacht&l=en',
+    );
+    expect(shareImagePath('link', undefined, 'en')).toBe(
+      '/stimmts/share?f=link&l=en',
+    );
+    expect(shareImagePath('square', result, 'de')).toBe(
+      '/stimmts/share?f=square&n=3&s=2&d=2026-11-03',
+    );
+  });
+
+  it('puts a result in the link with its number, score and day only', () => {
     expect(
-      sharedResultPath({
+      sharedResultQuery({
         number: 10,
         score: 4,
         playDate: '2026-11-10',
         period: '4444444444',
       }),
-    ).toBe('/stimmts?n=10&s=4&d=2026-11-10');
+    ).toBe('n=10&s=4&d=2026-11-10');
+  });
+
+  it('carries a chosen style in the link, so the preview draws it', () => {
+    const result = { number: 10, score: 4, playDate: '2026-11-10' };
+    expect(sharedResultQuery({ ...result, style: 'nacht' })).toBe(
+      'n=10&s=4&d=2026-11-10&t=nacht',
+    );
+    expect(sharedResultQuery({ ...result, style: 'standard' })).toBe(
+      'n=10&s=4&d=2026-11-10',
+    );
   });
 });
 
@@ -174,6 +205,12 @@ describe('canonicalSharePath', () => {
         playDate: '2026-12-02',
         period: '45',
       }),
+      shareImagePath('link', undefined, 'en'),
+      shareImagePath(
+        'square',
+        { number: 4, score: 4, playDate: '2026-11-04', period: '5x34' },
+        'en',
+      ),
     ]) {
       expect(canonical(path)).toBe(path);
     }
@@ -200,8 +237,13 @@ describe('canonicalSharePath', () => {
       '?d=2026-11-02&f=square&p=34&s=4&n=2', // another order
       '?f=square&n=2&s=4&d=2026-11-02&p=34&utm_source=x', // an extra one
       '?f=square&n=2&n=9&s=4&d=2026-11-02&p=34', // a repeated one
+      '?f=square&n=2&s=4&d=2026-11-02&p=34&l=de', // German spelled out
+      '?f=square&n=2&s=4&d=2026-11-02&p=34&l=xx', // an unknown language
     ]) {
       expect(canonical(variant)).toBe(path);
     }
+    expect(canonical('?l=en&p=34&d=2026-11-02&s=4&n=2&f=square')).toBe(
+      `${path}&l=en`,
+    );
   });
 });

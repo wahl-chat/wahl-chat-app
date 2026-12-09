@@ -1,5 +1,7 @@
 'use client';
 
+import { usePushPrompt } from '@/components/push/push-prompt-provider';
+import { browserSession } from '@/lib/browser-storage';
 import {
   trackPuzzleCompleted,
   trackPuzzleStarted,
@@ -16,7 +18,7 @@ import {
   selectParty,
 } from '@/lib/stimmts/game-view';
 import { pastResultHeading } from '@/lib/stimmts/labels';
-import { browserSession, markJustPlayed } from '@/lib/stimmts/presence';
+import { markJustPlayed } from '@/lib/stimmts/presence';
 import { getGame } from '@/lib/stimmts/progress';
 import { resultSections } from '@/lib/stimmts/result-layout';
 import { isComplete, scorePuzzle } from '@/lib/stimmts/score';
@@ -24,6 +26,7 @@ import type { Puzzle, Schedule } from '@/lib/stimmts/types';
 import { useStimmtsChat } from '@/lib/stimmts/use-chat';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useReducedMotion } from 'motion/react';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import {
   type ReactNode,
@@ -91,6 +94,8 @@ function PuzzleGame({
   past,
   topLink,
 }: Props) {
+  const t = useTranslations('stimmts.screens');
+  const locale = useLocale();
   const game = useProgress((state) => getGame(state.progress, puzzle.id));
   const finish = useProgress((state) => state.finish);
   const progress = useProgress((state) => state.progress);
@@ -183,6 +188,16 @@ function PuzzleGame({
         showResult,
       });
 
+  // The daily reminder is offered on the result of a game finished on this
+  // page, not on a reload of one finished earlier; the prompt itself makes
+  // sure it is offered only once per device.
+  const { offerStimmtsReminder } = usePushPrompt();
+  useEffect(() => {
+    if (!past && phase === 'result' && countedFinish.current) {
+      offerStimmtsReminder();
+    }
+  }, [past, phase, offerStimmtsReminder]);
+
   // An answered party asked again from the row of tips. Ends with its next
   // answer: the card then goes on to the first party without a tip, or back
   // to the review when every party has one.
@@ -226,7 +241,7 @@ function PuzzleGame({
   }, [editing, phase]);
   const heading = (text: string) => (
     <h1 ref={screenHeading} tabIndex={-1} className="sr-only">
-      Stimmt’s? Nr. {number}: {text}
+      {t('heading', { number, screen: text })}
     </h1>
   );
 
@@ -336,7 +351,7 @@ function PuzzleGame({
       // No padding here: the style's panel reaches up to the header, and
       // padding outside it would show the page's own background as a band.
       <div>
-        {heading(past ? pastResultHeading(today) : 'Dein Ergebnis')}
+        {heading(past ? pastResultHeading(today, locale) : t('result'))}
         <Result
           number={number}
           playDate={today}
@@ -370,12 +385,12 @@ function PuzzleGame({
       {topLink}
       {heading(
         asking
-          ? 'Tipps abgeben'
+          ? t('answering')
           : phase === 'review'
-            ? 'Deine Tipps'
+            ? t('review')
             : votesOnly
-              ? 'So wurde abgestimmt'
-              : 'Auflösung',
+              ? t('votes')
+              : t('reveal'),
       )}
       <Hemicycle
         parties={puzzle.parties}
@@ -392,6 +407,7 @@ function PuzzleGame({
           phase,
           tips,
           revealed,
+          locale,
           editing ?? undefined,
         )}
         onPartyClick={phase === 'reveal' ? select : undefined}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { StorageLike } from './progress-store';
+import type { StorageLike } from '@/lib/browser-storage';
 import { SEEN_KEY, STYLE_KEY, createStyleStore } from './style-store';
 
 function fakeStorage(initial: Record<string, string> = {}) {

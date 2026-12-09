@@ -1,6 +1,7 @@
 import { getGame } from '@/lib/stimmts/progress';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 type Notice = {
@@ -13,6 +14,7 @@ type Notice = {
  * puzzle takes the old one's place, possibly mid-game.
  */
 function NewDayNotice({ puzzleId }: { puzzleId: string }) {
+  const t = useTranslations('stimmts.newDay');
   const progress = useProgress((state) => state.progress);
   const [previousId, setPreviousId] = useState(puzzleId);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -43,15 +45,14 @@ function NewDayNotice({ puzzleId }: { puzzleId: string }) {
       className="mt-6 flex items-start gap-3 rounded-lg border border-[var(--daily-border)] bg-[var(--daily-canvas)] p-4 text-sm"
     >
       <p className="flex-1">
-        <span className="font-semibold">Neuer Tag, neues Quiz.</span>{' '}
-        {notice.leftOpen
-          ? 'Das Quiz von gestern ist um Mitternacht abgelaufen, deine angefangenen Tipps zählen leider nicht.'
-          : 'Das Quiz von gestern ist um Mitternacht zu Ende gegangen.'}
+        {t.rich(notice.leftOpen ? 'leftOpen' : 'ended', {
+          b: (chunks) => <span className="font-semibold">{chunks}</span>,
+        })}
       </p>
       <button
         type="button"
         onClick={() => setNotice(null)}
-        aria-label="Hinweis schließen"
+        aria-label={t('close')}
         className="text-[var(--daily-muted)] hover:text-[var(--daily-ink)]"
       >
         <X aria-hidden className="size-4" />

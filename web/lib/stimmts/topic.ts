@@ -1,4 +1,7 @@
 import type { Topic } from '@/components/topics/topics.data';
+import type { Locale } from '@/i18n/locales';
+import type de from '@/messages/de/stimmts.json';
+import { stimmtsT } from './i18n';
 
 /** A topic id of the parliament feed (`lib/daily/topics.ts`). */
 export type FeedTopic = Topic | 'other';
@@ -43,4 +46,39 @@ export function feedTopicFor(topic: string): FeedTopic | undefined {
   return Object.hasOwn(FEED_TOPIC_BY_STIMMTS_TOPIC, topic)
     ? FEED_TOPIC_BY_STIMMTS_TOPIC[topic]
     : undefined;
+}
+
+type TopicKey = keyof typeof de.topics;
+
+/**
+ * The puzzles' topic words are German data, matched as they are above; only
+ * the word shown is translated, by this key.
+ */
+const TOPIC_KEYS: Record<string, TopicKey> = {
+  Energie: 'energy',
+  Umwelt: 'environment',
+  Migration: 'migration',
+  Asyl: 'asylum',
+  Verkehr: 'transport',
+  Gesundheit: 'health',
+  Steuern: 'taxes',
+  Haushalt: 'budget',
+  Verbraucherschutz: 'consumerProtection',
+  Wohnen: 'housing',
+  Rente: 'pensions',
+  Soziales: 'social',
+  Arbeit: 'labour',
+  Recht: 'law',
+  'Innere Sicherheit': 'internalSecurity',
+  Bildung: 'education',
+  Außenpolitik: 'foreignPolicy',
+  Verteidigung: 'defence',
+  Sport: 'sport',
+};
+
+/** The topic word as the reader's language says it; unknown words as stored. */
+export function topicLabel(topic: string, locale: Locale): string {
+  return Object.hasOwn(TOPIC_KEYS, topic)
+    ? stimmtsT(locale)(`topics.${TOPIC_KEYS[topic]}`)
+    : topic;
 }

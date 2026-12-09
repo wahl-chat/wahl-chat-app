@@ -8,7 +8,39 @@
   "rules": {
     "no-relative-import-paths/no-relative-import-paths": [
       "warn",
-      { "allowSameFolder": true, "prefix": "@" }
+      {
+        "allowSameFolder": true,
+        "prefix": "@"
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "next/link",
+            "message": "Use the locale-aware version from '@/i18n/navigation' (or '@/i18n/server-navigation'), so links and redirects keep the reader's language."
+          },
+          {
+            "name": "next/navigation",
+            "importNames": [
+              "redirect",
+              "permanentRedirect",
+              "useRouter",
+              "usePathname"
+            ],
+            "message": "Use the locale-aware version from '@/i18n/navigation' (or '@/i18n/server-navigation'), so links and redirects keep the reader's language."
+          }
+        ]
+      }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["i18n/**"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

@@ -1,352 +1,28 @@
 'use client';
 
 import { useMediaViewer } from '@/components/providers/media-viewer-provider';
-import StickyInput from '@/components/sticky-input';
 import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import { DAILY_THEME_CLASSES } from '@/lib/daily/fonts';
-import { itemQuestions } from '@/lib/daily/inline-answers';
-import {
-  type DetailItem,
-  type SectionItem,
-  type VoteItem,
-  openingParty,
-  protocolLabel,
-  sectionTopics,
-} from '@/lib/daily/items';
-import { scoreOf } from '@/lib/daily/opinions';
-import { speakerIds } from '@/lib/daily/politicians';
+import type { DetailItem } from '@/lib/daily/items';
 import { shareItem } from '@/lib/daily/share';
-import { numberedSources } from '@/lib/daily/sources';
-import {
-  type AskConsent,
-  useFeedOpinions,
-} from '@/lib/daily/use-feed-opinions';
-import type { ChatPreset } from '@/lib/firebase/firebase.types';
-import type {
-  DigestPartyPosition,
-  DigestSpeaker,
-} from '@/lib/firebase/firebase.types';
 import { cn } from '@/lib/utils';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { ChevronLeftIcon, MessageCircleIcon, ShareIcon } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { FOCUS_RING, MUTED_TEXT, SECTION_LABEL } from './card-styles';
-import { ItemChatSlot, ItemChatSlotSpace, useFeedChat } from './feed-chat';
-import { GlossaryText } from './glossary-text';
-import { Hemicycle, PartyVoteBreakdown, SeatLegend } from './hemicycle';
-import { InlineAnswers } from './inline-answers';
-import { OpinionConsentSheet } from './opinion-consent-sheet';
-import { OutcomeBadge } from './outcome-badge';
-import { PartyPositions, orderedPositions } from './party-positions';
-import { HeatInfo } from './plenary-card';
+import { ChevronLeftIcon, ShareIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import { FOCUS_RING, MUTED_TEXT } from './card-styles';
 import {
-  type OpenSpeaker,
-  PoliticianSheet,
-  useSpeakerPhotos,
-} from './politician-sheet';
-import { PositionRating } from './position-rating';
-import { ProcedureSection } from './procedure-section';
-import { SourcePills } from './source-pills';
-import { SectionMediaFrame, sectionMedia } from './speech-videos';
-import { TopicMeta } from './topic-chip';
-import { VoteOpinion } from './vote-opinion';
-import { PartyVoteTable, SourceLink } from './vote-panels';
-
-const longDayFormat = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+  AskPanel,
+  ItemDetail,
+  ItemOverlaySheets,
+  useItemContext,
+  useItemOverlays,
+} from './item-detail';
 
 const ICON_BUTTON = cn(
   FOCUS_RING,
   'flex size-11 items-center justify-center rounded-full hover:bg-[var(--daily-surface)]',
 );
-
-function placeholderFor(item: DetailItem): string {
-  return item.kind === 'vote'
-    ? 'Frag zu dieser Abstimmung …'
-    : 'Frag zu dieser Debatte …';
-}
-
-function useAskChat(item: DetailItem, preset?: ChatPreset) {
-  const { ask } = useFeedChat();
-  return (question: string) => {
-    if (question.trim()) {
-      ask({ question, item, preset });
-    }
-  };
-}
-
-/**
- * "Mehr wissen? Frag nach.": suggested questions without a precomputed
- * answer and a free input, both opening the chat with the item attached.
- * Above them the way back into a chat about this item.
- */
-function AskPanel({
-  item,
-  className,
-}: {
-  item: DetailItem;
-  className?: string;
-}) {
-  const ask = useAskChat(item);
-  const suggestions = itemQuestions(item).chips;
-  return (
-    <div className={cn('relative', className)}>
-      <ItemChatSlot item={item} />
-      {suggestions.length > 0 && (
-        <p className="px-4 pb-2 pt-3 text-[15px] font-semibold">
-          Mehr wissen? Frag nach.
-        </p>
-      )}
-      <StickyInput
-        isLoading={false}
-        clearOnSubmit
-        onSubmit={ask}
-        quickReplies={suggestions}
-        placeholder={placeholderFor(item)}
-        className="relative mx-2 pb-3 md:pb-3"
-      />
-    </div>
-  );
-}
-
-function ItemAnswers({ item }: { item: DetailItem }) {
-  const ask = useAskChat(item, 'ask');
-  return (
-    <InlineAnswers
-      answers={itemQuestions(item).answers}
-      onAsk={FEED_CHAT_ENABLED ? ask : undefined}
-    />
-  );
-}
-
-// The question a vote or debate raises most, one tap from the answer.
-const WHY_VOTED = 'Warum haben die Fraktionen so abgestimmt?';
-const WHY_ARGUED = 'Wie haben die Fraktionen argumentiert?';
-
-function WhyLink({ item, question }: { item: DetailItem; question: string }) {
-  const ask = useAskChat(item, 'why');
-  if (!FEED_CHAT_ENABLED) {
-    return null;
-  }
-  return (
-    <button
-      type="button"
-      onClick={() => ask(question)}
-      className={cn(
-        FOCUS_RING,
-        'mt-2 flex min-h-11 w-full items-center gap-2 rounded-2xl border border-[var(--daily-border)] bg-[var(--daily-surface)] px-4 py-2 text-left text-[15px] leading-snug font-semibold transition-colors hover:bg-[var(--daily-border)]',
-      )}
-    >
-      <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
-      {question}
-    </button>
-  );
-}
-
-function SectionDetail({
-  item,
-  heat,
-  onSpeaker,
-  photos,
-  askConsent,
-}: {
-  item: SectionItem;
-  heat: number | undefined;
-  onSpeaker: (speaker: DigestSpeaker, party: DigestPartyPosition) => void;
-  photos: Record<string, string>;
-  /** Unset where readers cannot rate; see `DailyDetailDialog`. */
-  askConsent: AskConsent | undefined;
-}) {
-  const { section, digest } = item;
-  // Local previews have no stored item to attach opinions to.
-  const rateable = Boolean(section.item_id) && askConsent !== undefined;
-  const opinions = useFeedOpinions(
-    rateable ? section.item_id : undefined,
-    askConsent,
-  );
-  const hasSpeakers = section.positions?.some((p) => p.speakers.length > 0);
-  const media = sectionMedia(section);
-  const protocol = digest.session?.protocols[0];
-  const points = section.key_points ?? [];
-  const openedBy = openingParty(section);
-  const sources = numberedSources(
-    section,
-    orderedPositions(section.positions ?? [], openedBy).map((p) => p.party_id),
-  );
-  return (
-    <>
-      {media && (
-        <SectionMediaFrame key={media.src} media={media} autoPlayMuted />
-      )}
-      <div className="flex flex-col gap-4 px-4 pt-4">
-        <TopicMeta
-          topics={sectionTopics(section)}
-          trailing={heat ? <HeatInfo heat={heat} /> : null}
-        />
-        <DialogPrimitive.Title className="hyphens-auto break-words text-[22px] font-bold leading-snug">
-          {section.headline}
-        </DialogPrimitive.Title>
-        {/* The card's teaser, here in full, so the detail reads on from it. */}
-        {section.summary && (
-          <p className="text-[17px] leading-relaxed">
-            <GlossaryText text={section.summary} terms={section.terms} />
-          </p>
-        )}
-        {points.length > 0 && (
-          <section className="flex flex-col gap-1.5">
-            <h3 className={SECTION_LABEL}>Kernpunkte</h3>
-            <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">
-              {points.map((point, i) => (
-                <li key={`${i}-${point}`}>
-                  <GlossaryText text={point} terms={section.terms} />
-                  <SourcePills
-                    numbers={sources.keyPoint(i)}
-                    sources={sources}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {section.positions && section.positions.length > 0 && (
-          <section className="flex flex-col gap-1.5">
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className={SECTION_LABEL}>Wer sagt was</h3>
-              {!rateable && hasSpeakers && (
-                <span className={cn('text-[13px] md:hidden', MUTED_TEXT)}>
-                  Tippe auf eine Person für mehr
-                </span>
-              )}
-            </div>
-            <PartyPositions
-              positions={section.positions}
-              terms={section.terms}
-              openedBy={openedBy}
-              sources={sources}
-              onSpeaker={onSpeaker}
-              speakerPhotos={photos}
-              renderRating={
-                rateable
-                  ? (position) => (
-                      <PositionRating
-                        partyName={position.party_name}
-                        choice={opinions.opinion.positions[position.party_id]}
-                        score={
-                          opinions.counts &&
-                          scoreOf(opinions.counts, position.party_id)
-                        }
-                        onChoose={(value) =>
-                          opinions.choose(
-                            { kind: 'position', partyId: position.party_id },
-                            value,
-                          )
-                        }
-                      />
-                    )
-                  : undefined
-              }
-            />
-            {rateable && hasSpeakers && (
-              <p className={cn('text-[13px] md:hidden', MUTED_TEXT)}>
-                Tippe auf eine Person für mehr
-              </p>
-            )}
-            <WhyLink item={item} question={WHY_ARGUED} />
-          </section>
-        )}
-        {protocol &&
-          (protocol.pdf_url ? (
-            <SourceLink href={protocol.pdf_url}>
-              Quelle: Plenarprotokoll {protocolLabel(digest)}
-            </SourceLink>
-          ) : (
-            <p className={cn('text-[15px]', MUTED_TEXT)}>
-              Quelle: Plenarprotokoll {protocolLabel(digest)}
-            </p>
-          ))}
-      </div>
-    </>
-  );
-}
-
-function VoteDetail({
-  item,
-  askConsent,
-}: {
-  item: VoteItem;
-  askConsent: AskConsent | undefined;
-}) {
-  const { vote, digest } = item;
-  const rateable = Boolean(vote.item_id) && askConsent !== undefined;
-  const opinions = useFeedOpinions(
-    rateable ? vote.item_id : undefined,
-    askConsent,
-  );
-  const protocol = protocolLabel(digest);
-  const about = vote.summary ?? vote.description;
-  // One Fraktion at a time, picked in the chart or the list; picking it again
-  // closes it.
-  const [selected, setSelected] = useState<string | null>(null);
-  const select = (partyId: string) =>
-    setSelected((current) => (current === partyId ? null : partyId));
-  const selectedParty = vote.parties.find((p) => p.party_id === selected);
-  const breakdownId = useId();
-  return (
-    <div className="flex flex-col gap-4 px-4 pt-4">
-      <div className="flex items-center justify-between gap-3">
-        <TopicMeta
-          topics={vote.topics}
-          suffix={protocol ? `Protokoll ${protocol}` : null}
-        />
-        <OutcomeBadge outcome={vote.outcome} />
-      </div>
-      <DialogPrimitive.Title className="hyphens-auto break-words text-[22px] font-bold leading-snug">
-        {vote.short_title}
-      </DialogPrimitive.Title>
-      <Hemicycle
-        parties={vote.parties}
-        selected={selected}
-        onSelect={select}
-        className="mx-auto max-w-md"
-      />
-      <SeatLegend parties={vote.parties} />
-      {selectedParty && (
-        <PartyVoteBreakdown party={selectedParty} id={breakdownId} />
-      )}
-      {about && (
-        <section className="rounded-xl bg-[var(--daily-surface)] p-4">
-          <h3 className={SECTION_LABEL}>Worum ging es?</h3>
-          <p className="mt-1 text-[15px] leading-relaxed">
-            <GlossaryText text={about} terms={vote.terms} />
-          </p>
-        </section>
-      )}
-      {rateable && <VoteOpinion opinions={opinions} />}
-      <section className="flex flex-col gap-1">
-        <h3 className={SECTION_LABEL}>So haben die Fraktionen gestimmt</h3>
-        <PartyVoteTable
-          vote={vote}
-          selected={selected}
-          onSelect={select}
-          breakdownId={breakdownId}
-        />
-        <WhyLink item={item} question={WHY_VOTED} />
-      </section>
-      <p className={cn('text-[13px]', MUTED_TEXT)}>
-        Originaltitel: {vote.title}
-      </p>
-      {vote.citation_url && (
-        <SourceLink href={vote.citation_url}>
-          Abstimmung auf abgeordnetenwatch.de
-        </SourceLink>
-      )}
-    </div>
-  );
-}
 
 type Props = {
   item: DetailItem | null;
@@ -381,35 +57,10 @@ export function DailyDetailDialog({
   backToItem = false,
   opinionsEnabled = true,
 }: Props) {
-  // The speaker sheet belongs to the item it was opened from, so another
-  // item never opens with it.
-  const [opened, setOpened] = useState<{
-    itemKey: string;
-    speaker: OpenSpeaker;
-  } | null>(null);
-  const openSpeaker =
-    opened && opened.itemKey === item?.key ? opened.speaker : null;
+  const t = useTranslations('feed');
+  const overlays = useItemOverlays(item);
+  const { openSpeaker, consentOpen, answerConsent } = overlays;
   const [content, setContent] = useState<HTMLDivElement | null>(null);
-  // The open consent sheet, by the answer it is waiting for.
-  const [consentAnswer, setConsentAnswer] = useState<
-    ((accepted: boolean) => void) | null
-  >(null);
-  const askConsent = useCallback<AskConsent>(
-    () =>
-      new Promise((resolve) => {
-        setConsentAnswer(() => resolve);
-      }),
-    [],
-  );
-  const answerConsent = (accepted: boolean) => {
-    consentAnswer?.(accepted);
-    setConsentAnswer(null);
-  };
-  const photos = useSpeakerPhotos(
-    item && item.kind !== 'vote'
-      ? speakerIds(item.section.positions ?? [])
-      : [],
-  );
 
   // An outside tap or Escape closes the source viewer, the consent sheet, then
   // the speaker sheet, and only then this view.
@@ -418,7 +69,7 @@ export function DailyDetailDialog({
   const keepOpen = (event: Event) => {
     if (
       viewerOpen ||
-      consentAnswer ||
+      consentOpen ||
       openSpeaker ||
       isViewerLayer(event.target)
     ) {
@@ -431,12 +82,12 @@ export function DailyDetailDialog({
     if (viewerOpen) {
       event.preventDefault();
       viewer?.close();
-    } else if (consentAnswer) {
+    } else if (consentOpen) {
       event.preventDefault();
       answerConsent(false);
     } else if (openSpeaker) {
       event.preventDefault();
-      setOpened(null);
+      overlays.closeSpeaker();
     }
   };
   // Where each item was scrolled to, so going back to one resumes there.
@@ -461,9 +112,7 @@ export function DailyDetailDialog({
     title?.setAttribute('tabindex', '-1');
     title?.focus({ preventScroll: true });
   }, [key]);
-  const context = item
-    ? `${item.kind === 'vote' ? 'Abstimmung' : 'Plenarsitzung'} · ${longDayFormat.format(new Date(`${item.digest.date}T00:00:00Z`))}`
-    : '';
+  const context = useItemContext(item);
 
   return (
     <DialogPrimitive.Root
@@ -495,7 +144,7 @@ export function DailyDetailDialog({
             <>
               <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--daily-border)] px-2 py-1.5">
                 <DialogPrimitive.Close
-                  aria-label={backToItem ? 'Zurück' : 'Zurück zum Feed'}
+                  aria-label={backToItem ? t('back') : t('backToFeed')}
                   className={ICON_BUTTON}
                 >
                   <ChevronLeftIcon className="size-6" />
@@ -507,8 +156,8 @@ export function DailyDetailDialog({
                 </DialogPrimitive.Description>
                 <button
                   type="button"
-                  aria-label="Teilen"
-                  onClick={() => shareItem(item)}
+                  aria-label={t('share')}
+                  onClick={() => shareItem(item, t('linkCopied'))}
                   className={ICON_BUTTON}
                 >
                   <ShareIcon className="size-5" />
@@ -522,41 +171,13 @@ export function DailyDetailDialog({
                 }
                 className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6"
               >
-                {/* Keyed by item, so opinions never carry over to the next. */}
-                {item.kind === 'vote' ? (
-                  <VoteDetail
-                    key={item.key}
-                    item={item}
-                    askConsent={opinionsEnabled ? askConsent : undefined}
-                  />
-                ) : (
-                  <SectionDetail
-                    key={item.key}
-                    item={item}
-                    heat={heat}
-                    photos={photos}
-                    askConsent={opinionsEnabled ? askConsent : undefined}
-                    onSpeaker={(speaker, party) =>
-                      setOpened({
-                        itemKey: item.key,
-                        speaker: { speaker, party },
-                      })
-                    }
-                  />
-                )}
-                <ProcedureSection
-                  day={item.digest.date}
-                  kind={item.kind === 'vote' ? 'vote' : 'debate'}
-                  itemId={item.key}
-                  voteTitle={item.kind === 'vote' ? item.vote.title : undefined}
-                  procedures={
-                    item.kind === 'vote'
-                      ? item.vote.procedures
-                      : item.section.procedures
-                  }
+                <ItemDetail
+                  item={item}
+                  heat={heat}
+                  Title={DialogPrimitive.Title}
+                  overlays={overlays}
+                  opinionsEnabled={opinionsEnabled}
                 />
-                <ItemAnswers item={item} />
-                {FEED_CHAT_ENABLED && <ItemChatSlotSpace item={item} />}
               </div>
               {FEED_CHAT_ENABLED && (
                 <AskPanel
@@ -568,17 +189,7 @@ export function DailyDetailDialog({
                   not an outside tap that would close the view, and portaled
                   into its content, so this view's scroll lock lets the sheet
                   scroll. */}
-              <PoliticianSheet
-                open={openSpeaker}
-                photos={photos}
-                container={content}
-                onClose={() => setOpened(null)}
-              />
-              <OpinionConsentSheet
-                open={consentAnswer !== null}
-                container={content}
-                onAnswer={answerConsent}
-              />
+              <ItemOverlaySheets overlays={overlays} container={content} />
             </>
           )}
         </DialogPrimitive.Content>

@@ -2,6 +2,7 @@
 
 import { useAnonymousAuth } from '@/components/anonymous-auth';
 import { useTenant } from '@/components/providers/tenant-provider';
+import { usePathname } from '@/i18n/navigation';
 import { auth } from '@/lib/firebase/firebase';
 import {
   PAGE_VISIT_HEARTBEAT_MS,
@@ -12,7 +13,8 @@ import {
   flushPageVisit,
   flushPageVisitOnHide,
 } from '@/lib/page-visit/page-visit-flush';
-import { useParams, usePathname } from 'next/navigation';
+import { displayMode } from '@/lib/pwa/display-mode';
+import { useParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 type Props = {
@@ -45,6 +47,7 @@ function PageVisitProvider({ embedded = false }: Props) {
     }
 
     let cancelled = false;
+    const visitDisplayMode = displayMode();
 
     const refreshToken = async () => {
       try {
@@ -64,6 +67,7 @@ function PageVisitProvider({ embedded = false }: Props) {
       contextId:
         typeof params.contextId === 'string' ? params.contextId : undefined,
       embedded,
+      displayMode: visitDisplayMode,
       idToken: tokenRef.current,
     });
 

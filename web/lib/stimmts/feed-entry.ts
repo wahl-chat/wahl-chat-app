@@ -1,5 +1,7 @@
+import type { Locale } from '@/i18n/locales';
 import { berlinDate, nextPuzzleAt } from './berlin-time';
 import { type StimmtsContent, createSchedule } from './content';
+import { stimmtsT } from './i18n';
 import { EMPTY_PROGRESS, type Progress, getGame } from './progress';
 import { getTodaysPuzzle } from './schedule';
 import { scorePuzzle } from './score';
@@ -81,28 +83,25 @@ export function nextFeedTick(kind: FeedEntry['kind'], now: Date): number {
     : nextPuzzleAt(now).getTime() - now.getTime() + ROLLOVER_MARGIN_MS;
 }
 
-function counted(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 /**
  * The countdown as a screen reader says it, "8 Stunden 41 Minuten". The
  * visible clock ticks every second, which is noise when read aloud, so the
  * spoken form stops at minutes. Seconds round up as on the clock, so both
  * always show the same hours and minutes.
  */
-export function remainingLabel(milliseconds: number): string {
+export function remainingLabel(milliseconds: number, locale: Locale): string {
+  const t = stimmtsT(locale);
   const totalMinutes = Math.floor(
     Math.max(0, Math.ceil(milliseconds / 1000)) / 60,
   );
   if (totalMinutes === 0) {
-    return 'weniger als 1 Minute';
+    return t('feedCard.lessThanMinute');
   }
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return [
-    hours > 0 ? counted(hours, 'Stunde', 'Stunden') : null,
-    minutes > 0 ? counted(minutes, 'Minute', 'Minuten') : null,
+    hours > 0 ? t('feedCard.hours', { count: hours }) : null,
+    minutes > 0 ? t('feedCard.minutes', { count: minutes }) : null,
   ]
     .filter(Boolean)
     .join(' ');
@@ -112,10 +111,16 @@ export function remainingLabel(milliseconds: number): string {
  * The accessible name of the feed card, which is one link: everything the
  * card shows, in reading order. Null when there is no card to play.
  */
-export function feedCardLabel(entry: FeedEntry, now: Date): string | null {
+export function feedCardLabel(
+  entry: FeedEntry,
+  now: Date,
+  locale: Locale,
+): string | null {
   if (entry.kind !== 'play') {
     return null;
   }
-  const remaining = remainingLabel(entry.endsAt.getTime() - now.getTime());
-  return `Stimmt’s?: Heute: ${entry.shortName}. Jeden Tag ein neues Quiz. Noch ${remaining}. Los geht’s`;
+  return stimmtsT(locale)('feedCard.label', {
+    name: entry.shortName,
+    remaining: remainingLabel(entry.endsAt.getTime() - now.getTime(), locale),
+  });
 }

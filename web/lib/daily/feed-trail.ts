@@ -20,11 +20,6 @@ export function deeperState(state: unknown): Record<string, unknown> {
   return { ...base, [DEPTH_KEY]: trailDepth(state) + 1 };
 }
 
-/** The item key a feed link points at. */
-export function feedItemKeyOf(href: string): string | null {
-  return new URL(href, 'https://wahl.chat').searchParams.get('item');
-}
-
 type Click = {
   button: number;
   metaKey: boolean;

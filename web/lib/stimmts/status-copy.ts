@@ -1,16 +1,14 @@
-import { formatDate, weekdayName } from './labels';
+import type { Locale } from '@/i18n/locales';
+import { stimmtsT } from './i18n';
+import { fullDate } from './labels';
 
-/** The question every status screen repeats, as the game asks it. */
-export const QUESTION = 'Wie haben die Parteien im Bundestag abgestimmt?';
-
-export const RUN_OVER_TITLE = 'Die Wahlperiode ist vorbei';
-
-export function runOverText(count: number): string {
-  return `Alle ${count} Quizze dieser Runde sind gelaufen. Weitere Quizze sind in Arbeit. Bleib dran!`;
+/** What the status screens say before the launch and after the last quiz. */
+export function runOverText(count: number, locale: Locale): string {
+  return stimmtsT(locale)('status.runOverText', { count });
 }
 
-export const BEFORE_LAUNCH_TITLE = 'Bald geht’s los';
-
-export function beforeLaunchText(startsOn: string): string {
-  return `Stimmt’s? startet am ${weekdayName(startsOn)}, ${formatDate(startsOn)}. Ab dann jeden Tag ein neues Quiz: ${QUESTION}`;
+export function beforeLaunchText(startsOn: string, locale: Locale): string {
+  return stimmtsT(locale)('status.beforeLaunchText', {
+    date: fullDate(startsOn, locale),
+  });
 }

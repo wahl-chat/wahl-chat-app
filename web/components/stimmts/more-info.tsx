@@ -1,8 +1,12 @@
 import { FOCUS_RING, META_TEXT } from '@/components/daily/card-styles';
-import { formatDate, voteDateShort, weekdayName } from '@/lib/stimmts/labels';
+import { TranslationNotice } from '@/components/locale/translation-notice';
+import { DEFAULT_LOCALE } from '@/i18n/locales';
+import { feedDate, formatDate } from '@/lib/stimmts/labels';
+import { puzzleProseLocale } from '@/lib/stimmts/translation';
 import type { BillDocument, Puzzle } from '@/lib/stimmts/types';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, ArrowUpRight, ChevronUp } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Ref } from 'react';
 
 const BACK_BUTTON = cn(
@@ -28,14 +32,19 @@ type Props = {
   onClose: () => void;
 };
 
-/** "Gesetzentwurf der Bundesregierung, 21. Wahlperiode". */
-function documentKind(document: BillDocument): string {
+type MoreInfoT = ReturnType<typeof useTranslations<'stimmts.moreInfo'>>;
+
+/**
+ * "Gesetzentwurf der Bundesregierung, 21. Wahlperiode". The type and the
+ * submitter are the Drucksache's own German words.
+ */
+function documentKind(document: BillDocument, t: MoreInfoT): string {
   const submitter =
     'initiator' in document
       ? document.initiator
-      : `der Fraktion ${document.fraktion}`;
-  const period = document.number.split('/')[0];
-  return `${document.type} ${submitter}, ${period}. Wahlperiode`;
+      : t('submitterFraktion', { fraktion: document.fraktion });
+  const period = Number(document.number.split('/')[0]);
+  return t('documentKind', { type: document.type, submitter, period });
 }
 
 /**
@@ -52,6 +61,8 @@ function MoreInfo({
   headingRef,
   onClose,
 }: Props) {
+  const t = useTranslations('stimmts.moreInfo');
+  const locale = useLocale();
   const { document } = puzzle;
   return (
     <div
@@ -72,7 +83,7 @@ function MoreInfo({
         )}
       >
         <ArrowLeft aria-hidden strokeWidth={2.25} className="size-4" />
-        Zurück zu den Punkten
+        {t('back')}
       </button>
       {/* Where focus lands on opening, so a screen reader starts here. */}
       <h3
@@ -81,13 +92,16 @@ function MoreInfo({
         className={cn(META_TEXT, 'font-normal outline-none')}
       >
         {document
-          ? `Drucksache ${document.number} vom ${formatDate(document.date)}`
-          : `Namentliche Abstimmung vom ${formatDate(puzzle.voteDate)}`}
+          ? t('documentHeading', {
+              number: document.number,
+              date: formatDate(document.date, locale),
+            })
+          : t('voteHeading', { date: formatDate(puzzle.voteDate, locale) })}
       </h3>
       {/* Below md the front stays open above, so a front that already shows
           the briefing must not show it twice; from md up the front is gone. */}
       <p
-        lang="de"
+        lang={puzzleProseLocale(puzzle)}
         className={cn(
           'hyphens-auto text-[15px] leading-[22px] text-[var(--daily-body)]',
           briefingOnFront && 'hidden md:block',
@@ -95,29 +109,34 @@ function MoreInfo({
       >
         {puzzle.briefing}
       </p>
+      {puzzleProseLocale(puzzle) !== DEFAULT_LOCALE && (
+        <TranslationNotice kind="content" />
+      )}
       {document ? (
         <section className="flex flex-col gap-2.5 border-t border-[var(--daily-border)] pt-3.5">
           <h3 className="text-sm font-semibold text-[var(--daily-muted)]">
-            Das Dokument
+            {t('document')}
           </h3>
           <dl className="flex flex-col gap-2.5 [overflow-wrap:anywhere]">
             <div>
-              <dt className={META_TEXT}>Art</dt>
-              <dd className={DD}>{documentKind(document)}</dd>
+              <dt className={META_TEXT}>{t('kind')}</dt>
+              <dd className={DD}>{documentKind(document, t)}</dd>
             </div>
             <div>
-              <dt className={META_TEXT}>Amtlicher Titel</dt>
+              <dt className={META_TEXT}>{t('officialTitle')}</dt>
               <dd lang="de" className={cn(DD, 'hyphens-auto')}>
                 {document.title}
               </dd>
             </div>
             <div>
-              <dt className={META_TEXT}>Abgestimmt</dt>
+              <dt className={META_TEXT}>{t('voted')}</dt>
               <dd className={DD}>
-                {weekdayName(puzzle.voteDate)}, {voteDateShort(puzzle.voteDate)}
-                , namentlich
-                {document.votedIn &&
-                  `, in der Fassung der ${document.votedIn.label}`}
+                {document.votedIn
+                  ? t('votedOnIn', {
+                      date: feedDate(puzzle.voteDate, locale),
+                      label: document.votedIn.label,
+                    })
+                  : t('votedOn', { date: feedDate(puzzle.voteDate, locale) })}
               </dd>
             </div>
           </dl>
@@ -128,7 +147,7 @@ function MoreInfo({
               rel="noopener noreferrer"
               className={DOC_LINK}
             >
-              Drucksache {document.number} (PDF)
+              {t('pdf', { number: document.number })}
               <ArrowUpRight aria-hidden strokeWidth={2} className="size-3.5" />
             </a>
             {document.votedIn && (
@@ -138,7 +157,7 @@ function MoreInfo({
                 rel="noopener noreferrer"
                 className={DOC_LINK}
               >
-                {document.votedIn.number} (PDF)
+                {t('votedInPdf', { number: document.votedIn.number })}
                 <ArrowUpRight
                   aria-hidden
                   strokeWidth={2}
@@ -162,7 +181,7 @@ function MoreInfo({
           </a>
         </div>
       )}
-      <p className={META_TEXT}>Zusammenfassung von wahl.chat</p>
+      <p className={META_TEXT}>{t('summaryBy')}</p>
       <button
         type="button"
         onClick={onClose}
@@ -172,7 +191,7 @@ function MoreInfo({
         )}
       >
         <ChevronUp aria-hidden strokeWidth={2.25} className="size-4" />
-        Zurück zu den Punkten
+        {t('back')}
       </button>
     </div>
   );
