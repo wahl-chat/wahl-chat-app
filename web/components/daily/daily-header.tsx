@@ -2,6 +2,7 @@ import LoginButton from '@/components/auth/login-button';
 import UserAvatar from '@/components/auth/user-avatar';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
 import MobileNavbar from '@/components/navbar/mobile-navbar';
+import { InstallAppButton } from '@/components/pwa/install-app-button';
 import { Link } from '@/i18n/navigation';
 import { HEADER_ASK_SLOT } from '@/lib/daily/chat-handoff';
 import { IS_EMBEDDED, cn } from '@/lib/utils';
@@ -15,9 +16,11 @@ import WeeklySignupButton from './weekly-signup-button';
  * button line up with the cards: the Hallo Politik wordmark in the page's
  * language. Both inks are rendered and CSS shows the one for the colour mode;
  * the wordmarks stay lazy, so the hidden one is never fetched. The language
- * switcher sits beside it. "Meine Woche" asks readers to sign up for the
- * weekly digest. Stimmt's? sits in the menu while the game is switched on
- * (`stimmtsEnabled`, the server's reading of the switch), with the rest
+ * switcher sits beside it. "Installier die App" opens the install guide; in
+ * the installed app, where it has nothing to do, "Meine Woche" (the weekly
+ * digest sign-up, otherwise in the menu) takes its place. Stimmt's? sits in
+ * the menu while the game is switched on (`stimmtsEnabled`, the server's
+ * reading of the switch), with the rest
  * (Chat, Anleitung, Spenden, Feedback, theme). The menu is shown at every
  * width, since the feed's column reads as the phone layout.
  */
@@ -73,11 +76,14 @@ function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
 
         {!IS_EMBEDDED && (
           <nav className="flex items-center gap-1 sm:gap-2">
+            <InstallAppButton />
             {/* The root layout seeds the auth state from the session, so a
-                signed-in reader gets the avatar on first paint. */}
+                signed-in reader gets the avatar on first paint. The
+                installed app is marked on <html> before hydration, so
+                neither button flashes in the wrong place. */}
             <LoginButton
               purpose="briefings"
-              noUserChildren={<WeeklySignupButton />}
+              noUserChildren={<WeeklySignupButton className="pwa-app-only" />}
               userChildren={<UserAvatar />}
             />
             <MobileNavbar

@@ -12,12 +12,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Link } from '@/i18n/navigation';
 import { oauthErrorAction } from '@/lib/auth/oauth-errors';
+import {
+  APPLE_SIGN_IN_ENABLED,
+  type OAuthProviderId,
+  createProvider,
+  credentialFromError,
+  providerName,
+} from '@/lib/auth/oauth-providers';
 import { getUser, userJoinBriefingsWaitlist } from '@/lib/firebase/firebase';
 import { FirebaseError } from 'firebase/app';
 import {
   EmailAuthProvider,
-  GithubAuthProvider,
-  GoogleAuthProvider,
   type OAuthCredential,
   type User,
   getAuth,
@@ -30,11 +35,12 @@ import { ChevronLeftIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { AppleSignInButton } from './apple-sign-in-button';
 import PasswordResetForm from './password-reset-form';
 import SuccessAuthForm from './success-auth-form';
 import WeeklySignup from './weekly-signup';
 
-type AuthProvider = 'google' | 'github' | 'email';
+type AuthProvider = OAuthProviderId | 'email';
 
 /** Why the reader is asked to sign in. The feed asks them to sign up for
  * "Meine Woche", the weekly digest, which is also recorded on their user
@@ -133,10 +139,7 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
       return;
     }
 
-    const credential =
-      provider === 'google'
-        ? GoogleAuthProvider.credentialFromError(error)
-        : GithubAuthProvider.credentialFromError(error);
+    const credential = credentialFromError(provider, error);
 
     if (!credential) {
       console.error(error);
@@ -149,7 +152,8 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
       await handleAuthSuccess();
     } catch (signInError) {
       // Firebase lets Google take over an account with the same email, but
-      // not GitHub: the owner has to sign in with the password first.
+      // not GitHub or Apple: the owner has to sign in with the password
+      // first.
       if (
         signInError instanceof FirebaseError &&
         signInError.code === 'auth/account-exists-with-different-credential'
@@ -222,9 +226,7 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
     }
   };
 
-  const handleOAuthLogin = async (
-    provider: GoogleAuthProvider | GithubAuthProvider,
-  ) => {
+  const handleOAuthLogin = async (provider: OAuthProviderId) => {
     const auth = getAuth();
 
     if (!auth.currentUser) {
@@ -233,18 +235,18 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
     }
 
     try {
-      await linkWithPopup(auth.currentUser, provider);
+      await linkWithPopup(auth.currentUser, createProvider(provider));
       await handleAuthSuccess();
     } catch (error) {
-      handleAuthError(
-        error,
-        provider instanceof GoogleAuthProvider ? 'google' : 'github',
-      );
+      handleAuthError(error, provider);
     }
   };
 
-  const handleGoogleLogin = () => handleOAuthLogin(new GoogleAuthProvider());
-  const handleGithubLogin = () => handleOAuthLogin(new GithubAuthProvider());
+  const handleGoogleLogin = () => handleOAuthLogin('google');
+  const handleGithubLogin = () => handleOAuthLogin('github');
+  const handleAppleLogin = APPLE_SIGN_IN_ENABLED
+    ? () => handleOAuthLogin('apple')
+    : undefined;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -310,6 +312,7 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
       <WeeklySignup
         onGoogle={handleGoogleLogin}
         onGithub={handleGithubLogin}
+        onApple={handleAppleLogin}
         onEmail={() => {
           setIsRegister(true);
           setShowWeekly(false);
@@ -356,10 +359,7 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
       {pendingCredential && (
         <p className="rounded-md border border-border p-3 text-sm">
           {t('loginForm.linkWithPassword', {
-            provider:
-              pendingCredential.providerId === 'google.com'
-                ? 'Google'
-                : 'Github',
+            provider: providerName(pendingCredential.providerId),
           })}
         </p>
       )}
@@ -430,6 +430,15 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {handleAppleLogin && (
+              <AppleSignInButton
+                className="sm:col-span-2"
+                disabled={isLoading}
+                onClick={handleAppleLogin}
+              >
+                {t('loginForm.apple')}
+              </AppleSignInButton>
+            )}
             <Button
               variant="outline"
               className="flex items-center gap-2"

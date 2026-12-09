@@ -2,6 +2,7 @@
 
 import StimmtsLogo from '@/components/stimmts/stimmts-logo';
 import { Link } from '@/i18n/navigation';
+import { browserSession } from '@/lib/browser-storage';
 import { rememberEntry } from '@/lib/stimmts/analytics';
 import { berlinDate } from '@/lib/stimmts/berlin-time';
 import type { StimmtsContent } from '@/lib/stimmts/content';
@@ -12,7 +13,7 @@ import {
   feedEntry,
   nextFeedTick,
 } from '@/lib/stimmts/feed-entry';
-import { browserSession, clearJustPlayed } from '@/lib/stimmts/presence';
+import { clearJustPlayed } from '@/lib/stimmts/presence';
 import type { StimmtsStatus } from '@/lib/stimmts/status';
 import { type TodaysResult, todaysResult } from '@/lib/stimmts/todays-result';
 import { localizedContent } from '@/lib/stimmts/translation';

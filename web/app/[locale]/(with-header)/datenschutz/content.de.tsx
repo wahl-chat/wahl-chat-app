@@ -806,6 +806,55 @@ export function DatenschutzDe() {
         </li>
       </ul>
       <DeleteOpinionsButton />
+      <h2 id="mPush">Push-Benachrichtigungen</h2>
+      <p>
+        Wenn Sie es erlauben, schicken wir Ihnen Push-Benachrichtigungen: zum
+        neuen Rätsel von Stimmt’s? (einmal am Tag um 8 Uhr) und zum Hot Topic
+        eines Sitzungstags im Bundestag. Sie erhalten sie nur, wenn Sie sie
+        anfordern: Sie wählen in wahl.chat, worüber wir Sie benachrichtigen,
+        danach fragt Ihr Gerät oder Ihr Browser noch einmal. Die Nutzung ist
+        freiwillig.
+      </p>
+      <p>
+        Für die Zustellung erzeugt Ihr Browser eine Adresse für dieses Gerät
+        (ein Push-Token). Wir speichern es mit Ihrer Auswahl und der Sprache der
+        Seite, nicht mit Ihrer Nutzer-ID. Gespeichert wird bei Google (Firebase)
+        in Rechenzentren in der EU. Zugestellt werden die Benachrichtigungen
+        über Firebase Cloud Messaging (Google) und den Push-Dienst Ihres
+        Browsers oder Geräts (etwa Apple, Google oder Mozilla). Diese Dienste
+        erhalten das Token und den Text der Benachrichtigung. Google handelt in
+        unserem Auftrag und ist nach dem EU-US Data Privacy Framework
+        zertifiziert.
+      </p>
+      <ul className="m-elements">
+        <li>
+          <strong>Verarbeitete Datenarten:</strong> Meta-, Kommunikations- und
+          Verfahrensdaten (Push-Token, gewählte Benachrichtigungen, Sprache,
+          Zeitpunkte der Anmeldung und der letzten Nutzung).
+        </li>
+        <li>
+          <strong>Betroffene Personen:</strong> Nutzer.
+        </li>
+        <li>
+          <strong>Zwecke der Verarbeitung:</strong> Zustellung der von Ihnen
+          gewählten Benachrichtigungen.
+        </li>
+        <li>
+          <strong>Aufbewahrung und Löschung:</strong> Bis Sie die
+          Benachrichtigungen ausschalten, im Menü unter „Benachrichtigungen“
+          oder in den Einstellungen Ihres Geräts oder Browsers. Hat das Gerät
+          wahl.chat 90 Tage lang nicht geöffnet oder meldet der Push-Dienst das
+          Token als ungültig, löschen wir es automatisch.
+        </li>
+        <li>
+          <strong>Rechtsgrundlagen:</strong> Erbringung des von Ihnen
+          angeforderten Dienstes (Art. 6 Abs. 1 S. 1 lit. b) DSGVO). Das
+          Push-Token auf Ihrem Gerät ist für diesen Dienst unbedingt
+          erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können die
+          Benachrichtigungen jederzeit ausschalten; das Token wird dann
+          gelöscht.
+        </li>
+      </ul>
       <h2 id="m182">Kontakt- und Anfrageverwaltung</h2>
       <p>
         Bei der Kontaktaufnahme mit uns (z. B. per Post, Kontaktformular,

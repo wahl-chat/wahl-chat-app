@@ -1,9 +1,6 @@
-import { timingSafeEqual } from 'node:crypto';
+import { rejectUnlessBearer } from '@/lib/bearer-secret';
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { headers } from 'next/headers';
 import type { NextRequest } from 'next/server';
-
-const REVALIDATE_SECRET = process.env.REVALIDATE_SECRET;
 
 function collectStrings(single: unknown, many: unknown): string[] {
   const values = [
@@ -15,31 +12,12 @@ function collectStrings(single: unknown, many: unknown): string[] {
   );
 }
 
-// Constant-time comparison of strings to prevent timing attacks
-function safeCompare(a: string, b: string): boolean {
-  try {
-    const bufA = Buffer.from(a);
-    const bufB = Buffer.from(b);
-    return bufA.length === bufB.length && timingSafeEqual(bufA, bufB);
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(request: NextRequest) {
+  const rejected = rejectUnlessBearer(request, 'REVALIDATE_SECRET');
+  if (rejected) {
+    return rejected;
+  }
   try {
-    const headersList = await headers();
-    const authHeader = headersList.get('Authorization');
-
-    if (!REVALIDATE_SECRET) {
-      throw new Error('REVALIDATE_SECRET is not configured');
-    }
-
-    const expectedAuth = `Bearer ${REVALIDATE_SECRET}`;
-    if (!authHeader || !safeCompare(authHeader, expectedAuth)) {
-      return new Response('Unauthorized', { status: 401 });
-    }
-
     const body = await request.json();
     const tags = collectStrings(body.tag, body.tags);
     const paths = collectStrings(body.path, body.paths);

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { claimOnce } from './claim-once';
-import type { StorageLike } from './progress-store';
+import { type StorageLike, claimOnce, isClaimed } from './browser-storage';
 
 function fakeStorage(): StorageLike {
   const data: Record<string, string> = {};
@@ -31,5 +30,26 @@ describe('claimOnce', () => {
       },
     };
     expect(claimOnce(blocked, 'stimmts:started:a')).toBe(true);
+  });
+});
+
+describe('isClaimed', () => {
+  it('reads what claimOnce wrote, without claiming', () => {
+    const storage = fakeStorage();
+    expect(isClaimed(storage, 'push:asked:welcome')).toBe(false);
+    expect(isClaimed(storage, 'push:asked:welcome')).toBe(false);
+    claimOnce(storage, 'push:asked:welcome');
+    expect(isClaimed(storage, 'push:asked:welcome')).toBe(true);
+  });
+
+  it('cannot tell when storage is missing or blocked', () => {
+    expect(isClaimed(null, 'push:asked:welcome')).toBeNull();
+    const blocked: StorageLike = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {},
+    };
+    expect(isClaimed(blocked, 'push:asked:welcome')).toBeNull();
   });
 });

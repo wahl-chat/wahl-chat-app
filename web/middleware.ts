@@ -37,10 +37,9 @@ const STATIC_PAGES = [
 const METADATA_ROUTES = [
   '/sitemap.xml',
   '/robots.txt',
-  '/manifest.json',
+  '/manifest.webmanifest',
   '/icon.png',
   '/icon.svg',
-  '/apple-icon.png',
 ];
 
 // Check if the pathname is a static page

@@ -7,8 +7,11 @@ import { Separator } from '@/components/ui/separator';
 import { SITE_LINKS } from '@/lib/site-links';
 import { type UserDetails, cn } from '@/lib/utils';
 import {
+  BellIcon,
   HeartHandshakeIcon,
   HelpCircleIcon,
+  type LucideIcon,
+  MailIcon,
   MessageCircleIcon,
   MessageSquareIcon,
   NewspaperIcon,
@@ -25,10 +28,36 @@ import StimmtsMenuEntry from './stimmts-menu-entry';
 // entry beside them.
 const ICON = 'size-4 shrink-0';
 
+/** A menu entry that opens something here instead of a page. */
+function MenuAction({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
+    >
+      <Icon className={ICON} aria-hidden />
+      {label}
+    </button>
+  );
+}
+
 type Props = {
   userDetails?: UserDetails;
   mobileClose?: () => void;
   onFeedback: () => void;
+  /** The weekly digest sign-up; left out for readers with an account. */
+  onWeeklySignup?: () => void;
+  /** Push settings; left out where this browser cannot get pushes. */
+  onNotifications?: () => void;
   /** Shown only to readers who consented to storing their opinions. */
   onDeleteOpinions?: () => void;
   stimmtsServerEnabled?: boolean;
@@ -40,11 +69,15 @@ function MobileNavbarItems({
   userDetails,
   mobileClose,
   onFeedback,
+  onWeeklySignup,
+  onNotifications,
   onDeleteOpinions,
   stimmtsServerEnabled,
   showLocaleSwitcher = true,
 }: Props) {
   const t = useTranslations('nav');
+  const tWeekly = useTranslations('feed.weekly');
+  const tPush = useTranslations('push');
   const [news, ...rest] = [
     // The start page is the parliament feed, wahl.chat's News.
     {
@@ -87,26 +120,34 @@ function MobileNavbarItems({
         serverEnabled={stimmtsServerEnabled}
         mobileClose={mobileClose}
       />
+      {onWeeklySignup && (
+        <MenuAction
+          icon={MailIcon}
+          label={tWeekly('button')}
+          onClick={onWeeklySignup}
+        />
+      )}
+      {onNotifications && (
+        <MenuAction
+          icon={BellIcon}
+          label={tPush('menu')}
+          onClick={onNotifications}
+        />
+      )}
       {rest.map((tab) => (
         <NavbarItem key={tab.href} details={tab} mobileClose={mobileClose} />
       ))}
-      <button
-        type="button"
+      <MenuAction
+        icon={MessageCircleIcon}
+        label={t('feedback')}
         onClick={onFeedback}
-        className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
-      >
-        <MessageCircleIcon className={ICON} aria-hidden />
-        {t('feedback')}
-      </button>
+      />
       {onDeleteOpinions && (
-        <button
-          type="button"
+        <MenuAction
+          icon={Trash2Icon}
+          label={t('deleteOpinions')}
           onClick={onDeleteOpinions}
-          className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
-        >
-          <Trash2Icon className={ICON} aria-hidden />
-          {t('deleteOpinions')}
-        </button>
+        />
       )}
 
       <Separator orientation="horizontal" className="my-4 w-1/2" />

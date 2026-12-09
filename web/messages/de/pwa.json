@@ -1,0 +1,138 @@
+{
+  "button": "Installier die App",
+  "buttonShort": "App",
+  "title": "wahl.chat installieren",
+  "description": "So kommt wahl.chat auf deinen Startbildschirm.",
+  "detected": "Erkannt:",
+  "change": "Gerät oder Browser ändern",
+  "showSteps": "Schritte zeigen",
+  "select": {
+    "device": "Gerät",
+    "browser": "Browser",
+    "iosVersion": "iOS-Version · was zeigt dein Safari?"
+  },
+  "device": {
+    "apple": "iPhone / iPad",
+    "android": "Android",
+    "computer": "Computer"
+  },
+  "deviceName": {
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "android": "Android",
+    "windows": "Windows",
+    "macos": "Mac",
+    "linux": "Linux",
+    "chromeos": "Chromebook",
+    "computer": "Computer"
+  },
+  "browser": {
+    "safari": "Safari",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
+    "edge": "Edge",
+    "samsung": "Samsung Internet",
+    "inApp": "In Instagram, WhatsApp …",
+    "other": "Anderer"
+  },
+  "browserShort": {
+    "inApp": "App-Browser"
+  },
+  "iosVersion": {
+    "26": {
+      "name": "iOS 26",
+      "hint": "••• rechts neben der Adressleiste"
+    },
+    "27": {
+      "name": "iOS 27",
+      "hint": "Menü links neben der Adressleiste"
+    }
+  },
+  "oneTap": {
+    "button": "Jetzt installieren",
+    "manual": "Oder übers Menü:",
+    "failed": "Das hat nicht geklappt. Nimm die Schritte unten."
+  },
+  "openInBrowser": "Hier geht es nicht. Öffne wahl.chat in {browser}:",
+  "switchTo": "Weiter mit {browser}",
+  "unsupported": "Dieser Browser kann keine Apps installieren. Öffne wahl.chat in Chrome, Edge oder Safari.",
+  "copyLink": "Link kopieren",
+  "linkCopied": "Link kopiert",
+  "storageNote": "Deine Chats aus dem Browser sind in der App nicht dabei.",
+  "step": "Schritt {number}",
+  "steps": {
+    "tap": "Tippe auf <b>{label}</b>.",
+    "click": "Klicke auf <b>{label}</b>.",
+    "tapMoreNextToAddressBar": "Tippe auf <b>•••</b> neben der Adressleiste.",
+    "tapMenuLeft": "Tippe links in der Adressleiste auf das <b>Menü</b>.",
+    "keepWebAppAndAdd": "Lass <b>{openAsWebApp}</b> an und tippe auf <b>{label}</b>.",
+    "tabsShareInstead": "Tabs unten oder oben: Tippe statt Schritt 1–2 auf <b>{label}</b>.",
+    "tapShareInAddressBar": "Tippe in der Adressleiste auf <b>{label}</b>.",
+    "tapAddToHomeScreenOrMore": "Tippe auf <b>{label}</b> (nicht da? Erst <b>{viewMore}</b>).",
+    "copyLink": "Kopiere den Link.",
+    "pasteInSafari": "Öffne Safari und füge ihn in die Adressleiste ein.",
+    "tapMoreTopRight": "Tippe oben rechts auf <b>•••</b>.",
+    "tapMenuTopRight": "Tippe oben rechts auf <b>⋮</b>.",
+    "chooseInstallThenInstall": "Wähle <b>{label}</b>, dann noch einmal <b>{label}</b>.",
+    "tapInstallIcon": "Tippe in der Adressleiste auf das Installieren-Symbol.",
+    "tapMenuBottomBar": "Tippe unten in der Leiste auf <b>⋮</b>.",
+    "tapMoreBottomBar": "Tippe unten in der Leiste auf <b>•••</b>.",
+    "openBrowserMenu": "Öffne das Browsermenü.",
+    "chooseAddOrInstall": "Wähle <b>{addToHomeScreenAndroid}</b> oder <b>{install}</b>.",
+    "clickInstallIcon": "Klicke in der Adressleiste auf das Installieren-Symbol.",
+    "clickInAddressBar": "Klicke in der Adressleiste auf <b>{label}</b>.",
+    "chooseFileAddToDock": "Wähle <b>{file} › {addToDockMenu}</b>.",
+    "clickWebAppsIcon": "Klicke in der Adressleiste auf das Web-Apps-Symbol.",
+    "clickYesToPin": "Klicke auf <b>{label}</b>, um wahl.chat an die Taskleiste anzuheften."
+  },
+  "hints": {
+    "ios27ShrunkBar": "Ist die Adressleiste verkleinert, tippe sie zuerst an.",
+    "addressBarBottom": "Ist die Adressleiste unten, sitzt das Teilen-Symbol dort ganz rechts.",
+    "chromeAndroidLabel": "Heißt der Menüpunkt anders, such nach <b>{install}</b>.",
+    "firefoxAndroidOpens": "Das Symbol öffnet wahl.chat in Firefox.",
+    "chromeMenu": "Kein Symbol? <b>⋮ › Streamen, speichern und teilen › Seite als App installieren…</b>",
+    "safariShareToDock": "Geht auch über <b>{share} › {addToDockMenu}</b>.",
+    "firefoxWindowsOnly": "Geht nur unter Windows, ab Firefox 143."
+  },
+  "ui": {
+    "share": "Teilen",
+    "addToBookmarks": "Lesezeichen hinzufügen",
+    "addToFavorites": "Zu Favoriten",
+    "copy": "Kopieren",
+    "markup": "Markierung",
+    "viewMore": "Mehr anzeigen",
+    "findOnPage": "Auf der Seite suchen",
+    "addToHomeScreen": "Zum Home-Bildschirm",
+    "add": "Hinzufügen",
+    "openAsWebApp": "Als Web-App öffnen",
+    "openInExternalBrowser": "In externem Browser öffnen",
+    "copyLink": "Link kopieren",
+    "install": "Installieren",
+    "cancel": "Abbrechen",
+    "bookmarks": "Lesezeichen",
+    "addToHomeScreenAndroid": "Zum Startbildschirm hinzufügen",
+    "desktopSite": "Desktopversion",
+    "settings": "Einstellungen",
+    "createShortcut": "Verknüpfung erstellen",
+    "findInPage": "Auf Seite suchen",
+    "extensions": "Erweiterungen",
+    "more": "Mehr",
+    "addToShortcuts": "Zu Verknüpfungen hinzufügen",
+    "saveToCollection": "In Sammlung speichern",
+    "addAutomatically": "Automatisch hinzufügen",
+    "addToPhone": "Zum Telefon hinzufügen",
+    "installApp": "App installieren",
+    "installWahlChat": "wahl.chat installieren",
+    "appAvailable": "App verfügbar",
+    "pinToStart": "An „Start“ anheften",
+    "pinToTaskbar": "An Taskleiste anheften?",
+    "yes": "Ja",
+    "no": "Nein",
+    "file": "Ablage",
+    "edit": "Bearbeiten",
+    "newWindow": "Neues Fenster",
+    "closeTab": "Tab schließen",
+    "addToDockMenu": "Zum Dock hinzufügen…",
+    "addToDock": "Zum Dock hinzufügen"
+  }
+}
