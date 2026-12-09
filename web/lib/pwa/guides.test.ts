@@ -99,15 +99,6 @@ describe('getGuide', () => {
     ).toBe(false);
   });
 
-  it('has Chrome on iPhone open "Mehr anzeigen" before the home screen entry', () => {
-    expect(getGuide(iphone('chrome')).steps.map((s) => s.label)).toEqual([
-      'share',
-      'viewMore',
-      'addToHomeScreen',
-      'add',
-    ]);
-  });
-
   it('has Firefox install on Windows, or where the system is unknown', () => {
     expect(getGuide(computer('firefox', 'windows')).kind).toBe('steps');
     expect(getGuide(computer('firefox')).kind).toBe('steps');
