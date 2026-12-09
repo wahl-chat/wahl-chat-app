@@ -1,7 +1,7 @@
 // Renders the installed-app icons for both environments from app/icon.svg.
 // The outputs are committed; rerun after the logo changes:
 //   cd web && node scripts/generate-pwa-icons.mjs
-import { mkdir, readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -71,6 +71,20 @@ for (const env of ['prod', 'dev']) {
       .toFile(path.join(dir, file));
     console.log(`${env}/${file}`);
   }
+}
+
+// iOS asks the site root for these when a page links no apple-touch-icon (a
+// tab loaded before a deploy, a page outside the app layout). Only prod's
+// mark: a dev page always links its own badged icon, which wins.
+for (const file of [
+  'apple-touch-icon.png',
+  'apple-touch-icon-precomposed.png',
+]) {
+  await copyFile(
+    path.join(OUT_DIR, 'prod', 'apple-touch-icon.png'),
+    path.join(WEB_DIR, 'public', file),
+  );
+  console.log(file);
 }
 
 // The small status bar icon of an Android push: Android keeps only the alpha
