@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+import re
 import time
 from datetime import date
 from typing import Any, Optional
@@ -11,15 +12,28 @@ import pytest
 from ingestion.feed import bulk
 from ingestion.feed.builder import FeedBuilder, plan_days
 from ingestion.feed.items import MAX_POSITION_ATTEMPTS
-from ingestion.feed.glossary import terms_hash
-from ingestion.feed.models import FEED_FORMAT_VERSION, CardVideo, FeedItem
+from ingestion.feed.glossary import (
+    GlossaryEntry,
+    needs_translated_terms,
+    terms_hash,
+    translated_terms_hash,
+)
+from ingestion.feed.models import (
+    FEED_FORMAT_VERSION,
+    CardVideo,
+    FeedItem,
+    TranslatedText,
+)
 from ingestion.feed.parliaments import FEED_PARLIAMENTS
 from ingestion.feed.politicians import RefreshReport
 from ingestion.feed.posters import MAX_FAILURES_IN_A_ROW, PosterReport, add_posters
 from ingestion.feed.prompts import (
+    GLOSSARY_PROMPT_VERSION,
     DebateDraft,
     PositionCheckBatch,
     PositionsDraft,
+    TranslatedSegment,
+    TranslationBatch,
     VoteEnrichmentBatch,
 )
 from ingestion.feed.translate import needs_translation
@@ -76,6 +90,7 @@ def _translated(items: list[FeedItem]) -> dict[str, FeedItem]:
     stored = {i.id: _with_english(i) for i in items}
     for item in stored.values():
         item.content["de"].terms_hash = terms_hash(item)
+        item.content["en"].terms_hash = translated_terms_hash(item, "en")
     return stored
 
 
@@ -215,6 +230,57 @@ def test_a_spent_budget_stops_between_days(monkeypatch: pytest.MonkeyPatch) -> N
         builder.close()
     assert published == ["bundestag_2026-09-25"]
     assert run.out_of_time
+
+
+def _newest_day_final(
+    monkeypatch: pytest.MonkeyPatch,
+    ordered: bool = True,
+    out_of_time: Any = lambda: False,
+) -> bool:
+    monkeypatch.setattr(
+        bulk,
+        "load_sources",
+        lambda *_, **__: bulk.WindowSources(
+            (date(2026, 9, 24), date(2026, 9, 24)),
+            [],
+            sittings(default_speeches(), ordered=ordered),
+        ),
+    )
+    monkeypatch.setattr(bulk, "load_party_display", lambda *_: DISPLAY)
+    builder = FeedBuilder(FakeLLM())
+    try:
+        run = bulk.build_for_parliament(
+            None,  # type: ignore[arg-type]
+            BUNDESTAG,
+            builder,
+            days=14,
+            env="dev",
+            db=None,
+            force=False,
+            publish_day=lambda *_: None,
+            out_of_time=out_of_time,
+            now=NOW,
+        )
+    finally:
+        builder.close()
+    return run.newest_day_final
+
+
+def test_a_fully_built_newest_day_is_final(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _newest_day_final(monkeypatch)
+
+
+def test_a_newest_day_waiting_for_its_protocol_is_not_final(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert not _newest_day_final(monkeypatch, ordered=False)
+
+
+def test_a_newest_day_cut_short_by_the_budget_is_not_final(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = iter([False])
+    assert not _newest_day_final(monkeypatch, out_of_time=lambda: next(calls, True))
 
 
 def test_only_the_bundestag_is_built_by_default() -> None:
@@ -700,6 +766,9 @@ def _main(
     monkeypatch.setattr(bulk, "card_posters", lambda *_, **__: None)
     monkeypatch.setattr(bulk, "build_and_publish", lambda *_, **__: runs)
     monkeypatch.setattr(bulk, "post_revalidate", post_revalidate)
+    monkeypatch.setattr(
+        bulk, "post_hot_topic_push", lambda env: calls.append(f"push {env}")
+    )
     return bulk.main(["--revalidate", "--allow-remote"]), revalidated
 
 
@@ -737,13 +806,33 @@ def test_the_feed_is_shown_before_posters_and_speakers_are_refreshed(
 ) -> None:
     # Neither a slow video host nor a slow bundestag.de may hold back what the
     # run published; their own writes share one second bust.
-    runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published(retracted=1))]
+    run = bulk.ParliamentRun(BUNDESTAG, WINDOW, newest_day_final=True)
+    runs = [(run, bulk.Published(retracted=1))]
     calls: list[str] = []
     _main(monkeypatch, runs, written=["11005000"], calls=calls, posters=[TOP1])
-    assert calls == ["revalidate", "posters", "speakers", "revalidate"]
+    assert calls == ["revalidate", "posters", "speakers", "revalidate", "push dev"]
     calls.clear()
     _main(monkeypatch, runs, calls=calls)
-    assert calls == ["revalidate", "posters", "speakers"]
+    assert calls == ["revalidate", "posters", "speakers", "push dev"]
+
+
+def test_a_run_that_wrote_nothing_pushes_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run = bulk.ParliamentRun(BUNDESTAG, WINDOW, newest_day_final=True)
+    calls: list[str] = []
+    _main(monkeypatch, [(run, bulk.Published())], calls=calls)
+    assert "push dev" not in calls
+
+
+def test_a_day_still_being_built_pushes_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A later run may still add a hotter debate; the route sends a day once.
+    runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published(retracted=1))]
+    calls: list[str] = []
+    _main(monkeypatch, runs, calls=calls)
+    assert "push dev" not in calls
 
 
 def test_a_failed_item_fails_the_run_after_publishing_the_rest(
@@ -758,6 +847,9 @@ def test_a_failed_item_fails_the_run_after_publishing_the_rest(
 class _Response:
     def raise_for_status(self) -> None:
         pass
+
+    def json(self) -> dict[str, Any]:
+        return {}
 
 
 def _revalidate_headers(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
@@ -782,8 +874,134 @@ def test_revalidation_passes_vercel_protection_with_the_bypass_token(
     assert headers["Authorization"] == "Bearer secret"
 
 
+def test_a_failed_hot_topic_push_does_not_fail_the_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def post(url: str, **kwargs: Any) -> _Response:
+        raise bulk.httpx.ConnectError("down")
+
+    monkeypatch.setenv("PUSH_SECRET", "push")
+    monkeypatch.setattr(bulk.httpx, "post", post)
+    bulk.post_hot_topic_push("dev")
+
+
+def test_the_hot_topic_push_is_skipped_without_its_own_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The cache-bust secret alone must not reach the push route.
+    def post(url: str, **kwargs: Any) -> _Response:
+        raise AssertionError("no call without PUSH_SECRET")
+
+    monkeypatch.setenv("REVALIDATE_SECRET", "secret")
+    monkeypatch.delenv("PUSH_SECRET", raising=False)
+    monkeypatch.setattr(bulk.httpx, "post", post)
+    bulk.post_hot_topic_push("dev")
+
+
+def test_the_hot_topic_push_sends_the_push_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent: dict[str, str] = {}
+
+    def post(url: str, **kwargs: Any) -> _Response:
+        sent.update(kwargs["headers"])
+        return _Response()
+
+    monkeypatch.setenv("REVALIDATE_SECRET", "secret")
+    monkeypatch.setenv("PUSH_SECRET", "push")
+    monkeypatch.setattr(bulk.httpx, "post", post)
+    bulk.post_hot_topic_push("dev")
+    assert sent["Authorization"] == "Bearer push"
+
+
 def test_revalidation_sends_no_bypass_header_without_a_token(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("VERCEL_AUTOMATION_BYPASS_SECRET", raising=False)
     assert "x-vercel-protection-bypass" not in _revalidate_headers(monkeypatch)
+
+
+def test_a_translation_whose_terms_are_stale_republishes_its_day() -> None:
+    stored, edition_ids = _stored_day()
+    stored[TOP1].content["en"].terms_hash = None
+    llm = FakeLLM()
+    day, _ = _day(llm, _plan(), stored, edition_ids)
+    assert day is not None
+    assert llm.calls == []
+
+
+class _TranslatingLLM(FakeLLM):
+    """The builder's fake, translating every segment as ``EN <German>``."""
+
+    def _answer(self, prompt: str, schema: type) -> Any:
+        if schema is TranslationBatch:
+            return TranslationBatch(
+                segments=[
+                    TranslatedSegment(ref=ref, text=f"EN {german}")
+                    for ref, german in re.findall(
+                        r"^\[(S\d+)\] (.*)$", prompt, re.MULTILINE
+                    )
+                ]
+            )
+        return super()._answer(prompt, schema)
+
+
+def test_the_backfill_brings_every_language_up_to_date(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    day, _ = _day(FakeLLM(), _plan(), {})
+    assert day is not None
+    items = day.items
+    debate = next(i for i in items if i.debate is not None)
+    assert debate.debate is not None
+    speaker = debate.debate.parties[0].speakers[0]
+    debate.debate.parties[0].speakers[0] = speaker.model_copy(
+        update={"role": "Bundesministerin der Finanzen", "mdb_id": "11005000"}
+    )
+    hand = GlossaryEntry(
+        term_id="aktuelle-stunde",
+        term="Aktuelle Stunde",
+        definition="Eine kurze Debatte.",
+        forms=["Aktuelle Stunde"],
+        status="verified",
+        generated_by="hand",
+        prompt_version=GLOSSARY_PROMPT_VERSION,
+        updated_at=NOW,
+    )
+    written: dict[str, Any] = {}
+    monkeypatch.setattr(bulk, "parliament_window", lambda *_: WINDOW)
+    monkeypatch.setattr(bulk, "read_items_since", lambda *_: items)
+    monkeypatch.setattr(bulk, "read_glossary", lambda _: {hand.term_id: hand})
+    monkeypatch.setattr(
+        bulk, "write_feed", lambda _db, _e, found: written.update(items=found)
+    )
+    monkeypatch.setattr(
+        bulk, "write_glossary", lambda _db, found: written.update(glossary=found)
+    )
+
+    def translate_stored_politicians(_db: Any, ids: list[str], *_: Any, **__: Any):
+        written["politicians"] = ids
+        return ids
+
+    monkeypatch.setattr(
+        bulk, "translate_stored_politicians", translate_stored_politicians
+    )
+    builder = FeedBuilder(_TranslatingLLM())
+    try:
+        report = bulk.backfill_translations(object(), None, builder, [BUNDESTAG], 14)  # type: ignore[arg-type]
+    finally:
+        builder.close()
+    assert report.translation.translated == len(items)
+    for item in written["items"]:
+        assert not needs_translation(item, "en")
+        assert not needs_translated_terms(item, "en")
+    assert debate.content["en"].speaker_roles == [
+        TranslatedText(
+            source="Bundesministerin der Finanzen",
+            text="EN Bundesministerin der Finanzen",
+        )
+    ]
+    [entry] = written["glossary"]
+    assert entry.translations["en"].term == "EN Aktuelle Stunde"
+    assert written["politicians"] == ["11005000"]
+    assert report.politicians == ["11005000"]

@@ -7,6 +7,7 @@ import AutoGrowTextarea from '@/components/ui/auto-grow-textarea';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ArrowUp } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import ChatFocusChips from './chat-focus-chips';
 import ChatInputAddPartiesButton from './chat-input-add-parties-button';
@@ -14,6 +15,7 @@ import ChatInputGeneralMenu from './chat-input-general-menu';
 import MessageLoadingBorderTrail from './message-loading-border-trail';
 
 function ChatInput() {
+  const t = useTranslations('chat.input');
   const { user } = useAnonymousAuth();
   const input = useChatStore((state) => state.input);
   const setInput = useChatStore((state) => state.setInput);
@@ -74,8 +76,8 @@ function ChatInput() {
           'w-full bg-chat-input py-3 pl-4 pr-11 text-[16px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed',
           (isGeneral || quickReplies.length > 0) && 'pl-11',
         )}
-        placeholder="Schreibe eine Nachricht..."
-        aria-label="Nachricht"
+        placeholder={t('placeholder')}
+        aria-label={t('label')}
         onChange={handleChange}
         onSubmit={() => handleSubmit(input)}
         value={input}

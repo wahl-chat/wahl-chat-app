@@ -1,5 +1,7 @@
+import type { Locale } from '@/i18n/locales';
 import { type Seat, seatCount } from './hemicycle';
-import { ANSWER_LABELS, partyLabel } from './labels';
+import { stimmtsT } from './i18n';
+import { answerLabel, partyLabel } from './labels';
 import type { PartyResult, VoteAnswer } from './types';
 
 /**
@@ -52,16 +54,26 @@ export function seatLook(seat: Seat, state: PartyState): SeatLook {
   }
 }
 
-function describe(party: PartyResult, state: PartyState): string {
+function describe(
+  party: PartyResult,
+  state: PartyState,
+  locale: Locale,
+): string {
+  const t = stimmtsT(locale);
   switch (state.mode) {
     case 'revealed':
-      return `${party.yes} Ja, ${party.no} Nein, ${party.abstain} Enthaltung, ${party.noShow} abwesend`;
+      return t('chamber.revealed', {
+        yes: party.yes,
+        no: party.no,
+        abstain: party.abstain,
+        absent: party.noShow,
+      });
     case 'guessed':
-      return `dein Tipp: ${ANSWER_LABELS[state.guess]}`;
+      return t('chamber.guessed', { answer: answerLabel(state.guess, locale) });
     case 'active':
-      return 'wird gerade gefragt';
+      return t('chamber.active');
     default:
-      return 'noch offen';
+      return t('chamber.pending');
   }
 }
 
@@ -70,16 +82,20 @@ export function chamberLabel(
   parties: readonly PartyResult[],
   states: Record<string, PartyState>,
   unaffiliated: number,
+  locale: Locale,
 ): string {
+  const t = stimmtsT(locale);
   const total =
     parties.reduce((sum, party) => sum + seatCount(party), 0) + unaffiliated;
-  const lines = parties.map(
-    (party) =>
-      `${partyLabel(party.partyId)}: ${describe(party, partyState(states, party.partyId))}`,
+  const lines = parties.map((party) =>
+    t('chamber.party', {
+      party: partyLabel(party.partyId),
+      state: describe(party, partyState(states, party.partyId), locale),
+    }),
   );
   const extra =
     unaffiliated > 0
-      ? ` ${unaffiliated} fraktionslose Abgeordnete am rechten Rand.`
+      ? ` ${t('chamber.unaffiliated', { count: unaffiliated })}`
       : '';
-  return `Sitzverteilung im Bundestag, ${total} Sitze. ${lines.join('. ')}.${extra}`;
+  return `${t('chamber.summary', { total })} ${lines.join('. ')}.${extra}`;
 }

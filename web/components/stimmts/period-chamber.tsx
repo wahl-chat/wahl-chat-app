@@ -7,6 +7,7 @@ import {
 } from '@/lib/stimmts/logo';
 import { MAX_SCORE } from '@/lib/stimmts/share-image';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 import type { KeyboardEvent } from 'react';
 
 // A day's seat says how the player did, never how anyone voted, so it uses
@@ -38,14 +39,20 @@ type Props = {
   className?: string;
 };
 
-function seatLabel(seat: PeriodSeat): string {
+type PeriodT = ReturnType<typeof useTranslations<'stimmts.period'>>;
+
+function seatLabel(seat: PeriodSeat, t: PeriodT): string {
   if (seat.kind === 'played') {
-    return `Nr. ${seat.day.number}, ${seat.day.score} von ${MAX_SCORE} richtig`;
+    return t('played', {
+      number: seat.day.number,
+      score: seat.day.score,
+      max: MAX_SCORE,
+    });
   }
   if (seat.kind === 'missed') {
-    return `Nr. ${seat.day.number}, verpasst`;
+    return t('missed', { number: seat.day.number });
   }
-  return 'Noch nicht gespielt';
+  return t('future');
 }
 
 /**
@@ -60,6 +67,7 @@ function PeriodChamber({
   onOpen,
   className,
 }: Props) {
+  const t = useTranslations('stimmts.period');
   return (
     <svg
       viewBox={MARK_VIEWBOX}
@@ -83,7 +91,7 @@ function PeriodChamber({
             open();
           }
         };
-        const label = seatLabel(seat);
+        const label = seatLabel(seat, t);
 
         return (
           <g
@@ -96,7 +104,7 @@ function PeriodChamber({
               ? {
                   role: 'button',
                   tabIndex: 0,
-                  'aria-label': `${label}. Quiz ansehen`,
+                  'aria-label': t('open', { label }),
                   onClick: open,
                   onKeyDown,
                 }

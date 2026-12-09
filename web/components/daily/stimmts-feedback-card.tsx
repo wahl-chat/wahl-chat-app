@@ -1,6 +1,7 @@
 'use client';
 
 import { useStudyRunning } from '@/components/providers/study-status-provider';
+import { browserStorage } from '@/lib/browser-storage';
 import { type MoreGamesAnswer, trackMoreGames } from '@/lib/stimmts/analytics';
 import {
   finishedGameCount,
@@ -8,22 +9,18 @@ import {
   shouldShowFeedCard,
   wasAsked,
 } from '@/lib/stimmts/feedback';
-import { browserStorage } from '@/lib/stimmts/progress-store';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CARD_SURFACE, FOCUS_RING } from './card-styles';
+import { FOCUS_RING } from './card-styles';
+import { ANSWER_BUTTON, FEEDBACK_SURFACE } from './stimmts-feedback-styles';
 
 // The card waits a moment so it never competes with the feed's first paint.
 const SLIDE_IN_DELAY_MS = 1200;
 const THANKS_MS = 2500;
-
-const ANSWER_BUTTON = cn(
-  'min-h-11 flex-1 rounded-full border border-[var(--daily-border)] px-4 text-sm font-semibold text-[var(--daily-ink)] hover:bg-[var(--daily-border)]/40',
-  FOCUS_RING,
-);
 
 /**
  * Asks once, on a feed visit after the first finished puzzle, whether we
@@ -33,6 +30,7 @@ const ANSWER_BUTTON = cn(
  * page the reader came to read.
  */
 function StimmtsFeedbackCard() {
+  const t = useTranslations('stimmts.feedback');
   const studyRunning = useStudyRunning();
   const { state } = useStimmtsStatus();
   const gameOn = state.kind === 'known' ? state.status.enabled : null;
@@ -113,7 +111,7 @@ function StimmtsFeedbackCard() {
     // the card, so closing another dialog never dismisses a question the
     // reader has not seen.
     <section
-      aria-label="Kurze Frage zu Stimmt’s?"
+      aria-label={t('label')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           close();
@@ -121,25 +119,28 @@ function StimmtsFeedbackCard() {
       }}
       className={cn(
         'daily-theme fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-[400px] animate-stimmts-screen flex-col gap-3 p-4 shadow-lg motion-reduce:animate-none',
-        CARD_SURFACE,
+        FEEDBACK_SURFACE,
       )}
     >
       <div className="flex items-start justify-between gap-2">
         {answered ? (
           <p role="status" className="pt-2.5 font-semibold">
-            Danke dir!
+            {t('thanks')}
           </p>
         ) : (
           <p className="text-balance pt-2.5 text-[15px]">
-            <strong className="font-semibold">Stimmt’s? ist neu.</strong> Sollen
-            wir mehr kleine Spiele machen?
+            {t.rich('question', {
+              b: (chunks) => (
+                <strong className="font-semibold">{chunks}</strong>
+              ),
+            })}
           </p>
         )}
         <button
           type="button"
           ref={closeButton}
           onClick={close}
-          aria-label="Schließen"
+          aria-label={t('close')}
           className={cn(
             'grid size-11 shrink-0 place-items-center rounded-md text-[var(--daily-muted)] hover:text-[var(--daily-ink)]',
             FOCUS_RING,
@@ -155,14 +156,14 @@ function StimmtsFeedbackCard() {
             className={ANSWER_BUTTON}
             onClick={() => answer('yes')}
           >
-            Ja, gern
+            {t('yes')}
           </button>
           <button
             type="button"
             className={ANSWER_BUTTON}
             onClick={() => answer('no')}
           >
-            Eher nicht
+            {t('no')}
           </button>
         </div>
       )}

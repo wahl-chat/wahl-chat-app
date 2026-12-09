@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 /**
  * Right or wrong, as a filled glyph in the result colours, never the seat
@@ -11,6 +12,7 @@ export function Verdict({
   correct: boolean;
   className?: string;
 }) {
+  const t = useTranslations('stimmts.reveal');
   return (
     <span
       className={cn(
@@ -20,7 +22,7 @@ export function Verdict({
       )}
     >
       <span aria-hidden>{correct ? '✓' : '✗'}</span>
-      <span className="sr-only">{correct ? 'Richtig' : 'Falsch'}</span>
+      <span className="sr-only">{correct ? t('correct') : t('wrong')}</span>
     </span>
   );
 }

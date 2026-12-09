@@ -1,8 +1,8 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 
 export type NavbarItemDetails = {
   label: string;
@@ -18,7 +18,7 @@ type Props = {
 };
 
 function NavbarItem({ details, mobileClose }: Props) {
-  const { label, href, external, highlight } = details;
+  const { label, href, external, highlight, icon } = details;
   const pathname = usePathname();
   const isActive = href === '/' ? pathname === href : pathname.startsWith(href);
 
@@ -27,7 +27,7 @@ function NavbarItem({ details, mobileClose }: Props) {
       href={href}
       target={external ? '_blank' : undefined}
       className={cn(
-        'relative flex items-center p-2 text-sm gap-1 rounded-md',
+        'relative flex items-center p-2 text-sm gap-1.5 rounded-md',
         isActive
           ? 'text-primary font-medium'
           : 'text-primary/50 hover:text-primary/70',
@@ -40,6 +40,11 @@ function NavbarItem({ details, mobileClose }: Props) {
         <span className="relative mr-1 flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-indigo-600 opacity-75" />
           <span className="relative inline-flex size-2 rounded-full bg-indigo-600" />
+        </span>
+      )}
+      {icon && (
+        <span aria-hidden className="relative z-50 flex">
+          {icon}
         </span>
       )}
       <span className="relative z-50">{label}</span>

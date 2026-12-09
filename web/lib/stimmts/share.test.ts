@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { FIXTURE_PUZZLES as PUZZLES } from './fixtures';
 import { scorePuzzle } from './score';
-import { buildClosingShareText, buildShareText } from './share';
+import { buildClosingShareText, buildShareText, shareUrl } from './share';
 import type { Guesses } from './types';
 
 const puzzle = PUZZLES[0]; // real answers, in seating order: no, yes, no, yes, no
@@ -19,6 +19,7 @@ const share = (guesses: Guesses) =>
     score: scorePuzzle(puzzle, guesses),
     title: puzzle.title,
     url: 'https://wahl.chat/stimmts',
+    locale: 'de',
   });
 
 const TANKRABATT = 'Tankrabatt für Benzin und Diesel';
@@ -31,6 +32,7 @@ describe('buildShareText', () => {
         score: { correct: 4, total: 5 },
         title: TANKRABATT,
         url: 'https://wahl.chat/stimmts?n=1&s=4&d=2026-11-15',
+        locale: 'de',
       }),
     ).toBe(
       [
@@ -49,6 +51,7 @@ describe('buildShareText', () => {
         score: { correct: 5, total: 5 },
         title: TANKRABATT,
         url: 'https://wahl.chat/stimmts?n=1&s=5&d=2026-11-15',
+        locale: 'de',
       }),
     ).toBe(
       [
@@ -57,6 +60,20 @@ describe('buildShareText', () => {
         'Tankrabatt für Benzin und Diesel: Wie haben die Fraktionen abgestimmt? Ich hatte 5 von 5. Schaffst du das auch?',
         'https://wahl.chat/stimmts?n=1&s=5&d=2026-11-15',
       ].join('\n'),
+    );
+  });
+
+  it('speaks English on the English site', () => {
+    expect(
+      buildShareText({
+        puzzleNumber: 1,
+        score: { correct: 4, total: 5 },
+        title: 'Fuel tax cut for petrol and diesel',
+        url: 'https://wahl.chat/en/stimmts?n=1&s=4&d=2026-11-15',
+        locale: 'en',
+      }).split('\n')[2],
+    ).toBe(
+      'Fuel tax cut for petrol and diesel: how did the parliamentary groups vote? I got 4 of 5. Can you beat that?',
     );
   });
 
@@ -98,6 +115,7 @@ describe('buildClosingShareText', () => {
         summary: { played: 24, correct: 97, possible: 120 },
         days: 30,
         url: 'https://wahl.chat/stimmts',
+        locale: 'de',
       }),
     ).toBe(
       [
@@ -107,5 +125,37 @@ describe('buildClosingShareText', () => {
         'https://wahl.chat/stimmts',
       ].join('\n'),
     );
+  });
+});
+
+describe('shareUrl', () => {
+  it('links to the page the player is on, wherever the game runs', () => {
+    expect(
+      shareUrl(
+        { origin: 'https://dev.wahl.chat', pathname: '/stimmts' },
+        'n=10&s=4&d=2026-11-10',
+      ),
+    ).toBe('https://dev.wahl.chat/stimmts?n=10&s=4&d=2026-11-10');
+    expect(
+      shareUrl(
+        { origin: 'http://localhost:3000', pathname: '/spiel/stimmts' },
+        'n=1&s=0&d=2026-11-15',
+      ),
+    ).toBe('http://localhost:3000/spiel/stimmts?n=1&s=0&d=2026-11-15');
+  });
+
+  it('links to the bare game without a result', () => {
+    const location = { origin: 'https://wahl.chat', pathname: '/stimmts' };
+    expect(shareUrl(location)).toBe('https://wahl.chat/stimmts');
+    expect(shareUrl(location, '')).toBe('https://wahl.chat/stimmts');
+  });
+
+  it('leaves out the query of the page it was shared from', () => {
+    expect(
+      shareUrl(
+        new URL('https://wahl.chat/stimmts?tag=3&day=5'),
+        'n=3&s=2&d=2026-11-17',
+      ),
+    ).toBe('https://wahl.chat/stimmts?n=3&s=2&d=2026-11-17');
   });
 });

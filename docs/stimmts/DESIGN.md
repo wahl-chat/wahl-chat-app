@@ -62,7 +62,12 @@ Wahlperiode, starting on the launch date.
    puzzle takes its place and the Wahlperiode card gains the score row (score,
    date, the five verdicts) at its top, since the Stimmkarte no longer shows
    it. The goal of the screen is to cast the card, see how the Bundestag
-   voted and ask about it; feedback and old days come second.
+   voted and ask about it; feedback and old days come second. On a touch
+   screen the card is dragged down into the urn (the hint says "Stimmkarte
+   in die Urne ziehen"); a mouse can drag it too, and a tap, a click or
+   Enter also casts. The card shrinks toward the slot as it nears it and
+   slides through it, and the urn gives a little as it lands; with reduced
+   motion the card fades into the urn instead.
 7. **After the first finished puzzle,** once: whether we should make more
    small games („Ja, gern" / „Eher nicht").
 8. **After the last day,** a closing screen: the player's Wahlperiode, how many
@@ -175,16 +180,20 @@ count.
   nothing per party, so it gives nothing away to someone who has not played:
   the title is public on the start screen anyway. Two games of the same day
   with the same score share identical text (tested).
-- On phones the share sheet gets the text and the image together; elsewhere
-  the text is copied and the image can be saved; if copying fails, the text is
-  shown to copy by hand.
+- On phones the share sheet gets the text; elsewhere the text is copied; if
+  copying fails, the text is shown to copy by hand. No image file goes with
+  it: the link at the end of the text is built from the page's own address
+  (so a share from dev opens dev) and carries the chosen style as `t`, and
+  the chat app draws the preview from the page's `og:image`, which names the
+  host the request came in on (`lib/stimmts/share-metadata.ts`).
 - The share image (`/stimmts/share`, square, story and link preview) is drawn
   from its URL: format, number, score, the day it was played, and the
   player's period as one character per day. It shows the vote's title too,
   looked up in the stored puzzles by the number (`n`), never read from the
   URL, so nobody can put words on it. It still shows no per-party result.
   Nothing is stored, and the image needs no launch date.
-- A shared result links to `/stimmts?n=…&s=…&d=…`. A visitor who opens it
+- A shared result links to `/stimmts?n=…&s=…&d=…`, plus `&t=…` for a style
+  other than Standard, which only the link preview reads. A visitor who opens it
   sees a challenge banner above the start screen ("Schaffst du mehr als
   3/5?"), but only when `d` is today, since another day's score is a
   different quiz, and only while the visitor has not finished today's
@@ -478,8 +487,11 @@ sharing, robustness, accessibility, analytics and the more-games question; the
 landing-page card on `/`, the menu entry, the deck page and the past days; the exporter; the 30 puzzles,
 reviewed in three batches, and their running order (see
 [puzzle-selection.md](puzzle-selection.md) for why each vote was picked); the
-chat card, on the general chat. The game is switched off and stays `noindex`
-until launch.
+chat card, on the general chat; indexing (`/stimmts` is in the sitemap and
+names the plain game as canonical; the share image route keeps its
+`X-Robots-Tag: noindex`, and `/stimmts/karten` stays `noindex`).
+
+**Launched** on 2026-12-05 (`launch_date`), for 30 days.
 
 **Launch checklist.** In this order.
 
@@ -491,11 +503,6 @@ until launch.
    `system_status/stimmts`: `{enabled: true, launch_date: "YYYY-MM-DD"}`.
    Never change `launch_date` once anyone has played. Then bust the cache tag
    `stimmts-status` through `/api/revalidate`, or wait up to 5 minutes.
-3. *Indexing.* In `web/app/(wide)/stimmts/page.tsx` (`generateMetadata`),
-   replace `robots: 'noindex'` with `productionRobots` from
-   `web/lib/seo.ts` and add `alternates: { canonical: '/stimmts' }`. Add
-   `${BASE_URL}/stimmts` to `staticPages` in `web/app/sitemap.ts`. The
-   share image route keeps its `X-Robots-Tag: noindex`.
 
 **Judging the pilot.** Return rate, completion, shares and the answers to the
 more-games question over the 30 days.

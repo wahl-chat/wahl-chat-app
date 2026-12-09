@@ -1,3 +1,4 @@
+import { redirectLocalized } from '@/i18n/server-navigation';
 import type { FeedPick } from '@/lib/chat-feed';
 import { DEFAULT_CONTEXT_ID } from '@/lib/constants';
 import {
@@ -11,7 +12,7 @@ import {
 } from '@/lib/firebase/firebase-server';
 import type { ChatAnchor, ChatPreset } from '@/lib/firebase/firebase.types';
 import { getChatFeedPicks } from '@/lib/server-actions/chat-feed-picks';
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 import ChatMessagesView from './chat-messages-view';
 
 type Props = {
@@ -49,7 +50,9 @@ async function getChatSessionServer(
     const searchParams = new URLSearchParams();
     partyIds?.forEach((partyId) => searchParams.append('party_id', partyId));
 
-    redirect(`/${contextId}/session?${searchParams.toString()}`);
+    return redirectLocalized(
+      `/${contextId}/session?${searchParams.toString()}`,
+    );
   }
 }
 
@@ -86,7 +89,7 @@ async function ChatViewSsr({
     ? []
     : await getProposedQuestionsForContext(contextId, normalizedPartyIds);
   const feedPicks: FeedPick[] | undefined = isGeneral
-    ? await getChatFeedPicks()
+    ? await getChatFeedPicks(await getLocale())
     : undefined;
 
   return (

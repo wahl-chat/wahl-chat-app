@@ -44,3 +44,19 @@ describe('parsePageVisitFlushBody', () => {
     }
   });
 });
+
+describe('parsePageVisitFlushBody: display mode', () => {
+  it('keeps standalone and browser, and drops anything else', () => {
+    const parse = (display_mode: unknown) => {
+      const parsed = parsePageVisitFlushBody({
+        visit_id: VISIT_ID,
+        visible_ms: 1,
+        display_mode,
+      });
+      return parsed.ok ? parsed.data.displayMode : 'invalid';
+    };
+    expect(parse('standalone')).toBe('standalone');
+    expect(parse('browser')).toBe('browser');
+    expect(parse('fullscreen')).toBeUndefined();
+  });
+});

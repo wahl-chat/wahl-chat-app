@@ -11,13 +11,14 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { Link } from '@/i18n/navigation';
 import { sessionContextId, sessionHref } from '@/lib/chat-history';
 import type { ChatSession, Context } from '@/lib/firebase/firebase.types';
 import { useChatHistory } from '@/lib/hooks/use-chat-history';
 import { cn } from '@/lib/utils';
 import { MessageSquareIcon, VoteIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 type Props = {
@@ -58,6 +59,7 @@ function ContextIconSmall({
 }
 
 function SidebarHistory({ history: initialHistory }: Props) {
+  const t = useTranslations('chat.sidebar');
   const history = useChatHistory(initialHistory);
   // Election contexts only, so a general session finds none and stays untagged.
   const contexts = useContexts();
@@ -72,7 +74,7 @@ function SidebarHistory({ history: initialHistory }: Props) {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Historie</SidebarGroupLabel>
+      <SidebarGroupLabel>{t('history')}</SidebarGroupLabel>
 
       <SidebarGroupContent>
         <SidebarMenu>

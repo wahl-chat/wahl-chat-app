@@ -1,0 +1,138 @@
+{
+  "button": "Install the app",
+  "buttonShort": "App",
+  "title": "Install wahl.chat",
+  "description": "How to put wahl.chat on your home screen.",
+  "detected": "Detected:",
+  "change": "Change device or browser",
+  "showSteps": "Show steps",
+  "select": {
+    "device": "Device",
+    "browser": "Browser",
+    "iosVersion": "iOS version · what does your Safari show?"
+  },
+  "device": {
+    "apple": "iPhone / iPad",
+    "android": "Android",
+    "computer": "Computer"
+  },
+  "deviceName": {
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "android": "Android",
+    "windows": "Windows",
+    "macos": "Mac",
+    "linux": "Linux",
+    "chromeos": "Chromebook",
+    "computer": "Computer"
+  },
+  "browser": {
+    "safari": "Safari",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
+    "edge": "Edge",
+    "samsung": "Samsung Internet",
+    "inApp": "In Instagram, WhatsApp …",
+    "other": "Other"
+  },
+  "browserShort": {
+    "inApp": "In-app browser"
+  },
+  "iosVersion": {
+    "26": {
+      "name": "iOS 26",
+      "hint": "••• right of the address bar"
+    },
+    "27": {
+      "name": "iOS 27",
+      "hint": "Menu left of the address bar"
+    }
+  },
+  "oneTap": {
+    "button": "Install now",
+    "manual": "Or through the menu:",
+    "failed": "That didn't work. Use the steps below."
+  },
+  "openInBrowser": "This doesn't work here. Open wahl.chat in {browser}:",
+  "switchTo": "Continue with {browser}",
+  "unsupported": "This browser can't install apps. Open wahl.chat in Chrome, Edge or Safari.",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "storageNote": "Your chats from the browser won't be in the app.",
+  "step": "Step {number}",
+  "steps": {
+    "tap": "Tap <b>{label}</b>.",
+    "click": "Click <b>{label}</b>.",
+    "tapMoreNextToAddressBar": "Tap <b>•••</b> next to the address bar.",
+    "tapMenuLeft": "Tap the <b>menu</b> on the left of the address bar.",
+    "keepWebAppAndAdd": "Keep <b>{openAsWebApp}</b> on and tap <b>{label}</b>.",
+    "tabsShareInstead": "Bottom or top tabs: tap <b>{label}</b> instead of steps 1–2.",
+    "tapShareInAddressBar": "Tap <b>{label}</b> in the address bar.",
+    "tapAddToHomeScreenOrMore": "Tap <b>{label}</b> (not there? <b>{viewMore}</b> first).",
+    "copyLink": "Copy the link.",
+    "pasteInSafari": "Open Safari and paste it into the address bar.",
+    "tapMoreTopRight": "Tap <b>•••</b> at the top right.",
+    "tapMenuTopRight": "Tap <b>⋮</b> at the top right.",
+    "chooseInstallThenInstall": "Choose <b>{label}</b>, then <b>{label}</b> again.",
+    "tapInstallIcon": "Tap the install icon in the address bar.",
+    "tapMenuBottomBar": "Tap <b>⋮</b> in the bottom bar.",
+    "tapMoreBottomBar": "Tap <b>•••</b> in the bottom bar.",
+    "openBrowserMenu": "Open the browser menu.",
+    "chooseAddOrInstall": "Choose <b>{addToHomeScreenAndroid}</b> or <b>{install}</b>.",
+    "clickInstallIcon": "Click the install icon in the address bar.",
+    "clickInAddressBar": "Click <b>{label}</b> in the address bar.",
+    "chooseFileAddToDock": "Choose <b>{file} › {addToDockMenu}</b>.",
+    "clickWebAppsIcon": "Click the web apps button in the address bar.",
+    "clickYesToPin": "Click <b>{label}</b> to pin wahl.chat to the taskbar."
+  },
+  "hints": {
+    "ios27ShrunkBar": "If the address bar is shrunk, tap it first.",
+    "addressBarBottom": "If the address bar is at the bottom, the share icon sits at its right end.",
+    "chromeAndroidLabel": "If the menu item is named differently, look for <b>{install}</b>.",
+    "firefoxAndroidOpens": "The icon opens wahl.chat in Firefox.",
+    "chromeMenu": "No icon? <b>⋮ › Cast, save, and share › Install page as app…</b>",
+    "safariShareToDock": "Also via <b>{share} › {addToDockMenu}</b>.",
+    "firefoxWindowsOnly": "Works on Windows only, from Firefox 143."
+  },
+  "ui": {
+    "share": "Share",
+    "addToBookmarks": "Add to Bookmarks",
+    "addToFavorites": "Add to Favorites",
+    "copy": "Copy",
+    "markup": "Markup",
+    "viewMore": "View More",
+    "findOnPage": "Find on Page",
+    "addToHomeScreen": "Add to Home Screen",
+    "add": "Add",
+    "openAsWebApp": "Open as Web App",
+    "openInExternalBrowser": "Open in external browser",
+    "copyLink": "Copy link",
+    "install": "Install",
+    "cancel": "Cancel",
+    "bookmarks": "Bookmarks",
+    "addToHomeScreenAndroid": "Add to Home screen",
+    "desktopSite": "Desktop site",
+    "settings": "Settings",
+    "createShortcut": "Create shortcut",
+    "findInPage": "Find in page",
+    "extensions": "Extensions",
+    "more": "More",
+    "addToShortcuts": "Add to shortcuts",
+    "saveToCollection": "Save to collection",
+    "addAutomatically": "Add automatically",
+    "addToPhone": "Add to phone",
+    "installApp": "Install app",
+    "installWahlChat": "Install wahl.chat",
+    "appAvailable": "App available",
+    "pinToStart": "Pin to Start",
+    "pinToTaskbar": "Pin to taskbar?",
+    "yes": "Yes",
+    "no": "No",
+    "file": "File",
+    "edit": "Edit",
+    "newWindow": "New Window",
+    "closeTab": "Close Tab",
+    "addToDockMenu": "Add to Dock…",
+    "addToDock": "Add to Dock"
+  }
+}

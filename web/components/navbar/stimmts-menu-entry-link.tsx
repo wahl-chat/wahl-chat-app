@@ -2,9 +2,9 @@
 
 import { FOCUS_RING } from '@/components/daily/card-styles';
 import { StimmtsMark } from '@/components/stimmts/stimmts-logo';
+import { Link } from '@/i18n/navigation';
 import { rememberEntry } from '@/lib/stimmts/analytics';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
 
 type LinkProps = {
   /** Draws the eye once, the first menu open after a finished game. */
@@ -32,7 +32,7 @@ export function StimmtsMenuEntryLink({ glow, onNavigate }: LinkProps) {
       )}
     >
       <StimmtsMark className="h-2.5 w-[18px] flex-none" />
-      <span className="font-bold text-primary">Stimmt’s?</span>
+      <span>Stimmt’s?</span>
     </Link>
   );
 }

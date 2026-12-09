@@ -1,13 +1,15 @@
 'use client';
 
 import { useChatStore } from '@/components/providers/chat-store-provider';
+import { useRouter } from '@/i18n/navigation';
 import { markReturnChat } from '@/lib/daily/chat-handoff';
-import { feedItemHref } from '@/lib/daily/share';
-import { useRouter } from 'next/navigation';
+import { newsItemPath } from '@/lib/daily/news-path';
+import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
 /** Opens a feed item from the chat; the item's view then leads back. */
 export function useLeaveForFeed() {
+  const t = useTranslations('generalChat');
   const router = useRouter();
   const sessionId = useChatStore((state) => state.chatSessionId);
   const title = useChatStore((state) => state.currentChatTitle);
@@ -22,13 +24,13 @@ export function useLeaveForFeed() {
       if (sessionId) {
         markReturnChat({
           sessionId,
-          label: title || question || 'Dein Chat',
+          label: title || question || t('yourChat'),
           itemId: item.id,
         });
       }
-      router.push(feedItemHref(item.id, item.region));
+      router.push(newsItemPath(item.id));
     },
-    [sessionId, title, question, router],
+    [sessionId, title, question, router, t],
   );
 
   return { openItem };

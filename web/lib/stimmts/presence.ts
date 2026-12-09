@@ -64,15 +64,6 @@ export function presenceAfter(
 type SessionLike = Pick<Storage, 'setItem' | 'removeItem'>;
 type RootLike = { dataset: DOMStringMap | Record<string, string | undefined> };
 
-/** sessionStorage, or null where it is missing or blocked. */
-export function browserSession(): Storage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Called by the page that finishes today's game. The flag lets a reload of
  * the feed fly the card in; the marks on <html> do it for the feed reached

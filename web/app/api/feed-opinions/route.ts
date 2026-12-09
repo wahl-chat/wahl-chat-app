@@ -1,27 +1,11 @@
 import { isFeedItemId, parseFeedOpinionBody } from '@/lib/daily/opinions';
+import { callerUid } from '@/lib/firebase/auth-admin';
 import {
   applyFeedOpinion,
   readFeedOpinionCounts,
   withdrawFeedOpinions,
 } from '@/lib/firebase/feed-opinions-admin';
-import { verifyFirebaseIdToken } from '@/lib/firebase/page-visit-admin';
 import { type NextRequest, NextResponse } from 'next/server';
-
-/** The caller's uid from their Firebase ID token, or null when the token is
- * missing or does not verify. Anonymous users have a uid too. */
-async function callerUid(request: NextRequest): Promise<string | null> {
-  const token = request.headers
-    .get('authorization')
-    ?.match(/^Bearer (.+)$/)?.[1];
-  if (!token) {
-    return null;
-  }
-  try {
-    return (await verifyFirebaseIdToken(token)).uid;
-  } catch {
-    return null;
-  }
-}
 
 const UNAUTHORIZED = () =>
   NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

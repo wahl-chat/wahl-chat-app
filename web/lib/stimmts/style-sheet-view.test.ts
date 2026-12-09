@@ -16,18 +16,19 @@ import { createStyleStore } from './style-store';
 
 describe('thumbSubline', () => {
   test('says when a style comes or that it is always there', () => {
-    expect(thumbSubline('standard', 0)).toBe('immer');
-    expect(thumbSubline('papier', 2)).toBe('ab 3 Tagen');
-    expect(thumbSubline('papier', 3)).toBe('3 Tage');
-    expect(thumbSubline('gold', 14)).toBe('ab 15 Tagen');
+    expect(thumbSubline('standard', 0, 'de')).toBe('immer');
+    expect(thumbSubline('papier', 2, 'de')).toBe('ab 3 Tagen');
+    expect(thumbSubline('papier', 3, 'de')).toBe('3 Tage');
+    expect(thumbSubline('gold', 14, 'de')).toBe('ab 15 Tagen');
   });
 });
 
 describe('thumbLabel', () => {
   test('names the lock and the news', () => {
-    expect(thumbLabel('nacht', 2, false)).toBe('Nacht, ab 7 Tagen');
-    expect(thumbLabel('papier', 3, true)).toBe('Papier, neu');
-    expect(thumbLabel('standard', 0, false)).toBe('Standard');
+    expect(thumbLabel('nacht', 2, false, 'de')).toBe('Nacht, ab 7 Tagen');
+    expect(thumbLabel('papier', 3, true, 'de')).toBe('Papier, neu');
+    expect(thumbLabel('standard', 0, false, 'de')).toBe('Standard');
+    expect(thumbLabel('kuppel', 2, true, 'en')).toBe('Dome, from 5 days, new');
   });
 });
 
@@ -46,7 +47,12 @@ describe('bar', () => {
   });
 
   test('label reads as the board has it', () => {
-    expect(barLabel(8)).toBe('8 von 15 Tagen. Stile bei 3, 5, 7 und 15 Tagen');
+    expect(barLabel(8, 'de')).toBe(
+      '8 von 15 Tagen. Stile bei 3, 5, 7 und 15 Tagen',
+    );
+    expect(barLabel(8, 'en')).toBe(
+      '8 of 15 days. Styles at 3, 5, 7 and 15 days',
+    );
   });
 });
 
@@ -117,9 +123,9 @@ describe('sheet state', () => {
 
 describe('styleButtonLabel', () => {
   test('announces a new style', () => {
-    expect(styleButtonLabel(true)).toBe(
+    expect(styleButtonLabel(true, 'de')).toBe(
       'Stil ändern. Neuer Stil freigeschaltet',
     );
-    expect(styleButtonLabel(false)).toBe('Stil ändern');
+    expect(styleButtonLabel(false, 'de')).toBe('Stil ändern');
   });
 });

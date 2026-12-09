@@ -6,6 +6,8 @@ import { type StimmtsContent, parseStimmtsContent } from './content';
 import { drucksachePdfUrl } from './drucksache';
 import { shareTitleLines, shareTitleSize } from './share-image';
 import { feedTopicFor } from './topic';
+import { localizedPuzzle } from './translation';
+import { validateTranslations } from './validate';
 
 // The puzzles live in Firestore; this folder is the gitignored working copy
 // that `make seed-stimmts` uploads (see docs/stimmts/CONTENT.md). Without it
@@ -58,8 +60,17 @@ describe.skipIf(!PRESENT)('the local content, before it is uploaded', () => {
     }
   });
 
+  it('has a current English translation of every scheduled puzzle', () => {
+    const { puzzles, puzzleIds } = content();
+    validateTranslations(puzzles, puzzleIds);
+  });
+
   it('writes titles the share image can draw, in three lines at most', () => {
-    for (const { title } of content().puzzles) {
+    const titles = content().puzzles.flatMap((puzzle) => [
+      puzzle.title,
+      localizedPuzzle(puzzle, 'en').title,
+    ]);
+    for (const title of new Set(titles)) {
       const missing = [...title].filter(
         (char) => !TITLE_CHARACTERS.includes(char),
       );

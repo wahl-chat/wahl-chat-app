@@ -4,6 +4,14 @@
 export const CARD_SURFACE =
   'rounded-xl border border-[var(--daily-border)] bg-[var(--daily-canvas)]';
 
+/** A sheet or dialog over the feed; pair it with DAILY_THEME_CLASSES, which
+ * sets the variables, since the dialog renders outside the feed's layout. */
+export const SHEET_SURFACE =
+  'border-[var(--daily-border)] bg-[var(--daily-canvas)] text-[var(--daily-ink)] md:max-w-md';
+
+/** Frosted glass over the scrolling feed. */
+export const FROSTED = 'bg-[var(--daily-canvas)]/70 backdrop-blur-md';
+
 export const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--daily-canvas)]';
 
@@ -30,8 +38,8 @@ export const HEADLINE_POP =
   'inline-block origin-left transition-transform duration-200 motion-safe:[@media(hover:hover)]:group-hover:scale-[1.02]';
 
 /**
- * The headline's button stretched over the whole card, so a click anywhere
- * opens the detail while the button stays the one tab stop. Its focus ring
+ * The headline's link stretched over the whole card, so a click anywhere
+ * opens the detail while the link stays the one tab stop. Its focus ring
  * outlines the card. Controls inside the card sit above it with
  * ABOVE_CARD_LINK.
  */

@@ -1,6 +1,7 @@
 'use client';
 
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
+import type { Locale } from '@/i18n/locales';
 import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import { feedToDigests } from '@/lib/daily/editions';
 import {
@@ -36,6 +37,7 @@ import {
   parliamentsFor,
   parseStateParam,
 } from '@/lib/daily/region';
+import { landingDay } from '@/lib/daily/share';
 import { TOPICS_PARAM } from '@/lib/daily/topics';
 import {
   getLinkedFeedDay,
@@ -52,6 +54,7 @@ import type {
 import type { StimmtsContent } from '@/lib/stimmts/content';
 import type { StimmtsStatus } from '@/lib/stimmts/status';
 import { cn } from '@/lib/utils';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { FOCUS_RING, MUTED_TEXT } from './card-styles';
@@ -76,6 +79,8 @@ type Props = {
   initialStates: StateSelection | undefined;
   initialFilter: FeedFilter;
   initialItem: string | undefined;
+  /** A shared day (`?tag=`), scrolled to once the feed is there. */
+  initialDay?: string;
   /** The day of a shared item, which may be older than the first slice. */
   linkedDay?: ParliamentFeed | null;
   /** The Bundestag's sitting weeks, for the parliament field. */
@@ -98,8 +103,12 @@ type View = {
   item: string | null;
 };
 
-/** Mirror the view into the URL without a server round-trip, so a shared
- * link reproduces it, down to an opened item. */
+/**
+ * Mirror the view into the URL without a server round-trip, so a shared
+ * link reproduces it, down to an opened item. The item stays a query on the
+ * feed, not its own page's address: the router may ask the server for this
+ * URL (Back and Forward do), and the feed's own route answers with the feed.
+ */
 function syncUrl({ states, filter, item }: View) {
   const url = new URL(window.location.href);
   const set = (key: string, value: string | null) =>
@@ -162,18 +171,24 @@ function useNearViewport(onReach: () => void, enabled: boolean, deps: unknown) {
   return ref;
 }
 
-function digestsOf(pages: FeedPage[]): DailyDigest[] {
-  return feedToDigests({
-    editions: pages.flatMap((p) => p.editions),
-    items: pages.flatMap((p) => p.items),
-  });
+function digestsOf(pages: FeedPage[], locale: Locale): DailyDigest[] {
+  return feedToDigests(
+    {
+      editions: pages.flatMap((p) => p.editions),
+      items: pages.flatMap((p) => p.items),
+    },
+    locale,
+  );
 }
 
-function digestsIn(pages: Pages): Record<DigestParliamentId, DailyDigest[]> {
+function digestsIn(
+  pages: Pages,
+  locale: Locale,
+): Record<DigestParliamentId, DailyDigest[]> {
   return {
-    bundestag: digestsOf(pages.bundestag),
-    landtag_st: digestsOf(pages.landtag_st),
-    landtag_bw: digestsOf(pages.landtag_bw),
+    bundestag: digestsOf(pages.bundestag, locale),
+    landtag_st: digestsOf(pages.landtag_st, locale),
+    landtag_bw: digestsOf(pages.landtag_bw, locale),
   };
 }
 
@@ -183,6 +198,7 @@ function DailyFeed({
   initialStates,
   initialFilter,
   initialItem,
+  initialDay,
   linkedDay,
   calendar = null,
   editionDates = [],
@@ -191,6 +207,9 @@ function DailyFeed({
   stimmtsStatus = { enabled: false },
   stimmtsContent = null,
 }: Props) {
+  // Both languages are loaded with the feed; the page's locale picks one.
+  const locale = useLocale();
+  const t = useTranslations('feed');
   const [states, setStates] = useState<StateSelection>(
     initialStates ?? DEFAULT_SELECTION,
   );
@@ -235,7 +254,7 @@ function DailyFeed({
     }
   }, [initialStates]);
 
-  const digests = useMemo(() => digestsIn(pages), [pages]);
+  const digests = useMemo(() => digestsIn(pages, locale), [pages, locale]);
   // The server already cut the stored slices; only previews need a window.
   const lists = useMemo(
     () =>
@@ -314,7 +333,7 @@ function DailyFeed({
       );
       setPages((current) => appendPages(current, loaded));
     } catch {
-      toast.error('Ältere Tage konnten nicht geladen werden.');
+      toast.error(t('olderFailed'));
       setOlderFailed(true);
     } finally {
       busy.current = false;
@@ -336,9 +355,9 @@ function DailyFeed({
   const linkedDigests = useMemo(
     () =>
       [linkedDay, restoredDay].flatMap((day) =>
-        day ? feedToDigests(day) : [],
+        day ? feedToDigests(day, locale) : [],
       ),
-    [linkedDay, restoredDay],
+    [linkedDay, restoredDay, locale],
   );
   const openItem = openKey
     ? (findItem(allDigests, openKey) ??
@@ -393,7 +412,7 @@ function DailyFeed({
    * then scroll to it. */
   const jumpToDay = async (date: string) => {
     if (busy.current) {
-      toast.info('Einen Moment, ältere Tage werden noch geladen.');
+      toast.info(t('olderStillLoading'));
       return;
     }
     busy.current = true;
@@ -407,7 +426,7 @@ function DailyFeed({
         loaded.push(await fetchOlder(['bundestag', last.from]));
       }
     } catch {
-      toast.error('Dieser Tag konnte nicht geladen werden.');
+      toast.error(t('dayFailed'));
       return;
     } finally {
       busy.current = false;
@@ -418,6 +437,20 @@ function DailyFeed({
     }
     setJumpTarget(date);
   };
+
+  // A shared day, once. It runs in the first commit, before the scroll
+  // observer can report, so its load holds `busy` rather than losing to it.
+  // A shared item wins: the link opens that instead.
+  const jumpRef = useRef(jumpToDay);
+  jumpRef.current = jumpToDay;
+  const sharedDayJumped = useRef(false);
+  useEffect(() => {
+    if (sharedDayJumped.current || !initialDay || initialItem) {
+      return;
+    }
+    sharedDayJumped.current = true;
+    void jumpRef.current(landingDay(initialDay, editionDates) ?? initialDay);
+  }, [initialDay, initialItem, editionDates]);
 
   const changeFilter = (next: FeedFilter) => {
     setFilter(next);
@@ -457,6 +490,9 @@ function DailyFeed({
       <FeedChatProvider openItemId={openKey}>
         <OpenFeedItemContext.Provider value={openFromItem}>
           <div className="flex flex-col gap-4 pt-4">
+            {/* The page's one h1, for search engines and screen readers; on
+                screen the header names the page. */}
+            <h1 className="sr-only">{t('pageHeading')}</h1>
             <FilterBar>
               {(onOpenChange) => (
                 <>
@@ -496,8 +532,7 @@ function DailyFeed({
             <div className="flex flex-col gap-12 pt-2">
               {visibleDays.length === 0 ? (
                 <p className={cn('py-12 text-center text-[15px]', MUTED_TEXT)}>
-                  Noch keine Inhalte zu deiner Auswahl. Schau bald wieder
-                  vorbei.
+                  {t('empty')}
                 </p>
               ) : (
                 visibleDays.map((day) => (
@@ -524,7 +559,7 @@ function DailyFeed({
                         FOCUS_RING,
                       )}
                     >
-                      Erneut versuchen
+                      {t('retry')}
                     </button>
                   ) : (
                     loadingOlder && <DaySkeleton />

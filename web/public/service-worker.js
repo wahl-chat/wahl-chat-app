@@ -1,6 +1,48 @@
+// Taps on push notifications. Registered before the messaging script loads,
+// so this listener runs first and stops the SDK's own, which would open the
+// link for every tap, the „Später" button included.
+self.addEventListener('notificationclick', (event) => {
+  event.stopImmediatePropagation();
+  event.notification.close();
+  if (event.action === 'later') {
+    return;
+  }
+  // The messaging SDK keeps the sent message under FCM_MSG; `data.url` is
+  // set by the server (web/lib/push/fcm.ts).
+  const sent = event.notification.data && event.notification.data.FCM_MSG;
+  const url =
+    (sent && sent.data && sent.data.url) ||
+    (sent && sent.fcmOptions && sent.fcmOptions.link) ||
+    '/';
+  event.waitUntil(openOrFocus(url));
+});
+
+const openOrFocus = (url) => {
+  const target = new URL(url, self.location.origin);
+  // Only our own pages: a push never sends anyone elsewhere.
+  if (target.origin !== self.location.origin) {
+    return Promise.resolve();
+  }
+  return clients
+    .matchAll({ type: 'window', includeUncontrolled: true })
+    .then((windows) => {
+      const open = windows.find(
+        (client) => new URL(client.url).origin === target.origin,
+      );
+      if (!open) {
+        return clients.openWindow(target.href);
+      }
+      return open
+        .focus()
+        .then((client) => client.navigate(target.href))
+        .catch(() => clients.openWindow(target.href));
+    });
+};
+
 importScripts(
   'https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js',
-  'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js'
+  'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js',
+  'https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging-compat.js'
 );
 
 const urlParams = new URLSearchParams(location.search);
@@ -16,6 +58,17 @@ delete config.authEmulatorUrl;
 firebase.initializeApp(config);
 if (authEmulatorUrl) {
   firebase.auth().useEmulator(authEmulatorUrl);
+}
+
+// Receives pushes and shows them: every message carries a notification, so
+// the SDK displays it without code here. Browsers without push (Safari in a
+// tab, older engines) and a config without a sender id skip it.
+try {
+  if (firebase.messaging.isSupported()) {
+    firebase.messaging();
+  }
+} catch (error) {
+  // No push on this device; the worker's other jobs go on.
 }
 
 /**
@@ -78,6 +131,10 @@ const getBodyContent = (req) => {
       // Ignore error.
     });
 };
+
+// Bump the version when offline.html changes.
+const OFFLINE_CACHE = 'offline-v1';
+const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('fetch', (event) => {
   /** @type {FetchEvent} */
@@ -142,9 +199,19 @@ self.addEventListener('fetch', (event) => {
     });
   };
   // Fetch the resource after checking for the ID token.
-  // This can also be integrated with existing logic to serve cached files
-  // in offline mode.
-  evt.respondWith(getIdToken().then(requestProcessor, requestProcessor));
+  const response = getIdToken().then(requestProcessor, requestProcessor);
+  // A page that cannot load gets the offline page instead of the browser's
+  // error, which in the installed app has no address bar to retry from.
+  // Nothing else is cached: data and chat answers always come from the net.
+  evt.respondWith(
+    evt.request.mode === 'navigate'
+      ? response.catch(() =>
+          caches
+            .match(OFFLINE_URL)
+            .then((offline) => offline || Response.error()),
+        )
+      : response,
+  );
 });
 
 self.addEventListener('message', (event) => {
@@ -163,6 +230,28 @@ self.addEventListener('message', (event) => {
   }
 });
 
+self.addEventListener('install', (event) => {
+  // A failed precache must not fail the install: the worker's real job is
+  // the auth header above, and the offline page is a nicety.
+  event.waitUntil(
+    caches
+      .open(OFFLINE_CACHE)
+      .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: 'reload' })))
+      .catch(() => {}),
+  );
+});
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(clients.claim());
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('offline-') && key !== OFFLINE_CACHE)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => clients.claim()),
+  );
 });

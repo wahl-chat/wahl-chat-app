@@ -19,6 +19,7 @@ from ingestion.schemas import ChunkRecord
 from wahlchat_common.procedures import (
     PROCEDURES_COLLECTION,
     ProcedureRecord,
+    ProcedureTexts,
     StepSummary,
 )
 
@@ -100,6 +101,18 @@ class ProcedureStore:
             {
                 "step_summaries": {
                     n: s.model_dump(mode="json") for n, s in summaries.items()
+                }
+            }
+        )
+
+    def set_translations(
+        self, vorgang_id: str, translations: dict[str, ProcedureTexts]
+    ) -> None:
+        self._db.collection(PROCEDURES_COLLECTION).document(vorgang_id).update(
+            {
+                "translations": {
+                    locale: t.model_dump(mode="json")
+                    for locale, t in translations.items()
                 }
             }
         )

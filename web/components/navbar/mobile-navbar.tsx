@@ -1,18 +1,22 @@
 'use client';
 
 import { useAnonymousAuth } from '@/components/anonymous-auth';
+import LoginDialog from '@/components/auth/login-dialog';
 import {
   FLY_LANDED_EVENT,
   FLY_TARGET_ATTRIBUTE,
 } from '@/components/daily/stimmts-fly-in';
 import DeleteOpinionsDialog from '@/components/delete-opinions-dialog';
 import FeedbackDialog from '@/components/feedback-dialog';
+import { usePushPrompt } from '@/components/push/push-prompt-provider';
+import { markWeeklySignupOpened } from '@/lib/daily/weekly-signup';
 import { claimButtonHint } from '@/lib/stimmts/menu-hint';
 import { usePlayedToday } from '@/lib/stimmts/use-todays-result';
 import { type UserDetails, cn } from '@/lib/utils';
 import * as Dialog from '@radix-ui/react-dialog';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { useReducedMotion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import MobileNavbarItems from './mobile-navbar-items';
 
@@ -22,6 +26,8 @@ type Props = {
   alwaysVisible?: boolean;
   /** The server's reading of the Stimmt’s? switch, where the page has one. */
   stimmtsServerEnabled?: boolean;
+  /** Off where the header shows the language switcher itself. */
+  showLocaleSwitcher?: boolean;
 };
 
 const HINT_MS = 4000;
@@ -76,11 +82,15 @@ function MobileNavbar({
   userDetails,
   alwaysVisible = false,
   stimmtsServerEnabled,
+  showLocaleSwitcher,
 }: Props) {
+  const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isDeleteOpinionsOpen, setIsDeleteOpinionsOpen] = useState(false);
+  const [isWeeklySignupOpen, setIsWeeklySignupOpen] = useState(false);
   const { user } = useAnonymousAuth();
+  const push = usePushPrompt();
   const reduceMotion = useReducedMotion() ?? false;
   const { pulse, hint } = useLanding(reduceMotion);
   // Keeps the presence mark current on every page that has this menu.
@@ -93,6 +103,18 @@ function MobileNavbar({
   const handleFeedback = () => {
     setIsOpen(false);
     setIsFeedbackOpen(true);
+  };
+
+  const handleWeeklySignup = () => {
+    // Clears the "new" dot the header button shows in the installed app.
+    markWeeklySignupOpened();
+    setIsOpen(false);
+    setIsWeeklySignupOpen(true);
+  };
+
+  const handleNotifications = () => {
+    setIsOpen(false);
+    push.openSettings();
   };
 
   const handleDeleteOpinions = () => {
@@ -114,7 +136,7 @@ function MobileNavbar({
                 hiddenOnDesktop,
               )}
               type="button"
-              aria-label="Open menu"
+              aria-label={t('openMenu')}
             >
               <div className="h-[2px] w-4 rounded-full bg-foreground transition-all duration-300 group-data-[state=open]:translate-y-[3px] group-data-[state=open]:rotate-45" />
               <div className="h-[2px] w-5 rounded-full bg-foreground transition-all duration-300 group-data-[state=open]:w-4 group-data-[state=open]:-translate-y-[3px] group-data-[state=open]:-rotate-45" />
@@ -140,7 +162,7 @@ function MobileNavbar({
                   className="mr-[9px] size-0 border-x-[7px] border-b-[7px] border-x-transparent border-b-[var(--daily-ink)]"
                 />
                 <span className="whitespace-nowrap rounded-lg bg-[var(--daily-ink)] px-2.5 py-[7px] text-[13px] font-semibold text-[var(--daily-canvas)]">
-                  Stimmt’s? findest du jetzt im Menü
+                  {t('stimmtsHint')}
                 </span>
               </>
             )}
@@ -162,18 +184,23 @@ function MobileNavbar({
             )}
           >
             <VisuallyHidden>
-              <Dialog.Title>Dialog Title</Dialog.Title>
-              <Dialog.Description>Dialog Description</Dialog.Description>
+              <Dialog.Title>{t('menuTitle')}</Dialog.Title>
+              <Dialog.Description>{t('menuDescription')}</Dialog.Description>
             </VisuallyHidden>
 
             <MobileNavbarItems
               userDetails={userDetails}
               mobileClose={handleClose}
               onFeedback={handleFeedback}
+              onWeeklySignup={
+                user && !user.isAnonymous ? undefined : handleWeeklySignup
+              }
+              onNotifications={push.available ? handleNotifications : undefined}
               onDeleteOpinions={
                 user?.feed_opinion_consent ? handleDeleteOpinions : undefined
               }
               stimmtsServerEnabled={stimmtsServerEnabled}
+              showLocaleSwitcher={showLocaleSwitcher}
             />
           </Dialog.Content>
         </Dialog.Portal>
@@ -181,6 +208,11 @@ function MobileNavbar({
 
       {/* Outside the menu, whose content unmounts when it closes. */}
       <FeedbackDialog open={isFeedbackOpen} onOpenChange={setIsFeedbackOpen} />
+      <LoginDialog
+        open={isWeeklySignupOpen}
+        onOpenChange={setIsWeeklySignupOpen}
+        purpose="briefings"
+      />
       <DeleteOpinionsDialog
         open={isDeleteOpinionsOpen}
         onOpenChange={setIsDeleteOpinionsOpen}

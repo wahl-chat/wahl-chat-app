@@ -4,7 +4,7 @@ import type {
   DigestSessionSection,
   DigestVote,
 } from '@/lib/firebase/firebase.types';
-import { itemTeaser, openingParty } from './items';
+import { itemTeaser, openingParty, videoSourceUrl } from './items';
 
 const SECTION: DigestSessionSection = {
   topic: 'economy_finance',
@@ -77,5 +77,40 @@ describe('itemTeaser', () => {
     expect(
       itemTeaser({ kind: 'vote', key: 'k', digest: DIGEST, vote: VOTE }),
     ).toBeNull();
+  });
+});
+
+describe('videoSourceUrl', () => {
+  const sitting = (...ids: string[]): DailyDigest => ({
+    ...DIGEST,
+    session: {
+      protocols: ids.map((protocol_id) => ({ protocol_id, pdf_url: null })),
+      sections: [],
+    },
+  });
+  const withVideo = { ...SECTION, video_url: 'https://video/1.mp4' };
+
+  it("is the debate's own page once the feed job linked it", () => {
+    const url = 'https://de.openparliament.tv/agendaItem/DE-15826';
+    expect(
+      videoSourceUrl(
+        { ...withVideo, video_source_url: url },
+        sitting('21/113'),
+      ),
+    ).toBe(url);
+  });
+
+  it("falls back to the sitting's page", () => {
+    expect(videoSourceUrl(withVideo, sitting('21/113'))).toBe(
+      'https://de.openparliament.tv/session/DE-0210113',
+    );
+  });
+
+  it('cannot tell the sitting on a day with two protocols', () => {
+    expect(videoSourceUrl(withVideo, sitting('21/90', '21/91'))).toBeNull();
+  });
+
+  it('credits nothing for a debate without video', () => {
+    expect(videoSourceUrl(SECTION, sitting('21/113'))).toBeNull();
   });
 });

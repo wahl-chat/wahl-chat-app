@@ -154,8 +154,10 @@ Outside the registry (bespoke runner, like the manifesto bulk CLIs):
   procedure summaries to feed items (`--revalidate` then clears the web cache
   tag `feed`: the feed build finds those items unchanged and would not). For
   laws in the feed or with a recent stage it writes checked step summaries of
-  their Drucksachen (`step_summaries`, one LLM call per law; `--no-summaries`
-  skips them). What a synced change still needs from the later steps is kept
+  their Drucksachen (`step_summaries`, one LLM call per law), then translates
+  each such procedure's title and summaries (`translations`, one call per
+  language when the German changed; see "Languages"). `--no-summaries` skips
+  both. What a synced change still needs from the later steps is kept
   in `procedures_meta/sync` (`pending_*`) until that step succeeds, so a
   failed or stopped run leaves it to the next one. Runs after the speech and
   vote ingestion (it links what they wrote) and before the feed build.
@@ -233,7 +235,8 @@ The stream adds a `tool_status` event per tool call.
 
 | Path | What lives there |
 |------|------------------|
-| `web/` | Next.js frontend (app router in `web/app/`, shared code in `web/lib/`). Package manager: bun. |
+| `web/` | Next.js frontend (app router in `web/app/[locale]/`, shared code in `web/lib/`). Package manager: bun. |
+| `web/messages/`, `web/i18n/` | UI text per language (`messages/{locale}/{namespace}.json`) and the locale setup (next-intl); see "Languages". |
 | `pyproject.toml` (repo root) | uv workspace root: one lockfile (`uv.lock`) and one shared environment for the Python members `ai-backend` + `ingestion`. |
 | `ai-backend/` | Python chat backend. Depends on `wahlchat-common`, never on `ingestion`. Package manager: uv. |
 | `packages/wahlchat-common/` | Code shared by the Python components: corpus vector space + collection identity, embeddings factory, payload enums, governance levels, the 36 AW legislature periods, Vertex credentials. |
@@ -505,8 +508,9 @@ PledgeTracker change users' willingness to engage in political debate?
   study is on, the study questionnaire is the ONLY thing anyone is asked for,
   app-wide: `StudyStatusProvider` holds one kill-switch subscription and
   `useStudyRunning()` suppresses the general feedback banner, the newsletter
-  step after login, the Wahl-Swiper feedback card, and the Stimmt’s? feedback
-  question (once, in the feed). The rule ignores the
+  step after login, the Wahl-Swiper feedback card, the Stimmt’s? feedback
+  question (once, in the feed), and the push offers (the menu entry stays,
+  since the reader opens it). The rule ignores the
   cohort and consent, so no arm is exposed differently, and everything returns
   the moment the kill switch goes off.
 - **Analysis joins**: `study_participants/{uid}` ↔ `chat_sessions.user_id`
@@ -680,6 +684,38 @@ reuse the same item: the feed now, later briefings and social posts.
   (`feed/passages.py`). It links the video time when openparliament.tv has it,
   else the protocol page. The sources are facts (`debate.key_point_sources`,
   `parties[].position_sources`). They are the same in all languages.
+- **Video source.** Each debate links its page on openparliament.tv, where
+  its videos and aligned transcripts come from (`debate.video_source_url`,
+  `feed/op_links.py`). The bulk files name no agenda item, so the job looks
+  it up once per sitting in openparliament.tv's media search by each
+  speech's `origin_media_id`. A failed lookup keeps the stored link. Until
+  an item has one, the web links the sitting's page there.
+- **Sharing a day.** Each sitting header shares `/?tag=YYYY-MM-DD`; the feed
+  loads older slices until that day is there and scrolls to it.
+- **Item pages.** Every debate and vote has its own page at
+  `/news/{item_id}` (`app/[locale]/(wide)/news/[itemId]`), so search and
+  answer engines can index and cite it:
+  - The page has the headline as its h1, its own canonical and hreflang,
+    and `NewsArticle` JSON-LD with the protocol, video and vote record as
+    sources (`lib/daily/news-jsonld.ts`).
+  - In the feed, a card's headline links to that page. A plain click opens
+    the same content as a dialog over the feed instead. The share button
+    shares the page.
+  - While the dialog is open, the address bar shows `/?item={id}`, not the
+    page's URL. Back and Forward make the router ask the server for the
+    current URL, and the server answers a URL with the route it belongs to. On
+    `/news/…` that would replace the feed with the item's page. Keep the item
+    a query on the feed. `/?item=` links open the feed with the dialog; their
+    preview's `og:url` is the page.
+  - The dialog and the page render one component
+    (`components/daily/item-detail.tsx`).
+  - `/news` itself redirects temporarily (307) to the feed, so browsers do
+    not cache it and it can become a page of its own later.
+  - The sitemap lists every published item, read from `feed_editions`
+    (`getEditionItemIds`).
+  - The JSON-LD on `/` lists the items the page shows, built from the same
+    feed read as the cards and cleared with them by the cache tag `feed`.
+    Keep it that way, so it cannot name an item the page does not show.
 - **Answers.** One call per item answers its suggested questions
   (`feed/answers.py`, `suggested_answers`) with the chat's own rules and
   sources; a question without a valid answer stays a plain question, and
@@ -724,6 +760,23 @@ reuse the same item: the feed now, later briefings and social posts.
     pass, not a new generation.
   - If a translation loses a number, a party or a field, the job does not
     publish it. The reader then sees German.
+  - Everything the job writes for display is translated in the same run, so
+    new data is never German-only for longer than one failed check:
+    - `content.en.speaker_roles` holds the government speakers' offices,
+      which stay German in `facts`.
+    - `content.en.terms` holds the English words for each German glossary
+      term in the text.
+    - Glossary entries carry `translations.en` (term and definition),
+      translated right after the German definition is verified.
+    - Politician records carry `translations.en`: offices, Gremien, roles,
+      Beruf, vote titles and disclosure headings. Names, parties, Wahlkreise
+      and the disclosed organisations stay as published.
+  - Each translation stores the hash of the German it came from and is
+    re-done when that changes. The web looks each text up on its own and
+    shows German where a pair is missing. An English reader sees only
+    glossary terms that have been translated.
+  - `--translate-backfill` fills all of these for stored data. Run it once
+    per environment after a change to what is translated.
 - **Ids and rebuilds.**
   - Ids are stable: `{edition}_v{poll_id}` for votes and
     `{edition}_d{session}-{agenda slug}` for debates.
@@ -861,7 +914,9 @@ reuse the same item: the feed now, later briefings and social posts.
     runs several times each morning. Unchanged items cost no LLM calls.
   - After a run that wrote items, the job clears the web cache tag `feed`
     (`--revalidate`, with `REVALIDATE_SECRET`; dev also needs
-    `VERCEL_AUTOMATION_BYPASS_SECRET`).
+    `VERCEL_AUTOMATION_BYPASS_SECRET`). Then it asks the web to push the
+    day's Hot Topic with `PUSH_SECRET`, a secret of its own, so the
+    developers who seed with `REVALIDATE_SECRET` cannot push.
   - If a model call fails (not a time-budget stop), the job publishes the
     rest and then exits with an error.
   - The job does not need `GOOGLE_API_KEY`. The AI Studio models join the
@@ -892,6 +947,173 @@ reuse the same item: the feed now, later briefings and social posts.
      only, start the build by hand.
   5. After a manual build or backfill (`make backfill-feed`), make sure the
      web cache tag `feed` was cleared.
+
+### The installable app (`/`, "Installier die App")
+
+wahl.chat installs to the home screen, dock or taskbar as a web app (PWA).
+The research behind the install paths is summarised in
+`web/lib/pwa/guides.ts`.
+
+- **One app per environment.** `web/app/manifest.ts` builds the manifest
+  from `web/lib/pwa/app-env.ts`. On a Vercel production deployment the app
+  is "wahl.chat". Everywhere else (dev.wahl.chat, previews, local) it is
+  "wahl.chat (Dev)", short name "DEV wahl.chat", with an amber DEV badge on
+  its icon. The two are different origins, so browsers keep them apart.
+  `VERCEL_ENV` is read at build time on the server only.
+- **Icons.** `web/public/pwa/{prod,dev}/` holds the "any" and "maskable"
+  icons and the apple touch icon. They are rendered from `web/app/icon.svg`
+  by `node web/scripts/generate-pwa-icons.mjs` and committed. The manifest
+  `id` is `/`: changing it makes browsers treat the app as a new one.
+- **Install button.** `InstallAppButton` sits in the feed header. In the
+  installed app CSS hides it, and "Meine Woche" takes its place from the
+  first paint. Outside the app, "Meine Woche" is in the menu.
+  - The classes `.pwa-browser-only` and `.pwa-app-only` in
+    `web/app/globals.css` switch them.
+  - They follow `display-mode: standalone`, or the `data-display-mode` mark
+    that `DISPLAY_MODE_SCRIPT` (`web/lib/pwa/display-mode.ts`) sets on
+    `<html>` before the first paint.
+  - iOS needs the mark: it reports standalone only when it read the
+    manifest at install, and `navigator.standalone` covers the rest.
+- **Bottom edge.** With `viewport-fit=cover` the installed app runs under
+  the home indicator. Everything anchored to the bottom adds
+  `env(safe-area-inset-bottom)`. Phone sheets get it from `DrawerContent`,
+  and the ask bars from `pb-[max(12px,env(safe-area-inset-bottom))]`.
+- **Install card.** `web/components/pwa/install-guide-dialog.tsx`. It
+  names what it detected from the user agent (`web/lib/pwa/detect.ts`):
+  „Erkannt: iPhone · Safari · iOS 26“. A tap on that line opens the pickers
+  to correct it: device (iPhone/iPad, Android, Computer), browser, and for
+  Safari on iPhone and iPad the iOS version, shown as pictures, since
+  Safari's page menu moved between iOS 26 and 27. Safari reports a frozen
+  OS number in its user agent, so the version is read from `Version/`.
+  The steps come from the matrix in `web/lib/pwa/guides.ts`. **When a
+  browser moves its menus, change the matrix there.**
+- **Step drawings.** `web/components/pwa/drawings.tsx`, converted from the
+  "PWA" page of the design canvas: one SVG per distinct screen, 144×88, the
+  element to tap ringed in red. Their labels come from `pwa.ui`, the
+  browser's own words in German and English, so text and picture agree; the
+  font shrinks for longer German labels. A test fails when a drawing is
+  missing or unused.
+- **One-tap install.** Only Chromium can install from our button
+  (`navigator.install()`, else a kept `beforeinstallprompt` event, caught
+  early by a head script). The card offers it when the selection matches the
+  detected browser. Everywhere else the reader follows the steps.
+- **Offline.** The auth service worker (`web/public/service-worker.js`)
+  precaches `web/public/offline.html` and serves it when a page cannot load.
+  Nothing else is cached. Bump `OFFLINE_CACHE` when the page changes.
+- **Analytics.** `pwa_install_opened`, `pwa_selection_changed`,
+  `pwa_install_prompted`, `pwa_install_result`, `pwa_installed`,
+  `pwa_launch` (`display_mode`), categories only (`web/lib/pwa/analytics.ts`).
+- **Counting installs and app users.** Two layers, and no flag in the
+  reader's storage kept only for counting:
+  - Every page view and event from the installed app carries
+    `utm_source=app` (`beforeSend` in
+    `web/components/providers/vercel-analytics.tsx`), so the analytics
+    dashboard splits app and browser on any metric.
+  - `page_visits` docs store `display_mode` (`standalone` | `browser`) when
+    the visit starts. Distinct `user_id`s with standalone visits are the app
+    users, and the first standalone visit of a uid counts an install on
+    every platform (`pwa_installed` fires in Chromium only). On Apple
+    systems the app has its own uid, so a reinstall counts again; elsewhere
+    it shares the browser's and does not.
+- **Separate storage on Apple systems.** On iOS, iPadOS and Safari on macOS
+  the installed app does not share storage with the browser. It starts with
+  a new anonymous uid, so browser chats are not there, and for the
+  PledgeTracker study it is a new participant, like a second device. The
+  card says so.
+- **Dev behind Deployment Protection.** Chrome on Android builds its full
+  app (WebAPK) on Google's servers, which cannot pass Vercel's protection,
+  so the dev app may install as a shortcut. Prod is not affected.
+- **Sign in with Apple.** The login form offers Apple next to Google and
+  GitHub when `NEXT_PUBLIC_APPLE_SIGN_IN=true`. Set it on a deployment only
+  after the Apple Developer account has a Services ID with that domain and
+  the Firebase `authDomain`, the return URL
+  `https://<authDomain>/__/auth/handler` and a key, and the Apple provider
+  is switched on in that deployment's Firebase project. The Auth emulator
+  fakes the Apple sign-in.
+
+### Push notifications
+
+The installed app, and browsers that support it, can get push notifications
+for two topics: the daily Stimmt's? puzzle and the Hot Topic of a Bundestag
+sitting day. They are sent with Firebase Cloud Messaging.
+
+- **Topics.** `PUSH_TOPICS` in `web/lib/push/topics.ts` is a closed list.
+  A topic is stored with the reader's push token, so nothing that says what
+  someone thinks, or which political subjects they follow, may become one.
+- **Store.** `push_subscriptions/{sha256(token)}` holds `{token, topics,
+  locale, created_at, updated_at, last_seen_at}`.
+  - No uid: sending never needs one, and it would tie a delivery address to
+    the reader's chats and feed opinions. Holding the token is the proof of
+    ownership for a `DELETE`.
+  - Only the web server writes it, through `PUT`/`DELETE
+    /api/push/subscription`, for a caller with a valid ID token. The rules
+    deny every client access.
+  - The device keeps its own copy of the choice in localStorage
+    (`push:device`, `web/lib/push/client.ts`). It refreshes the token once a
+    day while the site is used, which also moves `last_seen_at`.
+  - A daily cron (`/api/push/retention`) deletes subscriptions not seen for
+    90 days. A send deletes tokens FCM reports as gone.
+- **Sends.** `push_sends/{kind}_{date}` is claimed with `create()` before a
+  send, so a retry or a second trigger never pushes twice.
+  - Stimmt's?: Vercel Cron calls `/api/push/stimmts` at 06:00 and 07:00 UTC.
+    The route goes on only in the hour that is 8 o'clock in Berlin, and only
+    while the game is on and a puzzle runs today.
+  - Hot Topic: the feed job calls `POST /api/push/hot-topic` after a run that
+    wrote, last, after its cache busts (`post_hot_topic_push`, with
+    `PUSH_SECRET`), and only once the newest day is final
+    (`ParliamentRun.newest_day_final`: no debate waits for its protocol,
+    none failed, the budget did not cut the day short). A day is published
+    in parts, and an earlier call would push a debate a later run may no
+    longer crown. The route ranks the newest Bundestag day with `rankFeed`,
+    as `/` does, and pushes its Hot Topic once. Days older than two days are
+    not pushed. A failed call never fails the job.
+  - A test send on a dev deployment: `/api/push/stimmts?force=1` with the
+    cron secret skips the hour check.
+- **Messages.** Built in `web/lib/push/messages.ts`, texts in
+  `messages/{locale}/push.json`, read per language with `getTranslations`
+  (`messagesByLocale` in `web/lib/push/i18n.ts`), so a new language needs no
+  step here. iOS shows only icon, title and body, so the
+  title is cut to 40 characters and the body to 110. A tap opens the page
+  with `?via=push-{kind}`, which the page counts (`push_opened`) and removes.
+  Our own `notificationclick` handler in `web/public/service-worker.js`
+  runs before the messaging SDK's: „Später" only closes the notification.
+  While a window of the site is visible, the SDK hands a push to the page
+  instead of showing it. `PushPromptProvider` shows it as a toast then
+  (`useForegroundPush`, read by `web/lib/push/foreground.ts`, which drops
+  anything that would lead off the site); its button loads the push's URL,
+  so the tap counts as `push_opened` like a tap on the notification.
+  - Token cleanup deletes only tokens FCM reports as unregistered or
+    invalid, never on `messaging/invalid-argument`: FCM also answers a bad
+    message with it, and one bad send would delete every subscriber.
+- **Asking.** Never with the system dialog first: a „Nicht erlauben" there
+  can be undone only in the system settings. Our sheet
+  (`web/components/push/push-consent-sheet.tsx`) asks first, and only its
+  button opens the system dialog. Offers come from
+  `web/components/push/push-prompt-provider.tsx`; the rules are in
+  `web/lib/push/eligibility.ts`:
+  - On the installed app's first launch.
+  - After the first finished Stimmt's? game. On an iPhone in Safari, which
+    has no push outside the app, it offers the install card instead.
+  - Each offer comes once per device, never while another dialog is open,
+    and never while the PledgeTracker study runs.
+  - The menu entry „Benachrichtigungen" changes the choice at any time.
+- **Setup per Firebase project.**
+  1. Generate a Web Push certificate (Project settings → Cloud Messaging).
+  2. Set its public key as `NEXT_PUBLIC_FIREBASE_VAPID_KEY` on the
+     deployment.
+  3. Without the key, no offer and no menu entry show.
+  The emulators cannot issue push tokens.
+- **Privacy.** Legal basis: a service the reader requested (Art. 6 (1) b
+  GDPR, § 25 (2) Nr. 2 TDDDG), not consent: they choose the topics in our
+  sheet and allow the system dialog. That holds only while every topic is
+  one they can see in the sheet, so:
+  - A new topic starts off for existing subscribers; they switch it on in
+    the menu.
+  - Nothing that reveals political opinions or interests (subjects such as
+    Klima or Migration) may become a topic without an explicit Art. 9
+    consent of its own, as feed opinions have.
+  - The `#mPush` section of `/datenschutz` describes the data. Have changes
+    to it reviewed.
 
 ### Seeding dev/prod
 
@@ -1003,6 +1225,108 @@ The two stores are seeded by different mechanisms, on purpose:
   and an `authority_tier` (`authoritative` | `factual_record` | `self_reported`
   | `promotional`). Preserve citations end-to-end; answers are grounded in
   retrieved chunks.
+
+## Languages
+
+The site speaks German and English. German is the default and keeps its URLs
+(`wahl.chat/…`); every other language sits under its prefix
+(`wahl.chat/en/…`), so links and search results stay language-specific.
+
+- **Library and routing.** next-intl. Every page route lives under
+  `web/app/[locale]/`; `web/i18n/routing.ts` sets `localePrefix: 'as-needed'`
+  and no Accept-Language detection (many German readers run English browsers,
+  and `/` must serve crawlers and visitors alike). The selector (flag + code in
+  the headers) sets the `NEXT_LOCALE` cookie; `middleware.ts` sends prefix-less
+  visits to the chosen language, runs its own rules on the path without the
+  prefix and keeps the prefix in every redirect.
+- **One registry.** `web/i18n/locales.ts` lists the locales with endonym,
+  `Intl` tag (`en-GB`) and Open Graph locale. Routing, the selector, dates,
+  hreflang and the sitemap all read from it.
+- **Where text goes.**
+  - Short UI strings: `web/messages/{locale}/{namespace}.json`, one namespace
+    per area, registered in `messages/{locale}/index.ts`. Components use
+    `useTranslations` / `getTranslations`; values are ICU messages (`{name}`,
+    `{count, plural, …}`, `t.rich` tags), never sentences glued from fragments.
+  - Long structured prose (the how-to guide, topic example questions, legal
+    pages): per-locale modules with one shared shape (`*.de.ts` / `*.en.ts`),
+    picked by locale.
+  - Links: `Link`, `useRouter`, `redirect` from `@/i18n/navigation`, so internal
+    links keep the language. ESLint refuses `next/link` and the redirecting
+    parts of `next/navigation` outside `web/i18n/`. Absolute URLs:
+    `localizedUrl(path, locale)`. Dates: `formatDate(value, locale)`.
+  - Render tests wrap components in `withIntl` (`web/lib/testing/with-intl.tsx`).
+- **German is the source and the compiler checks it.** `messages/de` types every
+  key (`i18n/global.d.ts`), so a missing or mistyped key fails `tsc`.
+  `messages/catalogs.test.ts` checks that every locale has exactly the German
+  keys and placeholders.
+- **Content the jobs translate.** Each job writes its own languages, so new
+  content reaches English readers without a manual step:
+  - The feed stores its texts per locale, including the suggested answers, the
+    glossary, speakers' offices and politician records (see "The parliament
+    feed").
+  - The procedures job translates each procedure's title and step summaries
+    right after writing the summaries (`procedures/translate.py`,
+    `ProcedureRecord.translations`), for the procedures it summarises. The
+    web labels DIP's fixed vocabulary (stage names, Vorgangstypen) from the
+    `procedures` catalog; `lib/daily/procedure-messages.test.ts` fails on a
+    value without a label.
+  - Stimmt's? puzzles carry `translations.en` (`docs/stimmts/CONTENT.md`).
+    `make seed-stimmts` runs `make translate-stimmts` first, and the validator
+    refuses a scheduled puzzle without a current translation.
+- **Chat answers.** The web sends the page's language. The general chat
+  answers in the language the question is written in, and in the page's when
+  it cannot tell (`generic_chat/language.py`); its preset cache key includes
+  the language. The election chat
+  answers in German, and English readers see a note saying so; before it
+  follows the language, the language must enter its answer cache key
+  (`ai-backend/src/services/chat/answer_cache.py`).
+- **Stays German.** Firestore content (election and party names, proposed
+  questions, swiper theses), the Fillout forms, quotes and sources.
+  The web app manifest (`app/manifest.ts`) stays German: there is one per
+  site.
+- **German is the reliable version, and readers are told.**
+  `TranslationNotice` (`web/components/locale/translation-notice.tsx`) renders
+  nothing in German. Elsewhere it says that the text is translated and that
+  German is the reliable version, with a "Read in German" switch. It appears
+  in the site's footers, on the legal pages, in the feed's AI notice (one
+  line: German sources, "Read in German", AI), next to a feed item's sources,
+  in glossary explanations, on Stimmt's? puzzles and under the general chat's
+  input; translated procedure prose carries a
+  "Translated" tag. A new surface that shows translated content needs it too.
+  "Read in German" goes through the language selector's own switch
+  (`useSwitchLocale`): a plain link to the prefix-less German page would be
+  sent back to the remembered language by the middleware.
+- **The opinions consent** (`opinions.consent`) is a courtesy translation of
+  an Art. 9 consent text, like the legal pages. Have changes to it, and to the
+  `translation` notices, reviewed.
+- **The legal pages** have English courtesy translations behind the `legal`
+  notice saying only the German version is binding. Have changes to them
+  reviewed.
+
+### Adding a language
+
+1. Add its code to `LOCALES` and an entry to `LOCALE_INFO` in
+   `web/i18n/locales.ts`, and its flag to `web/components/locale/flags.tsx`.
+2. `make translate-messages LOCALE=xx` fills `web/messages/xx/` from German
+   with the publication LLM roster. Only missing or changed messages are sent;
+   placeholders, plural branches and tags are checked, and anything that fails
+   is reported instead of written. Review the result.
+3. Create `web/messages/xx/index.ts` like the German one, and add the catalog
+   to `messages/catalogs.test.ts`.
+4. Translate the per-locale prose modules (`*.de.ts` siblings) and decide on the
+   legal pages.
+5. For the feed and the procedures, add the code to `TRANSLATED_LOCALES` in
+   `ingestion/src/ingestion/feed/models.py` and run `make build-feed` with
+   translation; the next `make run-procedures` translates the procedures.
+6. For Stimmt's?, add the code to `LOCALES` (and its short-name start to
+   `SHORT_NAME_START`) in `ingestion/src/ingestion/i18n_catalog/translate_stimmts.py`
+   and to the puzzle types and validator in `web/lib/stimmts/`, then run
+   `make translate-stimmts`.
+7. Check the `translation` notices read right in the new language.
+
+Hand-written catalogs are recorded as current with
+`make translate-messages LOCALE=xx ARGS="--adopt"`, so later runs only touch
+messages whose German changed.
 
 ## Coding guidelines
 

@@ -1,5 +1,5 @@
+import { Link } from '@/i18n/navigation';
 import { cleanLabel, pointAnchorId } from '@/lib/chat-summary';
-import Link from 'next/link';
 import {
   type DetailedHTMLProps,
   type HTMLAttributes,

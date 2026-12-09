@@ -28,9 +28,16 @@ describe('briefingFront', () => {
 
 describe('startMeta', () => {
   it('names the feed topic and the vote day', () => {
-    expect(startMeta(TANKRABATT_PUZZLE)).toEqual({
+    expect(startMeta(TANKRABATT_PUZZLE, 'de')).toEqual({
       feedTopic: 'climate_environment',
       label: 'Energie · 25. September',
+    });
+  });
+
+  it('translates the topic word, not the data', () => {
+    expect(startMeta(TANKRABATT_PUZZLE, 'en')).toEqual({
+      feedTopic: 'climate_environment',
+      label: 'Energy · 25 September',
     });
   });
 });

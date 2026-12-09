@@ -61,7 +61,7 @@ def test_a_built_debate_carries_its_speech_ids_in_debate_order() -> None:
     debate = items[TOP1].debate
     assert debate is not None
     assert debate.speech_ids == ["s1", "s2", "s3"]
-    assert items[TOP1].format_version == FEED_FORMAT_VERSION == "7"
+    assert items[TOP1].format_version == FEED_FORMAT_VERSION == "8"
 
 
 # --- answers --------------------------------------------------------------------

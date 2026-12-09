@@ -10,6 +10,7 @@ import {
 } from '@/lib/page-visit/page-visit';
 import type { StudyCohort } from '@/lib/pledge-study/types';
 import type { ProlificMetadata } from '@/lib/prolific-study/prolific-metadata';
+import { type DisplayMode, displayMode } from '@/lib/pwa/display-mode';
 import type {
   GroupedMessage,
   MessageFeedback,
@@ -58,7 +59,7 @@ import type {
   StudyStatus,
 } from './firebase.types';
 
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 const db = getFirestore(app);
@@ -100,6 +101,7 @@ export async function upsertPageVisit(payload: {
   contextId?: string;
   tenantId?: string;
   embedded?: boolean;
+  displayMode?: DisplayMode;
   chatSessionId?: string;
   includeCreateFields?: boolean;
 }): Promise<void> {
@@ -114,6 +116,9 @@ export async function upsertPageVisit(payload: {
     data.landing_path = payload.landingPath;
     if (payload.embedded) {
       data.embedded = true;
+    }
+    if (payload.displayMode) {
+      data.display_mode = payload.displayMode;
     }
   }
   if (payload.contextId) {
@@ -152,6 +157,7 @@ export async function attachChatSessionToPageVisit(
     started_at: Timestamp.fromMillis(snapshot.startedAtMs),
     visible_ms: snapshot.visibleMs,
     landing_path: snapshot.landingPath,
+    display_mode: displayMode(),
   });
 }
 

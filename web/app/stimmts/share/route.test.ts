@@ -78,6 +78,35 @@ describe('share image route: style parameter', () => {
   });
 });
 
+describe('share image route: language parameter', () => {
+  test('English draws a PNG at its own canonical URL', async () => {
+    const response = await request(await freshRoute(), '&l=en');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/png');
+  });
+
+  test('German spelled out redirects to the URL without it', async () => {
+    const response = await request(await freshRoute(), '&l=de');
+    expect(response.status).toBe(308);
+    expect(response.headers.get('location')).toBe(BASE);
+  });
+
+  test('an unknown language redirects to German, which does not redirect', async () => {
+    const route = await freshRoute();
+    const response = await request(route, '&l=fr');
+    expect(response.status).toBe(308);
+    expect(response.headers.get('location')).toBe(BASE);
+    const followed = await route.GET(new Request(BASE));
+    expect(followed.status).toBe(200);
+  });
+
+  test('the language sits after the style in the canonical spelling', async () => {
+    const response = await request(await freshRoute(), '&l=en&t=nacht');
+    expect(response.status).toBe(308);
+    expect(response.headers.get('location')).toBe(`${BASE}&t=nacht&l=en`);
+  });
+});
+
 describe('share image route: fonts', () => {
   test('without the base fonts the image is not cached', async () => {
     failing.add('Arimo');

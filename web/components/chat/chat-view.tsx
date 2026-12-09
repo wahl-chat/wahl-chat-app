@@ -2,12 +2,15 @@ import ChatProlificWrapper from '@/components/chat/chat-prolific-wrapper';
 import ChatStudyWrapper from '@/components/chat/chat-study-wrapper';
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
 import LoadingSpinner from '@/components/loading-spinner';
-import { DEFAULT_CONTEXT_ID } from '@/lib/constants';
+import { TranslationNotice } from '@/components/locale/translation-notice';
+import { DEFAULT_LOCALE } from '@/i18n/locales';
+import { DEFAULT_CONTEXT_ID, GENERAL_CONTEXT_ID } from '@/lib/constants';
 import {
   getCurrentUser,
   getSystemStatus,
 } from '@/lib/firebase/firebase-server';
 import type { ChatAnchor, ChatPreset } from '@/lib/firebase/firebase.types';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import ChatAnchorCard from './chat-anchor-card';
 import ChatDynamicChatInput from './chat-dynamic-chat-input';
@@ -37,6 +40,8 @@ async function ChatView({
 }: Props) {
   const systemStatus = await getSystemStatus();
   const user = await getCurrentUser();
+  const t = await getTranslations('chat.view');
+  const locale = await getLocale();
 
   return (
     <ChatJumpProvider>
@@ -47,7 +52,7 @@ async function ChatView({
             <div className="flex grow flex-col items-center justify-center gap-2">
               <LoadingSpinner />
               <p className="text-center text-sm text-muted-foreground">
-                Loading Chat Session...
+                {t('loading')}
               </p>
             </div>
           }
@@ -63,7 +68,9 @@ async function ChatView({
           />
         </Suspense>
 
-        <div className="relative px-3 md:px-4">
+        {/* Clears the home indicator in the installed app, where the page
+            runs under it (viewport-fit=cover). */}
+        <div className="relative px-3 pb-[env(safe-area-inset-bottom)] md:px-4 md:pb-0">
           <ChatJumpBackPill />
           <ChatProlificWrapper />
           <ChatStudyWrapper />
@@ -73,6 +80,19 @@ async function ChatView({
             initialSystemStatus={systemStatus}
             hasValidServerUser={!user?.isAnonymous}
           />
+          {/* The general chat answers in the reader's language from German
+              sources; the election chat answers in German whatever the UI
+              language, so readers of any other language are told before
+              they ask. */}
+          {contextId === GENERAL_CONTEXT_ID ? (
+            <TranslationNotice kind="answers" className="mt-2 text-center" />
+          ) : (
+            locale !== DEFAULT_LOCALE && (
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                {t('answerLanguageNote')}
+              </p>
+            )
+          )}
           <AiDisclaimer />
         </div>
       </section>

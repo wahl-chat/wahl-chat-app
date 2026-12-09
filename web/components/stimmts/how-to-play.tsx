@@ -12,17 +12,13 @@ import { DAILY_THEME_CLASSES } from '@/lib/daily/fonts';
 import { STIMMTS_FONT_CLASSES } from '@/lib/stimmts/fonts';
 import { cn } from '@/lib/utils';
 import { Info } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import PillButton from './pill-button';
 
 const SEEN_KEY = 'stimmts:intro-seen';
 
-const STEPS = [
-  'Jeden Tag eine echte namentliche Abstimmung des aktuellen Bundestags (seit 2025). Sie kann auch schon ein paar Monate zurückliegen.',
-  'Tippe für jede Fraktion: Ja, Nein oder Enthaltung, so wie du denkst, dass die Mehrheit der Mitglieder abgestimmt hat.',
-  'Dann siehst du, wie wirklich abgestimmt wurde und wie viele deiner Tipps richtig waren.',
-  'Um Mitternacht kommt das nächste Quiz.',
-];
+const STEPS = ['step1', 'step2', 'step3', 'step4'] as const;
 
 // Only a convenience: without storage the intro simply shows again.
 function wasSeen(): boolean {
@@ -52,6 +48,7 @@ type Props = {
  * puzzle does not read as stale news.
  */
 function HowToPlay({ autoOpen }: Props) {
+  const t = useTranslations('stimmts');
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -74,7 +71,7 @@ function HowToPlay({ autoOpen }: Props) {
             tall as the logo. */}
         <button
           type="button"
-          aria-label="So funktioniert’s"
+          aria-label={t('howTo.title')}
           className={cn(
             FOCUS_RING,
             '-my-3 -mr-3 ml-auto inline-flex size-11 flex-none items-center justify-center rounded-full text-[var(--daily-muted)] transition-colors hover:text-[var(--daily-ink)]',
@@ -93,10 +90,10 @@ function HowToPlay({ autoOpen }: Props) {
       >
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle className="font-display text-2xl font-extrabold tracking-[-0.02em]">
-            So funktioniert’s
+            {t('howTo.title')}
           </ResponsiveDialogTitle>
           <ResponsiveDialogDescription className="text-[var(--daily-muted)]">
-            Wie haben die Parteien im Bundestag abgestimmt?
+            {t('question')}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <ol className="flex flex-col gap-4 px-4 md:px-0">
@@ -105,13 +102,13 @@ function HowToPlay({ autoOpen }: Props) {
               <span className="font-display text-xl font-extrabold tabular-nums leading-6">
                 {index + 1}
               </span>
-              <span>{step}</span>
+              <span>{t(`howTo.${step}`)}</span>
             </li>
           ))}
         </ol>
         <ResponsiveDialogClose asChild>
           <PillButton className="mt-2 justify-self-center">
-            Verstanden
+            {t('howTo.ok')}
           </PillButton>
         </ResponsiveDialogClose>
       </ResponsiveDialogContent>

@@ -8,10 +8,12 @@ import {
 import { TopicDot } from '@/components/daily/topic-chip';
 import { partyLabel, yesMeaning } from '@/lib/stimmts/labels';
 import { briefingFront, startMeta } from '@/lib/stimmts/start-view';
+import { puzzleProseLocale } from '@/lib/stimmts/translation';
 import type { Puzzle } from '@/lib/stimmts/types';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { cn } from '@/lib/utils';
 import { ArrowRight, ChevronDown } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import HowToPlay from './how-to-play';
 import KeyPoints from './key-points';
@@ -36,6 +38,7 @@ type Props = {
  * always in reach. It never hints at the outcome.
  */
 function StartScreen({ puzzle, banner, onStart }: Props) {
+  const t = useTranslations('stimmts.start');
   // Someone with no game saved at all is new here.
   const newPlayer = useProgress(
     (state) => Object.keys(state.progress.games).length === 0,
@@ -58,12 +61,9 @@ function StartScreen({ puzzle, banner, onStart }: Props) {
             id="stimmts-start-task"
             className="text-[19px] font-bold leading-[25px] md:text-xl md:leading-[26px]"
           >
-            Rate, wie die 5 Fraktionen abgestimmt haben.
+            {t('task')}
           </h1>
-          <ul
-            aria-label="Fünf Fraktionen, noch nicht getippt"
-            className="grid grid-cols-5 gap-1"
-          >
+          <ul aria-label={t('parties')} className="grid grid-cols-5 gap-1">
             {puzzle.parties.map(({ partyId }) => (
               <li key={partyId} className="flex flex-col items-center gap-1">
                 <PartyTile partyId={partyId} size="responsive" />
@@ -81,7 +81,7 @@ function StartScreen({ puzzle, banner, onStart }: Props) {
         <div className="order-first flex items-center gap-2">
           <StimmtsLogo className="text-[19px]" />
           <span className="inline-flex h-5 flex-none items-center rounded-full bg-[var(--daily-ink)] px-2 text-[11px] font-bold text-[var(--daily-canvas)]">
-            Tagesquiz
+            {t('daily')}
           </span>
           <HowToPlay autoOpen={newPlayer} />
         </div>
@@ -98,13 +98,17 @@ function StartScreen({ puzzle, banner, onStart }: Props) {
  * up, where the front and the back each fit the screen.
  */
 function BriefingCard({ puzzle }: { puzzle: Puzzle }) {
+  const t = useTranslations('stimmts.start');
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const moreId = useId();
   const titleId = useId();
   const toggle = useRef<HTMLButtonElement>(null);
   const moreHeading = useRef<HTMLHeadingElement>(null);
   const front = briefingFront(puzzle);
-  const meta = startMeta(puzzle);
+  const meta = startMeta(puzzle, locale);
+  // The prose is German until the puzzle has a current translation.
+  const proseLang = puzzleProseLocale(puzzle);
 
   // Focus follows the content: into the details when they open, and back to
   // "Mehr Info" when they close (from md up the back's own button is gone
@@ -134,7 +138,6 @@ function BriefingCard({ puzzle }: { puzzle: Puzzle }) {
 
   return (
     <article
-      lang="de"
       aria-labelledby={titleId}
       className={cn(
         CARD_SURFACE,
@@ -152,6 +155,7 @@ function BriefingCard({ puzzle }: { puzzle: Puzzle }) {
           </p>
           <h2
             id={titleId}
+            lang={proseLang}
             className="text-lg font-bold leading-6 md:text-xl md:leading-[26px]"
           >
             {puzzle.title}
@@ -160,14 +164,14 @@ function BriefingCard({ puzzle }: { puzzle: Puzzle }) {
         <p className="flex items-start gap-2.5 text-sm leading-[21px] md:items-center md:gap-3 md:text-[15px] md:leading-[22px]">
           <YesKey className="h-[26px] gap-1.5 px-2.5 text-sm font-semibold md:h-7 md:gap-2 md:px-3 md:text-[15px]" />
           <span className="mt-0.5 md:mt-0">
-            heißt: {yesMeaning(puzzle.yesMeans)}
+            {t('yesIs', { meaning: yesMeaning(puzzle.yesMeans) })}
           </span>
         </p>
         {front.kind === 'points' ? (
-          <KeyPoints points={front.points} />
+          <KeyPoints points={front.points} lang={proseLang} />
         ) : (
           <p
-            lang="de"
+            lang={proseLang}
             className="hyphens-auto text-[15px] leading-[22px] text-[var(--daily-body)]"
           >
             {front.text}
@@ -184,7 +188,7 @@ function BriefingCard({ puzzle }: { puzzle: Puzzle }) {
             'inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-[15px] font-semibold text-[var(--daily-ink)] md:min-h-10',
           )}
         >
-          {open ? 'Weniger anzeigen' : 'Mehr Info'}
+          {open ? t('less') : t('more')}
           <ChevronDown
             aria-hidden
             strokeWidth={2.25}

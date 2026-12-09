@@ -1,5 +1,7 @@
+import { LOCALE_INFO, type Locale } from '@/i18n/locales';
+import { localized } from '@/lib/daily/editions';
+import { newsItemPath } from '@/lib/daily/news-path';
 import { plainStageName } from '@/lib/daily/procedures';
-import { feedItemHref } from '@/lib/daily/share';
 import type {
   ChatAnchor,
   ChatPreset,
@@ -72,22 +74,34 @@ export function sanitizeChatAnchor(value: unknown): ChatAnchor | undefined {
   return poll === undefined ? undefined : { poll_id: poll };
 }
 
+export type AnchorKind = 'vote' | 'debate' | 'procedure';
+
 export type AnchorCard = {
-  kind: 'Abstimmung' | 'Debatte' | 'Verfahren';
-  title: string;
-  /** "10. Juli 2026"; null when unknown. */
+  kind: AnchorKind;
+  /** null for a bare poll id: the card names it by `pollId`. */
+  title: string | null;
+  pollId: number | null;
+  /** "10. Juli 2026" in the reader's language; null when unknown. */
   date: string | null;
+  /** A procedure's latest step ("2./3. Lesung"); null otherwise. */
+  stage: string | null;
   outcome: 'angenommen' | 'abgelehnt' | null;
   /** The feed item the chat leads back to; null when there is none. */
-  back: { itemId: string; href: string; noun: 'Abstimmung' | 'Debatte' } | null;
+  back: {
+    itemId: string;
+    href: string;
+    kind: Exclude<AnchorKind, 'procedure'>;
+  } | null;
 };
 
-const longDay = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+function longDay(day: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(LOCALE_INFO[locale].intl, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+}
 
 function published(item: FeedItem | null | undefined): item is FeedItem {
   return item?.status === 'published';
@@ -96,17 +110,18 @@ function published(item: FeedItem | null | undefined): item is FeedItem {
 function backTo(item: FeedItem): NonNullable<AnchorCard['back']> {
   return {
     itemId: item.id,
-    href: feedItemHref(item.id, item.region),
-    noun: item.kind === 'vote' ? 'Abstimmung' : 'Debatte',
+    href: newsItemPath(item.id),
+    kind: item.kind === 'vote' ? 'vote' : 'debate',
   };
 }
 
-/** What the chat's anchor card shows. A feed item that does not exist (or is
- * not published) shows nothing, nor does an unknown procedure; a bare poll id
- * a plain vote card. `from` is the feed item a procedure chat was opened
- * from, the way back. */
+/** What the chat's anchor card shows, in `locale`. A feed item that does not
+ * exist (or is not published) shows nothing, nor does an unknown procedure; a
+ * bare poll id a plain vote card. `from` is the feed item a procedure chat was
+ * opened from, the way back. */
 export function anchorCard(
   anchor: ChatAnchor,
+  locale: Locale,
   item: FeedItem | null | undefined,
   procedure?: StoredProcedure | null,
   from?: FeedItem | null,
@@ -115,24 +130,33 @@ export function anchorCard(
     if (!procedure) {
       return null;
     }
-    const day = procedure.latest_stage_on
-      ? longDay.format(new Date(`${procedure.latest_stage_on}T00:00:00Z`))
+    const stage = procedure.latest_stage
+      ? plainStageName(procedure.latest_stage, locale)
       : null;
     return {
-      kind: 'Verfahren',
-      title: procedure.titel,
-      date: procedure.latest_stage
-        ? `Stand: ${[plainStageName(procedure.latest_stage), day].filter(Boolean).join(', ')}`
-        : null,
+      kind: 'procedure',
+      title:
+        (locale === 'de'
+          ? undefined
+          : procedure.translations?.[locale]?.titel) ?? procedure.titel,
+      pollId: null,
+      // The day dates the step; without a step there is nothing to date.
+      date:
+        stage && procedure.latest_stage_on
+          ? longDay(procedure.latest_stage_on, locale)
+          : null,
+      stage,
       outcome: null,
       back: published(from) ? backTo(from) : null,
     };
   }
   if ('poll_id' in anchor) {
     return {
-      kind: 'Abstimmung',
-      title: `Abstimmung Nr. ${anchor.poll_id}`,
+      kind: 'vote',
+      title: null,
+      pollId: anchor.poll_id,
       date: null,
+      stage: null,
       outcome: null,
       back: null,
     };
@@ -141,9 +165,11 @@ export function anchorCard(
     return null;
   }
   return {
-    kind: item.kind === 'vote' ? 'Abstimmung' : 'Debatte',
-    title: item.content.de.headline,
-    date: longDay.format(new Date(`${item.date}T00:00:00Z`)),
+    kind: item.kind === 'vote' ? 'vote' : 'debate',
+    title: localized(item, locale).headline,
+    pollId: null,
+    date: longDay(item.date, locale),
+    stage: null,
     outcome: item.vote?.outcome ?? null,
     back: backTo(item),
   };

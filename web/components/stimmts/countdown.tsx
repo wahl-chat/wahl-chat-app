@@ -1,5 +1,6 @@
 import { countdownTarget, formatCountdown } from '@/lib/stimmts/countdown';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 type Props = {
@@ -15,7 +16,8 @@ type Props = {
  * Counts down to the next Berlin midnight, when the next puzzle opens: at the
  * head of the result, and on the eve of the launch.
  */
-function Countdown({ label = 'Nächstes Quiz in', size = 'large' }: Props) {
+function Countdown({ label, size = 'large' }: Props) {
+  const t = useTranslations('stimmts.status');
   const [remaining, setRemaining] = useState(
     () => countdownTarget(new Date(), null) - Date.now(),
   );
@@ -38,7 +40,7 @@ function Countdown({ label = 'Nächstes Quiz in', size = 'large' }: Props) {
           compact ? 'text-[13px]' : 'text-sm',
         )}
       >
-        {label}
+        {label ?? t('nextIn')}
       </span>
       {/* translate="no": a browser that auto-translates the page rewrites the
           text in place, which leaves the old time next to the new one. The

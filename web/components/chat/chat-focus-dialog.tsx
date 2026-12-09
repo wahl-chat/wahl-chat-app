@@ -5,6 +5,7 @@ import { useChatStore } from '@/components/providers/chat-store-provider';
 import { Button } from '@/components/ui/button';
 import { toggleFocus } from '@/lib/chat-focus';
 import { GENERAL_CONTEXT_ID } from '@/lib/constants';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
   ResponsiveDialog,
@@ -23,14 +24,14 @@ type Props = {
 
 /** Picks the parties the general chat focuses on for every next turn. */
 function ChatFocusDialog({ open, onOpenChange }: Props) {
+  const t = useTranslations('generalChat.focus');
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent>
         <ResponsiveDialogHeader className="text-left">
-          <ResponsiveDialogTitle>Parteien im Fokus</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t('dialogTitle')}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Die Antworten gehen auf die gewählten Parteien ein, bis du sie
-            wieder entfernst.
+            {t('dialogDescription')}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         {open && <FocusSelection />}
@@ -40,6 +41,7 @@ function ChatFocusDialog({ open, onOpenChange }: Props) {
 }
 
 function FocusSelection() {
+  const t = useTranslations('generalChat.focus');
   const partyIds = useChatStore((state) => state.partyIds);
   const setPartyIds = useChatStore((state) => state.setPartyIds);
   const [selected, setSelected] = useState<string[]>(() => [...partyIds]);
@@ -55,7 +57,7 @@ function FocusSelection() {
       <ResponsiveDialogFooter className="pt-2">
         <ResponsiveDialogClose asChild>
           <Button className="w-full" onClick={() => setPartyIds(selected)}>
-            {selected.length > 0 ? 'Fokus übernehmen' : 'Ohne Fokus fortfahren'}
+            {selected.length > 0 ? t('apply') : t('continueWithout')}
           </Button>
         </ResponsiveDialogClose>
       </ResponsiveDialogFooter>

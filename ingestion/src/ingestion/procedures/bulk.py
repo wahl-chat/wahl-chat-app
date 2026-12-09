@@ -57,6 +57,7 @@ from ingestion.procedures.link_apply import Linker, linked_procedure_ids
 from ingestion.procedures.pdf_pages import PdfSource
 from ingestion.procedures.report import collect, render, scroll_linkable
 from ingestion.procedures.step_summaries import Call, summarise_procedures
+from ingestion.procedures.translate import translate_procedures
 from ingestion.procedures.store import PENDING_STEPS, ProcedureStore
 from ingestion.procedures.sync import SyncReport, follow_up, run_sync, sync_ids
 from ingestion.setup_collection import COLLECTION_NAME, check_fingerprint
@@ -242,14 +243,15 @@ def run(
         # A law the feed links for the first time had a stage within the
         # lookback, so it has its summaries by then.
         recent = today - timedelta(days=_SUMMARY_LOOKBACK_DAYS)
+        shown = {
+            v
+            for v, r in procedures.items()
+            if v in in_feed
+            or (r.stage_changed_on is not None and r.stage_changed_on >= recent)
+        }
         summaries = asyncio.run(
             summarise_procedures(
-                {
-                    v: r
-                    for v, r in procedures.items()
-                    if v in in_feed
-                    or (r.stage_changed_on is not None and r.stage_changed_on >= recent)
-                },
+                {v: procedures[v] for v in shown},
                 qdrant=qdrant,
                 collection=collection,
                 call=summary_call,
@@ -262,11 +264,25 @@ def run(
             f"rejected={len(summaries.rejected)} failed={len(summaries.failed)}"
         )
         failed |= bool(summaries.failed)
+        # After the summaries, which they translate; read back for them.
+        translations = asyncio.run(
+            translate_procedures(
+                store.get(shown), call=summary_call, write=store.set_translations
+            )
+        )
+        print(
+            f"procedure translations: written={len(translations.translated)} "
+            f"rejected={len(translations.rejected)} failed={len(translations.failed)}"
+        )
+        failed |= bool(translations.failed)
         # Every summarised law, not only this run's: a run that stopped
         # before the feed refresh leaves items behind their procedure.
-        summarised = summaries.procedures | {
-            v for v, r in procedures.items() if v in in_feed and r.step_summaries
-        }
+        summarised = (
+            summaries.procedures
+            | set(translations.translated)
+            | set(translations.rejected)
+            | {v for v, r in procedures.items() if v in in_feed and r.step_summaries}
+        )
 
     if feed:
         lookup = FirestoreProcedures(db)
@@ -371,7 +387,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         "--no-feed", action="store_true", help="leave feed items as they are"
     )
     parser.add_argument(
-        "--no-summaries", action="store_true", help="write no step summaries"
+        "--no-summaries",
+        action="store_true",
+        help="write no step summaries or translations",
     )
     parser.add_argument(
         "--report", action="store_true", help="print the coverage report only"

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { Link, useRouter } from '@/i18n/navigation';
 import {
   addDays,
   berlinDate,
@@ -20,17 +21,13 @@ import { getGame } from '@/lib/stimmts/progress';
 import { STORAGE_KEY } from '@/lib/stimmts/progress-store';
 import { getTodaysPuzzle, puzzleForDay } from '@/lib/stimmts/schedule';
 import { resolveLaunch } from '@/lib/stimmts/status';
-import {
-  BEFORE_LAUNCH_TITLE,
-  QUESTION,
-  beforeLaunchText,
-} from '@/lib/stimmts/status-copy';
+import { beforeLaunchText } from '@/lib/stimmts/status-copy';
 import { styleStore } from '@/lib/stimmts/style-store';
+import { localizedContent } from '@/lib/stimmts/translation';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { useStimmtsStatus } from '@/lib/stimmts/use-stimmts-status';
 import { ArrowLeft, RotateCw } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ClosingScreen from './closing-screen';
 import Countdown from './countdown';
@@ -41,6 +38,7 @@ import { BACK_LINK } from './result';
 import StatusScreen, { LoadingScreen } from './status-screen';
 
 function PreviewBar({ day, puzzleId }: { day: number; puzzleId?: string }) {
+  const t = useTranslations('stimmts.preview');
   const resetGame = useProgress((state) => state.resetGame);
 
   // Replays this puzzle and keeps the other days, so the Wahlperiode across
@@ -68,9 +66,7 @@ function PreviewBar({ day, puzzleId }: { day: number; puzzleId?: string }) {
 
   return (
     <div className="mt-6 flex flex-col gap-2 rounded-md border border-dashed border-[var(--daily-border)] p-3 text-xs text-[var(--daily-muted)]">
-      <span>
-        Vorschau-Modus · Tag {day} · mit ?day=N einen anderen Tag öffnen
-      </span>
+      <span>{t('bar', { day })}</span>
       <div className="flex flex-wrap gap-2">
         {puzzleId && (
           <Button
@@ -79,7 +75,7 @@ function PreviewBar({ day, puzzleId }: { day: number; puzzleId?: string }) {
             className={OUTLINE_BUTTON}
             onClick={resetPuzzle}
           >
-            Dieses Quiz zurücksetzen
+            {t('resetPuzzle')}
           </Button>
         )}
         <Button
@@ -88,7 +84,7 @@ function PreviewBar({ day, puzzleId }: { day: number; puzzleId?: string }) {
           className={OUTLINE_BUTTON}
           onClick={resetEverything}
         >
-          Alles zurücksetzen
+          {t('resetAll')}
         </Button>
       </div>
     </div>
@@ -127,7 +123,15 @@ type Props = {
   content: StimmtsContent | null;
 };
 
-function StimmtsGame({ previewEnabled, content }: Props) {
+function StimmtsGame({ previewEnabled, content: germanContent }: Props) {
+  const t = useTranslations('stimmts');
+  const locale = useLocale();
+  // Every screen shows the puzzles in the reader's language where a current
+  // translation exists; ids, numbers and answers are the same either way.
+  const content = useMemo(
+    () => germanContent && localizedContent(germanContent, locale),
+    [germanContent, locale],
+  );
   const hydrate = useProgress((state) => state.hydrate);
   const hydrated = useProgress((state) => state.hydrated);
   const refresh = useProgress((state) => state.refresh);
@@ -220,12 +224,12 @@ function StimmtsGame({ previewEnabled, content }: Props) {
   if (launch.kind === 'on' && content === null) {
     return (
       <StatusScreen
-        title="Gerade nicht erreichbar"
-        text="Stimmt’s? lässt sich im Moment nicht laden. Versuch es gleich noch einmal."
+        title={t('status.unreachableTitle')}
+        text={t('status.unreachableReload')}
       >
         <PillButton onClick={() => window.location.reload()}>
           <RotateCw aria-hidden strokeWidth={2.25} />
-          Erneut versuchen
+          {t('status.retry')}
         </PillButton>
       </StatusScreen>
     );
@@ -233,12 +237,12 @@ function StimmtsGame({ previewEnabled, content }: Props) {
   if (launch.kind === 'unreachable') {
     return (
       <StatusScreen
-        title="Gerade nicht erreichbar"
-        text="Stimmt’s? lässt sich im Moment nicht laden. Prüf deine Verbindung und versuch es noch einmal."
+        title={t('status.unreachableTitle')}
+        text={t('status.unreachableCheck')}
       >
         <PillButton onClick={retry}>
           <RotateCw aria-hidden strokeWidth={2.25} />
-          Erneut versuchen
+          {t('status.retry')}
         </PillButton>
       </StatusScreen>
     );
@@ -246,8 +250,8 @@ function StimmtsGame({ previewEnabled, content }: Props) {
   if (launch.kind === 'off' || !schedule || !content) {
     return (
       <StatusScreen
-        title="Kommt bald"
-        text={`Das tägliche Quiz von wahl.chat: ${QUESTION} Schau bald wieder vorbei.`}
+        title={t('status.comingSoonTitle')}
+        text={t('status.comingSoonText')}
       />
     );
   }
@@ -316,7 +320,7 @@ function StimmtsGame({ previewEnabled, content }: Props) {
             <Button asChild variant="ghost" size="lg" className={BACK_LINK}>
               <Link href="/stimmts/karten">
                 <ArrowLeft aria-hidden strokeWidth={2.25} className="size-5" />
-                Zurück zu den Karten
+                {t('result.backToDeck')}
               </Link>
             </Button>
           }
@@ -363,17 +367,18 @@ function StimmtsGame({ previewEnabled, content }: Props) {
             puzzleCount: count,
             today: berlinDate(clock.now),
             playedToday: getGame(progress, today.puzzle.id).finishedOn !== null,
+            locale,
           })}
           onOpenDay={openDay}
         />
       )}
       {today.status === 'not-started' && (
         <StatusScreen
-          title={BEFORE_LAUNCH_TITLE}
-          text={beforeLaunchText(today.startsOn)}
+          title={t('status.beforeLaunchTitle')}
+          text={beforeLaunchText(today.startsOn, locale)}
         >
           {today.startsOn === addDays(berlinDate(clock.now), 1) && (
-            <Countdown label="Stimmt’s? startet in" />
+            <Countdown label={t('status.startsIn')} />
           )}
         </StatusScreen>
       )}

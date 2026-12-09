@@ -11,7 +11,7 @@ describe('chatChips', () => {
   });
 
   it('offers one chip: the reasons given, asked with the "why" preset', () => {
-    expect(chatChips()).toEqual([
+    expect(chatChips('de')).toEqual([
       {
         id: 'reasons',
         question: 'Welche Gründe wurden für die Abstimmung genannt?',
@@ -20,9 +20,15 @@ describe('chatChips', () => {
     ]);
   });
 
+  it('asks in English on the English site', () => {
+    expect(chatChips('en')[0].question).toBe(
+      'What reasons were given for the vote?',
+    );
+  });
+
   it('names no party, so every Fraktion gets its reasons', () => {
     for (const name of ['Linke', 'SPD', 'Grüne', 'Union', 'AfD']) {
-      expect(chatChips()[0].question).not.toContain(name);
+      expect(chatChips('de')[0].question).not.toContain(name);
     }
   });
 });

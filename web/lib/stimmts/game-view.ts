@@ -1,6 +1,7 @@
+import type { Locale } from '@/i18n/locales';
 import type { PartyState } from './chamber-state';
 import { seatCount } from './hemicycle';
-import { OUTCOME_LABELS } from './labels';
+import { stimmtsT } from './i18n';
 import type { Guesses, Puzzle } from './types';
 
 /** The screens of one puzzle, in the order a player meets them. */
@@ -116,13 +117,15 @@ export function chamberCenter(
   phase: Phase,
   guesses: Guesses,
   revealed: ReadonlySet<string>,
+  locale: Locale,
   edited?: string,
 ): { big: string; small: string } {
+  const t = stimmtsT(locale);
   if (phase === 'briefing') {
     const seats =
       puzzle.parties.reduce((sum, party) => sum + seatCount(party), 0) +
       puzzle.unaffiliated;
-    return { big: String(seats), small: 'Sitze' };
+    return { big: String(seats), small: t('chamber.seats') };
   }
   if (phase === 'answering' || phase === 'review') {
     // On the review no party is left to ask unless one is being edited.
@@ -130,7 +133,7 @@ export function chamberCenter(
     const count = asked === -1 ? puzzle.parties.length : asked + 1;
     return {
       big: `${count} / ${puzzle.parties.length}`,
-      small: 'Parteien',
+      small: t('chamber.parties'),
     };
   }
   // The tally builds up as parties are turned over.
@@ -140,7 +143,7 @@ export function chamberCenter(
   const all = shown.length === puzzle.parties.length;
   return {
     big: `${yes} : ${no}`,
-    small: all ? OUTCOME_LABELS[puzzle.outcome] : 'Ja : Nein',
+    small: all ? t(`outcome.${puzzle.outcome}`) : t('chamber.yesNo'),
   };
 }
 

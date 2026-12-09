@@ -1,5 +1,6 @@
+import type { Locale } from '@/i18n/locales';
 import { voteDateShort } from './labels';
-import { type FeedTopic, feedTopicFor } from './topic';
+import { type FeedTopic, feedTopicFor, topicLabel } from './topic';
 import type { KeyPoint, Puzzle } from './types';
 
 export type BriefingFront =
@@ -17,7 +18,10 @@ export function briefingFront(puzzle: Puzzle): BriefingFront {
 }
 
 /** "● Energie · 25. September", the feed's own meta line for a card. */
-export function startMeta(puzzle: Puzzle): {
+export function startMeta(
+  puzzle: Puzzle,
+  locale: Locale,
+): {
   feedTopic: FeedTopic;
   label: string;
 } {
@@ -25,6 +29,6 @@ export function startMeta(puzzle: Puzzle): {
     // The validator rejects an unmapped topic, so the fallback never shows in
     // shipped content; it only keeps the type honest.
     feedTopic: feedTopicFor(puzzle.topic) ?? 'other',
-    label: `${puzzle.topic} · ${voteDateShort(puzzle.voteDate)}`,
+    label: `${topicLabel(puzzle.topic, locale)} · ${voteDateShort(puzzle.voteDate, locale)}`,
   };
 }

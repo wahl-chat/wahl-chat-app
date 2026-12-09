@@ -5,15 +5,18 @@ import {
   useContexts,
   useCurrentContext,
 } from '@/components/providers/context-provider';
+import { Link } from '@/i18n/navigation';
 import { nextLiveElections } from '@/lib/elections';
 import { useChatSessionParam } from '@/lib/hooks/use-chat-session-param';
-import { formatGermanDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 import { ArrowRightIcon, VoteIcon } from 'lucide-react';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 
 /** Points a fresh general chat at elections that are about to happen. */
 function ChatLiveElectionCard() {
+  const locale = useLocale();
+  const t = useTranslations('generalChat.liveElection');
   const isGeneral = useCurrentContext().type === 'general';
   const contexts = useContexts();
   // The store hydrates after first paint; these URLs already carry a chat.
@@ -51,12 +54,12 @@ function ChatLiveElectionCard() {
           </span>
           <span className="flex min-w-0 grow flex-col">
             <span className="line-clamp-2 text-sm font-semibold">
-              {[election.name, formatGermanDate(election.date)]
+              {[election.name, formatDate(election.date, locale)]
                 .filter(Boolean)
                 .join(' · ')}
             </span>
             <span className="text-xs text-muted-foreground">
-              Frag die Parteien zur Wahl
+              {t('askParties')}
             </span>
           </span>
           <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />

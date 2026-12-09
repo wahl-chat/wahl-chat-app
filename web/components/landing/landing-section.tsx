@@ -19,7 +19,7 @@ type Props = {
 /**
  * One band of the landing page.
  *
- * Owns the side gutter, the vertical rhythm and the heading level so the eight
+ * Owns the side gutter, the vertical rhythm and the heading level so the
  * sections cannot drift apart, and so the page keeps exactly one h2 per
  * section under its single h1.
  */

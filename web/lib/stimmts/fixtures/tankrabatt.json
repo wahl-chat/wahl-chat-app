@@ -90,5 +90,19 @@
   "source": {
     "label": "Abgeordnetenwatch",
     "url": "https://www.abgeordnetenwatch.de/bundestag/21/abstimmungen/tankrabatt-fuer-benzin-und-diesel"
+  },
+  "translations": {
+    "en": {
+      "title": "Fuel tax cut for petrol and diesel",
+      "shortName": "The fuel tax cut",
+      "briefing": "The energy tax on petrol and diesel is to fall by 14.04 cents per litre from 1 October to 31 December 2026. Because less VAT would then be due as well, filling up could become up to around 17 cents per litre cheaper, if the cut is passed on in full. The federal government would collect around 2.5 billion euros less in energy tax as a result. The finance committee added the rule afterwards to a bill on the supervision of insurance companies; the vote was only on these new articles on the fuel tax cut.",
+      "keyPoints": [
+        "Tax on petrol and diesel falls from October to December 2026.",
+        "Filling up can become up to around 17 cents per litre cheaper.",
+        "The federal government collects around 2.5 billion euros less in tax."
+      ],
+      "yesMeans": "Yes means: approve the articles on the fuel tax cut.",
+      "sourceHash": "0da922906b2fa074a2152de048b03a75b2b6441bf826110b44721687b39a86a7"
+    }
   }
 }

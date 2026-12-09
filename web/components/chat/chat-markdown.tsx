@@ -6,6 +6,7 @@ import { answerLanguage } from '@/lib/chat-language';
 import { opensWithLabel, splitSummary } from '@/lib/chat-summary';
 import type { Source } from '@/lib/stores/chat-store.types';
 import { getSourceMediaLinks } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import AnswerSummary from './answer-summary';
 
@@ -18,6 +19,7 @@ type Props = {
 };
 
 function ChatMarkdown({ message }: Props) {
+  const t = useTranslations('chat.markdown');
   const mediaViewer = useMediaViewer();
   const ownId = useId().replace(/[^\w-]/g, '');
 
@@ -57,7 +59,10 @@ function ChatMarkdown({ message }: Props) {
       return null;
     }
 
-    return `${source.source} - Seite: ${source.page}`;
+    return t('referenceTooltip', {
+      source: source.source,
+      page: source.page,
+    });
   };
 
   const getReferenceName = (number: number) => {

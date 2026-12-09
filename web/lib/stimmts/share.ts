@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/locales';
+import { stimmtsT } from './i18n';
 import type { PeriodSummary } from './period';
 import type { PuzzleScore } from './score';
 
@@ -9,11 +11,17 @@ type ShareInput = {
   /** The vote's title, as the start screen shows it. */
   title: string;
   url: string;
+  locale: Locale;
 };
 
 /** The challenge to the friend: beat the score, or match a perfect one. */
-export function shareInvitation({ correct, total }: Score): string {
-  return correct === total ? 'Schaffst du das auch?' : 'Schaffst du mehr?';
+export function shareInvitation(
+  { correct, total }: Score,
+  locale: Locale,
+): string {
+  return stimmtsT(locale)(
+    correct === total ? 'share.invitationPerfect' : 'share.invitationMore',
+  );
 }
 
 /**
@@ -28,13 +36,19 @@ export function buildShareText({
   score,
   title,
   url,
+  locale,
 }: ShareInput): string {
   const squares =
     '🟩'.repeat(score.correct) + '⬜'.repeat(score.total - score.correct);
   return [
     `Stimmt's? #${puzzleNumber} · ${score.correct}/${score.total} ${squares}`,
     '',
-    `${title}: Wie haben die Fraktionen abgestimmt? Ich hatte ${score.correct} von ${score.total}. ${shareInvitation(score)}`,
+    stimmtsT(locale)('share.resultText', {
+      title,
+      correct: score.correct,
+      total: score.total,
+      invitation: shareInvitation(score, locale),
+    }),
     url,
   ].join('\n');
 }
@@ -44,6 +58,7 @@ type ClosingShareInput = {
   /** How many days the game ran. */
   days: number;
   url: string;
+  locale: Locale;
 };
 
 /** The text shared once the game is over: the whole run, in numbers only. */
@@ -51,11 +66,32 @@ export function buildClosingShareText({
   summary,
   days,
   url,
+  locale,
 }: ClosingShareInput): string {
+  const t = stimmtsT(locale);
   return [
-    `Stimmt's? · ${summary.played} von ${days} Tagen gespielt · ${summary.correct}/${summary.possible} richtig`,
+    t('share.closingLine', {
+      played: summary.played,
+      days,
+      correct: summary.correct,
+      possible: summary.possible,
+    }),
     '',
-    'Das Quiz von wahl.chat: Wie haben die Parteien im Bundestag abgestimmt?',
+    t('share.closingText'),
     url,
   ].join('\n');
+}
+
+/**
+ * The link to share: the page the player is on, with the result's query.
+ * Built from the page's own address rather than a fixed domain, so a share
+ * from dev opens dev and a moved game still links to itself. The page's own
+ * query (a past day, a preview day) is left out: only the result travels.
+ */
+export function shareUrl(
+  location: Pick<Location, 'origin' | 'pathname'>,
+  query?: string,
+): string {
+  const page = `${location.origin}${location.pathname}`;
+  return query ? `${page}?${query}` : page;
 }
