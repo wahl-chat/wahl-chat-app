@@ -403,7 +403,7 @@ eval-citation-check:
 # FIRESTORE_EMULATOR_HOST=localhost:8081 make seed-local), and ai-backend/.env
 # with the dev Qdrant (QDRANT_URL, QDRANT_API_KEY: the feed and corpus are
 # read there) and Google credentials for the chat and the judge (Vertex or
-# GOOGLE_API_KEY). The full set of 22 pairs takes a while; --ids picks a few.
+# GOOGLE_API_KEY). The full set of 21 pairs takes a while; --ids picks a few.
 #   make eval-language-parity
 #   make eval-language-parity ARGS="--report"
 #   make eval-language-parity ARGS="--out-dir /tmp/lp --ids mercosur,eeg --skip-judge"
