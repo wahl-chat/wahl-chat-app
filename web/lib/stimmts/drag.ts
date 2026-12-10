@@ -40,9 +40,10 @@ export const FLICK_SPEED = 0.6;
 /** ...but not from less than this share of the way. */
 export const FLICK_MIN_PROGRESS = 0.1;
 /**
- * A press that ends within this distance of where it started is a tap, even
- * though it moved past the slop (px). Phones send no click after such a
- * wobble, so the release casts the card itself.
+ * A press that never got farther than this from where it started is a tap,
+ * even though it moved past the slop (px). Phones send no click after such a
+ * wobble, so the release casts the card itself. A pull that went farther and
+ * came back is not a tap: that is the card being put back.
  */
 export const TAP_WOBBLE = 24;
 /**
@@ -132,13 +133,14 @@ export function releaseSpeed(samples: readonly Sample[]): number {
  * to what follows. Asked from the very first move, since once a browser
  * starts to scroll it no longer lets the page stop it; a start that is
  * sideways or diagonal is still a drag, as a thumb rarely starts straight
- * down.
+ * down. Upward, the sideways part does not count: the card only moves down,
+ * so a thumb sweeping up at a slant can only be scrolling.
  */
 export function holdsPage(dx: number, dy: number): boolean {
   if (dx === 0 && dy === 0) {
     return false;
   }
-  return !(dy <= -UPWARD_JITTER && -dy > Math.abs(dx));
+  return dy > -UPWARD_JITTER;
 }
 
 /**
@@ -157,22 +159,22 @@ export function classifyMove(
 
 /**
  * What a release does: an unmoved press is left to the click; a drag that
- * went far or fast enough finishes, and so does one that barely left its
- * start, which was a tap; anything else springs back. `distance` is how far
- * the pointer ended from the press (px).
+ * went far or fast enough finishes, and so does one that never left its
+ * start, which was a tap; anything else springs back. `reach` is the
+ * farthest the pointer got from the press (px).
  */
 export function releaseOutcome({
   moved,
   dragging,
   p,
   speed,
-  distance,
+  reach,
 }: {
   moved: boolean;
   dragging: boolean;
   p: number;
   speed: number;
-  distance: number;
+  reach: number;
 }): 'tap' | 'finish' | 'spring' {
   if (!moved) {
     return 'tap';
@@ -180,7 +182,7 @@ export function releaseOutcome({
   const finishes =
     p > FINISH_PROGRESS ||
     (speed >= FLICK_SPEED && p > FLICK_MIN_PROGRESS) ||
-    distance <= TAP_WOBBLE;
+    reach <= TAP_WOBBLE;
   return dragging && finishes ? 'finish' : 'spring';
 }
 

@@ -76,7 +76,7 @@ describe('dragPose', () => {
 
 describe('releaseOutcome', () => {
   // A deliberate pull: well past the wobble of a tap.
-  const r = { moved: true, dragging: true, speed: 0, distance: 120 };
+  const r = { moved: true, dragging: true, speed: 0, reach: 120 };
 
   it('leaves an unmoved press to the click', () => {
     expect(
@@ -85,7 +85,7 @@ describe('releaseOutcome', () => {
         dragging: false,
         p: 0,
         speed: 0,
-        distance: 0,
+        reach: 0,
       }),
     ).toBe('tap');
   });
@@ -102,11 +102,15 @@ describe('releaseOutcome', () => {
   });
 
   it('casts a tap that wobbled past the slop, which sends no click on a phone', () => {
-    expect(releaseOutcome({ ...r, p: 0.02, distance: 14 })).toBe('finish');
-    expect(releaseOutcome({ ...r, p: 0, distance: TAP_WOBBLE })).toBe('finish');
-    expect(releaseOutcome({ ...r, p: 0, distance: TAP_WOBBLE + 1 })).toBe(
+    expect(releaseOutcome({ ...r, p: 0.02, reach: 14 })).toBe('finish');
+    expect(releaseOutcome({ ...r, p: 0, reach: TAP_WOBBLE })).toBe('finish');
+    expect(releaseOutcome({ ...r, p: 0, reach: TAP_WOBBLE + 1 })).toBe(
       'spring',
     );
+  });
+
+  it('springs back a pull that went far and came back near its start', () => {
+    expect(releaseOutcome({ ...r, p: 0.03, reach: 150 })).toBe('spring');
   });
 
   it('a move that turned into a scroll is neither a tap nor a cast', () => {
@@ -116,7 +120,7 @@ describe('releaseOutcome', () => {
         dragging: false,
         p: 0,
         speed: 3,
-        distance: 10,
+        reach: 10,
       }),
     ).toBe('spring');
   });
@@ -141,6 +145,11 @@ describe('classifyMove', () => {
     expect(classifyMove(0, -12)).toBe('scroll');
     expect(classifyMove(5, -9)).toBe('scroll');
   });
+
+  it('leaves a thumb sweeping up at a slant to the page', () => {
+    expect(classifyMove(10, -9)).toBe('scroll');
+    expect(classifyMove(-14, -5)).toBe('scroll');
+  });
 });
 
 describe('holdsPage', () => {
@@ -153,11 +162,13 @@ describe('holdsPage', () => {
   it('holds it through the jitter of a finger landing', () => {
     expect(holdsPage(0, -3)).toBe(true);
     expect(holdsPage(1, -2)).toBe(true);
+    expect(holdsPage(12, -3)).toBe(true);
   });
 
   it('lets a clearly upward move, or no move, scroll', () => {
     expect(holdsPage(0, -4)).toBe(false);
     expect(holdsPage(2, -6)).toBe(false);
+    expect(holdsPage(10, -5)).toBe(false);
     expect(holdsPage(0, 0)).toBe(false);
   });
 });

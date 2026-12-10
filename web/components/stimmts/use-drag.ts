@@ -73,6 +73,9 @@ export function useDrag({
     let target: SlotTarget | null = null;
     let direction: 'undecided' | 'drag' | 'scroll' = 'undecided';
     let travel = 0;
+    // The farthest the pointer got from the press: a tap is told from a
+    // pull that came back by where it went, not where it ended.
+    let reach = 0;
     // A drag is followed by a click the browser may send; the release has
     // already decided, so the click must not cast. A move that turned into a
     // scroll keeps its click: a phone sends none after a real scroll, so one
@@ -128,6 +131,7 @@ export function useDrag({
       samples = [];
       direction = 'undecided';
       travel = 0;
+      reach = 0;
       record(event);
       card.setPointerCapture?.(event.pointerId);
     };
@@ -137,6 +141,7 @@ export function useDrag({
       }
       record(event);
       const { dx, dy } = fromStart(event.clientX, event.clientY);
+      reach = Math.max(reach, Math.hypot(dx, dy));
       if (direction === 'undecided') {
         direction = classifyMove(dx, dy);
         if (direction === 'drag') {
@@ -164,12 +169,13 @@ export function useDrag({
       clearSwallowSoon();
       const speed = releaseSpeed(samples);
       const { dx, dy } = fromStart(event.clientX, event.clientY);
+      reach = Math.max(reach, Math.hypot(dx, dy));
       const outcome = releaseOutcome({
         moved: direction !== 'undecided',
         dragging: direction === 'drag',
         p: progress(travel, target.drop),
         speed,
-        distance: Math.hypot(dx, dy),
+        reach,
       });
       if (outcome === 'finish') {
         // `data-held` stays, so no spring transition runs under the finish.
