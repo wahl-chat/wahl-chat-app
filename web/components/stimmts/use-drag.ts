@@ -32,8 +32,9 @@ export function writePose(el: HTMLElement, pose: Pose, prefix = ''): void {
 /**
  * Lets a finger, pen or mouse drag the Stimmkarte down into the urn: the
  * card follows the pointer, and a release far or fast enough finishes the
- * cast; anything less springs back. A press that does not move is left to
- * the click, which casts.
+ * cast, as does a tap that wobbled; anything else springs back. A press that
+ * does not move is left to the click, which casts. Only a move that is
+ * clearly upward is left to the page, to scroll.
  *
  * Native listeners, not React props: the page must be kept from scrolling
  * with a non-passive `touchmove`, which React cannot register, and the
@@ -72,8 +73,10 @@ export function useDrag({
     let target: SlotTarget | null = null;
     let direction: 'undecided' | 'drag' | 'scroll' = 'undecided';
     let travel = 0;
-    // A drag, or a move that turned into a scroll, is followed by a click
-    // the browser may send; it must not cast.
+    // A drag is followed by a click the browser may send; the release has
+    // already decided, so the click must not cast. A move that turned into a
+    // scroll keeps its click: a phone sends none after a real scroll, so one
+    // that comes is a tap that jittered upward.
     let swallowClick = false;
 
     const hold = () => dragRef.current?.setAttribute('data-held', '');
@@ -136,7 +139,7 @@ export function useDrag({
       const { dx, dy } = fromStart(event.clientX, event.clientY);
       if (direction === 'undecided') {
         direction = classifyMove(dx, dy);
-        if (direction !== 'undecided') {
+        if (direction === 'drag') {
           swallowClick = true;
         }
         if (direction === 'scroll') {
@@ -160,11 +163,13 @@ export function useDrag({
       pointerId = null;
       clearSwallowSoon();
       const speed = releaseSpeed(samples);
+      const { dx, dy } = fromStart(event.clientX, event.clientY);
       const outcome = releaseOutcome({
         moved: direction !== 'undecided',
         dragging: direction === 'drag',
         p: progress(travel, target.drop),
         speed,
+        distance: Math.hypot(dx, dy),
       });
       if (outcome === 'finish') {
         // `data-held` stays, so no spring transition runs under the finish.
@@ -193,7 +198,7 @@ export function useDrag({
       // Even inside the slop: a browser may start scrolling there, and then
       // no longer lets the page stop it. Holding the page also keeps
       // pull-to-refresh from starting. The card's `touch-action` says the
-      // same, but iOS Safari ignores `pan-down`.
+      // same, but iOS Safari and Firefox ignore `pan-down`.
       if (direction === 'drag' || holdsPage(dx, dy)) {
         event.preventDefault();
       }

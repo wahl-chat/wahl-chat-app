@@ -5,6 +5,7 @@ import {
   MIN_FINISH_MS,
   REST_POSE,
   type Sample,
+  TAP_WOBBLE,
   classifyMove,
   createCastLock,
   dragPose,
@@ -74,28 +75,49 @@ describe('dragPose', () => {
 });
 
 describe('releaseOutcome', () => {
-  const r = { moved: true, dragging: true, speed: 0 };
+  // A deliberate pull: well past the wobble of a tap.
+  const r = { moved: true, dragging: true, speed: 0, distance: 120 };
 
   it('leaves an unmoved press to the click', () => {
     expect(
-      releaseOutcome({ moved: false, dragging: false, p: 0, speed: 0 }),
+      releaseOutcome({
+        moved: false,
+        dragging: false,
+        p: 0,
+        speed: 0,
+        distance: 0,
+      }),
     ).toBe('tap');
   });
 
-  it('finishes just over halfway and springs back at or under it', () => {
-    expect(releaseOutcome({ ...r, p: 0.51 })).toBe('finish');
-    expect(releaseOutcome({ ...r, p: 0.5 })).toBe('spring');
+  it('finishes past a third of the way and springs back short of it', () => {
+    expect(releaseOutcome({ ...r, p: 0.36 })).toBe('finish');
+    expect(releaseOutcome({ ...r, p: 0.35 })).toBe('spring');
   });
 
   it('finishes a quick short pull, not a slow one', () => {
-    expect(releaseOutcome({ ...r, p: 0.2, speed: 0.6 })).toBe('finish');
-    expect(releaseOutcome({ ...r, p: 0.2, speed: 0.59 })).toBe('spring');
-    expect(releaseOutcome({ ...r, p: 0.15, speed: 2 })).toBe('spring');
+    expect(releaseOutcome({ ...r, p: 0.15, speed: 0.6 })).toBe('finish');
+    expect(releaseOutcome({ ...r, p: 0.15, speed: 0.59 })).toBe('spring');
+    expect(releaseOutcome({ ...r, p: 0.1, speed: 2 })).toBe('spring');
+  });
+
+  it('casts a tap that wobbled past the slop, which sends no click on a phone', () => {
+    expect(releaseOutcome({ ...r, p: 0.02, distance: 14 })).toBe('finish');
+    expect(releaseOutcome({ ...r, p: 0, distance: TAP_WOBBLE })).toBe('finish');
+    expect(releaseOutcome({ ...r, p: 0, distance: TAP_WOBBLE + 1 })).toBe(
+      'spring',
+    );
   });
 
   it('a move that turned into a scroll is neither a tap nor a cast', () => {
     expect(
-      releaseOutcome({ moved: true, dragging: false, p: 0, speed: 3 }),
+      releaseOutcome({
+        moved: true,
+        dragging: false,
+        p: 0,
+        speed: 3,
+        distance: 10,
+      }),
     ).toBe('spring');
   });
 });
@@ -109,19 +131,33 @@ describe('classifyMove', () => {
     expect(classifyMove(4, 9)).toBe('drag');
   });
 
-  it('scrolls a move up or sideways', () => {
+  it('drags a diagonal or sideways start: a thumb rarely starts straight down', () => {
+    expect(classifyMove(6, 6)).toBe('drag');
+    expect(classifyMove(-7, 5)).toBe('drag');
+    expect(classifyMove(12, 0)).toBe('drag');
+  });
+
+  it('leaves a move that is mostly up to the page', () => {
     expect(classifyMove(0, -12)).toBe('scroll');
-    expect(classifyMove(12, 6)).toBe('scroll');
+    expect(classifyMove(5, -9)).toBe('scroll');
   });
 });
 
 describe('holdsPage', () => {
-  it('holds the page for a mostly-down move, even inside the slop', () => {
+  it('holds the page for any move that is not clearly upward', () => {
     expect(holdsPage(1, 3)).toBe(true);
+    expect(holdsPage(5, 0)).toBe(true);
+    expect(holdsPage(3, 3)).toBe(true);
   });
 
-  it('lets an upward move or no move scroll', () => {
-    expect(holdsPage(0, -3)).toBe(false);
+  it('holds it through the jitter of a finger landing', () => {
+    expect(holdsPage(0, -3)).toBe(true);
+    expect(holdsPage(1, -2)).toBe(true);
+  });
+
+  it('lets a clearly upward move, or no move, scroll', () => {
+    expect(holdsPage(0, -4)).toBe(false);
+    expect(holdsPage(2, -6)).toBe(false);
     expect(holdsPage(0, 0)).toBe(false);
   });
 });

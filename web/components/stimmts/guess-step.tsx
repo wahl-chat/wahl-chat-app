@@ -1,3 +1,4 @@
+import { FOCUS_RING } from '@/components/daily/card-styles';
 import { Button } from '@/components/ui/button';
 import { askedIndex } from '@/lib/stimmts/game-view';
 import { seatCount } from '@/lib/stimmts/hemicycle';
@@ -5,8 +6,10 @@ import { ANSWER_ORDER, partyLabel, yesMeaning } from '@/lib/stimmts/labels';
 import type { Guesses, Puzzle, VoteAnswer } from '@/lib/stimmts/types';
 import { useProgress } from '@/lib/stimmts/use-progress';
 import { cn } from '@/lib/utils';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import BriefingCard from './briefing-card';
 import PartyTile from './party-tile';
 import { OUTLINE_BUTTON } from './pill-button';
 import TipRow from './tip-row';
@@ -34,7 +37,9 @@ type Props = {
  * The card for the party being asked: the first one without a tip, or the
  * one being edited. While answering, this card and the chamber above it are
  * all there is on screen; what "Ja" means rides along at the bottom, since
- * every answer depends on it.
+ * every answer depends on it. Under it, "Worum geht's?" holds the start
+ * screen's briefing, open, so a player who hurried past it can read it next
+ * to the answers. Closed, it stays closed from one party to the next.
  */
 function GuessStep({
   puzzle,
@@ -67,6 +72,9 @@ function GuessStep({
       partyHeading.current?.focus({ preventScroll: true });
     }
   }, [editing]);
+
+  const [aboutOpen, setAboutOpen] = useState(true);
+  const aboutId = useId();
 
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -171,6 +179,33 @@ function GuessStep({
           {t('yesMeans.full', { meaning: yesMeaning(puzzle.yesMeans) })}
         </span>
       </p>
+      <div className="flex flex-col gap-1 border-t border-[var(--daily-border)] pt-1">
+        <button
+          type="button"
+          aria-expanded={aboutOpen}
+          aria-controls={aboutId}
+          onClick={() => setAboutOpen(!aboutOpen)}
+          className={cn(
+            FOCUS_RING,
+            'flex min-h-11 items-center justify-between gap-2 rounded-sm text-left text-[15px] font-semibold text-[var(--daily-ink)]',
+          )}
+        >
+          {t('guess.about')}
+          <ChevronDown
+            aria-hidden
+            strokeWidth={2.25}
+            className={cn(
+              'size-4 transition-transform motion-reduce:transition-none',
+              aboutOpen && 'rotate-180',
+            )}
+          />
+        </button>
+        {/* Kept mounted while closed, so "Mehr Info" stays as the player
+            left it. */}
+        <div id={aboutId} hidden={!aboutOpen}>
+          <BriefingCard puzzle={puzzle} inline />
+        </div>
+      </div>
     </section>
   );
 }
