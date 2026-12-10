@@ -360,10 +360,12 @@ function Result({
                     stamping={stampOnMount && !reduceMotion}
                     onCast={() => cast(null)}
                     className={cn(
-                      // A finger moving down on the card drags it; one moving
-                      // up still scrolls the page. use-drag holds the page
-                      // where this is not supported.
-                      !castStep && '[touch-action:pan-x_pan-down]',
+                      // Only a finger moving up scrolls the page (`pan-down`
+                      // names the scroll, not the finger); every other move
+                      // drags the card. A sideways pan would let the browser
+                      // take the gesture and cancel the drag. use-drag holds
+                      // the page where this is not supported.
+                      !castStep && '[touch-action:pan-down]',
                       // Until the first touch, shows that the card moves,
                       // and which way.
                       touch &&
