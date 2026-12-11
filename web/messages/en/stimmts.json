@@ -121,7 +121,8 @@
     "announce": "Party {current} of {total}: {party}",
     "progress": "Party {current} of {total} · {seats} seats",
     "question": "How did the party vote?",
-    "edit": "{party}: {answer}. Change"
+    "edit": "{party}: {answer}. Change",
+    "about": "What’s it about?"
   },
   "review": {
     "title": "Your guesses",
