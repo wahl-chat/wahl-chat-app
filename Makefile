@@ -12,6 +12,7 @@
         build-feed setup-feed-collection backfill-feed eval-feed \
         run-procedures procedures-report eval-procedure-documents \
         eval-procedure-chat eval-web-context eval-citation-check \
+        eval-language-parity
         translate-messages translate-stimmts
 
 # --- Install dependencies ---
@@ -394,6 +395,26 @@ eval-procedure-chat:
 #   make eval-citation-check ARGS="--runs DIR/runs.json --out-dir DIR2"
 eval-citation-check:
 	cd ai-backend && PYTHONPATH=.:../evals/src uv run python -m wahlchat_evals.citation_check $(ARGS)
+
+# The general chat in German and English, per question pair: related feed
+# items, both answers through the chat's own turn, the sources they cite, and
+# a judge on facts and grounding (chat and judge model calls; writes nothing
+# to the stores). Writes results.json, and report.md with --report, to
+# evals/results/language_parity/ unless --out-dir names another folder
+# (a relative path starts from ai-backend/).
+# Needs: the Firestore emulator up and seeded (make stores-up, then
+# FIRESTORE_EMULATOR_HOST=localhost:8081 make seed-local), and ai-backend/.env
+# with the dev Qdrant (QDRANT_URL, QDRANT_API_KEY: the feed and corpus are
+# read there) and Google credentials for the chat and the judge (Vertex or
+# GOOGLE_API_KEY). The full set of 21 pairs takes a while; --ids picks a few.
+#   make eval-language-parity
+#   make eval-language-parity ARGS="--report"
+#   make eval-language-parity ARGS="--out-dir /tmp/lp --ids mercosur,eeg --skip-judge"
+#   make eval-language-parity ARGS="--from-results --report"   # report from the last run, no calls
+eval-language-parity:
+	cd ai-backend && $(QDRANT_ENV) FIRESTORE_EMULATOR_HOST=$${FIRESTORE_EMULATOR_HOST:-localhost:8081} \
+		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) PYTHONPATH=.:../evals/src \
+		uv run python -m wahlchat_evals.language_parity $(ARGS)
 
 # The chat with and without press coverage, written out for blind judging:
 #   make eval-web-context ARGS="--out-dir /tmp/web-context"
