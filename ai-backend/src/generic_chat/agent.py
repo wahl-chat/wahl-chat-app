@@ -159,11 +159,7 @@ class RepeatLanguageRule(AbstractCapability[GenericChatDeps]):
             isinstance(part, ToolReturnPart) for part in last.parts
         ):
             reminder = UserPromptPart(
-                tool_result_reminder(
-                    ctx.deps.language,
-                    detected=ctx.deps.language_detected,
-                    answer_now=_out_of_budget(ctx),
-                )
+                tool_result_reminder(ctx.deps.language, answer_now=_out_of_budget(ctx))
             )
             request_context.messages = [
                 *messages[:-1],

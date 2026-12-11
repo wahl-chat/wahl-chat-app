@@ -15,6 +15,7 @@ import type {
   MessageItem,
 } from '@/lib/stores/chat-store.types';
 import AutoHeight from 'embla-carousel-auto-height';
+import { useLocale } from 'next-intl';
 import ChatGroupSlideCounter from './chat-group-slide-counter';
 import ChatSingleMessage from './chat-single-message';
 import MessageLoadingBorderTrail from './message-loading-border-trail';
@@ -101,6 +102,7 @@ function GroupedMessageBody({ message, isLastMessage, parties }: Props) {
 }
 
 function ChatGroupedMessages(props: Props) {
+  const locale = useLocale();
   const related = props.message.related_item_ids;
   if (!related?.length) {
     return <GroupedMessageBody {...props} />;
@@ -108,12 +110,7 @@ function ChatGroupedMessages(props: Props) {
   return (
     <div className="flex flex-col gap-4">
       <GroupedMessageBody {...props} />
-      <RelatedFeedItems
-        ids={related}
-        language={answerLanguage(
-          props.message.messages.map((m) => m.content ?? '').join(' '),
-        )}
-      />
+      <RelatedFeedItems ids={related} language={answerLanguage(locale)} />
     </div>
   );
 }

@@ -57,7 +57,7 @@ const ARROW =
 
 /** Feed items matching a question, as a row under its answer. The answer
  * does not draw on them; they are a way into the feed. The heading follows
- * the answer's language, the cards and controls the page's. */
+ * the answer's labels (see `answerLanguage`). */
 function RelatedFeedItems({
   ids,
   language = 'de',

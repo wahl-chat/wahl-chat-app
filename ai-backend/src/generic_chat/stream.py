@@ -55,7 +55,6 @@ from src.generic_chat.citations import drop_unknown_citations
 from src.generic_chat import agent as agent_module
 from src.generic_chat import presets, prompt, related
 from src.generic_chat import tools
-from src.generic_chat.language import answer_language
 from src.generic_chat.schemas import GenericChatDeps, NumberedDocument, ProcessStep
 from src.models.chat import Message, Role
 from src.models.context import Context
@@ -387,12 +386,9 @@ async def stream_generic_chat(
 ) -> AsyncGenerator[str, None]:
     """SSE payloads for one turn in a general context (see module docstring)."""
     session_id: str = body.session_id
-    earlier = [t.content for t in reversed(body.chat_history) if t.role == Role.USER]
-    language, detected = answer_language(
-        body.user_message,
-        earlier,
-        "en" if getattr(body, "language", None) == "en" else "de",
-    )
+    # The site's language decides, not the wording of the question; the model
+    # departs from it only for a language the site does not speak.
+    language: AnswerLanguage = "en" if getattr(body, "language", None) == "en" else "de"
     for part in start_message(str(uuid.uuid4())):
         yield part
     yield data_event(
@@ -415,7 +411,6 @@ async def stream_generic_chat(
             parties=await aget_parties_for_context(context.context_id),
             language=language,
             session_id=session_id,
-            language_detected=detected,
         )
         deps.set_focus(list(getattr(body, "party_ids", None) or []))
         guidelines = prompt.quick_reply_guidelines(deps.parties, language)
@@ -476,7 +471,7 @@ async def stream_generic_chat(
         sources_sent = 0
         output: Optional[str] = None
         async with agent_module.agent.run_stream_events(
-            prompt.with_language(body.user_message, language, detected),
+            prompt.with_language(body.user_message, language),
             message_history=history,
             deps=deps,
             model=resolve_model(),

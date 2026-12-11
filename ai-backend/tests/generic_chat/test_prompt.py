@@ -23,7 +23,7 @@ def test_prompt_carries_rules_and_language(language: str) -> None:
 
     assert VOICE_RULES in prompt
     assert CITATION_RULES in prompt
-    assert language_rule(language) in prompt  # type: ignore[arg-type]
+    assert language_rule(language, chosen=True) in prompt  # type: ignore[arg-type]
     assert "2026-11-14 (Europe/Berlin)" in prompt
 
 
@@ -33,7 +33,10 @@ def test_prompt_rules_present() -> None:
     assert "Never speak as a party" in prompt
     assert "wrong premise" in prompt
     assert "(nicht im Bundestag)" in prompt
-    assert "preferred_outlet=false" in prompt and "add no note about preferred outlets" in prompt
+    assert (
+        "preferred_outlet=false" in prompt
+        and "add no note about preferred outlets" in prompt
+    )
     assert "Never cite the wahl.chat feed summaries" in prompt
     assert "query it in German" in prompt
     assert "Ids start at 0" in prompt
@@ -46,7 +49,11 @@ def test_prompt_carries_the_answer_layout() -> None:
     prompt = build_system_prompt(make_deps("en"), today=date(2026, 11, 14))
 
     assert FORMAT_RULES in prompt
-    assert prompt.index("## Format") < prompt.index("## Citations") < prompt.index("## Tools")
+    assert (
+        prompt.index("## Format")
+        < prompt.index("## Citations")
+        < prompt.index("## Tools")
+    )
     assert SUMMARY_MARKER == "**Kurz gesagt:**"
     assert "one short section" not in prompt
 
@@ -56,7 +63,9 @@ def test_prompt_names_the_anchor_and_lists_its_sources() -> None:
     deps.anchor = AnchorContext(
         label='vote "Mietpreisbremse" (2026-11-13)',
         result=ToolResult(
-            documents=[NumberedDocument(id=0, source_type="vote_record", text="SPD: yes 120")]
+            documents=[
+                NumberedDocument(id=0, source_type="vote_record", text="SPD: yes 120")
+            ]
         ),
     )
     prompt = build_system_prompt(deps, today=date(2026, 11, 14))
