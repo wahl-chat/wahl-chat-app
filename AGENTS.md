@@ -1277,9 +1277,13 @@ The site speaks German and English. German is the default and keeps its URLs
     `make seed-stimmts` runs `make translate-stimmts` first, and the validator
     refuses a scheduled puzzle without a current translation.
 - **Chat answers.** The web sends the page's language. The general chat
-  answers in the language the question is written in, and in the page's when
-  it cannot tell (`generic_chat/language.py`); its preset cache key includes
-  the language. The election chat
+  answers in it whether the question is German or English: the reader
+  switches with the selector, and the question's wording (often full of
+  German names and law titles) never decides. Only a question in a language
+  the site does not speak (Arabic, Turkish, …) is answered in that language;
+  the model recognises it, guided by `language_rule(..., chosen=True)` in
+  `wahlchat_common.answer_rules`. The chat's labels on an answer ("In short")
+  follow the page. Its preset cache key includes the language. The election chat
   answers in German, and English readers see a note saying so; before it
   follows the language, the language must enter its answer cache key
   (`ai-backend/src/services/chat/answer_cache.py`).

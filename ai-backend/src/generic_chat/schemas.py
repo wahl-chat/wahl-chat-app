@@ -389,8 +389,6 @@ class GenericChatDeps:
     parties: list[ContextParty]
     language: AnswerLanguage
     session_id: str
-    # The language was read off the user's words, not taken from the request.
-    language_detected: bool = False
     sources: SourceRegistry = field(default_factory=SourceRegistry)
     anchor: Optional[AnchorContext] = None
     preset: Optional[Preset] = None

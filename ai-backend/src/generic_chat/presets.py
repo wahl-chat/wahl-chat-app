@@ -32,7 +32,7 @@ MAX_AGE = timedelta(days=7)
 # The key ignores the day, so an answer lives across days.
 _KEY_DAY = date(2000, 1, 1)
 # Bump when the cached shape or the way answers are made changes.
-_VERSION = "7"
+_VERSION = "8"
 
 
 def cache_key(deps: GenericChatDeps, question: str, model: Any) -> str:
@@ -45,7 +45,7 @@ def cache_key(deps: GenericChatDeps, question: str, model: Any) -> str:
         deps.language,
         question.strip(),
         build_system_prompt(deps, today=_KEY_DAY),
-        tool_result_reminder(deps.language, detected=deps.language_detected),
+        tool_result_reminder(deps.language),
     ]
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
 

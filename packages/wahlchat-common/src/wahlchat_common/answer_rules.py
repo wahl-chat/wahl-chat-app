@@ -78,16 +78,22 @@ CITATION_RULES = """\
 """
 
 
-def language_rule(language: AnswerLanguage, *, detected: bool = False) -> str:
+def language_rule(language: AnswerLanguage, *, chosen: bool = False) -> str:
     """The output-language instruction; repeated after tool results so long
-    German source text does not pull the answer into German. ``detected``:
-    the language was read off the user's own words."""
+    German source text does not pull the answer into German. ``chosen``: the
+    reader picked ``language`` on the site, which outranks the language of
+    their message as long as that is one the site speaks."""
     name = LANGUAGE_NAMES[language]
+    spoken = " or ".join(LANGUAGE_NAMES.values())
     first = (
-        f"The user writes in {name}. Write the whole answer in {name}, every"
-        " bullet and every paragraph, although the sources, the examples and"
-        " this chat's starting point are German."
-        if detected
+        f"The reader has set the site to {name}. Write the whole answer in"
+        f" {name}, every bullet and every paragraph, whether they write in"
+        f" {spoken}, and although the sources, the examples and this chat's"
+        f" starting point are German. Only when they write in a language other"
+        f" than {spoken} (e.g. Arabic, Turkish, Ukrainian), judged by their last"
+        " message or, when it is too short to tell, by their earlier ones,"
+        " write the whole answer in that language instead."
+        if chosen
         else "Answer in the language of the user's last message; if it is unclear,"
         f" answer in {name}."
     )

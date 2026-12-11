@@ -31,7 +31,7 @@ from pydantic_ai.models.function import (
 
 import src.generic_chat.stream as stream
 from src.generic_chat import related
-from src.generic_chat.prompt import ANSWER_NOW
+from src.generic_chat.prompt import ANSWER_NOW, with_language
 from src.generic_chat.schemas import ProcessChoice, ProcessResult
 import src.services.chat.service as service
 from src.models.structured_outputs import GroupChatTitleQuickReplyGenerator
@@ -330,61 +330,58 @@ async def test_language_rule_follows_tool_results_without_piling_up(
         call(("search", {"query": "Mietpreisbremse"})),
         say("The SPD voted yes [0]."),
     )
-    # An English question in the German web app.
     await _run(
-        script, monkeypatch, user_message="How did the SPD vote on the rent cap?"
+        script,
+        monkeypatch,
+        user_message="How did the SPD vote on the rent cap?",
+        language="en",
     )
 
+    rule = "The reader has set the site to English"
     for messages, info in script.requests[1:]:
         last = messages[-1]
         assert isinstance(last, ModelRequest)
         assert isinstance(last.parts[-1], UserPromptPart)
-        assert "The user writes in English" in str(last.parts[-1].content)
+        assert rule in str(last.parts[-1].content)
         assert "Kurz gesagt" in str(last.parts[-1].content)
         reminders = [
             p
             for m in messages
             if isinstance(m, ModelRequest)
             for p in m.parts
-            if isinstance(p, UserPromptPart) and "The user writes in" in str(p.content)
+            if isinstance(p, UserPromptPart)
+            and "The reader has set the site to" in str(p.content)
         ]
         assert len(reminders) == 1
-    assert "The user writes in English" in (script.requests[0][1].instructions or "")
+    assert rule in (script.requests[0][1].instructions or "")
 
 
 @pytest.mark.parametrize(
-    ("message", "history", "request_language", "expected", "reply_language"),
+    ("message", "history", "request_language", "name", "reply_language"),
     [
+        # The site's language wins over the question's, either way round.
+        ("Wie hat die SPD abgestimmt?", [], "en", "English", "Englisch"),
+        ("How did the SPD vote?", [], "de", "German", "Deutsch"),
+        # A German law title in an English question changes nothing.
         (
-            "Wie hat die SPD abgestimmt?",
+            "Summarize the Bündnis 90/Die Grünen position on the Gesetz zur Stärkung der Bundeswehr",
             [],
             "en",
-            "The user writes in German",
-            "Deutsch",
-        ),
-        (
-            "ok",
-            ["Why did the Greens vote no?"],
-            "de",
-            "The user writes in English",
+            "English",
             "Englisch",
         ),
-        (
-            "ok",
-            [],
-            "de",
-            "Answer in the language of the user's last message",
-            "Deutsch",
-        ),
+        ("ok", ["Why did the Greens vote no?"], "de", "German", "Deutsch"),
+        # A language the site does not speak is left to the model to answer in.
+        ("كيف صوت الحزب الاشتراكي الديمقراطي؟", [], "en", "English", "Englisch"),
     ],
 )
-async def test_the_answer_and_its_quick_replies_follow_the_users_language(
+async def test_the_answer_and_its_quick_replies_follow_the_sites_language(
     turn_io: FakeIO,
     monkeypatch: pytest.MonkeyPatch,
     message: str,
     history: list[str],
     request_language: str,
-    expected: str,
+    name: str,
     reply_language: str,
 ) -> None:
     seen: dict[str, Any] = {}
@@ -409,12 +406,15 @@ async def test_the_answer_and_its_quick_replies_follow_the_users_language(
         language=request_language,
     )
 
-    assert expected in (script.requests[0][1].instructions or "")
-    question = script.requests[0][0][-1].parts[-1].content
-    named = "(Answer in" in str(question)
-    assert named == expected.startswith("The user writes in")
+    instructions = script.requests[0][1].instructions or ""
+    assert f"The reader has set the site to {name}" in instructions
+    assert "a language other than German or English" in instructions
+    question = str(script.requests[0][0][-1].parts[-1].content)
+    assert question.startswith(message)
+    assert f"(Answer in {name}, unless" in question
     assert seen["reply_language"] == reply_language
     assert reply_language in seen["quick_reply_guidelines"]
+    assert "in einer anderen Sprache" in seen["quick_reply_guidelines"]
 
 
 async def test_anchor_sources_come_first(
@@ -544,7 +544,7 @@ async def test_history_drops_old_citations(
     assert texts == [
         "Frage eins",
         "Antwort.",
-        "Wie hat die SPD zur Mietpreisbremse abgestimmt?\n\n(Answer in German.)",
+        with_language("Wie hat die SPD zur Mietpreisbremse abgestimmt?", "de"),
     ]
 
 
