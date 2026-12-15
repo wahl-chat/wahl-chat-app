@@ -7,9 +7,10 @@ of the LLM (AC-3, AC-4, AC-5, AC-6, AC-12, AC-13)."""
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
-from typing import Any, AsyncIterator, Callable
+from typing import Any, AsyncIterator, Callable, Optional
 
 import pytest
 
@@ -31,8 +32,8 @@ from pydantic_ai.models.function import (
 
 import src.generic_chat.stream as stream
 from src.generic_chat import related
-from src.generic_chat.prompt import ANSWER_NOW
-from src.generic_chat.schemas import ProcessChoice, ProcessResult
+from src.generic_chat.prompt import ANSWER_NOW, with_language
+from src.generic_chat.schemas import Language, ProcessChoice, ProcessResult
 import src.services.chat.service as service
 from src.models.structured_outputs import GroupChatTitleQuickReplyGenerator
 from src.routes.chat import ChatRequestDto
@@ -330,61 +331,66 @@ async def test_language_rule_follows_tool_results_without_piling_up(
         call(("search", {"query": "Mietpreisbremse"})),
         say("The SPD voted yes [0]."),
     )
-    # An English question in the German web app.
     await _run(
-        script, monkeypatch, user_message="How did the SPD vote on the rent cap?"
+        script,
+        monkeypatch,
+        user_message="How did the SPD vote on the rent cap?",
+        language="en",
     )
 
+    rule = "Write the whole answer in English"
     for messages, info in script.requests[1:]:
         last = messages[-1]
         assert isinstance(last, ModelRequest)
         assert isinstance(last.parts[-1], UserPromptPart)
-        assert "The user writes in English" in str(last.parts[-1].content)
+        assert rule in str(last.parts[-1].content)
         assert "Kurz gesagt" in str(last.parts[-1].content)
         reminders = [
             p
             for m in messages
             if isinstance(m, ModelRequest)
             for p in m.parts
-            if isinstance(p, UserPromptPart) and "The user writes in" in str(p.content)
+            if isinstance(p, UserPromptPart)
+            and "Write the whole answer in" in str(p.content)
         ]
         assert len(reminders) == 1
-    assert "The user writes in English" in (script.requests[0][1].instructions or "")
+    assert rule in (script.requests[0][1].instructions or "")
+
+
+def _detected(
+    monkeypatch: pytest.MonkeyPatch, found: Optional[Language]
+) -> list[tuple[str, list[str], str]]:
+    """Fakes the language call: ``found``, or the page's language for None;
+    returns what it was asked."""
+    asked: list[tuple[str, list[str], str]] = []
+
+    async def detect(
+        question: str, earlier: list[str], page: str, model: Any = None
+    ) -> Language:
+        asked.append((question, list(earlier), page))
+        return found or Language.of_page(page)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(stream.answer_language, "detect", detect)
+    return asked
 
 
 @pytest.mark.parametrize(
-    ("message", "history", "request_language", "expected", "reply_language"),
+    ("found", "page", "name", "reply_language"),
     [
-        (
-            "Wie hat die SPD abgestimmt?",
-            [],
-            "en",
-            "The user writes in German",
-            "Deutsch",
-        ),
-        (
-            "ok",
-            ["Why did the Greens vote no?"],
-            "de",
-            "The user writes in English",
-            "Englisch",
-        ),
-        (
-            "ok",
-            [],
-            "de",
-            "Answer in the language of the user's last message",
-            "Deutsch",
-        ),
+        # A clear question wins over the page, German and English included.
+        (Language("de", "German", "message"), "en", "German", "Deutsch"),
+        (Language("en", "English", "message"), "de", "English", "Englisch"),
+        (Language("tr", "Turkish", "history"), "de", "Turkish", "Turkish"),
+        # Nothing clear: the page's language.
+        (None, "en", "English", "Englisch"),
     ],
 )
-async def test_the_answer_and_its_quick_replies_follow_the_users_language(
+async def test_the_answer_and_its_quick_replies_follow_the_detected_language(
     turn_io: FakeIO,
     monkeypatch: pytest.MonkeyPatch,
-    message: str,
-    history: list[str],
-    request_language: str,
-    expected: str,
+    found: Optional[Language],
+    page: str,
+    name: str,
     reply_language: str,
 ) -> None:
     seen: dict[str, Any] = {}
@@ -394,27 +400,64 @@ async def test_the_answer_and_its_quick_replies_follow_the_users_language(
         return GroupChatTitleQuickReplyGenerator(chat_title="t", quick_replies=[])
 
     monkeypatch.setattr(stream, "generate_chat_title_and_chick_replies", _quick_replies)
-    turns: list[dict[str, str]] = []
-    for question in history:
-        turns += [
-            {"role": "user", "content": question},
-            {"role": "assistant", "content": "…", "party_id": "wahl-chat"},
-        ]
+    asked = _detected(monkeypatch, found)
     script = Script(say("Antwort."))
     await _run(
         script,
         monkeypatch,
-        user_message=message,
-        chat_history=turns,
-        language=request_language,
+        user_message="Wie hat die SPD abgestimmt?",
+        chat_history=[
+            {"role": "user", "content": "Why did the Greens vote no?"},
+            {"role": "assistant", "content": "…", "party_id": "wahl-chat"},
+        ],
+        language=page,
     )
 
-    assert expected in (script.requests[0][1].instructions or "")
-    question = script.requests[0][0][-1].parts[-1].content
-    named = "(Answer in" in str(question)
-    assert named == expected.startswith("The user writes in")
+    assert asked == [
+        ("Wie hat die SPD abgestimmt?", ["Why did the Greens vote no?"], page)
+    ]
+    assert f"Write the whole answer in {name}" in (
+        script.requests[0][1].instructions or ""
+    )
+    question = str(script.requests[0][0][-1].parts[-1].content)
+    assert question == f"Wie hat die SPD abgestimmt?\n\n(Answer in {name}.)"
     assert seen["reply_language"] == reply_language
-    assert reply_language in seen["quick_reply_guidelines"]
+    assert f"auf {reply_language} formuliert" in seen["quick_reply_guidelines"]
+
+
+async def test_status_lines_stay_in_the_pages_language(
+    turn_io: FakeIO, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _detected(monkeypatch, Language("tr", "Turkish", "message"))
+    script = Script(call(("search", {"query": "Rente"})), say("Cevap."))
+    parts = await _run(
+        script,
+        monkeypatch,
+        user_message="Rente hakkında ne düşünüyorlar?",
+        language="en",
+    )
+
+    labels = [e["label"] for e in _events(parts, "tool_status")]
+    assert labels and all(
+        label in {"Searching sources …", "Sources searched"} for label in labels
+    )
+
+
+async def test_a_slow_detection_leaves_the_page_language(
+    turn_io: FakeIO, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def detect(*_a: Any, **_k: Any) -> Language:
+        await asyncio.sleep(10)
+        raise AssertionError("waited too long")
+
+    monkeypatch.setattr(stream.answer_language, "detect", detect)
+    monkeypatch.setattr(stream, "_LANGUAGE_TIMEOUT_S", 0.05)
+    script = Script(say("Antwort."))
+    await _run(script, monkeypatch, user_message="Merz", language="de")
+
+    assert "Write the whole answer in German" in (
+        script.requests[0][1].instructions or ""
+    )
 
 
 async def test_anchor_sources_come_first(
@@ -544,7 +587,7 @@ async def test_history_drops_old_citations(
     assert texts == [
         "Frage eins",
         "Antwort.",
-        "Wie hat die SPD zur Mietpreisbremse abgestimmt?\n\n(Answer in German.)",
+        with_language("Wie hat die SPD zur Mietpreisbremse abgestimmt?", "German"),
     ]
 
 

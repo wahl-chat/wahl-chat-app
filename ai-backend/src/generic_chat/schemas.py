@@ -15,7 +15,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.models.context import Context, ContextParty
-from wahlchat_common.answer_rules import AnswerLanguage
+from wahlchat_common.answer_rules import LANGUAGE_NAMES, AnswerLanguage
 
 # Feed item ids as the feed builder writes them:
 # "{parliament}_{YYYY-MM-DD}_v{poll_id}" or "..._d{session}-{agenda_slug}".
@@ -383,14 +383,34 @@ class AnchorContext:
 _ID_KEYS = frozenset({"poll_id", "feed_item_id", "vorgang_id"})
 
 
+LanguageSource = Literal["message", "history", "page"]
+
+
+@dataclass(frozen=True)
+class Language:
+    """A language an answer can be written in, any the model can name."""
+
+    code: str  # ISO 639-1, or 639-3 where a language has no two-letter code
+    name: str  # in English, as the prompts name it ("Turkish")
+    # Read off the question, off an earlier message, or the page's language
+    # because no message made it clear.
+    source: LanguageSource = "page"
+
+    @classmethod
+    def of_page(cls, language: AnswerLanguage) -> "Language":
+        return cls(language, LANGUAGE_NAMES[language], "page")
+
+
 @dataclass
 class GenericChatDeps:
     context: Context
     parties: list[ContextParty]
+    # The page's language: status lines, feed headlines and the preset cache
+    # follow it, whatever language the answer is in.
     language: AnswerLanguage
     session_id: str
-    # The language was read off the user's words, not taken from the request.
-    language_detected: bool = False
+    # The answer's language; the page's until the question's is known.
+    answer_language: Optional[Language] = None
     sources: SourceRegistry = field(default_factory=SourceRegistry)
     anchor: Optional[AnchorContext] = None
     preset: Optional[Preset] = None
@@ -408,6 +428,14 @@ class GenericChatDeps:
     degraded: bool = False
     # Procedures whose press coverage was already fetched this turn.
     press_seen: set[str] = field(default_factory=set)
+
+    def __post_init__(self) -> None:
+        if self.answer_language is None:
+            self.answer_language = Language.of_page(self.language)
+
+    @property
+    def answer_language_name(self) -> str:
+        return (self.answer_language or Language.of_page(self.language)).name
 
     def set_focus(self, party_ids: list[str]) -> None:
         """Keeps the ids the context knows, in request order."""

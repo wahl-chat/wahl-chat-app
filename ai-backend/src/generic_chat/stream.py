@@ -53,10 +53,15 @@ from src.core.utils import (
 from src.generic_chat import citation_check
 from src.generic_chat.citations import drop_unknown_citations
 from src.generic_chat import agent as agent_module
+from src.generic_chat import language as answer_language
 from src.generic_chat import presets, prompt, related
 from src.generic_chat import tools
-from src.generic_chat.language import answer_language
-from src.generic_chat.schemas import GenericChatDeps, NumberedDocument, ProcessStep
+from src.generic_chat.schemas import (
+    GenericChatDeps,
+    Language,
+    NumberedDocument,
+    ProcessStep,
+)
 from src.models.chat import Message, Role
 from src.models.context import Context
 from src.models.dtos import (
@@ -198,7 +203,7 @@ async def _quick_replies(
     answer: str,
     replies: Optional[list[str]] = None,
     guidelines: Optional[str] = None,
-    language: AnswerLanguage = "de",
+    reply_language: str = "Deutsch",
 ) -> Optional[QuickRepliesAndTitleDto]:
     turns = [
         Message(role=t.role, content=t.content, party_id=t.party_id)
@@ -214,7 +219,7 @@ async def _quick_replies(
             parties_in_chat=[],
             wahl_chat_assistant_last_responded=True,
             quick_reply_guidelines=guidelines or prompt.quick_reply_guidelines([]),
-            reply_language=prompt.REPLY_LANGUAGE[language],
+            reply_language=reply_language,
         )
     except Exception as exc:  # noqa: BLE001 (quick replies are optional)
         logger.error("generic chat: quick replies failed: %s", exc, exc_info=True)
@@ -227,6 +232,8 @@ async def _quick_replies(
 
 
 _CHECK_TIMEOUT_S = 5.0
+# Waited for past the anchor; the call began with the turn.
+_LANGUAGE_TIMEOUT_S = 2.0
 _ANCHOR_TIMEOUT_S = 20.0
 _QUICK_REPLIES_TIMEOUT_S = 10.0
 _CACHE_WRITE_TIMEOUT_S = 5.0
@@ -339,6 +346,20 @@ def _cancel(*tasks: Optional[asyncio.Task[Any]]) -> None:
             task.cancel()
 
 
+async def _answer_language(
+    task: Optional[asyncio.Task[Language]], page: AnswerLanguage
+) -> Language:
+    """The detected answer language; the page's without a detection or when
+    it takes too long."""
+    if task is None:
+        return Language.of_page(page)
+    try:
+        return await asyncio.wait_for(task, _LANGUAGE_TIMEOUT_S)
+    except Exception as exc:  # noqa: BLE001 (the page's language is a safe answer)
+        logger.warning("answer language: detection skipped: %r", exc)
+        return Language.of_page(page)
+
+
 async def _related_items(task: Optional[asyncio.Task[list[str]]]) -> list[str]:
     if task is None:
         return []
@@ -387,11 +408,14 @@ async def stream_generic_chat(
 ) -> AsyncGenerator[str, None]:
     """SSE payloads for one turn in a general context (see module docstring)."""
     session_id: str = body.session_id
-    earlier = [t.content for t in reversed(body.chat_history) if t.role == Role.USER]
-    language, detected = answer_language(
-        body.user_message,
-        earlier,
-        "en" if getattr(body, "language", None) == "en" else "de",
+    # The page's language; the answer's is read off the messages (see
+    # ``language``) and falls back to it.
+    language: AnswerLanguage = "en" if getattr(body, "language", None) == "en" else "de"
+    anchor = getattr(body, "anchor", None)
+    history = message_history(body)
+    # A button's question opens the chat; later turns are the reader's own.
+    preset = (
+        getattr(body, "preset", None) if anchor is not None and not history else None
     )
     for part in start_message(str(uuid.uuid4())):
         yield part
@@ -409,19 +433,26 @@ async def stream_generic_chat(
     cache_key: Optional[str] = None
     replies_task: Optional[asyncio.Task[Optional[QuickRepliesAndTitleDto]]] = None
     related_task: Optional[asyncio.Task[list[str]]] = None
+    # A button's question is in the page's language; its answer is cached.
+    # Started first, so the call overlaps the parties and the anchor.
+    language_task: Optional[asyncio.Task[Language]] = (
+        None
+        if preset is not None
+        else asyncio.create_task(
+            answer_language.detect(
+                body.user_message, answer_language.earlier_messages(body), language
+            )
+        )
+    )
     try:
         deps = GenericChatDeps(
             context=context,
             parties=await aget_parties_for_context(context.context_id),
             language=language,
             session_id=session_id,
-            language_detected=detected,
         )
         deps.set_focus(list(getattr(body, "party_ids", None) or []))
-        guidelines = prompt.quick_reply_guidelines(deps.parties, language)
 
-        anchor = getattr(body, "anchor", None)
-        history = message_history(body)
         parliament = tools.parliament_for(deps)
         if (
             anchor is None
@@ -431,9 +462,7 @@ async def stream_generic_chat(
             related_task = asyncio.create_task(
                 related.safe_find(body.user_message, parliament)
             )
-        # A button's question opens the chat; later turns are the reader's own.
-        if anchor is not None and not history:
-            deps.preset = getattr(body, "preset", None)
+        deps.preset = preset
         if anchor is not None:
             anchor_tool = (
                 "get_process"
@@ -470,13 +499,18 @@ async def stream_generic_chat(
                     yield part
                 return
 
+        deps.answer_language = await _answer_language(language_task, language)
+        guidelines = prompt.quick_reply_guidelines(
+            deps.parties, prompt.reply_language(deps.answer_language)
+        )
+
         # Every document the model saw this turn, for the citation check.
         anchored = _documents_of(deps.anchor.result) if deps.anchor else []
         seen: dict[int, NumberedDocument] = {d.id: d for d in anchored}
         sources_sent = 0
         output: Optional[str] = None
         async with agent_module.agent.run_stream_events(
-            prompt.with_language(body.user_message, language, detected),
+            prompt.with_language(body.user_message, deps.answer_language_name),
             message_history=history,
             deps=deps,
             model=resolve_model(),
@@ -551,7 +585,7 @@ async def stream_generic_chat(
                     answer,
                     replies=choices or None,
                     guidelines=guidelines,
-                    language=language,
+                    reply_language=prompt.reply_language(deps.answer_language),
                 ),
                 _QUICK_REPLIES_TIMEOUT_S,
             )
@@ -567,11 +601,11 @@ async def stream_generic_chat(
         yield data_event({"type": "party_complete", **complete.model_dump()})
     except (asyncio.CancelledError, GeneratorExit):
         # The client left mid-turn: no reply call keeps running for nobody.
-        _cancel(replies_task, related_task)
+        _cancel(replies_task, related_task, language_task)
         raise
     except Exception as exc:  # noqa: BLE001 (terminal error contract, as the election path)
         logger.error("generic chat turn failed: %s", exc, exc_info=True)
-        _cancel(replies_task, related_task)
+        _cancel(replies_task, related_task, language_task)
         if text_id is not None:
             yield text_end(text_id)
         yield data_event({"type": "error", "message": GENERIC_ERROR_MESSAGE})
@@ -583,7 +617,7 @@ async def stream_generic_chat(
 
     if request is not None and await request.is_disconnected():
         logger.info("generic chat: client disconnected, skipping quick replies")
-        _cancel(replies_task, related_task)
+        _cancel(replies_task, related_task, language_task)
         return
     items = await _related_items(related_task)
     if items:

@@ -6,7 +6,7 @@ import { answerLanguage } from '@/lib/chat-language';
 import { opensWithLabel, splitSummary } from '@/lib/chat-summary';
 import type { Source } from '@/lib/stores/chat-store.types';
 import { getSourceMediaLinks } from '@/lib/utils';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import AnswerSummary from './answer-summary';
 
@@ -20,6 +20,7 @@ type Props = {
 
 function ChatMarkdown({ message }: Props) {
   const t = useTranslations('chat.markdown');
+  const locale = useLocale();
   const mediaViewer = useMediaViewer();
   const ownId = useId().replace(/[^\w-]/g, '');
 
@@ -105,7 +106,7 @@ function ChatMarkdown({ message }: Props) {
           id={anchorPrefix}
           points={summary}
           targets={targets}
-          language={answerLanguage(message.content ?? '')}
+          language={answerLanguage(locale)}
         />
       )}
       <Markdown

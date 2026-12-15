@@ -82,7 +82,7 @@ class ChatRequestDto(BaseModel):
         default_factory=list, max_length=_MAX_HISTORY_MESSAGES
     )
     # Generic chat only: the feed item or poll the conversation is about, and
-    # the website's language (the answer follows the user's own language).
+    # the website's language (the answer's when no message shows a clear one).
     anchor: Optional[Anchor] = None
     # The question came from a feed button, not typed (see generic_chat.presets).
     preset: Optional[Preset] = None

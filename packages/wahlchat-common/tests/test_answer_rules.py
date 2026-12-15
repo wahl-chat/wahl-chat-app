@@ -12,6 +12,7 @@ from wahlchat_common.answer_rules import (
     CIVIC_DOMAINS,
     LANGUAGE_NAMES,
     PREFERRED_OUTLETS,
+    fixed_language_rule,
     language_rule,
 )
 
@@ -23,6 +24,14 @@ def test_language_rule_names_the_fallback_language(language: str, name: str) -> 
     assert "language of the user's last message" in rule
 
 
+def test_a_fixed_language_is_stated_as_a_fact() -> None:
+    rule = fixed_language_rule("Turkish")
+    assert rule.startswith("Write the whole answer in Turkish")
+    assert "language of the user's last message" not in rule
+    # A non-German answer still explains German terms.
+    assert "Only when the answer is not in German" in rule
+
+
 def test_language_names_cover_every_language() -> None:
     assert set(LANGUAGE_NAMES) == {"de", "en"}
 
@@ -32,4 +41,6 @@ def test_domain_lists_are_bare_unique_hosts(domains: tuple[str, ...]) -> None:
     # Longer lists than a search_domain_filter takes are split by the caller.
     assert len(domains) > 0
     assert len(set(domains)) == len(domains)
-    assert all(d == d.lower() and "/" not in d and not d.startswith("www.") for d in domains)
+    assert all(
+        d == d.lower() and "/" not in d and not d.startswith("www.") for d in domains
+    )
