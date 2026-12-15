@@ -11,7 +11,7 @@
         update-speeches speeches-stats export-prod-slice \
         build-feed setup-feed-collection backfill-feed eval-feed \
         run-procedures procedures-report eval-procedure-documents \
-        eval-procedure-chat eval-web-context eval-citation-check \
+        eval-procedure-chat eval-web-context eval-citation-check eval-answer-language \
         translate-messages translate-stimmts
 
 # --- Install dependencies ---
@@ -394,6 +394,13 @@ eval-procedure-chat:
 #   make eval-citation-check ARGS="--runs DIR/runs.json --out-dir DIR2"
 eval-citation-check:
 	cd ai-backend && PYTHONPATH=.:../evals/src uv run python -m wahlchat_evals.citation_check $(ARGS)
+
+# Which language the general chat answers in, asked of a running backend
+# (full chat turns, so LLM calls). Paths are relative to evals/:
+#   make eval-answer-language ARGS="--url http://localhost:8080 --label before --out /tmp/before.json"
+#   make eval-answer-language ARGS="--compare /tmp/before.json /tmp/after.json"
+eval-answer-language:
+	cd evals && uv run python -m wahlchat_evals.answer_language $(ARGS)
 
 # The chat with and without press coverage, written out for blind judging:
 #   make eval-web-context ARGS="--out-dir /tmp/web-context"
