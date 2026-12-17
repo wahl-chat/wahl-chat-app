@@ -1,4 +1,5 @@
 {
   "label": "Sprache",
-  "current": "Sprache: {language}"
+  "current": "Sprache: {language}",
+  "readEnglish": "English? Read in English"
 }

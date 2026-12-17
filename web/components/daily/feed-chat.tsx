@@ -1,6 +1,5 @@
 'use client';
 
-import Logo from '@/components/chat/logo';
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -14,7 +13,6 @@ import AutoGrowTextarea from '@/components/ui/auto-grow-textarea';
 import { LOCALE_INFO } from '@/i18n/locales';
 import { Link, useRouter } from '@/i18n/navigation';
 import {
-  HEADER_ASK_SLOT,
   type ItemChat,
   type ReturnChat,
   type SavedChat,
@@ -52,7 +50,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { createPortal } from 'react-dom';
 
 export type FeedChatRequest =
   | { question: string; item?: DetailItem; preset?: ChatPreset }
@@ -305,7 +302,7 @@ function AllChatsLink({ onPick }: { onPick?: () => void }) {
     <Link
       href="/chat"
       onClick={onPick}
-      className="mt-1 flex w-full items-center justify-between rounded-lg border-t border-[var(--daily-border)] px-3 pb-1.5 pt-2.5 text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {t('allChats')}
       <ArrowRightIcon className="size-4" aria-hidden />
@@ -347,7 +344,9 @@ function MyChats() {
             />
           ))}
         </ul>
-        <AllChatsLink onPick={() => setOpen(false)} />
+        <div className="mt-1 border-t border-[var(--daily-border)] pt-1">
+          <AllChatsLink onPick={() => setOpen(false)} />
+        </div>
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );
@@ -406,18 +405,27 @@ function isSlashShortcut(event: KeyboardEvent): boolean {
   );
 }
 
-/** The feed's ask bar on wide screens: a chat field in the sticky header,
- * focused with "/". Focused, it opens into a wider panel that grows with
- * the question and lists the reader's recent chats. */
-export function HeaderAsk() {
+/** The feed's ask bar on wide screens: a chat field beside the filter
+ * button, focused with "/". Focused, it grows with the question and lists
+ * the reader's recent chats. */
+export function FeedAskField({
+  onBusyChange,
+}: {
+  /** A question is being written, so the row must not slide away. */
+  onBusyChange: (busy: boolean) => void;
+}) {
   const t = useTranslations('feed.chat');
   const { ask, saved } = useFeedChat();
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [question, setQuestion] = useState('');
   const [open, setOpen] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => setSlot(document.getElementById(HEADER_ASK_SLOT)), []);
+  const busy = open || question.trim() !== '';
+  useEffect(() => {
+    if (!busy) return;
+    onBusyChange(true);
+    return () => onBusyChange(false);
+  }, [busy, onBusyChange]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!isSlashShortcut(event)) return;
@@ -428,24 +436,19 @@ export function HeaderAsk() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  if (!slot) return null;
   const send = () => {
     if (!question.trim()) return;
     setQuestion('');
     field.current?.blur();
     ask({ question });
   };
-  return createPortal(
-    // Holds the header's place while the open field grows over it.
-    <div className="relative h-10 w-full max-w-sm">
+  return (
+    // Holds the row's height while the open field grows over the feed.
+    <div className="relative hidden h-12 min-w-0 flex-1 md:block">
       <div
         role="group"
         aria-label={t('askLabel')}
-        data-ask-open={open || undefined}
-        className={cn(
-          'absolute left-1/2 top-0 -translate-x-1/2 transition-[width] duration-200 ease-out motion-reduce:transition-none',
-          open ? 'z-40 w-[38rem] max-w-[calc(100vw-2rem)]' : 'w-full',
-        )}
+        className={cn('absolute inset-x-0 top-0', open && 'z-40')}
         onFocus={() => setOpen(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -464,34 +467,36 @@ export function HeaderAsk() {
             send();
           }}
           className={cn(
-            'flex min-h-10 gap-2 border pl-1.5 pr-1 text-[var(--daily-muted)] transition-colors',
+            'flex min-h-12 gap-2.5 rounded-3xl text-[var(--daily-muted)] transition-colors',
+            // 2px when open: a 1px line looks thinner on the round ends than on the
+            // straight edges. The padding gives up that pixel, so nothing moves.
             open
-              ? 'items-start rounded-[20px] border-[var(--daily-ink)] bg-[var(--daily-canvas)] py-1.5 shadow-lg'
-              : 'h-10 items-center overflow-hidden rounded-full border-[var(--daily-border)] bg-[var(--daily-surface)]',
+              ? 'items-start border-2 border-[var(--daily-ink)] bg-[var(--daily-canvas)] py-1.5 pl-[15px] pr-[5px] shadow-lg'
+              : 'h-12 items-center overflow-hidden border border-[var(--daily-muted)] bg-[var(--daily-canvas)] pl-4 pr-1.5 hover:bg-[var(--daily-surface)]/60',
           )}
         >
-          <Logo
-            variant="small"
-            className="size-7 shrink-0 rounded-full border border-[var(--daily-border)] p-1"
+          <MessageCircleIcon
+            className={cn('size-5 shrink-0', open && 'mt-1.5')}
+            aria-hidden
           />
           <AutoGrowTextarea
             ref={field}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
             onSubmit={send}
-            placeholder={open ? t('askPlaceholder') : t('askPlaceholderShort')}
+            placeholder={t('askPlaceholder')}
             aria-label={t('askLabel')}
             maxLength={500}
             onBlur={(event) => {
               event.currentTarget.scrollTop = 0;
             }}
             className={cn(
-              'min-w-0 grow bg-transparent py-0.5 text-[15px] text-[var(--daily-ink)] placeholder:text-[var(--daily-muted)] focus-visible:outline-none',
-              // Closed, the header shows the question's first line.
-              !open && 'max-h-7 overflow-hidden',
+              'min-w-0 grow bg-transparent py-1 text-base text-[var(--daily-ink)] placeholder:text-[var(--daily-muted)] focus-visible:outline-none',
+              // Closed, the field shows the question's first line.
+              !open && 'max-h-8 overflow-hidden',
             )}
           />
-          {question ? (
+          {question && (
             <button
               type="submit"
               aria-label={t('send')}
@@ -499,15 +504,6 @@ export function HeaderAsk() {
             >
               <ArrowUpIcon className="size-4" aria-hidden />
             </button>
-          ) : (
-            !open && (
-              <kbd
-                aria-hidden
-                className="mr-2 rounded border border-[var(--daily-border)] px-1.5 font-sans text-xs"
-              >
-                /
-              </kbd>
-            )
           )}
         </form>
         {open && (
@@ -534,12 +530,19 @@ export function HeaderAsk() {
                 </ul>
               </>
             )}
-            <AllChatsLink />
+            {/* The line is its own box: on the rounded row it would curl. */}
+            <div
+              className={cn(
+                saved.length > 0 &&
+                  'mt-1 border-t border-[var(--daily-border)] pt-1',
+              )}
+            >
+              <AllChatsLink />
+            </div>
           </div>
         )}
       </div>
-    </div>,
-    slot,
+    </div>
   );
 }
 

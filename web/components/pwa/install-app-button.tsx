@@ -1,65 +1,62 @@
 'use client';
 
-import { useAnonymousAuth } from '@/components/anonymous-auth';
 import Logo from '@/components/chat/logo';
 import { FOCUS_RING } from '@/components/daily/card-styles';
-import { useInstallState } from '@/components/pwa/pwa-install-provider';
-import { trackGuideOpened } from '@/lib/pwa/analytics';
-import { detectCurrentPlatform } from '@/lib/pwa/detect';
+import { browserStorage, claimOnce } from '@/lib/browser-storage';
+import { displayMode } from '@/lib/pwa/display-mode';
+import { withoutInstallParam } from '@/lib/pwa/install-link';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { InstallGuideDialog } from './install-guide-dialog';
+import { useInstallGuide } from './use-install-guide';
+
+const NUDGED_KEY = 'pwa:button-nudged';
 
 /**
- * "Installier die App" in the feed header. Hidden in CSS inside the installed
- * app (`.pwa-browser-only`, from a mark set before the first paint); a JS
- * check would flash the button until hydration.
+ * "App holen" in the feed header, its one filled button. Hidden in CSS inside
+ * the installed app (`.pwa-browser-only`, from a mark set before the first
+ * paint); a JS check would flash the button until hydration. Its logo moves
+ * once, on this browser's first visit, and never again.
  */
-// Below these widths the label shortens to „App“, so the header still fits
-// beside the wordmark; a signed-in reader's avatar takes another 40px.
-// Whole class names, so Tailwind finds them.
-const LABEL = {
-  full: { guest: 'max-[379px]:hidden', member: 'max-[429px]:hidden' },
-  short: {
-    guest: 'hidden max-[379px]:inline',
-    member: 'hidden max-[429px]:inline',
-  },
-};
-
 export function InstallAppButton({ className }: { className?: string }) {
   const t = useTranslations('pwa');
-  const { canOneTap } = useInstallState();
-  // The root layout seeds the auth state, so this holds on first paint.
-  const { user } = useAnonymousAuth();
-  const width = user && !user.isAnonymous ? 'member' : 'guest';
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, openGuide } = useInstallGuide();
+  const [nudge, setNudge] = useState(false);
 
-  const openGuide = () => {
-    trackGuideOpened(detectCurrentPlatform(), canOneTap);
-    setOpen(true);
-  };
+  const openFromLink = useRef(() => openGuide('qr'));
+  useEffect(() => {
+    const href = withoutInstallParam(window.location.href);
+    if (href) {
+      window.history.replaceState(window.history.state, '', href);
+      // Android can open the site's links in the installed app itself.
+      if (displayMode() === 'browser') {
+        openFromLink.current();
+      }
+      return;
+    }
+    const storage = browserStorage();
+    setNudge(storage !== null && claimOnce(storage, NUDGED_KEY));
+  }, []);
 
   return (
     <>
       <button
         type="button"
-        onClick={openGuide}
-        aria-label={t('button')}
+        onClick={() => openGuide('header')}
         className={cn(
           FOCUS_RING,
-          'flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--daily-ink)] px-3 text-[14px] font-semibold text-[var(--daily-canvas)] sm:gap-2 sm:px-4 sm:text-[15px] pwa-browser-only',
+          'flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--daily-ink)] pl-3 pr-4 text-[14px] font-semibold text-[var(--daily-canvas)] transition-opacity hover:opacity-90 sm:text-[15px] pwa-browser-only',
           className,
         )}
       >
-        <span aria-hidden>
+        <span aria-hidden className={cn(nudge && 'install-nudge')}>
           <Logo
             variant="small"
-            className="size-4 text-[var(--daily-canvas)] sm:size-[18px]"
+            className="size-[18px] text-[var(--daily-canvas)]"
           />
         </span>
-        <span className={LABEL.full[width]}>{t('button')}</span>
-        <span className={LABEL.short[width]}>{t('buttonShort')}</span>
+        {t('button')}
       </button>
       <InstallGuideDialog open={open} onOpenChange={setOpen} />
     </>

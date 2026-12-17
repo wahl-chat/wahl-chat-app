@@ -42,22 +42,14 @@ describe('TranslationNotice', () => {
   });
 });
 
-describe('the feed’s AI notice', () => {
-  it('names the German sources in the same line in English', () => {
-    const markup = renderToStaticMarkup(
-      withIntl(<AiDisclaimer variant="feed" />, 'en'),
-    );
-    expect(markup).toContain('wahl.chat is based on German sources (');
-    expect(markup).toContain('Read in German');
-    expect(markup).toContain('and works with AI.');
-  });
-
-  it('stays as it was in German', () => {
-    const markup = renderToStaticMarkup(
-      withIntl(<AiDisclaimer variant="feed" />, 'de'),
-    );
-    expect(markup).toContain('wahl.chat arbeitet mit KI.');
-    expect(markup).not.toContain('deutsche Quellen');
+describe('the AI notice on the feed', () => {
+  it('names the AI and leads to the explanation', () => {
+    const notice = (locale: 'de' | 'en') =>
+      renderToStaticMarkup(withIntl(<AiDisclaimer variant="feed" />, locale));
+    expect(notice('de')).toContain('wahl.chat arbeitet mit KI.');
+    expect(notice('de')).toContain('Erfahre hier mehr</button>');
+    expect(notice('en')).toContain('wahl.chat works with AI.');
+    expect(notice('en')).toContain('Find out more</button>');
   });
 });
 

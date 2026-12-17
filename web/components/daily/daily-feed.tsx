@@ -2,6 +2,7 @@
 
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
 import type { Locale } from '@/i18n/locales';
+import { browserStorage } from '@/lib/browser-storage';
 import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import { feedToDigests } from '@/lib/daily/editions';
 import {
@@ -32,10 +33,11 @@ import {
   BUNDESTAG,
   DEFAULT_SELECTION,
   STATE_PARAM,
-  STATE_STORAGE_KEY,
   type StateSelection,
   parliamentsFor,
-  parseStateParam,
+  readSelection,
+  storeSaved,
+  storeStates,
 } from '@/lib/daily/region';
 import { landingDay } from '@/lib/daily/share';
 import { TOPICS_PARAM } from '@/lib/daily/topics';
@@ -57,12 +59,21 @@ import { cn } from '@/lib/utils';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { FOCUS_RING, MUTED_TEXT } from './card-styles';
+import { FOCUS_RING, META_TEXT, MUTED_TEXT } from './card-styles';
 import DailyDaySection from './daily-day-section';
 import { DailyDetailDialog } from './daily-detail-dialog';
-import { FeedFilters, FilterBar, ParliamentSelector } from './daily-filters';
+import {
+  type FeedChoice,
+  FeedSettings,
+  FeedStatus,
+  FilterBar,
+  useFilterSummary,
+  useParliamentName,
+  useSittingStatus,
+} from './daily-filters';
 import DaySkeleton from './day-skeleton';
-import { FeedAskBar, FeedChatProvider, HeaderAsk } from './feed-chat';
+import { EnglishHint } from './english-hint';
+import { FeedAskBar, FeedAskField, FeedChatProvider } from './feed-chat';
 import { OpenFeedItemContext } from './feed-nav';
 import { GlossaryProvider } from './glossary-text';
 import StimmtsFeedCard from './stimmts-feed-card';
@@ -91,6 +102,8 @@ type Props = {
   glossary?: GlossaryEntry[];
   /** Whether readers may rate positions and votes, see `DailyDetailDialog`. */
   opinionsEnabled?: boolean;
+  /** Whether English may be offered; embedded pages switch no language. */
+  languageHintEnabled?: boolean;
   /** The Stimmt's? switch as the server read it; the card follows it live. */
   stimmtsStatus?: StimmtsStatus;
   /** The puzzles, read on the server; without them there is no card. */
@@ -119,25 +132,6 @@ function syncUrl({ states, filter, item }: View) {
   set(ITEM_PARAM, item);
   // Keeps the entry's state: the router's and the item trail's depth.
   window.history.replaceState(window.history.state, '', url);
-}
-
-function storedStates(): StateSelection {
-  try {
-    return (
-      parseStateParam(window.localStorage.getItem(STATE_STORAGE_KEY)) ??
-      DEFAULT_SELECTION
-    );
-  } catch {
-    return DEFAULT_SELECTION;
-  }
-}
-
-function storeStates(states: StateSelection) {
-  try {
-    window.localStorage.setItem(STATE_STORAGE_KEY, states.join(','));
-  } catch {
-    // Storage blocked: the choice still holds for this visit via the URL.
-  }
 }
 
 /**
@@ -204,15 +198,20 @@ function DailyFeed({
   editionDates = [],
   glossary = [],
   opinionsEnabled = true,
+  languageHintEnabled = false,
   stimmtsStatus = { enabled: false },
   stimmtsContent = null,
 }: Props) {
   // Both languages are loaded with the feed; the page's locale picks one.
   const locale = useLocale();
   const t = useTranslations('feed');
+  const parliamentName = useParliamentName();
+  const filterSummary = useFilterSummary();
   const [states, setStates] = useState<StateSelection>(
     initialStates ?? DEFAULT_SELECTION,
   );
+  // Länder saved until their Landtag is covered; on this device only.
+  const [saved, setSaved] = useState<string[]>([]);
   const [filter, setFilter] = useState(initialFilter);
   const [openKey, setOpenKey] = useState<string | null>(initialItem ?? null);
   const [depth, setDepth] = useState(0);
@@ -249,8 +248,10 @@ function DailyFeed({
 
   // A link's land param wins; otherwise restore this device's last choice.
   useEffect(() => {
+    const stored = readSelection(browserStorage());
+    setSaved(stored.saved);
     if (initialStates === undefined) {
-      setStates(storedStates());
+      setStates(stored.states);
     }
   }, [initialStates]);
 
@@ -283,6 +284,12 @@ function DailyFeed({
           protocols: (d.session?.protocols ?? []).map((p) => p.protocol_id),
         })),
     [lists],
+  );
+  const status = useSittingStatus(
+    states,
+    calendar,
+    editionDates,
+    waitingEditions,
   );
   // A filter can leave a day with nothing to show; it is left out rather
   // than kept as an empty gap.
@@ -404,7 +411,7 @@ function DailyFeed({
   const view: View = { states, filter, item: openKey };
   const changeStates = (next: StateSelection) => {
     setStates(next);
-    storeStates(next);
+    storeStates(browserStorage(), next);
     syncUrl({ ...view, states: next });
   };
   /** Show a sitting day from the calendar: load older slices until one
@@ -456,6 +463,23 @@ function DailyFeed({
     setFilter(next);
     syncUrl({ ...view, filter: next });
   };
+  const changeChoice = (next: FeedChoice) => {
+    setStates(next.states);
+    setSaved(next.saved);
+    setFilter(next.filter);
+    // A link's parliaments are not this reader's choice until they change them.
+    if (next.states.join() !== states.join()) {
+      storeStates(browserStorage(), next.states);
+    }
+    storeSaved(browserStorage(), next.saved);
+    syncUrl({ ...view, states: next.states, filter: next.filter });
+    const added = next.saved.filter((code) => !saved.includes(code));
+    if (added.length > 0) {
+      toast.success(
+        t('stateSavedToast', { names: added.map(parliamentName).join(', ') }),
+      );
+    }
+  };
   const open = (key: string | null) => {
     setOpenKey(key);
     syncUrl({ ...view, item: key });
@@ -489,37 +513,61 @@ function DailyFeed({
     <GlossaryProvider entries={glossary}>
       <FeedChatProvider openItemId={openKey}>
         <OpenFeedItemContext.Provider value={openFromItem}>
-          <div className="flex flex-col gap-4 pt-4">
+          <div className="flex flex-col gap-4 pt-1 md:pt-3">
             {/* The page's one h1, for search engines and screen readers; on
                 screen the header names the page. */}
             <h1 className="sr-only">{t('pageHeading')}</h1>
             <FilterBar>
-              {(onOpenChange) => (
+              {(onBusyChange) => (
                 <>
-                  <div className="min-w-0 flex-1">
-                    <ParliamentSelector
-                      states={states}
-                      onChange={changeStates}
-                      calendar={calendar}
-                      editionDates={editionDates}
-                      waitingEditions={waitingEditions}
-                      onJumpToDay={jumpToDay}
-                      onOpenChange={onOpenChange}
-                    />
-                  </div>
-                  <FeedFilters
-                    filter={filter}
-                    onChange={changeFilter}
-                    onOpenChange={onOpenChange}
+                  {FEED_CHAT_ENABLED && (
+                    <FeedAskField onBusyChange={onBusyChange} />
+                  )}
+                  <FeedSettings
+                    choice={{ states, saved, filter }}
+                    onChange={changeChoice}
+                    status={status}
+                    calendar={calendar}
+                    editionDates={editionDates}
+                    onJumpToDay={jumpToDay}
+                    onOpenChange={onBusyChange}
                   />
                 </>
               )}
             </FilterBar>
-
-            <AiDisclaimer
-              variant="feed"
-              className={cn('-mt-2 mb-0 text-left text-[13px]', MUTED_TEXT)}
-            />
+            <div className="-mb-2 -mt-4 flex items-center justify-between gap-4 md:-mt-2">
+              {/* On a phone the filter button itself says this. */}
+              <FeedStatus
+                states={states}
+                status={status}
+                className="hidden items-baseline gap-2 text-[13px] md:flex"
+              />
+              <AiDisclaimer
+                variant="feed"
+                className={cn(META_TEXT, 'my-1.5 text-left')}
+              />
+            </div>
+            {!isDefaultFilter(filter) && (
+              <p className="-my-2 flex min-h-10 flex-wrap items-center gap-x-3 text-[14px]">
+                <span>
+                  {t.rich('filteredBy', {
+                    summary: filterSummary(filter),
+                    b: (chunks) => <b className="font-semibold">{chunks}</b>,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => changeFilter(DEFAULT_FILTER)}
+                  className={cn(
+                    FOCUS_RING,
+                    'min-h-10 rounded font-medium underline underline-offset-4',
+                  )}
+                >
+                  {t('reset')}
+                </button>
+              </p>
+            )}
+            {languageHintEnabled && <EnglishHint />}
 
             {stimmtsContent && (
               <StimmtsFeedCard
@@ -572,7 +620,6 @@ function DailyFeed({
             {FEED_CHAT_ENABLED && !openItem && (
               <FeedAskBar className="sticky bottom-0 z-30 -mx-2 mt-4 md:hidden" />
             )}
-            {FEED_CHAT_ENABLED && <HeaderAsk />}
 
             <DailyDetailDialog
               item={openItem}

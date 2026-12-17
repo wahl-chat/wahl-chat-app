@@ -1,6 +1,5 @@
 {
-  "button": "Install the app",
-  "buttonShort": "App",
+  "button": "Get the app",
   "title": "Install wahl.chat",
   "description": "How to put wahl.chat on your home screen.",
   "detected": "Detected:",
@@ -134,5 +133,14 @@
     "closeTab": "Close Tab",
     "addToDockMenu": "Add to Dock…",
     "addToDock": "Add to Dock"
+  },
+  "phone": {
+    "title": "Get the app on your phone",
+    "qrAlt": "QR code: open wahl.chat on your phone",
+    "scan": "Scan the code with your phone’s camera.",
+    "open": "Open the link. We show you the right steps there.",
+    "manual": "No camera? Open wahl.chat on your phone and tap “Get the app”.",
+    "here": "Install on this computer instead",
+    "back": "Back to the QR code"
   }
 }
