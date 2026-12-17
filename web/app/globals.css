@@ -374,6 +374,24 @@ html[data-display-mode="standalone"] .pwa-browser-only {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The install button's logo, once on a browser's first visit. */
+  .install-nudge {
+    display: inline-block;
+    animation: install-nudge 700ms ease-in-out 900ms 1 both;
+  }
+
+  @keyframes install-nudge {
+    0%,
+    100% {
+      transform: none;
+    }
+    25% {
+      transform: rotate(-14deg) scale(1.15);
+    }
+    60% {
+      transform: rotate(10deg) scale(1.15);
+    }
+  }
   .stimmts-shine {
     position: relative;
     overflow: hidden;

@@ -1,6 +1,5 @@
 {
-  "button": "Installier die App",
-  "buttonShort": "App",
+  "button": "App holen",
   "title": "wahl.chat installieren",
   "description": "So kommt wahl.chat auf deinen Startbildschirm.",
   "detected": "Erkannt:",
@@ -134,5 +133,14 @@
     "closeTab": "Tab schließen",
     "addToDockMenu": "Zum Dock hinzufügen…",
     "addToDock": "Zum Dock hinzufügen"
+  },
+  "phone": {
+    "title": "Hol dir die App aufs Handy",
+    "qrAlt": "QR-Code: wahl.chat auf dem Handy öffnen",
+    "scan": "Scanne den Code mit deiner Handykamera.",
+    "open": "Öffne den Link. Dort zeigen wir dir die passenden Schritte.",
+    "manual": "Ohne Kamera: Öffne wahl.chat auf dem Handy und tippe auf „App holen“.",
+    "here": "Lieber auf diesem Computer installieren",
+    "back": "Zurück zum QR-Code"
   }
 }

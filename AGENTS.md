@@ -887,7 +887,8 @@ reuse the same item: the feed now, later briefings and social posts.
     web cache tag `feed`. Headlines stay plain: they are the card's link.
 - **Bundestag only.** abgeordnetenwatch publishes Landtag votes one to five
   months late. `Parliament.in_feed` keeps the Landtage out of the default
-  run. The web shows them as "kommt bald".
+  run. The web lets a reader save their Land for later, in the feed's
+  settings. The choice stays on the device and is not sent or counted.
 - **Code location.** `ingestion/src/ingestion/feed/`. The feed runs as a
   scheduled job and reads the corpus, so it is in the ingestion image. It
   does not import `ai-backend`. Like PledgeTracker, it is a bespoke runner,
@@ -929,6 +930,14 @@ reuse the same item: the feed now, later briefings and social posts.
     the stored copy stays.
   - The job refreshes the calendar once a day. No date in it comes from a
     model.
+- **Top of the page.** `FilterBar` (`web/components/daily/daily-filters.tsx`)
+  holds the feed's settings, one button for parliaments, topics, kinds and
+  the sitting calendar. On a computer the ask field sits beside it
+  (`FeedAskField`); on a phone it stays at the bottom.
+- **AI disclosure.** `AiDisclaimer` (`variant="feed"`) says once, before the
+  first generated text, that wahl.chat works with AI, and opens the full
+  explanation. It stands above the feed and on each item's own page, which
+  readers reach from search and shared links without passing the feed.
 - **Page loading.**
   - The first visit gets the latest 14 days, counted from the newest edition
     that has items.
@@ -969,7 +978,9 @@ The research behind the install paths is summarised in
   browsers treat the app as a new one.
 - **Install button.** `InstallAppButton` sits in the feed header. In the
   installed app CSS hides it, and "Meine Woche" takes its place from the
-  first paint. Outside the app, "Meine Woche" is in the menu.
+  first paint. Outside the app, "Meine Woche" is in the menu, next to a
+  second install entry. The button's logo moves once, on a browser's first
+  visit.
   - The classes `.pwa-browser-only` and `.pwa-app-only` in
     `web/app/globals.css` switch them.
   - They follow `display-mode: standalone`, or the `data-display-mode` mark
@@ -981,6 +992,12 @@ The research behind the install paths is summarised in
   the home indicator. Everything anchored to the bottom adds
   `env(safe-area-inset-bottom)`. Phone sheets get it from `DrawerContent`,
   and the ask bars from `pb-[max(12px,env(safe-area-inset-bottom))]`.
+- **Phone first.** On a computer the install card opens with a QR code that
+  leads a phone to `/?app=1` (`web/lib/pwa/install-link.ts`), which opens the
+  card there and drops the parameter. Installing on the computer is one tap
+  further. The codes in `web/public/pwa/install-qr/` always point at
+  production; `swift web/scripts/generate-install-qr.swift` (macOS) renders
+  one per language.
 - **Install card.** `web/components/pwa/install-guide-dialog.tsx`. It
   names what it detected from the user agent (`web/lib/pwa/detect.ts`):
   „Erkannt: iPhone · Safari · iOS 26“. A tap on that line opens the pickers
@@ -1003,7 +1020,8 @@ The research behind the install paths is summarised in
 - **Offline.** The auth service worker (`web/public/service-worker.js`)
   precaches `web/public/offline.html` and serves it when a page cannot load.
   Nothing else is cached. Bump `OFFLINE_CACHE` when the page changes.
-- **Analytics.** `pwa_install_opened`, `pwa_selection_changed`,
+- **Analytics.** `pwa_install_opened` (`source`: `header`, `menu` or `qr`),
+  `pwa_selection_changed`,
   `pwa_install_prompted`, `pwa_install_result`, `pwa_installed`,
   `pwa_launch` (`display_mode`), categories only (`web/lib/pwa/analytics.ts`).
 - **Counting installs and app users.** Two layers, and no flag in the
@@ -1238,8 +1256,11 @@ The site speaks German and English. German is the default and keeps its URLs
 - **Library and routing.** next-intl. Every page route lives under
   `web/app/[locale]/`; `web/i18n/routing.ts` sets `localePrefix: 'as-needed'`
   and no Accept-Language detection (many German readers run English browsers,
-  and `/` must serve crawlers and visitors alike). The selector (flag + code in
-  the headers) sets the `NEXT_LOCALE` cookie; `middleware.ts` sends prefix-less
+  and `/` must serve crawlers and visitors alike). On the feed's pages the
+  selector sits in the menu and above the footer (`LanguageChoice`); elsewhere
+  it is the flag in the header. A browser that lists no German is offered
+  English above the feed (`EnglishHint`) until the reader dismisses it or
+  picks a language; it is never redirected. The selector sets the `NEXT_LOCALE` cookie; `middleware.ts` sends prefix-less
   visits to the chosen language, runs its own rules on the path without the
   prefix and keeps the prefix in every redirect.
 - **One registry.** `web/i18n/locales.ts` lists the locales with endonym,
@@ -1291,8 +1312,10 @@ The site speaks German and English. German is the default and keeps its URLs
   `TranslationNotice` (`web/components/locale/translation-notice.tsx`) renders
   nothing in German. Elsewhere it says that the text is translated and that
   German is the reliable version, with a "Read in German" switch. It appears
-  in the site's footers, on the legal pages, in the feed's AI notice (one
-  line: German sources, "Read in German", AI), next to a feed item's sources,
+  in the site's footers, on the legal pages, in the feed's AI
+  information (opened from the note above the feed and on an item's page, or
+  from the menu),
+  next to a feed item's sources,
   in glossary explanations, on Stimmt's? puzzles and under the general chat's
   input; translated procedure prose carries a
   "Translated" tag. A new surface that shows translated content needs it too.
@@ -1325,7 +1348,8 @@ The site speaks German and English. German is the default and keeps its URLs
    `SHORT_NAME_START`) in `ingestion/src/ingestion/i18n_catalog/translate_stimmts.py`
    and to the puzzle types and validator in `web/lib/stimmts/`, then run
    `make translate-stimmts`.
-7. Check the `translation` notices read right in the new language.
+7. Add the language to `web/scripts/generate-install-qr.swift` and run it.
+8. Check the `translation` notices read right in the new language.
 
 Hand-written catalogs are recorded as current with
 `make translate-messages LOCALE=xx ARGS="--adopt"`, so later runs only touch

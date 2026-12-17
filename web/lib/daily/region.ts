@@ -1,3 +1,4 @@
+import type { StorageLike } from '@/lib/browser-storage';
 import type { DigestParliamentId } from '@/lib/firebase/firebase.types';
 
 type DailyState = {
@@ -6,42 +7,28 @@ type DailyState = {
    * Landtag's days would stay incomplete for months. The list stays, to show
    * the Länder that are coming. */
   parliament?: DigestParliamentId;
-  /** Coat of arms, where an election image doubles as one. */
-  sigil?: string;
 };
 
 /** All Bundesländer, keyed by ISO 3166-2 subdivision code without `DE-`.
  * Their names are in the `feed.parliaments` messages. */
 export const DAILY_STATES: Record<string, DailyState> = {
-  BW: {
-    sigil: '/images/landtagswahl-baden-wuerttemberg-2026.webp',
-  },
+  BW: {},
   BY: {},
-  BE: {
-    sigil: '/images/abgeordnetenhauswahl-berlin-2026.webp',
-  },
+  BE: {},
   BB: {},
   HB: {},
   HH: {},
   HE: {},
-  MV: {
-    sigil: '/images/landtagswahl-mecklenburg-vorpommern-2026.webp',
-  },
+  MV: {},
   NI: {},
   NW: {},
-  RP: {
-    sigil: '/images/landtagswahl-rheinland-pfalz-2026.webp',
-  },
+  RP: {},
   SL: {},
   SN: {},
-  ST: {
-    sigil: '/images/landtagswahl-sachsen-anhalt-2026.webp',
-  },
+  ST: {},
   SH: {},
   TH: {},
 };
-
-export const BUNDESTAG_SIGIL = '/images/bundestagswahl-2025.webp';
 
 /** The Bundestag's code in a selection, next to the Länder codes. */
 export const BUNDESTAG = 'DE';
@@ -53,7 +40,7 @@ export type StateSelection = string[];
 export const DEFAULT_SELECTION: StateSelection = [BUNDESTAG];
 
 export const STATE_PARAM = 'land';
-export const STATE_STORAGE_KEY = 'wahlchat-feed-land';
+const STATE_STORAGE_KEY = 'wahlchat-feed-land';
 
 function isSelectable(code: string): boolean {
   return code === BUNDESTAG || DAILY_STATES[code]?.parliament !== undefined;
@@ -87,7 +74,73 @@ export function parliamentsFor(
   ];
 }
 
-/** Coat of arms for a selected code. */
-export function sigilFor(code: string): string | undefined {
-  return code === BUNDESTAG ? BUNDESTAG_SIGIL : DAILY_STATES[code]?.sigil;
+/** Länder the reader saved for later: no Landtag is covered for them yet.
+ * Kept on the device only. */
+const SAVED_STATES_STORAGE_KEY = 'wahlchat-feed-land-saved';
+
+const ORDER = [BUNDESTAG, ...Object.keys(DAILY_STATES)];
+
+function inListOrder(codes: Iterable<string>): string[] {
+  const chosen = new Set(codes);
+  return ORDER.filter((code) => chosen.has(code));
+}
+
+/** A panel's ticks as what the feed shows now and what is saved for later. */
+export function splitSelection(codes: readonly string[]): {
+  states: StateSelection;
+  saved: string[];
+} {
+  return {
+    states: inListOrder(codes.filter(isSelectable)),
+    saved: inListOrder(codes.filter((code) => !isSelectable(code))),
+  };
+}
+
+function store(storage: StorageLike | null, key: string, codes: string[]) {
+  try {
+    storage?.setItem(key, codes.join(','));
+  } catch {
+    // Storage blocked: the choice still holds for this visit.
+  }
+}
+
+export function storeStates(
+  storage: StorageLike | null,
+  states: StateSelection,
+) {
+  store(storage, STATE_STORAGE_KEY, states);
+}
+
+export function storeSaved(storage: StorageLike | null, saved: string[]) {
+  store(storage, SAVED_STATES_STORAGE_KEY, saved);
+}
+
+/**
+ * This device's last choice. A saved Land whose Landtag has since been
+ * covered joins the feed by itself, as the reader was promised. That is
+ * stored at once: on a link with its own parliaments the choice is not shown,
+ * and the Land would otherwise be in neither list.
+ */
+export function readSelection(storage: StorageLike | null): {
+  states: StateSelection;
+  saved: string[];
+} {
+  let states: string | null = null;
+  let saved: string | null = null;
+  try {
+    states = storage?.getItem(STATE_STORAGE_KEY) ?? null;
+    saved = storage?.getItem(SAVED_STATES_STORAGE_KEY) ?? null;
+  } catch {
+    // Storage blocked: the default stands.
+  }
+  const waiting = (saved ?? '').split(',');
+  const selection = splitSelection([
+    ...(parseStateParam(states) ?? DEFAULT_SELECTION),
+    ...waiting,
+  ]);
+  if (waiting.some(isSelectable)) {
+    storeStates(storage, selection.states);
+    storeSaved(storage, selection.saved);
+  }
+  return selection;
 }

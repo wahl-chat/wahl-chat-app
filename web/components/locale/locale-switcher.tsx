@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LOCALES, LOCALE_INFO } from '@/i18n/locales';
 import { cn } from '@/lib/utils';
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Flag } from './flags';
 import { useSwitchLocale } from './use-switch-locale';
@@ -21,17 +21,10 @@ import { useSwitchLocale } from './use-switch-locale';
 export function LocaleSwitcher({
   className,
   align = 'end',
-  chevron = 'trailing',
 }: {
   /** Trigger styling, so it can sit in each header's own look. */
   className?: string;
-  align?: 'start' | 'center' | 'end';
-  /**
-   * `leading` puts an arrow before the flag that turns down while the menu
-   * is open, for a trigger without a border to mark it as a control. Off
-   * where the trigger sits among icon buttons, like the menu's.
-   */
-  chevron?: 'trailing' | 'leading' | false;
+  align?: 'start' | 'end';
 }) {
   const locale = useLocale();
   const t = useTranslations('locale');
@@ -43,22 +36,14 @@ export function LocaleSwitcher({
         aria-label={t('current', { language: LOCALE_INFO[locale].endonym })}
         disabled={pending}
         className={cn(
-          'group flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
+          'flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
           className,
         )}
       >
-        {chevron === 'leading' && (
-          <ChevronRightIcon
-            className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-90 motion-reduce:transition-none"
-            aria-hidden
-          />
-        )}
         <Flag locale={locale} />
         {/* On phones the header is tight; the bordered flag reads as a
             control without it. */}
-        {chevron === 'trailing' && (
-          <ChevronDownIcon className="hidden size-3.5 sm:block" aria-hidden />
-        )}
+        <ChevronDownIcon className="hidden size-3.5 sm:block" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="min-w-40">
         {LOCALES.map((option) => (

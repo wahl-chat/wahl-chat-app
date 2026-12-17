@@ -14,12 +14,10 @@ import {
 
 const GERMAN: StatusWords = {
   sitsToday: 'Tagt heute',
-  sitsTodayThenNext: (when) => `Tagt heute · nächste Sitzung ${when}`,
-  inProgress: (dates) => `${dates} in Arbeit`,
-  nextDay: (date) => `nächste Sitzung ${date}`,
-  nextWeek: (range) => `nächste Sitzungswoche ${range}`,
-  nextDayAlone: (date) => `Nächste Sitzung ${date}`,
-  nextWeekAlone: (range) => `Nächste Sitzungswoche ${range}`,
+  inProgress: (dates) => `Beiträge vom ${dates} folgen`,
+  nextDay: (date) => `Nächste Sitzung ${date}`,
+  nextWeek: (range) => `Nächste Sitzungswoche ${range}`,
+  currentWeek: (range) => `Sitzungswoche ${range}`,
 };
 const DE = calendarFormat('de-DE');
 
@@ -64,23 +62,17 @@ const CALENDAR: SittingCalendar = {
 };
 
 describe('sittingStatus', () => {
-  it('says the parliament sits today, and when next', () => {
-    expect(sittingStatus(CALENDAR, '2026-11-05')).toEqual({
-      live: true,
-      waiting: false,
-      text: 'Tagt heute · nächste Sitzung Fr, 6. Nov.',
-    });
+  it('says the parliament sits today', () => {
+    expect(sittingStatus(CALENDAR, '2026-11-05')).toBe('Tagt heute');
   });
 
   it('names the next sitting day, or the week while its days are open', () => {
-    expect(sittingStatus(CALENDAR, '2026-11-03')?.text).toBe(
+    expect(sittingStatus(CALENDAR, '2026-11-03')).toBe(
       'Nächste Sitzung Mi, 4. Nov.',
     );
-    expect(sittingStatus(CALENDAR, '2026-11-07')).toEqual({
-      live: false,
-      waiting: false,
-      text: 'Nächste Sitzungswoche 9.–13. Nov.',
-    });
+    expect(sittingStatus(CALENDAR, '2026-11-07')).toBe(
+      'Nächste Sitzungswoche 9.–13. Nov.',
+    );
   });
 
   it('has nothing to say without a calendar or past its last week', () => {
@@ -126,23 +118,21 @@ describe('waitingDays', () => {
 });
 
 describe('days on their way into the feed', () => {
-  it('lead the status line, with the next sitting', () => {
-    expect(sittingStatus(CALENDAR, '2026-11-07', WAITING)).toEqual({
-      live: false,
-      waiting: true,
-      text: '4.–5. Nov. in Arbeit · nächste Sitzungswoche 9.–13. Nov.',
-    });
+  it('come before the next sitting', () => {
+    expect(sittingStatus(CALENDAR, '2026-11-07', WAITING)).toBe(
+      'Beiträge vom 4.–5. Nov. folgen',
+    );
     expect(
       sittingStatus(CALENDAR, '2026-11-03', [
         { date: '2026-10-16', protocols: [] },
-      ])?.text,
-    ).toBe('16. Okt. in Arbeit · nächste Sitzung 4. Nov.');
+      ]),
+    ).toBe('Beiträge vom 16. Okt. folgen');
   });
 
   it('give way to a sitting today', () => {
-    const status = sittingStatus(CALENDAR, '2026-11-05', WAITING.slice(0, 1));
-    expect(status?.live).toBe(true);
-    expect(status?.waiting).toBe(false);
+    expect(sittingStatus(CALENDAR, '2026-11-05', WAITING.slice(0, 1))).toBe(
+      'Tagt heute',
+    );
   });
 });
 
@@ -247,4 +237,14 @@ describe('berlinToday', () => {
     // 23:30 UTC on 4 November is already 5 November in Berlin.
     expect(berlinToday(new Date('2026-11-04T23:30:00Z'))).toBe('2026-11-05');
   });
+});
+
+it('a week that has begun without published days is not called the next', () => {
+  const calendar: SittingCalendar = {
+    ...CALENDAR,
+    weeks: [{ start: '2026-12-14', end: '2026-12-18', sittings: null }],
+  };
+  expect(sittingStatus(calendar, '2026-12-13')).toStartWith('Nächste');
+  expect(sittingStatus(calendar, '2026-12-14')).toStartWith('Sitzungswoche');
+  expect(sittingStatus(calendar, '2026-12-18')).toStartWith('Sitzungswoche');
 });
