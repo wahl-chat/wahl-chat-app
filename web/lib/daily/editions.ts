@@ -1,27 +1,25 @@
+import type { Locale } from '@/i18n/locales';
 import type {
   DailyDigest,
   DigestSessionSection,
   DigestVote,
   FeedEdition,
   FeedItem,
-  FeedLocale,
   LocalizedContent,
   ParliamentFeed,
 } from '@/lib/firebase/firebase.types';
+import { feedLocale } from './feed-locale';
 import { feedLogoId } from './party-logos';
 
 /** The item's text in `locale`, or the German original until it is translated. */
-export function localized(
-  item: FeedItem,
-  locale: FeedLocale,
-): LocalizedContent {
-  return item.content[locale] ?? item.content.de;
+export function localized(item: FeedItem, locale: Locale): LocalizedContent {
+  return item.content[feedLocale(locale)] ?? item.content.de;
 }
 
 function toSection(
   item: FeedItem,
   facts: NonNullable<FeedItem['debate']>,
-  locale: FeedLocale,
+  locale: Locale,
 ): DigestSessionSection {
   const content = localized(item, locale);
   const text = new Map(content.positions.map((p) => [p.party_id, p.text]));
@@ -67,7 +65,7 @@ function toSection(
 function toVote(
   item: FeedItem,
   facts: NonNullable<FeedItem['vote']>,
-  locale: FeedLocale,
+  locale: Locale,
 ): DigestVote {
   const content = localized(item, locale);
   return {
@@ -97,7 +95,7 @@ function toVote(
 export function editionToDigest(
   edition: FeedEdition,
   items: ReadonlyMap<string, FeedItem>,
-  locale: FeedLocale,
+  locale: Locale,
 ): DailyDigest {
   const sections: DigestSessionSection[] = [];
   const votes: DigestVote[] = [];
@@ -126,7 +124,7 @@ export function editionToDigest(
 
 export function feedToDigests(
   feed: ParliamentFeed,
-  locale: FeedLocale,
+  locale: Locale,
 ): DailyDigest[] {
   const items = new Map(feed.items.map((item) => [item.id, item]));
   return feed.editions.map((edition) =>

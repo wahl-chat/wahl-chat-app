@@ -104,7 +104,7 @@ export default function TopicSelection() {
                   onClick={() => setSelectedTopic(topic.id)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'relative flex items-start gap-4 rounded-lg border-2 p-4 text-left transition-all',
+                    'relative flex items-start gap-4 rounded-lg border-2 p-4 text-start transition-all',
                     isSelected ? topic.activeColor : topic.color,
                     'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
                   )}
@@ -133,7 +133,7 @@ export default function TopicSelection() {
 
                   {/* Selection Indicator */}
                   {isSelected && (
-                    <CheckCircle2 className="absolute right-4 top-4 size-5 text-green-600" />
+                    <CheckCircle2 className="absolute end-4 top-4 size-5 text-green-600" />
                   )}
                 </button>
               );

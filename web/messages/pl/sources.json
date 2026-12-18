@@ -1,0 +1,43 @@
+{
+  "dialog": {
+    "button": "Źródła",
+    "title": "Źródła",
+    "viewerDescription": "Zobacz dowód w oknie.",
+    "description": "Zobacz dowody bezpośrednio tutaj – przemówienia jako wideo, dokumenty jako PDF.",
+    "referenced": "Cytowane w tekście",
+    "notReferenced": "Dodatkowo przeanalizowane",
+    "external": "Źródła zewnętrzne"
+  },
+  "viewer": {
+    "back": "Wstecz",
+    "newTab": "Nowa karta",
+    "loadFailed": "Nie udało się załadować tego dowodu w tym miejscu.",
+    "openInNewTab": "Otwórz w nowej karcie",
+    "loading": "Ładowanie dowodu …"
+  },
+  "row": {
+    "pageBadge": "str. {page}",
+    "publishedOn": "Opublikowano: <bold>{date}</bold>",
+    "watchVideoFrom": "Zobacz wideo od {time}",
+    "watchVideo": "Zobacz wideo",
+    "viewTranscript": "Zobacz transkrypcję PDF"
+  },
+  "pdf": {
+    "previousPage": "Poprzednia strona",
+    "nextPage": "Następna strona",
+    "zoomOut": "Pomniejsz",
+    "zoomIn": "Powiększ",
+    "page": "Strona {page}",
+    "pageOf": "Strona {page} / {total}",
+    "pageLabel": "{title} – strona {page}",
+    "unavailableTitle": "Dowód niedostępny",
+    "unavailable": "Nie udało się załadować tego dowodu w tym miejscu.",
+    "openInNewTab": "Otwórz w nowej karcie"
+  },
+  "page": {
+    "metaTitle": "Źródła",
+    "title": "Źródła <u>wahl.chat</u>",
+    "titleForContext": "Źródła <u>wahl.chat</u> dla",
+    "intro": "Nasza SI korzysta z tych źródeł przy ogólnych odpowiedziach. Do klasyfikacji stanowisk używamy Perplexity.ai, które opiera się na aktualnych informacjach z Internetu."
+  }
+}

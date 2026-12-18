@@ -16,9 +16,9 @@ export default function CastHint({ drag }: { drag: boolean }) {
     >
       {/* In the page's colour with an ink outline, like the urn below it:
           an ink bubble would merge with the ink card it points at. */}
-      <span className="relative flex items-center gap-2.5 rounded-full border-2 border-[var(--daily-ink)] bg-[var(--daily-canvas)] py-2 pl-2.5 pr-5 font-display text-[17px] font-bold text-[var(--daily-ink)] shadow-lg">
+      <span className="relative flex items-center gap-2.5 rounded-full border-2 border-[var(--daily-ink)] bg-[var(--daily-canvas)] py-2 pe-5 ps-2.5 font-display text-[17px] font-bold text-[var(--daily-ink)] shadow-lg">
         {/* The bubble's tail, pointing up at the card. */}
-        <span className="absolute -top-[7px] left-1/2 size-3 -translate-x-1/2 rotate-45 rounded-tl-[2px] border-l-2 border-t-2 border-[var(--daily-ink)] bg-[var(--daily-canvas)]" />
+        <span className="absolute -top-[7px] left-1/2 size-3 -translate-x-1/2 rotate-45 rounded-ss-[2px] border-s-2 border-t-2 border-[var(--daily-ink)] bg-[var(--daily-canvas)]" />
         <span className="flex size-8 items-center justify-center rounded-full bg-foreground/10">
           <Pointer
             strokeWidth={2.25}

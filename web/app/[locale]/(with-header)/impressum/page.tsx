@@ -7,7 +7,9 @@ import { getTranslations } from 'next-intl/server';
 import { IMPRESSUM_DE } from './impressum.de';
 import { IMPRESSUM_EN } from './impressum.en';
 
-const IMPRESSUM: Record<Locale, string> = {
+// Only reviewed translations of a legal text are published; every other
+// language reads the binding German, and its notice says so.
+const IMPRESSUM: Partial<Record<Locale, string>> = {
   de: IMPRESSUM_DE,
   en: IMPRESSUM_EN,
 };
@@ -39,7 +41,9 @@ async function Impressum({ params }: Props) {
   return (
     <div className="mx-auto w-full">
       <TranslationNotice kind="legal" display="banner" className="mt-6" />
-      <Markdown onReferenceClick={() => {}}>{IMPRESSUM[locale]}</Markdown>
+      <Markdown onReferenceClick={() => {}}>
+        {IMPRESSUM[locale] ?? IMPRESSUM_DE}
+      </Markdown>
     </div>
   );
 }

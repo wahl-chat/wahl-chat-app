@@ -1,0 +1,43 @@
+{
+  "dialog": {
+    "button": "المصادر",
+    "title": "المصادر",
+    "viewerDescription": "عرض الإثبات في النافذة.",
+    "description": "عرض أدلة الإثبات هنا مباشرةً – الكلمات كمقطع فيديو، والمستندات كملف PDF.",
+    "referenced": "مشار إليها في النص",
+    "notReferenced": "تم تحليلها بالإضافة إلى ذلك",
+    "external": "مصادر خارجية"
+  },
+  "viewer": {
+    "back": "رجوع",
+    "newTab": "علامة تبويب جديدة",
+    "loadFailed": "تعذر تحميل دليل الإثبات هذا هنا.",
+    "openInNewTab": "الفتح في علامة تبويب جديدة",
+    "loading": "جاري تحميل دليل الإثبات…"
+  },
+  "row": {
+    "pageBadge": "ص. {page}",
+    "publishedOn": "تاريخ النشر: <bold>{date}</bold>",
+    "watchVideoFrom": "مشاهدة الفيديو بدءًا من {time}",
+    "watchVideo": "مشاهدة الفيديو",
+    "viewTranscript": "عرض النص الكامل بصيغة PDF"
+  },
+  "pdf": {
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "zoomOut": "تصغير",
+    "zoomIn": "تكبير",
+    "page": "الصفحة {page}",
+    "pageOf": "الصفحة {page} / {total}",
+    "pageLabel": "{title} – الصفحة {page}",
+    "unavailableTitle": "دليل الإثبات غير متاح",
+    "unavailable": "تعذر تحميل دليل الإثبات هذا هنا.",
+    "openInNewTab": "الفتح في علامة تبويب جديدة"
+  },
+  "page": {
+    "metaTitle": "المصادر",
+    "title": "مصادر <u>wahl.chat</u>",
+    "titleForContext": "مصادر <u>wahl.chat</u> لـ",
+    "intro": "يستخدم الذكاء الاصطناعي لدينا هذه المصادر للإجابات العامة. ولتقييم المواقف، نستخدم Perplexity.ai الذي يعتمد على معلومات حديثة من الإنترنت."
+  }
+}

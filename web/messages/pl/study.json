@@ -1,0 +1,37 @@
+{
+  "prolific": {
+    "completedTitle": "Badanie zakończone!",
+    "completedCta": "Kliknij tutaj, aby otrzymać swój kod ukończenia.",
+    "welcomeTitle": "Witamy w badaniu",
+    "welcomeDescription": "Ważne informacje",
+    "welcomeBody": "Dziękujemy, że bierzesz udział w naszym badaniu! Aby ukończyć badanie, musisz wysłać co najmniej <strong>{count} wiadomości</strong> do chatbota.",
+    "keepTabOpen": "Prosimy, nie zamykaj tej karty przeglądarki przed otrzymaniem kodu ukończenia.",
+    "codeExplanation": "Kod zostanie ci wyświetlony, gdy tylko wyślesz wystarczającą liczbę wiadomości, i jest niezbędny do ukończenia badania.",
+    "start": "Rozumiem, zaczynamy!",
+    "requirementMet": "Wymóg badania spełniony!",
+    "progress": "{count} z {total} wiadomości"
+  },
+  "consent": {
+    "askTitle": "Możesz współtworzyć wahl.chat",
+    "askDescription": "Krótkie pytanie przed twoim czatem",
+    "askBody": "W ramach badania naukowego testujemy nowe funkcje i chętnie poznamy potem twoją opinię (maks. 2 min). Weźmiesz udział?",
+    "no": "Nie",
+    "yes": "Tak",
+    "consentTitle": "Zgoda na udział w badaniu",
+    "consentDescription": "Udział w badaniu naukowym",
+    "consentInvitation": "Zapraszamy cię do udziału w badaniu naukowym, które bada wykorzystanie sztucznej inteligencji w edukacji politycznej. Jest to współpraca prof. Andreasa Vlachosa i jego zespołu z University of Cambridge, prof. Toma Stafforda z University of Sheffield oraz Robina Frascha, CEO wahl.chat i badacza z Universität Hamburg.",
+    "consentVersions": "Zobaczysz różne wersje chatbota wahl.chat. W ten sposób badamy różne sposoby informowania o procesach państwowych na platformach edukacji politycznej.",
+    "consentWithdraw": "Możesz przerwać eksperyment w każdej chwili; żadne dane z Twojego udziału nie zostaną wtedy zapisane.",
+    "consentGdpr": "Badanie jest zgodne z RODO, ponieważ nie są zbierane żadne dane osobowe, które Cię identyfikują. Zbierane są wyłącznie grupa wiekowa, płeć i orientacja polityczna.",
+    "consentContact": "W razie pytań śmiało skontaktuj się z Andreasem (<andreas>av308@cam.ac.uk</andreas>), Tomem (<tom>t.stafford@sheffield.ac.uk</tom>) lub Robinem (<robin>robin@wahl.chat</robin>).",
+    "consentQuestion": "Zgadzasz się?",
+    "accept": "Tak, zgadzam się"
+  },
+  "questionnaire": {
+    "title": "Twoja opinia się liczy",
+    "description": "Krótka ankieta dotycząca badania",
+    "body": "Dziękujemy za udział w naszym badaniu! Chcielibyśmy zadać Ci kilka krótkich pytań dotyczących Twojej dzisiejszej wizyty – zajmie to najwyżej 2 minuty.",
+    "later": "Później",
+    "open": "Do ankiety"
+  }
+}

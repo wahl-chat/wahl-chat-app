@@ -23,11 +23,11 @@ function TvTeaserCard() {
   } = getImageProps({ ...imageProps, src: '/images/candidates.webp' });
 
   return (
-    <div className="relative h-[266px] overflow-hidden rounded-md border border-border bg-muted p-6 text-center md:col-span-2 md:h-[174px] md:text-left">
+    <div className="relative h-[266px] overflow-hidden rounded-md border border-border bg-muted p-6 text-center md:col-span-2 md:h-[174px] md:text-start">
       <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center justify-center gap-4 md:flex md:w-fit">
-        <Logo className="ml-auto w-12" />
+        <Logo className="ms-auto w-12" />
         <XIcon className="size-4" />
-        <RtlIcon className="mr-auto w-24" />
+        <RtlIcon className="me-auto w-24" />
       </div>
 
       <p className="mt-2 text-sm text-black/70 dark:text-white/70">
@@ -41,7 +41,7 @@ function TvTeaserCard() {
         </Link>
       </Button>
 
-      <div className="absolute inset-x-0 bottom-0 z-0 mx-auto flex max-w-[380px] items-center justify-center md:ml-auto md:mr-0 md:w-1/2 md:max-w-none md:justify-end">
+      <div className="absolute inset-x-0 bottom-0 z-0 mx-auto flex max-w-[380px] items-center justify-center md:me-0 md:ms-auto md:w-1/2 md:max-w-none md:justify-end">
         <picture>
           <source media="(min-width: 768px)" srcSet={desktop} />
           <source media="(max-width: 767px)" srcSet={mobile} />

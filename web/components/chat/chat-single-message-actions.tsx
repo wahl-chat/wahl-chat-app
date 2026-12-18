@@ -111,7 +111,7 @@ function ChatSingleMessageActions({
       {showSeparator && (
         <Separator
           orientation="vertical"
-          className="ml-2 hidden h-6 sm:block"
+          className="ms-2 hidden h-6 sm:block"
         />
       )}
 

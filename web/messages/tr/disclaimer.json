@@ -1,0 +1,25 @@
+{
+  "notice": {
+    "chat": "wahl.chat yapay zekâ ile yanıt verir.",
+    "feed": "wahl.chat yapay zekâ ile çalışır.",
+    "feedTranslated": "wahl.chat Almanca kaynaklara dayanır (<read>Almanca oku</read>) ve yapay zekâ ile çalışır."
+  },
+  "learnMore": {
+    "chat": "Buradan daha fazla bilgi edin.",
+    "feed": "Buradan daha fazla bilgi edin"
+  },
+  "title": "Yapay Zekâ Bilgilendirmesi",
+  "intro": {
+    "chat": "wahl.chat'teki yanıtlar bir <b>yapay zekâ</b> tarafından oluşturulur. Bunlar, <b>kamuya açık parti</b> ve <b>seçim programlarından</b> elde edilen bilgilere dayanır. wahl.chat, parti tutumları ve değerleri hakkında doğru bilgiler sunmaya gayret etse de şunlar geçerlidir",
+    "feed": "Akıştaki özetler bir <b>yapay zekâ</b> tarafından hazırlanır. Oturumların <b>genel kurul tutanakları ve videoları</b> ile <b>isimli oylamaların</b> sonuçları temel alınır; kaynakların her birine bağlantı verilmiştir. wahl.chat tartışmaları doğru yansıtmaya gayret etse de şunlar geçerlidir"
+  },
+  "automated": "Tüm içeriklerin <b>işlenmesi ve üretilmesi</b> <b>otomatik olarak gerçekleşir.</b>",
+  "notOfficial": "Yanıtlar <b>resmi parti açıklamaları olarak</b> anlaşılmamalıdır.",
+  "nuance": "<b>Karmaşık siyasi tutumlar</b> tüm nüanslarıyla yansıtılamayabilir.",
+  "inaccuracies": "<b>Yanlışlıklar</b> veya <b>hatalı yorumlar</b> zaman zaman ortaya çıkabilir.",
+  "storage": "<b>Mesajların kaydedilir</b>: Yanıtları oluşturmak ve sana sohbet geçmişini göstermek için. Daha fazla bilgi <link>Gizlilik Politikası</link>'nda.",
+  "outro": {
+    "chat": "Bu yapay zekâ sohbeti, farklı siyasi tutumları tanımak için bir <b>eğitim aracı</b> işlevi görür. <b>Bağlayıcı bilgiler</b> için lütfen <b>resmi parti kaynaklarını</b> kullan.",
+    "feed": "Bu akış, farklı siyasi tutumları tanımak için bir <b>eğitim aracı</b> işlevi görür. <b>Bağlayıcı bilgiler</b> için lütfen <b>resmi parti kaynaklarını</b> kullan."
+  }
+}

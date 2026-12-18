@@ -37,7 +37,7 @@ function NavbarItem({ details, mobileClose }: Props) {
       onClick={mobileClose}
     >
       {highlight && (
-        <span className="relative mr-1 flex size-2">
+        <span className="relative me-1 flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-indigo-600 opacity-75" />
           <span className="relative inline-flex size-2 rounded-full bg-indigo-600" />
         </span>

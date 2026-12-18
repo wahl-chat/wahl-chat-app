@@ -1,0 +1,9 @@
+{
+  "switcher": {
+    "title": "Seçimi değiştir?",
+    "descriptionWithTarget": "<name>{election}</name> seçimine geçiyorsun. {area, select, swiper {Böylece mevcut Wahl-Swiper'dan ayrılır ve Wahl-Swiper'a yönlendirilirsin.} other {Böylece mevcut sohbetten ayrılır ve ana sayfaya yönlendirilirsin.}}",
+    "description": "{area, select, swiper {Böylece mevcut Wahl-Swiper'dan ayrılır ve Wahl-Swiper'a yönlendirilirsin.} other {Böylece mevcut sohbetten ayrılır ve ana sayfaya yönlendirilirsin.}}",
+    "cancel": "İptal",
+    "confirm": "Seçimi değiştir"
+  }
+}

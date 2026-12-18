@@ -281,7 +281,7 @@ function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
           onPick?.();
           ask(resume(chat, t('yourChat')));
         }}
-        className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-start transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <MessageCircleIcon
           className="size-4 shrink-0 text-muted-foreground"
@@ -464,7 +464,7 @@ export function HeaderAsk() {
             send();
           }}
           className={cn(
-            'flex min-h-10 gap-2 border pl-1.5 pr-1 text-[var(--daily-muted)] transition-colors',
+            'flex min-h-10 gap-2 border ps-1.5 pe-1 text-[var(--daily-muted)] transition-colors',
             open
               ? 'items-start rounded-[20px] border-[var(--daily-ink)] bg-[var(--daily-canvas)] py-1.5 shadow-lg'
               : 'h-10 items-center overflow-hidden rounded-full border-[var(--daily-border)] bg-[var(--daily-surface)]',
@@ -503,7 +503,7 @@ export function HeaderAsk() {
             !open && (
               <kbd
                 aria-hidden
-                className="mr-2 rounded border border-[var(--daily-border)] px-1.5 font-sans text-xs"
+                className="me-2 rounded border border-[var(--daily-border)] px-1.5 font-sans text-xs"
               >
                 /
               </kbd>
@@ -574,7 +574,7 @@ export function ChatButtons({
             ? t('yourChatAboutNamed', { title: chat.title })
             : t('yourChatAbout')
         }
-        className={cn(segment, 'min-w-0 pl-3.5 pr-3')}
+        className={cn(segment, 'min-w-0 ps-3.5 pe-3')}
       >
         <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
         <span className="truncate">

@@ -1,0 +1,50 @@
+{
+  "economy_finance": {
+    "title": "Економіка та фінанси",
+    "short": "Економіка"
+  },
+  "social_labor": {
+    "title": "Соціальна сфера та праця",
+    "short": "Соціальна сфера"
+  },
+  "education_research": {
+    "title": "Освіта та наука",
+    "short": "Освіта"
+  },
+  "climate_environment": {
+    "title": "Захист клімату та довкілля",
+    "short": "Клімат"
+  },
+  "health_care": {
+    "title": "Охорона здоров'я та догляд",
+    "short": "Охорона здоров'я"
+  },
+  "digitalization_tech": {
+    "title": "Цифровізація та технології",
+    "short": "Цифрова сфера"
+  },
+  "migration_integration": {
+    "title": "Міграція та інтеграція",
+    "short": "Міграція"
+  },
+  "security_justice": {
+    "title": "Внутрішня безпека та правосуддя",
+    "short": "Безпека"
+  },
+  "foreign_policy_europe": {
+    "title": "Зовнішня політика та Європа",
+    "short": "Зовнішня політика"
+  },
+  "transport_infrastructure": {
+    "title": "Транспорт та інфраструктура",
+    "short": "Транспорт"
+  },
+  "housing_rent": {
+    "title": "Житлове будівництво та оренда",
+    "short": "Житло"
+  },
+  "other": {
+    "title": "Інші теми",
+    "short": "Інші"
+  }
+}

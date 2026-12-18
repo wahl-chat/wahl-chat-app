@@ -202,7 +202,7 @@ function LandtageList({
         aria-expanded={expanded}
         aria-controls="parliament-landtage"
         onClick={() => setExpanded((open) => !open)}
-        className={cn(FOCUS_RING, ROW, 'w-full text-left text-[15px]')}
+        className={cn(FOCUS_RING, ROW, 'w-full text-start text-[15px]')}
       >
         <span className="flex-1 font-semibold">{t('landtage')}</span>
         {!anyCovered && (
@@ -314,7 +314,7 @@ export function ParliamentSelector({
         })}
         className={cn(
           FOCUS_RING,
-          'relative z-[25] flex min-h-14 w-full items-center gap-3 rounded-[10px] border bg-[var(--daily-canvas)] px-4 py-2 text-left',
+          'relative z-[25] flex min-h-14 w-full items-center gap-3 rounded-[10px] border bg-[var(--daily-canvas)] px-4 py-2 text-start',
           open ? 'border-[var(--daily-ink)]' : 'border-[var(--daily-border)]',
         )}
       >
@@ -323,7 +323,7 @@ export function ParliamentSelector({
             says the box opens. */}
         <span
           className={cn(
-            'ml-auto shrink-0 text-[15px]',
+            'ms-auto shrink-0 text-[15px]',
             status && 'hidden sm:inline',
             MUTED_TEXT,
           )}
@@ -336,7 +336,7 @@ export function ParliamentSelector({
           aria-hidden
           className={cn(
             'size-4 shrink-0 transition-transform',
-            status && 'ml-auto sm:ml-0',
+            status && 'ms-auto sm:ms-0',
             open && 'rotate-180',
           )}
         />

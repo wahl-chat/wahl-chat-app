@@ -1,10 +1,11 @@
+import type { Locale } from '@/i18n/locales';
 import type {
   DigestPartyPosition,
-  FeedLocale,
   Politician,
   PoliticianMembership,
   PoliticianMembershipLevel,
 } from '@/lib/firebase/firebase.types';
+import { feedLocale } from './feed-locale';
 
 /** The labels around a record's own texts, in the reader's language. */
 export type PoliticianWords = {
@@ -25,13 +26,14 @@ export type PoliticianWords = {
  */
 export function localizedPolitician(
   politician: Politician,
-  locale: FeedLocale,
+  locale: Locale,
 ): Politician {
-  if (locale === 'de') {
+  const stored = feedLocale(locale);
+  if (stored === 'de') {
     return politician;
   }
   const texts = new Map(
-    (politician.translations?.[locale]?.texts ?? []).map((t) => [
+    (politician.translations?.[stored]?.texts ?? []).map((t) => [
       t.source,
       t.text,
     ]),

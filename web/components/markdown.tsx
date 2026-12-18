@@ -163,7 +163,7 @@ const NonMemoizedMarkdown = ({
     },
     ol: ({ children, ...props }) => {
       return (
-        <ol className="ml-4 list-outside list-decimal" {...cleanProps(props)}>
+        <ol className="ms-4 list-outside list-decimal" {...cleanProps(props)}>
           {children}
         </ol>
       );
@@ -180,7 +180,7 @@ const NonMemoizedMarkdown = ({
     },
     ul: ({ children, ...props }) => {
       return (
-        <ul className="ml-4 list-outside list-decimal" {...cleanProps(props)}>
+        <ul className="ms-4 list-outside list-decimal" {...cleanProps(props)}>
           {children}
         </ul>
       );

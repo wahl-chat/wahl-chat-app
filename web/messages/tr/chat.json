@@ -1,0 +1,228 @@
+{
+  "dislikeFeedback": {
+    "title": "Geri bildirim ver",
+    "description": "Bu yanıtta neyi beğenmedin?",
+    "placeholder": "Lütfen geri bildirimini buraya yaz. (isteğe bağlı)",
+    "submit": "Geri bildirim ver"
+  },
+  "header": {
+    "openMenu": "Menüyü aç"
+  },
+  "emptyView": {
+    "party": "<bold>{party}</bold> partisinin belgelerine sorularını sor ve yanıtlarını diğer partilerinkiyle karşılaştır.",
+    "general": "<bold>{election}</bold> ile ilgili tüm konularda sorular sor veya partilere doğrudan seçim programlarındaki tutumlarını sor.",
+    "groupIntro": "Karşılaştırma sohbetini aşağıdaki partilerle başlat"
+  },
+  "partySelect": {
+    "title": "Parti seçimi",
+    "descriptionChange": "Seçilen partileri değiştir.",
+    "descriptionStart": "Sohbeti başlatmak istediğin en fazla yedi partiyi seç.",
+    "maxReached": "En fazla {max} parti seçebilirsin",
+    "submitChange": "Partileri değiştir",
+    "submitStart": "Karşılaştırma sohbetini başlat"
+  },
+  "rateLimit": {
+    "title": "Sunucu şu anda yoğun!",
+    "description": "Önerilen sorularla sohbete devam et veya kendi sorularını sormak için <bold>giriş yap</bold>.",
+    "login": "Giriş yap"
+  },
+  "input": {
+    "placeholder": "Bir mesaj yaz...",
+    "label": "Mesaj"
+  },
+  "markdown": {
+    "referenceTooltip": "{source} - Sayfa: {page}",
+    "referenceFallback": "Ref. {number}",
+    "videoReference": "Video {name}"
+  },
+  "messageIcon": {
+    "noParty": "Hiçbir parti seçilmedi"
+  },
+  "pledgeTracker": {
+    "dialogDescription": "PledgeTracker tarafından hazırlanan, siyasi hedeflere ilişkin zaman çizelgeleri.",
+    "matchCount": "Bu sohbet için {count, plural, one {# uygun hedef} other {# uygun hedef}}",
+    "pledgeTab": "Hedef {number}",
+    "pledgeDate": "{date} tarihli hedef",
+    "status": "Durum: <value>{status}</value>",
+    "showMoreEvents": "{count} olay daha göster",
+    "newestEvent": "En son olay",
+    "more": "Daha fazla",
+    "less": "Daha az",
+    "source": "Kaynak",
+    "tagline": "PledgeTracker, University of Cambridge'deki Prof. Andreas Vlachos'un araştırma grubunun bir projesidir.",
+    "detail": "Kamu kaynaklarından siyasi hedeflere ilişkin zaman çizelgeleri oluşturur. Bu özellik henüz geliştirme aşamasındadır ve sonuçlar eksik olabilir.",
+    "evidenceCount": "{count, plural, one {# kanıt} other {# kanıt}}",
+    "latest": "en son {date}",
+    "otherPledges": "{count, plural, one {+# hedef daha} other {+# hedef daha}}",
+    "buttonSubtitle": "Zaman içindeki hedefler",
+    "quotedClaim": "“{claim}”",
+    "fallbackTitle": "Partinin eşleşen hedefleri",
+    "cta": "Uygulamayı gör"
+  },
+  "proCon": {
+    "buttonTooltip": "Pozisyonu Leh veya Aleyh olarak değerlendir",
+    "button": "Pozisyonu sınıflandır",
+    "loading": {
+      "understand": "Konuyu anlama...",
+      "feasibility": "Uygulanabilirliği analiz etme...",
+      "shortTerm": "Kısa vadeli etkileri belirleme...",
+      "longTerm": "Uzun vadeli etkileri belirleme...",
+      "finish": "Analizi tamamlama..."
+    },
+    "collapsedHint": "Bu mesaj <bold>sınıflandırılmış bir pozisyon</bold> içeriyor.",
+    "poweredBy": "Perplexity tarafından desteklenmektedir",
+    "hide": "Gizle",
+    "show": "Göster"
+  },
+  "userMessage": {
+    "reloadToResend": "Lütfen bir mesajı tekrar göndermek için sayfayı yeniden yükle.",
+    "resend": "Tekrar gönder",
+    "focus": "Odak: {parties}"
+  },
+  "view": {
+    "loading": "Sohbet yükleniyor…",
+    "answerLanguageNote": "Yanıtlar şu anda Almanca olarak verilmektedir."
+  },
+  "votes": {
+    "yes": "Evet",
+    "no": "Hayır",
+    "abstain": "Çekimser",
+    "notVoted": "Oy kullanmadı",
+    "votesLabel": "Oylamalar",
+    "noValidVotes": "Geçerli oy kullanılmadı",
+    "noResults": "Hiçbir sonuç tespit edilemedi",
+    "outcome": "Önerge <bold>{outcome, select, accepted {kabul edildi.} rejected {reddedildi.} other {berabere kaldı.}}</bold>",
+    "outcomePercentage": "{outcome, select, tie {Önerge, tarafların her birinin %{percentage} oyuyla berabere kaldı.} accepted {Önerge, oyların %{percentage}'si ile kabul edildi.} other {Önerge, oyların %{percentage}'si ile reddedildi.}}",
+    "nonAttached": "Bağımsızlar",
+    "selectParty": "Bir parti seç",
+    "members": "Üyeler"
+  },
+  "votingBehavior": {
+    "showVotes": "Oylamaları göster",
+    "detailTitle": "Oy verme davranışı",
+    "detailDescription": "Bu mesaj, partinin oy verme davranışı hakkında daha fazla bilgi içeriyor.",
+    "description": "Açıklama",
+    "toSource": "Kaynağa git",
+    "furtherLinks": "Diğer bağlantılar",
+    "loading": {
+      "motions": "Bundestag önergeleri taranıyor...",
+      "protocols": "Oylama tutanakları taranıyor...",
+      "submitters": "Önerge sahibi bilgileri analiz ediliyor...",
+      "compare": "Bilgiler karşılaştırılıyor...",
+      "summarize": "Sonuçlar özetleniyor..."
+    },
+    "referenceName": "Oyl. {id}",
+    "collapsedHint": "Bu mesaj, partinin <bold>oylama davranışı</bold> hakkında daha fazla bilgi içeriyor.",
+    "hide": "Gizle",
+    "show": "Göster",
+    "submittingParties": "{count, plural, one {Sunan parti} other {Sunan partiler}}",
+    "buttonTooltip": "Partinin oylama davranışını analiz et",
+    "button": "Oylama davranışı"
+  },
+  "copy": {
+    "copied": "Metin panoya kopyalandı",
+    "label": "Kopyala"
+  },
+  "newChat": {
+    "tooltip": "Yeni bir sohbet başlat",
+    "title": "Yeni sohbet",
+    "description": "Yeni bir sohbet başlat."
+  },
+  "partyDetails": {
+    "candidate": "Liste başı adayı: <bold>{name}</bold>",
+    "website": "Parti hakkında daha fazlasını <link>{url}</link> adresinden öğren",
+    "manifesto": "Veya <link>seçim programını</link> oku"
+  },
+  "theme": {
+    "toggle": "Renk temasını değiştir",
+    "light": "Açık",
+    "dark": "Koyu",
+    "system": "Sistem"
+  },
+  "thinking": {
+    "findSources": "İlgili kaynaklar belirleniyor...",
+    "analyseSources": "Kaynaklar analiz ediliyor...",
+    "processData": "Veriler işleniyor...",
+    "generateResults": "Sonuçlar oluşturuluyor...",
+    "finish": "Tamamlanıyor..."
+  },
+  "survey": {
+    "title": "👆🏼 wahl.chat'i geliştirmemize yardımcı ol!",
+    "description": "Bu sohbet ve platformumuz hakkındaki geri bildirimlerini bizimle paylaşırsan çok seviniriz.",
+    "close": "Kapat",
+    "start": "Anketi başlat"
+  },
+  "sidebar": {
+    "mobileDescription": "Yeni bir sohbet başlat veya önceki bir konuşmayı seç.",
+    "home": "Ana sayfa",
+    "newChat": "Yeni sohbet",
+    "support": "wahl.chat'i destekle",
+    "login": "Giriş yap",
+    "account": "Hesap",
+    "donate": "Bağış yap",
+    "feedback": "Geri bildirim",
+    "loadingHistory": "Geçmiş yükleniyor...",
+    "information": "Bilgiler",
+    "about": "wahl.chat hakkında",
+    "howTo": "wahl.chat nasıl çalışır?",
+    "sources": "Kaynaklar",
+    "imprint": "Künye",
+    "privacy": "Gizlilik",
+    "history": "Geçmiş",
+    "compareParties": "Partileri karşılaştır",
+    "swiperTeaser": {
+      "description": "Şimdi sana uygun partiyi bul.",
+      "cta": "Wahl Swiper"
+    },
+    "tvTeaser": {
+      "missed": "Quadrell'i kaçırdın mı?",
+      "compare": "Konuları bizde karşılaştır.",
+      "cta": "Güncel konular"
+    }
+  },
+  "iframe": {
+    "title": "Yerleştirme izni gerekiyor",
+    "description": "wahl.chat'i bir iFrame içinde kullanmak için lütfen <email>info@wahl.chat</email> e-posta adresi üzerinden bizimle iletişime geç.",
+    "close": "Kapat",
+    "contact": "Bizimle iletişime geç"
+  },
+  "stickyInput": {
+    "placeholder": "Partilere sor...",
+    "submit": "Soruyu gönder"
+  },
+  "partyCards": {
+    "selected": "{name} (seçili)",
+    "startChatWith": "{name} ile sohbet başlat",
+    "selectable": "Seçebileceğin partiler",
+    "available": "Mevcut partiler",
+    "showFewer": "Daha az parti göster",
+    "showMore": "Daha fazla parti göster",
+    "fewerParties": "Daha az parti",
+    "moreParties": "Daha fazla parti",
+    "furtherParties": "Diğer partiler"
+  },
+  "metadata": {
+    "partyTitle": "{party} ile sohbet – {election}",
+    "title": "Sohbet – {election}",
+    "partyDescription": "{party}'ye {election} kapsamındaki tutumlar ve konular hakkında soru sor. wahl.chat'te kaynaklara dayalı yanıtlar.",
+    "description": "Sohbette {election} hakkındaki parti tutumlarını karşılaştır. wahl.chat'te kaynaklara dayalı yanıtlar."
+  },
+  "error": {
+    "oops": "Hay aksi!",
+    "title": "Bir şeyler ters gitti.",
+    "retry": "Tekrar dene"
+  },
+  "store": {
+    "proConFailed": "Pro/Contra perspektifi yüklenirken hata oluştu.",
+    "waitForAnswer": "Lütfen mevcut yanıt tamamlanana kadar bekle.",
+    "sessionOutOfSync": "Sohbet senkronize değil",
+    "chatNotReady": "Sohbet henüz hazır değil. Lütfen sayfayı yenile.",
+    "answerFailed": "Yanıt yüklenemedi. Lütfen tekrar dene.",
+    "timeout": "Zaman aşımı — yanıt iptal edildi.",
+    "streamFailed": "Bir yanıt yüklenemedi.",
+    "sessionLoading": "Sohbet yükleniyor …",
+    "sessionLoaded": "Sohbet yüklendi!",
+    "sessionLoadFailed": "Sohbet yüklenemedi",
+    "votingBehaviorFailed": "Oylama davranışı yüklenirken hata oluştu."
+  }
+}

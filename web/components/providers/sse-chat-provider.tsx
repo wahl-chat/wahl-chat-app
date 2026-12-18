@@ -1,5 +1,6 @@
 'use client';
 
+import type { Locale } from '@/i18n/locales';
 import { FEED_ITEM_ID } from '@/lib/chat-anchor';
 import { getAuthHeader } from '@/lib/firebase/firebase';
 import type { ChatAnchor, ChatPreset } from '@/lib/firebase/firebase.types';
@@ -25,7 +26,7 @@ type AppendBody = {
   chat_history?: unknown[];
   anchor?: ChatAnchor;
   preset?: ChatPreset;
-  language?: 'de' | 'en';
+  language?: Locale;
 };
 
 // Expose append globally so store actions can call it without prop-drilling.

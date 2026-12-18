@@ -1,8 +1,8 @@
-import { LOCALES } from '@/i18n/locales';
+import { LOCALES, LOCALE_INFO } from '@/i18n/locales';
 import { newsItemPath } from '@/lib/daily/news-path';
 import { electionContexts, isUpcomingElection } from '@/lib/elections';
 import { getContexts, getEditionItemIds } from '@/lib/firebase/firebase-server';
-import { GENERAL_CHAT_PATH, localizedUrl } from '@/lib/seo';
+import { GENERAL_CHAT_PATH, HREFLANG_LOCALES, localizedUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
@@ -11,19 +11,23 @@ type PageEntry = Omit<SitemapEntry, 'url' | 'alternates'> & { path: string };
 /**
  * One entry per language version, each listing every version (itself
  * included) as an alternate — the shape search engines expect for hreflang in
- * a sitemap.
+ * a sitemap. A version without an hreflang (Einfache Sprache) is listed but
+ * names no alternates: it would claim to be a second German page.
  */
 function withLanguageVersions({
   path,
   ...rest
 }: PageEntry): MetadataRoute.Sitemap {
   const languages = Object.fromEntries(
-    LOCALES.map((locale) => [locale, localizedUrl(path, locale)]),
+    HREFLANG_LOCALES.map((locale) => [
+      LOCALE_INFO[locale].hreflang,
+      localizedUrl(path, locale),
+    ]),
   );
   return LOCALES.map((locale) => ({
     ...rest,
     url: localizedUrl(path, locale),
-    alternates: { languages },
+    ...(LOCALE_INFO[locale].hreflang ? { alternates: { languages } } : {}),
   }));
 }
 

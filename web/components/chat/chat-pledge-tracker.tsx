@@ -53,7 +53,7 @@ function ChatPledgeTracker({ message, open, onOpenChange }: Props) {
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="flex max-h-[95dvh] flex-col gap-0 p-0 md:max-w-xl">
-        <ResponsiveDialogHeader className="shrink-0 space-y-0 border-b border-border px-5 py-4 text-left sm:text-left">
+        <ResponsiveDialogHeader className="shrink-0 space-y-0 border-b border-border px-5 py-4 text-start sm:text-start">
           <ResponsiveDialogTitle className="text-base">
             <span className="flex items-center gap-2.5">
               <Target className="size-5 shrink-0 text-emerald-500" />
@@ -203,11 +203,11 @@ function PledgeTimeline({ pledge }: { pledge: PledgeRecord }) {
   return (
     <ol className="relative">
       {events.slice(0, 2).map(renderEvent)}
-      <li className="relative pb-6 pl-8">
+      <li className="relative pb-6 ps-8">
         {/* Continuous spine through the collapsed gap. */}
         <span
           aria-hidden
-          className="absolute inset-y-0 left-2 w-px bg-border"
+          className="absolute inset-y-0 start-2 w-px bg-border"
         />
         <button
           type="button"
@@ -245,18 +245,18 @@ function TimelineEvent({
   const hasShortTitle = Boolean(shortTitle) && shortTitle !== event.event;
 
   return (
-    <li className={cn('relative pl-8', !isLast && 'pb-6')}>
+    <li className={cn('relative ps-8', !isLast && 'pb-6')}>
       {/* Spine: drawn per item so the last event has no trailing line. */}
       {!isLast && (
         <span
           aria-hidden
-          className="absolute bottom-0 left-2 top-5 w-px bg-border"
+          className="absolute bottom-0 start-2 top-5 w-px bg-border"
         />
       )}
       <span
         aria-hidden
         className={cn(
-          'absolute left-0 top-0.5 flex size-4 items-center justify-center rounded-full border bg-background text-[10px] font-medium leading-none',
+          'absolute start-0 top-0.5 flex size-4 items-center justify-center rounded-full border bg-background text-[10px] font-medium leading-none',
           isNewest
             ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
             : 'border-border text-muted-foreground',

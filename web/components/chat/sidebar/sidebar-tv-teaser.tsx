@@ -10,9 +10,9 @@ function SidebarTvTeaser() {
   return (
     <div className="relative mt-4 overflow-hidden rounded-md border border-border bg-muted p-6 text-center">
       <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center justify-center gap-4">
-        <Logo className="ml-auto w-12" />
+        <Logo className="ms-auto w-12" />
         <XIcon className="size-4" />
-        <RtlIcon className="mr-auto w-24" />
+        <RtlIcon className="me-auto w-24" />
       </div>
 
       <p className="mt-2 text-sm text-black/70 dark:text-white/70">

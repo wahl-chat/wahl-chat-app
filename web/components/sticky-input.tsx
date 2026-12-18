@@ -120,7 +120,7 @@ function StickyInput({
 
         <Logo
           variant="small"
-          className="absolute bottom-2 left-2 size-8 translate-y-0 rounded-full border border-border p-1"
+          className="absolute bottom-2 start-2 size-8 translate-y-0 rounded-full border border-border p-1"
         />
         <AutoGrowTextarea
           className="w-full bg-chat-input px-12 py-3 text-[16px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed"
@@ -135,7 +135,7 @@ function StickyInput({
         <Button
           type="submit"
           className={cn(
-            'absolute right-2 bottom-2 translate-y-0 flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-foreground/80 disabled:bg-foreground/20 disabled:text-muted',
+            'absolute end-2 bottom-2 translate-y-0 flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-foreground/80 disabled:bg-foreground/20 disabled:text-muted',
           )}
           disabled={!input.length || isLoading}
           aria-label={t('submit')}

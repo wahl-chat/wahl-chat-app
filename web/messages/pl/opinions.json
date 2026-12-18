@@ -1,0 +1,33 @@
+{
+  "consent": {
+    "title": "Zapisać Twoją opinię?",
+    "description": "Tylko za Twoją zgodą",
+    "opinion": "To, jak padłby Twój głos i które stanowiska popierasz, pokazuje Twoje poglądy polityczne. Są to dane szczególnie chronione. Zapisujemy je tylko wtedy, gdy wyrazisz na to zgodę.",
+    "storage": "Zapisujemy Twoje oceny z Twoim kontem lub anonimowym ID użytkownika na serwerach w UE. Nie przekazujemy Twoich danych osobowych. Inni widzą tylko anonimową sumę wszystkich ocen i dopiero od 10 odpowiedzi. Te sumy wykorzystujemy również do pokazania, jak nasi użytkownicy ogólnie widzą głosowania i stanowiska.",
+    "withdraw": "Możesz cofnąć swoją zgodę w dowolnym momencie: w menu w sekcji „Usuń moje oceny” lub w polityce prywatności. W przypadku anonimowego ID usuwamy je po sześciu miesiącach braku odwiedzin. Więcej w <link>polityce prywatności</link>.",
+    "no": "Nie",
+    "yes": "Tak, zapisz"
+  },
+  "delete": {
+    "button": "Usuń moje oceny",
+    "title": "Usunąć moje oceny?",
+    "description": "Usuwamy wszystkie Twoje oceny stanowisk i głosowań oraz wycofujemy je z wyników ogólnych. Twoja zgoda zostaje tym samym cofnięta.",
+    "cancel": "Anuluj",
+    "confirm": "Usuń",
+    "done": "Twoje oceny zostały usunięte.",
+    "failed": "Usuwanie nie powiodło się. Spróbuj ponownie."
+  },
+  "saveFailed": "Nie udało się zapisać Twojej oceny.",
+  "vote": {
+    "question": "Jak padłby Twój głos?",
+    "accept": "Za",
+    "reject": "Przeciw",
+    "tooFew": "Zbyt mało głosów, aby wyświetlić wynik"
+  },
+  "position": {
+    "rate": "Oceń stanowisko {party}",
+    "question": "Popierasz to?",
+    "agree": "Zgadzam się",
+    "disagree": "Nie zgadzam się"
+  }
+}

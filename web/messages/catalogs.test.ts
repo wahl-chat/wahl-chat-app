@@ -1,11 +1,29 @@
 import { describe, expect, it } from 'bun:test';
 import { LOCALES } from '@/i18n/locales';
+import {
+  type MessageFormatElement,
+  TYPE,
+  parse,
+} from '@formatjs/icu-messageformat-parser';
+import ar from './ar';
 import de from './de';
+import deSimple from './de-simple';
 import en from './en';
+import pl from './pl';
+import tr from './tr';
+import uk from './uk';
 
 // Every locale's catalog, keyed like LOCALES. A new language that is in the
 // registry but not here fails the first test.
-const CATALOGS: Record<string, unknown> = { de, en };
+const CATALOGS: Record<string, unknown> = {
+  de,
+  'de-simple': deSimple,
+  en,
+  pl,
+  tr,
+  uk,
+  ar,
+};
 
 type Tree = { [key: string]: string | Tree };
 
@@ -22,13 +40,27 @@ function flatten(tree: Tree, prefix = ''): Record<string, string> {
   );
 }
 
-/** ICU argument names: `{name}`, `{count, plural, …}`. */
+/** ICU argument names: `{name}`, `{count, plural, …}`. Parsed as next-intl
+ * parses them, so a one-word branch (`one {Partei}`) is text, and a message
+ * that would not render fails here. */
 function argumentNames(message: string): string[] {
-  return [
-    ...new Set(
-      [...message.matchAll(/\{\s*([A-Za-z_][\w]*)\s*[,}]/g)].map((m) => m[1]),
-    ),
-  ].sort();
+  const names = new Set<string>();
+  const walk = (elements: MessageFormatElement[]) => {
+    for (const element of elements) {
+      if (element.type === TYPE.tag) {
+        walk(element.children);
+      } else if (element.type === TYPE.plural || element.type === TYPE.select) {
+        names.add(element.value);
+        for (const option of Object.values(element.options)) {
+          walk(option.value);
+        }
+      } else if (element.type !== TYPE.literal && element.type !== TYPE.pound) {
+        names.add(element.value);
+      }
+    }
+  };
+  walk(parse(message));
+  return [...names].sort();
 }
 
 const source = flatten(de as unknown as Tree);

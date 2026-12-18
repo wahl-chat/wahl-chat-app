@@ -24,7 +24,14 @@ def test_language_rule_names_the_fallback_language(language: str, name: str) -> 
 
 
 def test_language_names_cover_every_language() -> None:
-    assert set(LANGUAGE_NAMES) == {"de", "en"}
+    assert set(LANGUAGE_NAMES) == {"de", "de-simple", "en", "pl", "tr", "uk", "ar"}
+
+
+def test_einfache_sprache_explains_terms_instead_of_keeping_them_bare() -> None:
+    rule = language_rule("de-simple", detected=True)
+    assert "Einfache Sprache" in rule
+    assert "Explain each institutional term" in rule
+    assert "A German answer explains no such terms" not in rule
 
 
 @pytest.mark.parametrize("domains", [PREFERRED_OUTLETS, CIVIC_DOMAINS])
@@ -32,4 +39,6 @@ def test_domain_lists_are_bare_unique_hosts(domains: tuple[str, ...]) -> None:
     # Longer lists than a search_domain_filter takes are split by the caller.
     assert len(domains) > 0
     assert len(set(domains)) == len(domains)
-    assert all(d == d.lower() and "/" not in d and not d.startswith("www.") for d in domains)
+    assert all(
+        d == d.lower() and "/" not in d and not d.startswith("www.") for d in domains
+    )

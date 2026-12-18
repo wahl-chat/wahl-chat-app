@@ -162,7 +162,7 @@ function WhyLink({
       onClick={() => ask(t(question))}
       className={cn(
         FOCUS_RING,
-        'mt-2 flex min-h-11 w-full items-center gap-2 rounded-2xl border border-[var(--daily-border)] bg-[var(--daily-surface)] px-4 py-2 text-left text-[15px] leading-snug font-semibold transition-colors hover:bg-[var(--daily-border)]',
+        'mt-2 flex min-h-11 w-full items-center gap-2 rounded-2xl border border-[var(--daily-border)] bg-[var(--daily-surface)] px-4 py-2 text-start text-[15px] leading-snug font-semibold transition-colors hover:bg-[var(--daily-border)]',
       )}
     >
       <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
@@ -227,7 +227,7 @@ function SectionDetail({
         {points.length > 0 && (
           <section className="flex flex-col gap-1.5">
             <h3 className={SECTION_LABEL}>{t('keyPoints')}</h3>
-            <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">
+            <ul className="list-disc space-y-1.5 ps-5 text-[15px] leading-relaxed">
               {points.map((point, i) => (
                 <li key={`${i}-${point}`}>
                   <GlossaryText text={point} terms={section.terms} />

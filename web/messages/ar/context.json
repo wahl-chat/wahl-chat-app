@@ -1,0 +1,9 @@
+{
+  "switcher": {
+    "title": "تغيير الانتخابات؟",
+    "descriptionWithTarget": "يتم الانتقال إلى <name>{election}</name>. {area, select, swiper {سيؤدي ذلك إلى مغادرة Wahl-Swiper الحالي والتوجيه إلى Wahl-Swiper الجديد.} other {سيؤدي ذلك إلى مغادرة الدردشة الحالية والتوجيه إلى الصفحة الرئيسية.}}",
+    "description": "{area, select, swiper {سيؤدي ذلك إلى مغادرة Wahl-Swiper الحالي والتوجيه إلى Wahl-Swiper الجديد.} other {سيؤدي ذلك إلى مغادرة الدردشة الحالية والتوجيه إلى الصفحة الرئيسية.}}",
+    "cancel": "إلغاء",
+    "confirm": "تغيير الانتخابات"
+  }
+}

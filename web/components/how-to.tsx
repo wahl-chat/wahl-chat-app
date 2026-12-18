@@ -7,7 +7,7 @@ import {
   parseLabeledListItem,
   splitOnSourceDomains,
 } from '@/lib/how-to-content';
-import { exportHowToPDF } from '@/lib/how-to-pdf-export';
+import { canExportHowToPdf, exportHowToPDF } from '@/lib/how-to-pdf-export';
 import { SITE_LINKS } from '@/lib/site-links';
 import { DownloadIcon, PlusIcon, VoteIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -44,7 +44,7 @@ function IntroSection({
           {paragraph}
         </p>
       ))}
-      <ul className="list-outside list-disc py-2 pl-4 [&_li]:pt-1">
+      <ul className="list-outside list-disc py-2 ps-4 [&_li]:pt-1">
         {intro.list.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -108,7 +108,7 @@ function HowTo() {
                 {accordionItem.id === 'feed-heat' && (
                   <>
                     {accordionItem.content.intro}
-                    <ol className="list-outside list-decimal py-2 pl-4 [&_li]:pt-2">
+                    <ol className="list-outside list-decimal py-2 ps-4 [&_li]:pt-2">
                       {accordionItem.content.orderedList?.map((item) => {
                         const { label, text } = parseLabeledListItem(item);
                         return (
@@ -131,7 +131,7 @@ function HowTo() {
                     {accordionItem.content.sections?.map((section) => (
                       <div key={section.subtitle}>
                         <span className="font-bold">{section.subtitle}</span>
-                        <ul className="list-outside list-disc py-2 pl-4 [&_li]:pt-1">
+                        <ul className="list-outside list-disc py-2 ps-4 [&_li]:pt-1">
                           {section.list?.map((question) => (
                             <li key={question}>
                               <Link
@@ -254,12 +254,12 @@ function HowTo() {
                         </>
                       );
                     })()}
-                    <ol className="list-outside list-decimal py-4 pl-4 [&_li]:pt-1">
+                    <ol className="list-outside list-decimal py-4 ps-4 [&_li]:pt-1">
                       {accordionItem.content.orderedList?.map((item) => {
                         const { label, text } = parseLabeledListItem(item);
                         return (
                           <li key={item}>
-                            <div className="pl-2">
+                            <div className="ps-2">
                               <span className="font-bold">{label}:</span>{' '}
                               {splitOnSourceDomains(text).map((segment) =>
                                 segment.href ? (
@@ -309,12 +309,12 @@ function HowTo() {
                 {accordionItem.id === 'guidelines' && (
                   <>
                     {accordionItem.content.intro}
-                    <ol className="list-outside list-decimal py-4 pl-4 [&_li]:pt-1">
+                    <ol className="list-outside list-decimal py-4 ps-4 [&_li]:pt-1">
                       {accordionItem.content.orderedList?.map((item) => {
                         const { label, text } = parseLabeledListItem(item);
                         return (
                           <li key={item}>
-                            <div className="pl-2">
+                            <div className="ps-2">
                               <span className="font-bold">{label}:</span> {text}
                             </div>
                           </li>
@@ -355,7 +355,7 @@ function HowTo() {
                     {accordionItem.content.sections?.map((section) => (
                       <div key={section.subtitle}>
                         <span className="font-bold">{section.subtitle}</span>
-                        <ul className="list-outside list-disc py-2 pl-4 [&_li]:pt-1">
+                        <ul className="list-outside list-disc py-2 ps-4 [&_li]:pt-1">
                           {section.list?.map((item) => (
                             <li key={item}>{item}</li>
                           ))}
@@ -394,7 +394,7 @@ function HowTo() {
                     <span className="font-bold">
                       {labels.wahlOMatListLeadIn}
                     </span>
-                    <ol className="list-outside list-decimal py-2 pl-4 [&_li]:pt-1">
+                    <ol className="list-outside list-decimal py-2 ps-4 [&_li]:pt-1">
                       {accordionItem.content.orderedList?.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
@@ -479,17 +479,19 @@ function HowTo() {
           ))}
         </section>
 
-        <div className="mt-8 flex justify-center">
-          <Button
-            onClick={exportToPDF}
-            disabled={isExporting}
-            variant="default"
-            size="lg"
-          >
-            <DownloadIcon />
-            {isExporting ? t('exportPdf.busy') : t('exportPdf.idle')}
-          </Button>
-        </div>
+        {canExportHowToPdf(locale) && (
+          <div className="mt-8 flex justify-center">
+            <Button
+              onClick={exportToPDF}
+              disabled={isExporting}
+              variant="default"
+              size="lg"
+            >
+              <DownloadIcon />
+              {isExporting ? t('exportPdf.busy') : t('exportPdf.idle')}
+            </Button>
+          </div>
+        )}
       </article>
     </Accordion>
   );

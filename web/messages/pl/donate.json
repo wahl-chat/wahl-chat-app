@@ -1,0 +1,30 @@
+{
+  "dialog": {
+    "title": "Przekaż darowiznę",
+    "description": "Utrzymaj wahl.chat przy życiu dzięki swojej darowiźnie!"
+  },
+  "form": {
+    "title": "Utrzymaj <link>wahl.chat</link> przy życiu dzięki swojej darowiźnie!",
+    "description": "Obecnie finansujemy <link>wahl.chat</link> jeszcze w całości z własnej kieszeni. Twoja darowizna pomaga nam dalej prowadzić ten projekt i pokryć koszty serwerów oraz AI.",
+    "amount": "<amount></amount> <currency>€</currency>",
+    "oneTime": "jednorazowa darowizna",
+    "peopleInformed": "Poinformowane osoby",
+    "other": "Inna",
+    "submit": "Wpłać teraz"
+  },
+  "result": {
+    "successTitle": "Twoja darowizna powiodła się!",
+    "successDescription": "Bardzo dziękujemy za twoje wsparcie! Wykorzystamy twoją darowiznę, aby umożliwić neutralne i niezależne informacje.",
+    "backHome": "Wróć na stronę główną",
+    "failedTitle": "Twoja darowizna niestety nie powiodła się.",
+    "failedDescription": "Spróbuj ponownie.",
+    "backToDonate": "Wróć na stronę darowizn"
+  },
+  "budgetSpent": {
+    "title": "Budżet wyczerpany",
+    "explanation": "Ponieważ finansujemy się wyłącznie z darowizn, może się zdarzyć, że nasz budżet się wyczerpie.",
+    "invitation": "Jeśli chcesz nas wesprzeć, możesz przekazać nam darowiznę.",
+    "supportUs": "Wesprzyj nas"
+  },
+  "productName": "Darowizna na wahl.chat"
+}

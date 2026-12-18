@@ -1,0 +1,75 @@
+{
+  "emptyView": {
+    "heading": "محادثة حول Bundestag: عمليات التصويت، ومحاضر الجلسات العامة، والإجراءات التشريعية",
+    "intro": "طرح أسئلة حول الأحداث الجارية في Bundestag: عن النقاشات، وعمليات التصويت، ومواقف الكتل البرلمانية."
+  },
+  "starters": {
+    "week": "ماذا حدث في Bundestag هذا الأسبوع؟",
+    "debating": "ما الذي يُناقش حالياً في Bundestag؟",
+    "lawMaking": "كيف يُسن قانون في Bundestag؟",
+    "recentVotes": "ما عمليات التصويت التي جرت مؤخراً في Bundestag؟"
+  },
+  "kind": {
+    "vote": "تصويت",
+    "debate": "نقاش",
+    "procedure": "إجراء"
+  },
+  "outcome": {
+    "angenommen": "تمت الموافقة",
+    "abgelehnt": "تم الرفض"
+  },
+  "anchor": {
+    "pollTitle": "التصويت رقم {id}",
+    "stage": "الحالة: {stage}",
+    "stageOn": "الحالة: {stage}، {date}",
+    "toItem": "{kind, select, vote {إلى التصويت} other {إلى النقاش}}",
+    "backToItem": "{kind, select, vote {العودة إلى التصويت} other {العودة إلى النقاش}}",
+    "backToFeed": "العودة إلى الموجز",
+    "back": "رجوع",
+    "details": "التفاصيل"
+  },
+  "feedRow": {
+    "title": "حول موضوع من الموجز",
+    "all": "الكل"
+  },
+  "feedPicker": {
+    "title": "من الموجز",
+    "description": "اختيار نقاش أو تصويت من الأسبوعين الماضيين كموضوع للمحادثة.",
+    "searchPlaceholder": "البحث عن موضوع…",
+    "searchLabel": "البحث في الموجز",
+    "loadFailed": "تعذر تحميل الموجز.",
+    "empty": "لا يوجد شيء في الموجز حالياً.",
+    "noMatch": "لم يُعثر على شيء."
+  },
+  "related": {
+    "previous": "رجوع",
+    "next": "التالي"
+  },
+  "thumb": {
+    "minutes": "{minutes} دقيقة"
+  },
+  "focus": {
+    "label": "التركيز",
+    "remove": "إزالة {party} من التركيز",
+    "dialogTitle": "الأحزاب قيد التركيز",
+    "dialogDescription": "تتناول الإجابات الأحزاب المختارة، حتى تتم إزالتها مجدداً.",
+    "apply": "اعتماد التركيز",
+    "continueWithout": "المتابعة دون تركيز"
+  },
+  "inputMenu": {
+    "label": "اختيار أحزاب أو موضوع من الموجز",
+    "parties": "الأحزاب",
+    "feed": "من الموجز"
+  },
+  "liveElection": {
+    "askParties": "سؤال الأحزاب عن الانتخابات"
+  },
+  "nav": {
+    "newChat": "محادثة جديدة",
+    "elections": "الانتخابات",
+    "allElections": "جميع الانتخابات",
+    "generalChat": "محادثة عامة",
+    "generalShort": "عام"
+  },
+  "yourChat": "محادثتك"
+}

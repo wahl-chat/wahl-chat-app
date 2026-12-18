@@ -27,8 +27,20 @@ describe('localeAlternates', () => {
     expect(localeAlternates('/', 'en').languages).toEqual({
       de: '/',
       en: '/en',
+      pl: '/pl',
+      tr: '/tr',
+      uk: '/uk',
+      ar: '/ar',
       'x-default': '/',
     });
+  });
+
+  it('gives Einfache Sprache its own canonical but no hreflang', () => {
+    const alternates = localeAlternates('/how-to', 'de-simple');
+    expect(alternates.canonical).toBe('/einfach/how-to');
+    expect(Object.values(alternates.languages ?? {})).not.toContain(
+      '/einfach/how-to',
+    );
   });
 });
 

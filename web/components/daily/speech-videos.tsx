@@ -247,7 +247,7 @@ export function SectionMediaFrame({
       )}
       {!started && (
         <>
-          <span className="absolute left-3 top-3 rounded-md bg-zinc-100 px-2 py-0.5 text-[13px] font-semibold text-zinc-900">
+          <span className="absolute start-3 top-3 rounded-md bg-zinc-100 px-2 py-0.5 text-[13px] font-semibold text-zinc-900">
             {media.badge}
           </span>
           <button
@@ -262,7 +262,7 @@ export function SectionMediaFrame({
               small ? 'size-10' : 'size-14',
             )}
           >
-            <PlayIcon className="ml-0.5 size-5" fill="currentColor" />
+            <PlayIcon className="ms-0.5 size-5" fill="currentColor" />
           </button>
           {media.caption && !small && (
             <span className="absolute inset-x-3 bottom-3 truncate text-[13px] text-white">

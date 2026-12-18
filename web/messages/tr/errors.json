@@ -1,0 +1,11 @@
+{
+  "generic": "Bir hata oluştu.",
+  "reloadPage": "Bir hata oluştu. Lütfen sayfayı yeniden yükle.",
+  "reloadAndRetry": "Bir hata oluştu. Lütfen sayfayı yenile ve tekrar dene.",
+  "answerLoadFailed": "Yanıt yüklenemedi. Lütfen tekrar dene.",
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "description": "Bu sayfa yok veya artık mevcut değil. Ana sayfada Bundestag'da şu anda neler olduğunu görebilir ve sohbete ulaşabilirsin.",
+    "home": "Ana sayfaya git"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dialog": {
+    "button": "Quellen",
+    "title": "Quellen",
+    "viewerDescription": "Beleg im Fenster ansehen.",
+    "description": "Sieh dir Belege direkt hier an: Reden als Video und Dokumente als PDF.",
+    "referenced": "Im Text genannt",
+    "notReferenced": "Zusätzlich geprüft",
+    "external": "Weitere Quellen"
+  },
+  "viewer": {
+    "back": "Zurück",
+    "newTab": "Neuer Tab",
+    "loadFailed": "Wir konnten diesen Beleg hier nicht laden.",
+    "openInNewTab": "In neuem Tab öffnen",
+    "loading": "Beleg wird geladen …"
+  },
+  "row": {
+    "pageBadge": "Seite {page}",
+    "publishedOn": "Veröffentlicht am: <bold>{date}</bold>",
+    "watchVideoFrom": "Video ab {time} ansehen",
+    "watchVideo": "Video ansehen",
+    "viewTranscript": "PDF-Text ansehen"
+  },
+  "pdf": {
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "zoomOut": "Verkleinern",
+    "zoomIn": "Vergrößern",
+    "page": "Seite {page}",
+    "pageOf": "Seite {page} von {total}",
+    "pageLabel": "{title} – Seite {page}",
+    "unavailableTitle": "Beleg ist nicht verfügbar",
+    "unavailable": "Wir konnten diesen Beleg hier nicht laden.",
+    "openInNewTab": "In neuem Tab öffnen"
+  },
+  "page": {
+    "metaTitle": "Quellen",
+    "title": "Quellen von <u>wahl.chat</u>",
+    "titleForContext": "Quellen von <u>wahl.chat</u> für",
+    "intro": "Unsere KI nutzt diese Quellen für allgemeine Antworten. Zum Einordnen von Positionen nutzen wir Perplexity.ai. Das Programm nutzt aktuelle Informationen aus dem Internet."
+  }
+}

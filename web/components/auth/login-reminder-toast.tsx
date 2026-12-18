@@ -87,11 +87,11 @@ function LoginReminderToast() {
 
       toast(
         <div className="relative flex flex-col gap-2">
-          <div className="absolute right-0 top-0">
+          <div className="absolute end-0 top-0">
             <Button
               variant="ghost"
               size="icon"
-              className="-mr-2 -mt-2 size-6"
+              className="-me-2 -mt-2 size-6"
               onClick={handleClose}
               aria-label={t('reminder.close')}
             >

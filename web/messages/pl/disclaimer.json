@@ -1,0 +1,25 @@
+{
+  "notice": {
+    "chat": "wahl.chat odpowiada za pomocą SI.",
+    "feed": "wahl.chat korzysta z SI.",
+    "feedTranslated": "wahl.chat opiera się na niemieckich źródłach (<read>czytaj po niemiecku</read>) i korzysta z SI."
+  },
+  "learnMore": {
+    "chat": "Dowiedz się więcej tutaj.",
+    "feed": "Dowiedz się więcej tutaj"
+  },
+  "title": "Informacja o SI",
+  "intro": {
+    "chat": "Odpowiedzi na wahl.chat są generowane przez <b>sztuczną inteligencję</b>. Opierają się na informacjach wyodrębnionych z <b>publicznie dostępnych programów partyjnych</b> i <b>wyborczych</b>. Choć wahl.chat stara się dostarczać dokładne informacje o stanowiskach i wartościach partii, należy pamiętać",
+    "feed": "Podsumowania w feedzie są tworzone przez <b>sztuczną inteligencję</b>. Podstawą są <b>protokoły posiedzeń plenarnych i nagrania wideo</b> z obrad oraz wyniki <b>głosowań imiennych</b>; źródła są każdorazowo podlinkowane. Choć wahl.chat stara się dokładnie oddawać przebieg debat, należy pamiętać"
+  },
+  "automated": "<b>Przetwarzanie i generowanie</b> wszystkich treści odbywa się w sposób <b>zautomatyzowany.</b>",
+  "notOfficial": "Odpowiedzi <b>nie należy traktować jako oficjalnych wypowiedzi partii</b>.",
+  "nuance": "<b>Złożone stanowiska polityczne</b> mogą nie zostać uchwycone we wszystkich niuansach.",
+  "inaccuracies": "<b>Niedokładności</b> lub <b>błędne interpretacje</b> mogą sporadycznie występować.",
+  "storage": "<b>Twoje wiadomości są zapisywane</b>, aby generować odpowiedzi i wyświetlać Ci historię czatu. Więcej na ten temat w <link>polityce prywatności</link>.",
+  "outro": {
+    "chat": "Ten czat SI służy jako <b>narzędzie edukacyjne</b>, aby poznać różne stanowiska polityczne. W celu uzyskania <b>wiążących informacji</b> skorzystaj z <b>oficjalnych źródeł partii</b>.",
+    "feed": "Ten feed służy jako <b>narzędzie edukacyjne</b>, aby poznać różne stanowiska polityczne. W celu uzyskania <b>wiążących informacji</b> skorzystaj z <b>oficjalnych źródeł partii</b>."
+  }
+}

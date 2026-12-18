@@ -52,7 +52,7 @@ function Term({ text, entry }: { text: string; entry: GlossaryEntry }) {
   return (
     <InfoTooltip
       label={t('explain', { term: text })}
-      className="inline cursor-help rounded-sm text-left underline decoration-dotted decoration-from-font underline-offset-[3px]"
+      className="inline cursor-help rounded-sm text-start underline decoration-dotted decoration-from-font underline-offset-[3px]"
       contentClassName="max-w-72"
       content={
         <>

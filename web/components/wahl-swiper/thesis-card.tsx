@@ -143,7 +143,7 @@ function ThesisCard({
     <Button
       variant="ghost"
       size="icon"
-      className="absolute left-2 top-2 size-8 text-xs text-muted-foreground"
+      className="absolute start-2 top-2 size-8 text-xs text-muted-foreground"
       onClick={handleBack}
       disabled={!active}
     >

@@ -274,7 +274,7 @@ function Timeline({
                 aria-hidden
                 className={cn(
                   // From this dot's centre to the next one's, under both.
-                  'absolute -bottom-[18px] left-[9px] top-[18px] border-l-2 border-[var(--daily-muted)]',
+                  'absolute -bottom-[18px] start-[9px] top-[18px] border-s-2 border-[var(--daily-muted)]',
                   toNext && 'border-dashed',
                 )}
               />
@@ -286,7 +286,7 @@ function Timeline({
               onClick={() => setOpen(isOpen ? null : i)}
               className={cn(
                 FOCUS_RING,
-                'grid w-full grid-cols-[20px_64px_minmax(0,1fr)_16px] items-start gap-x-2 rounded-md py-1.5 text-left',
+                'grid w-full grid-cols-[20px_64px_minmax(0,1fr)_16px] items-start gap-x-2 rounded-md py-1.5 text-start',
               )}
             >
               <span className="flex h-6 items-center justify-center">
@@ -349,7 +349,7 @@ function Timeline({
               />
             </button>
             {isOpen && (
-              <div className="pl-[30px]">
+              <div className="ps-[30px]">
                 <StepPanel
                   step={step}
                   feed={stepFeedLinks(step, related, itemId, locale)}
@@ -610,7 +610,7 @@ export function ProcedureMarkerLine({ marker }: { marker: ProcedureMarker }) {
                 <span
                   aria-hidden
                   className={cn(
-                    'pointer-events-none absolute bottom-full left-0 z-20 mb-2 hidden whitespace-nowrap rounded-md bg-[var(--daily-ink)] px-2 py-1 text-xs font-semibold text-[var(--daily-canvas)] [@media(pointer:fine)]:group-hover/step:block',
+                    'pointer-events-none absolute bottom-full start-0 z-20 mb-2 hidden whitespace-nowrap rounded-md bg-[var(--daily-ink)] px-2 py-1 text-xs font-semibold text-[var(--daily-canvas)] [@media(pointer:fine)]:group-hover/step:block',
                   )}
                 >
                   {marker.labels[i]}

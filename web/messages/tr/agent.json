@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Wahl Agent",
+    "description": "Siyasi görüş oluşturma sürecindeki kişisel rehberin. Wahl Agent ile siyasi konuları tartış."
+  },
+  "header": {
+    "openMenu": "Menüyü aç",
+    "title": "Wahl Agent"
+  },
+  "sidebar": {
+    "title": "Wahl Agent",
+    "description": "Wahl Agent ayarları ve bilgileri.",
+    "home": "Ana Sayfa",
+    "conversationId": "Sohbet Kimliği",
+    "conversationIdHint": "Sohbete başka bir cihazda veya daha sonra devam etmek için bu ID'yi kaydet.",
+    "copied": "Kopyalandı!",
+    "copyId": "ID'yi kopyala",
+    "information": "Bilgiler",
+    "about": "wahl.chat hakkında",
+    "imprint": "Künye",
+    "privacy": "Gizlilik"
+  },
+  "progress": {
+    "label": "İlerleme",
+    "stageStatus": "{stage} - {status}",
+    "statusCompleted": "tamamlandı",
+    "statusCurrent": "şu anki",
+    "statusUpcoming": "yaklaşan",
+    "stages": {
+      "start": "Başlangıç",
+      "activeListening": "Aktif Dinleme",
+      "partyPositioning": "Parti Konumlandırması",
+      "perspectiveTaking": "Perspektif değişimi",
+      "deliberation": "Deliberasyon",
+      "partyMatching": "Parti eşleştirme",
+      "end": "Tamamlama"
+    }
+  },
+  "consent": {
+    "title": "Wahl Agent'e hoş geldin",
+    "subtitle": "Siyasi görüşünü oluşturmanda kişisel rehberin",
+    "infoTitle": "Başlamadan önce önemli bilgiler",
+    "contribution": "Bu araştırma çalışmasına katılarak Almanya'da sağlıklı bir demokrasiye katkıda bulunuyorsun. <strong>Bunun için çok teşekkürler!</strong>",
+    "purpose": "Siyaset karmaşık ve sıklıkla duygusal bir konudur. Tam da bu nedenle sağlam temelli bir fikir oluşturmak önemlidir. Wahl Agent, aşağıdaki sohbette endişelerini dile getirmene ve sana en uygun partiyi bulmak için kişisel ideal çözümünü formüle etmene yardımcı olacaktır.",
+    "privacyTitle": "Veri Gizliliği & Anonimleştirme",
+    "privacyAnonymised": "Tüm yanıtlar anonimleştirilir",
+    "privacyResearchOnly": "Bilgilerin yalnızca bilimsel araştırma amaçlarıyla kullanılır",
+    "privacyConfidential": "Sohbet gizlidir ve üçüncü taraflarla paylaşılmaz",
+    "notice": "\"Kabul ediyorum\"a tıklayarak bu araştırma çalışmasına katılmayı kabul ettiğini onaylarsın.",
+    "agree": "Kabul ediyorum"
+  },
+  "choice": {
+    "title": "Nasıl devam etmek istersin?",
+    "newTitle": "Yeni sohbet başlat",
+    "newDescription": "Wahl Agent'ı tanı",
+    "resumeTitle": "Sohbete devam et",
+    "resumeDescription": "Mevcut sohbete Conversation ID ile devam et",
+    "back": "Geri",
+    "resumeSubtitle": "Devam etmek için Conversation ID'ni gir.",
+    "conversationIdLabel": "Conversation ID",
+    "conversationIdPlaceholder": "ör. abc123-def456-...",
+    "notFound": "Sohbet bulunamadı. Lütfen ID'yi kontrol et.",
+    "loading": "Yükleniyor...",
+    "resume": "Devam et",
+    "whereToFindId": "Conversation ID'ni aktif bir sohbet sırasında kenar çubuğunda bulabilirsin."
+  },
+  "resumePrompt": {
+    "title": "Devam eden bir sohbetin var",
+    "subtitle": "Buna devam etmek mi, yoksa yenisini başlatmak mı istersin?",
+    "continueTitle": "Devam et",
+    "continueDescription": "Mevcut sohbetine devam et",
+    "newTitle": "Yeni sohbet başlat",
+    "newDescription": "Wahl Agent ile yeni bir sohbete başla"
+  },
+  "topicSelection": {
+    "title": "Alan seçimi",
+    "subtitle": "Wahl-Agent ile ne hakkında konuşmak istediğini seç",
+    "info": "Bu çalışma için, siyasi tartışmalarda özellikle sıkça yer alan bazı alanlar hazırladık.",
+    "listLabel": "Alanını seç",
+    "selected": "Seçilen alan: <strong>{topic}</strong>",
+    "pleaseSelect": "Devam etmek için lütfen bir alan seç.",
+    "continue": "Tartışmaya devam et",
+    "topics": {
+      "migration": {
+        "label": "Göç",
+        "description": "İltica politikası, entegrasyon, göç ve toplumsal birliktelik"
+      },
+      "economy": {
+        "label": "Ekonomi",
+        "description": "Vergiler, iş gücü piyasası, işletme teşvikleri ve ekonomik istikrar"
+      },
+      "environment": {
+        "label": "Çevre ve iklim",
+        "description": "İklim koruma, yenilenebilir enerjiler, sürdürülebilirlik ve çevre politikası"
+      }
+    }
+  },
+  "chat": {
+    "firstMessageLoading": "Asistan ilk mesajı hazırlıyor...",
+    "thinking": "Wahl Agent düşünüyor",
+    "complete": "Sohbeti sonlandır",
+    "streamError": "Üzgünüm, bir hata oluştu. Lütfen tekrar dene.",
+    "startError": "Üzgünüm, sohbet başlatılamadı. Lütfen sayfayı yenile.",
+    "inputPlaceholder": "Mesajını buraya yaz...",
+    "sources": "Kaynaklar",
+    "referenceTooltip": "{source} - Sayfa: {page}",
+    "loadingConversation": "Sohbet yükleniyor...",
+    "redirecting": "Yönlendiriliyor..."
+  },
+  "completion": {
+    "title": "Katılımın için çok teşekkürler!",
+    "thanks": "Bu diyaloğa katılmak için zaman ayırdığın için çok teşekkürler!",
+    "research": "Katkıların, siyasi tartışmaları ve fikir oluşumunu anlamaya yönelik araştırmamız için değerlidir.",
+    "confidential": "Tüm yanıtların gizli tutulacak ve yalnızca bilimsel amaçlarla kullanılacaktır.",
+    "closeWindow": "Bu pencereyi şimdi kapatabilirsin.",
+    "appreciation": "Katkın demokrasi için bir fark yaratıyor"
+  }
+}

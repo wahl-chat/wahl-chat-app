@@ -1,0 +1,15 @@
+{
+  "openWebsite": "Przejdź do wahl.chat",
+  "feedbackDialog": {
+    "title": "Opinie? Życzenia? Sugestie?",
+    "description": "Napisz do nas, co możemy jeszcze poprawić lub czego sobie życzysz na wahl.chat.",
+    "email": "Napisz do nas e-mail"
+  },
+  "prolific": {
+    "thanks": "Dziękujemy za udział!",
+    "instructions": "Skopiuj poniższy kod, aby kontynuować badanie na Prolific",
+    "codeUnavailable": "Nie udało się załadować kodu ukończenia.",
+    "copyCode": "Skopiuj kod",
+    "copied": "Kod skopiowany do schowka!"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "Як працює wahl.chat",
+    "description": "Дізнайся, як користуватися wahl.chat: читати стрічку парламенту, запитувати в чаті, порівнювати партії та отримувати відповіді на основі джерел."
+  },
+  "heading": "Як працює <underline>wahl.chat</underline>",
+  "dialogDescription": "Поради та підказки, як найкраще користуватися wahl.chat.",
+  "positionButton": {
+    "tooltip": "Визнач позицію як «за» чи «проти»",
+    "label": "Визначити позицію"
+  },
+  "votingBehaviorButton": {
+    "tooltip": "Проаналізуй поведінку партії під час голосування",
+    "label": "Поведінка під час голосування"
+  },
+  "exportPdf": {
+    "idle": "Експортувати як PDF",
+    "busy": "Створення PDF..."
+  },
+  "aboutHeading": "Про <underline>wahl.chat</underline>"
+}

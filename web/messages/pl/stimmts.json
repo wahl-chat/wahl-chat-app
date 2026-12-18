@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "title": "Prawda?",
+    "description": "Codzienny quiz od wahl.chat: Jak głosowały partie w Bundestagu?",
+    "imageAlt": "Prawda?, codzienny quiz od wahl.chat",
+    "deckTitle": "Twoje karty głosowania · Prawda?"
+  },
+  "question": "Jak głosowały partie w Bundestagu?",
+  "answers": {
+    "yes": "Tak",
+    "no": "Nie",
+    "abstain": "Wstrzymanie się",
+    "abstainShort": "Wstrz.",
+    "absent": "Nieobecność"
+  },
+  "outcome": {
+    "accepted": "przyjęto",
+    "rejected": "odrzucono"
+  },
+  "dates": {
+    "shortDay": "{weekday} {day}.{month}.",
+    "pastResult": "Wynik z {date}"
+  },
+  "topics": {
+    "energy": "Energia",
+    "environment": "Środowisko",
+    "migration": "Migracja",
+    "asylum": "Azyl",
+    "transport": "Transport",
+    "health": "Zdrowie",
+    "taxes": "Podatki",
+    "budget": "Budżet",
+    "consumerProtection": "Ochrona konsumentów",
+    "housing": "Mieszkalnictwo",
+    "pensions": "Emerytury",
+    "social": "Polityka społeczna",
+    "labour": "Praca",
+    "law": "Prawo",
+    "internalSecurity": "Bezpieczeństwo wewnętrzne",
+    "education": "Edukacja",
+    "foreignPolicy": "Polityka zagraniczna",
+    "defence": "Obrona",
+    "sport": "Sport"
+  },
+  "status": {
+    "loading": "Ładowanie…",
+    "unreachableTitle": "Chwilowo niedostępne",
+    "unreachableReload": "Nie można w tej chwili załadować Stimmt’s?. Spróbuj jeszcze raz za chwilę.",
+    "unreachableCheck": "Nie można w tej chwili załadować Stimmt’s?. Sprawdź połączenie i spróbuj jeszcze raz.",
+    "retry": "Spróbuj ponownie",
+    "comingSoonTitle": "Już wkrótce",
+    "comingSoonText": "Codzienny quiz od wahl.chat: Jak głosowały partie w Bundestagu? Zajrzyj tu wkrótce.",
+    "runOverTitle": "Kadencja dobiegła końca",
+    "runOverText": "{count, plural, one {Jedyny quiz tej rundy już się zakończył. Kolejne quizy są w przygotowaniu. Bądź na bieżąco!} few {Wszystkie # quizy tej rundy już się zakończyły. Kolejne quizy są w przygotowaniu. Bądź na bieżąco!} many {Wszystkie # quizów tej rundy już się zakończyło. Kolejne quizy są w przygotowaniu. Bądź na bieżąco!} other {Wszystkie # quizów tej rundy już się zakończyło. Kolejne quizy są w przygotowaniu. Bądź na bieżąco!}}",
+    "beforeLaunchTitle": "Wkrótce zaczynamy",
+    "beforeLaunchText": "Stimmt’s? startuje {date}. Od tego dnia codziennie nowy quiz: Jak głosowały partie w Bundestagu?",
+    "startsIn": "Stimmt’s? startuje za",
+    "nextIn": "Następny quiz za"
+  },
+  "preview": {
+    "bar": "Tryb podglądu · Dzień {day} · otwórz inny dzień za pomocą ?day=N",
+    "resetPuzzle": "Zresetuj ten quiz",
+    "resetAll": "Zresetuj wszystko"
+  },
+  "newDay": {
+    "leftOpen": "<b>Nowy dzień, nowy quiz.</b> Wczorajszy quiz wygasł o północy, Twoje rozpoczęte typy niestety się nie liczą.",
+    "ended": "<b>Nowy dzień, nowy quiz.</b> Wczorajszy quiz zakończył się o północy.",
+    "close": "Zamknij powiadomienie"
+  },
+  "howTo": {
+    "title": "Jak to działa",
+    "step1": "Codziennie prawdziwe głosowanie imienne obecnego Bundestagu (od 2025 roku). Może też pochodzić sprzed kilku miesięcy.",
+    "step2": "Wytypuj dla każdej frakcji: Tak, Nie lub Wstrzymanie się, tak jak Twoim zdaniem zagłosowała większość członków.",
+    "step3": "Wtedy zobaczysz, jak naprawdę głosowano i ile Twoich typów było trafnych.",
+    "step4": "O północy pojawi się kolejny quiz.",
+    "ok": "Rozumiem"
+  },
+  "start": {
+    "task": "Zgadnij, jak zagłosowało 5 frakcji.",
+    "parties": "Pięć frakcji, jeszcze nie wytypowano",
+    "daily": "Quiz dnia",
+    "yesIs": "oznacza: {meaning}",
+    "more": "Więcej informacji",
+    "less": "Pokaż mniej",
+    "go": "Zaczynamy"
+  },
+  "moreInfo": {
+    "back": "Wróć do punktów",
+    "documentHeading": "Druk {number} z dnia {date}",
+    "voteHeading": "Głosowanie imienne z dnia {date}",
+    "document": "Dokument",
+    "kind": "Rodzaj",
+    "documentKind": "{type} {submitter}, {period}. kadencja",
+    "submitterFraktion": "frakcji {fraktion}",
+    "officialTitle": "Oficjalny tytuł",
+    "voted": "Głosowano",
+    "votedOn": "{date}, imiennie",
+    "votedOnIn": "{date}, imiennie, w brzmieniu {label}",
+    "pdf": "Druk {number} (PDF)",
+    "votedInPdf": "{number} (PDF)",
+    "summaryBy": "Podsumowanie wahl.chat"
+  },
+  "keyPoints": {
+    "label": "Główne punkty",
+    "source": "{document} · s. {page}",
+    "sourceContext": "źródło: Druk {document}, strona {page}"
+  },
+  "yesMeans": {
+    "means": "oznacza: {meaning}",
+    "full": "Tak oznacza: {meaning}"
+  },
+  "screens": {
+    "heading": "Zgadza się? Nr {number}: {screen}",
+    "result": "Twój wynik",
+    "answering": "Oddaj typy",
+    "review": "Twoje typy",
+    "votes": "Tak głosowano",
+    "reveal": "Wyniki"
+  },
+  "guess": {
+    "announce": "Partia {current} z {total}: {party}",
+    "progress": "Partia {current} z {total} · {seats} miejsc",
+    "question": "Jak głosowała partia?",
+    "edit": "{party}: {answer}. Zmień",
+    "about": "O co chodzi?"
+  },
+  "review": {
+    "title": "Twoje typy",
+    "hint": "Stuknij w partię, aby zmienić typ.",
+    "reveal": "Odkryj"
+  },
+  "reveal": {
+    "outcome": "{outcome, select, accepted {Bundestag przyjął.} other {Bundestag odrzucił.}}",
+    "tips": "Twoje typy",
+    "votes": "Tak głosowano",
+    "revealAll": "Odkryj",
+    "orTap": "Lub stuknij w partię.",
+    "backToResult": "Powrót do wyniku",
+    "correct": "Dobrze",
+    "wrong": "Źle",
+    "rowHidden": "{party}, odkryj",
+    "rowHiddenTip": "{party}, twój typ: {tip}, odkryj",
+    "rowShown": "{party}, głosowanie: {vote}",
+    "rowRight": "{party}, głosowanie: {vote}, dobrze",
+    "rowWrong": "{party}, głosowanie: {vote}, źle",
+    "rowTipRight": "{party}, twój typ: {tip}, głosowanie: {vote}, dobrze",
+    "rowTipWrong": "{party}, twój typ: {tip}, głosowanie: {vote}, źle"
+  },
+  "legend": {
+    "tipYes": "Typ: Tak",
+    "tipNo": "Typ: Nie",
+    "tipAbstain": "Typ: Wstrzymanie się",
+    "unaffiliated": "niezrzeszeni"
+  },
+  "chamber": {
+    "summary": "Podział miejsc w Bundestagu, {total} miejsc.",
+    "party": "{party}: {state}",
+    "revealed": "{yes} Tak, {no} Nie, {abstain} Wstrzymanie się, {absent} nieobecni",
+    "guessed": "twój typ: {answer}",
+    "active": "właśnie zadawane",
+    "pending": "jeszcze otwarte",
+    "unaffiliated": "{count} niezrzeszonych posłów po prawej stronie.",
+    "seats": "Miejsca",
+    "parties": "Partie",
+    "yesNo": "Tak : Nie"
+  },
+  "voteCard": {
+    "kind": "{topic} · Głosowanie imienne",
+    "votes": "Głosy",
+    "yes": "{count} za",
+    "no": "{count} przeciw",
+    "abstain": "{count} wstrzymujących się",
+    "noShow": "{count} brak udziału",
+    "source": "Źródło",
+    "sourceLabel": "Źródło: {label}"
+  },
+  "result": {
+    "region": "Twój wynik",
+    "regionPeriod": "Twoja kadencja",
+    "score": "{correct} z {total} <label>poprawnie</label>",
+    "tipsPerParty": "Twoje typy według partii",
+    "cardsCast": "Oddano <num>{count}/{total}</num> kart do głosowania",
+    "day": "Dzień {day}",
+    "ofDays": "z {total}",
+    "castHint": "Wrzuć kartę do głosowania",
+    "castHintDrag": "Przeciągnij kartę do urny",
+    "castDone": "Karta do głosowania jest w urnie",
+    "backToNews": "Powrót do wiadomości",
+    "backToDeck": "Powrót do kart"
+  },
+  "closing": {
+    "summary": "<num>{played}/{days}</num> rozegranych dni · <num>{correct}/{possible}</num> poprawnie"
+  },
+  "card": {
+    "label": "Karta do głosowania z {date}",
+    "labelScore": "Karta do głosowania z {date}, {score} z {max} poprawnie",
+    "labelMissed": "Karta do głosowania z {date}, pominięta",
+    "cast": "{label}. Wrzuć do urny",
+    "stamp": "{score}/{max} poprawnie",
+    "missed": "Pominięto"
+  },
+  "deck": {
+    "heading": "Twoje karty do głosowania",
+    "empty": "Tutaj zbierają się Twoje karty do głosowania",
+    "open": "Karta do głosowania z {date}, {score} z {max} poprawnie. Zobacz wynik",
+    "unfold": "Karta do głosowania z {date}, {score} z {max} poprawnie. Rozwiń",
+    "viewResult": "Zobacz wynik"
+  },
+  "period": {
+    "played": "Nr {number}, {score} z {max} poprawnie",
+    "missed": "Nr {number}, pominięta",
+    "future": "Jeszcze nie zagrano",
+    "open": "{label}. Zobacz quiz"
+  },
+  "share": {
+    "button": "Udostępnij wynik",
+    "copied": "Skopiowano ✓",
+    "copiedStatus": "Wynik skopiowany",
+    "copyFailed": "Nie udało się skopiować. Zaznacz tekst i skopiuj go samodzielnie",
+    "invitationPerfect": "Czy też dasz radę?",
+    "invitationMore": "Dasz radę więcej?",
+    "resultText": "{title}: Jak głosowały frakcje? Mój wynik to {correct} z {total}. {invitation}",
+    "closingLine": "Zgadza się? · {played} z {days} dni gry · {correct}/{possible} poprawnie",
+    "closingText": "Quiz od wahl.chat: Jak głosowały partie w Bundestagu?",
+    "challengePerfect": "Czy też dasz radę {score}/{max}?",
+    "challengeMore": "Dasz radę więcej niż {score}/{max}?"
+  },
+  "shareImage": {
+    "card": "KARTA GŁOSOWANIA",
+    "number": "Nr {number} · {day}",
+    "score": "{score} z {max}",
+    "right": "Poprawny typ",
+    "stamp": "Zagłosowano",
+    "everyDay": "Codziennie nowy quiz.",
+    "period": "Dzień {day} z {total}"
+  },
+  "chat": {
+    "heading": "Dowiedz się więcej o tym głosowaniu",
+    "expanded": "Odpowiedź rozwinięta · zwiń",
+    "collapsed": "Odpowiedź zwinięta · pokaż",
+    "continue": "Dalej w czacie",
+    "suggestions": "Sugerowane pytania",
+    "inputLabel": "Pytanie o to głosowanie",
+    "placeholder": "Pytanie o to głosowanie …",
+    "send": "Wyślij pytanie",
+    "failed": "Nie udało się.",
+    "askInChat": "Pytaj dalej na czacie →",
+    "reasons": "Jakie powody podano dla tego głosowania?"
+  },
+  "style": {
+    "change": "Zmień styl",
+    "changeFresh": "Zmień styl. Odblokowano nowy styl",
+    "close": "Zamknij",
+    "description": "Wybierz styl dla swojego wyniku i grafiki do udostępnienia.",
+    "daysPlayed": "{count, plural, one {<b>#</b> dzień gry} few {<b>#</b> dni gry} many {<b>#</b> dni gry} other {<b>#</b> dnia gry}}",
+    "group": "Styl dla wyniku i grafiki do udostępnienia",
+    "use": "Użyj stylu {style}",
+    "new": "Nowy",
+    "newLower": "nowy",
+    "always": "zawsze",
+    "fromDays": "od {days} dni",
+    "days": "{days} dni",
+    "bar": "{days} z {total} dni. Style po {milestones} i {last} dniach",
+    "names": {
+      "standard": "Domyślny",
+      "papier": "Papier",
+      "kuppel": "Kopuła",
+      "nacht": "Noc",
+      "festlich": "Świąteczny",
+      "gold": "Złoto"
+    }
+  },
+  "feedCard": {
+    "staticLabel": "Stimmt’s?: Codziennie nowy quiz. Zaczynamy",
+    "label": "Stimmt’s?: Dzisiaj: {name}. Codziennie nowy quiz. Jeszcze {remaining}. Zaczynamy",
+    "today": "Dzisiaj: {name}",
+    "everyDay": "Codziennie nowy quiz",
+    "go": "Zaczynamy",
+    "playedLabel": "Stimmt’s? rozegrano dzisiaj: {correct} z {total} poprawnych. Zobacz wynik",
+    "played": "· Rozegrano dzisiaj",
+    "lessThanMinute": "mniej niż 1 minuta",
+    "hours": "{count, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}}",
+    "minutes": "{count, plural, one {# minuta} few {# minuty} many {# minut} other {# minuty}}"
+  },
+  "feedback": {
+    "label": "Krótkie pytanie o Stimmt’s?",
+    "thanks": "Dzięki!",
+    "question": "<b>Stimmt’s? to nowość.</b> Czy mamy przygotować więcej małych gier?",
+    "yes": "Tak, chętnie",
+    "no": "Raczej nie",
+    "close": "Zamknij"
+  }
+}

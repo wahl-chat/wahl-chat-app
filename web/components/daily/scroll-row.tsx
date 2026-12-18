@@ -108,7 +108,7 @@ export function ScrollRow({
           type="button"
           aria-label={t('back', { label })}
           onClick={() => scroll(-1)}
-          className={cn(CHEVRON, FOCUS_RING, 'left-1')}
+          className={cn(CHEVRON, FOCUS_RING, 'start-1')}
         >
           <ChevronLeftIcon aria-hidden className="size-4" />
         </button>
@@ -118,7 +118,7 @@ export function ScrollRow({
           type="button"
           aria-label={t('forward', { label })}
           onClick={() => scroll(1)}
-          className={cn(CHEVRON, FOCUS_RING, 'right-1')}
+          className={cn(CHEVRON, FOCUS_RING, 'end-1')}
         >
           <ChevronRightIcon aria-hidden className="size-4" />
         </button>

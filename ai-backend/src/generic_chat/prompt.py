@@ -348,7 +348,15 @@ def with_language(question: str, language: AnswerLanguage, detected: bool) -> st
     return f"{question}\n\n(Answer in {LANGUAGE_NAMES[language]}.)"
 
 
-REPLY_LANGUAGE: dict[AnswerLanguage, str] = {"de": "Deutsch", "en": "Englisch"}
+REPLY_LANGUAGE: dict[AnswerLanguage, str] = {
+    "de": "Deutsch",
+    "de-simple": "Deutsch in Einfacher Sprache",
+    "en": "Englisch",
+    "pl": "Polnisch",
+    "tr": "Türkisch",
+    "uk": "Ukrainisch",
+    "ar": "Arabisch",
+}
 
 
 def quick_reply_guidelines(

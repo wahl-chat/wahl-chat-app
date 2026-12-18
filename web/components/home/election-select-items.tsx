@@ -106,7 +106,7 @@ function ElectionSelectItems({ contexts, selectedId }: Props) {
         <>
           <SelectSeparator className="bg-border/50" />
           <SelectGroup>
-            <SelectLabel className="pl-3 text-xs font-normal text-muted-foreground/70">
+            <SelectLabel className="ps-3 text-xs font-normal text-muted-foreground/70">
               {t('pastElections')}
             </SelectLabel>
             {past.map((context) => (

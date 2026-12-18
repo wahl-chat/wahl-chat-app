@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Wahl Agent",
+    "description": "Dein persönlicher Begleiter: Er hilft dir, dir eine eigene Meinung über Politik zu bilden. Du kannst mit dem Wahl Agent über politische Themen sprechen."
+  },
+  "header": {
+    "openMenu": "Menü öffnen",
+    "title": "Wahl Agent"
+  },
+  "sidebar": {
+    "title": "Wahl Agent",
+    "description": "Einstellungen und Informationen zum Wahl Agent.",
+    "home": "Startseite",
+    "conversationId": "Gesprächs-ID",
+    "conversationIdHint": "Speichere diese ID. Damit kannst du dein Gespräch später weitermachen. Du kannst auch auf einem anderen Gerät weitermachen.",
+    "copied": "Kopiert!",
+    "copyId": "ID kopieren",
+    "information": "Informationen",
+    "about": "Über wahl.chat",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz"
+  },
+  "progress": {
+    "label": "Fortschritt",
+    "stageStatus": "{stage} - {status}",
+    "statusCompleted": "fertig",
+    "statusCurrent": "läuft gerade",
+    "statusUpcoming": "kommt noch",
+    "stages": {
+      "start": "Start",
+      "activeListening": "Zuhören",
+      "partyPositioning": "Was die Parteien wollen",
+      "perspectiveTaking": "Perspektive wechseln",
+      "deliberation": "Gemeinsam nachdenken",
+      "partyMatching": "Passende Partei finden",
+      "end": "Abschluss"
+    }
+  },
+  "consent": {
+    "title": "Willkommen zum Wahl Agent",
+    "subtitle": "Dein Begleiter für deine politische Meinungsbildung",
+    "infoTitle": "Wichtige Informationen vor dem Start",
+    "contribution": "Mit der Teilnahme an dieser Forschungsstudie hilfst du der Demokratie in Deutschland. <strong>Vielen Dank dafür!</strong>",
+    "purpose": "Politik ist oft schwierig und weckt viele Gefühle. Gerade deshalb ist eine eigene Meinung wichtig. Der Wahl Agent hilft dir im Gespräch dabei. Du kannst deine Sorgen schildern und deine eigene Lösung erklären. So findest du die Partei, die am besten zu dir passt.",
+    "privacyTitle": "Datenschutz und Schutz deiner Daten",
+    "privacyAnonymised": "Alle Antworten werden anonym gemacht",
+    "privacyResearchOnly": "Deine Informationen werden nur für die Forschung genutzt",
+    "privacyConfidential": "Das Gespräch ist privat. Es wird nicht an andere Personen weitergegeben.",
+    "notice": "Wenn du auf \"Ich stimme zu\" klickst, machst du bei dieser Forschungsstudie mit.",
+    "agree": "Ich stimme zu"
+  },
+  "choice": {
+    "title": "Wie möchtest du weitermachen?",
+    "newTitle": "Neues Gespräch starten",
+    "newDescription": "Lerne den Wahl Agent kennen",
+    "resumeTitle": "Gespräch fortsetzen",
+    "resumeDescription": "Bestehendes Gespräch mit Conversation ID fortsetzen",
+    "back": "Zurück",
+    "resumeSubtitle": "Gib deine Conversation ID ein, um weiterzumachen.",
+    "conversationIdLabel": "Conversation ID",
+    "conversationIdPlaceholder": "zum Beispiel abc123-def456-...",
+    "notFound": "Das Gespräch wurde nicht gefunden. Bitte überprüfe die ID.",
+    "loading": "Wird geladen...",
+    "resume": "Fortsetzen",
+    "whereToFindId": "Du findest deine Conversation ID in der Seitenleiste während eines aktiven Gesprächs."
+  },
+  "resumePrompt": {
+    "title": "Du hast ein laufendes Gespräch",
+    "subtitle": "Möchtest du mit diesem Gespräch weitermachen oder ein neues starten?",
+    "continueTitle": "Fortfahren",
+    "continueDescription": "Mache mit deinem bisherigen Gespräch weiter",
+    "newTitle": "Neues Gespräch starten",
+    "newDescription": "Beginne ein neues Gespräch mit dem Wahl Agent"
+  },
+  "topicSelection": {
+    "title": "Bereich auswählen",
+    "subtitle": "Wähle aus, worüber du mit dem Wahl Agent sprechen möchtest",
+    "info": "Für diese Studie haben wir einige Bereiche vorbereitet. Über diese Themen wird in der Politik besonders oft gesprochen.",
+    "listLabel": "Wähle deinen Bereich",
+    "selected": "Ausgewählter Bereich: <strong>{topic}</strong>",
+    "pleaseSelect": "Bitte wähle einen Bereich aus, um weiterzumachen.",
+    "continue": "Weiter zum Gespräch",
+    "topics": {
+      "migration": {
+        "label": "Einwanderung",
+        "description": "Asyl, Einwanderung und Zusammenleben"
+      },
+      "economy": {
+        "label": "Wirtschaft",
+        "description": "Steuern, Arbeitsmarkt und Hilfe für Firmen"
+      },
+      "environment": {
+        "label": "Umwelt und Klima",
+        "description": "Klimaschutz, saubere Energie und Umwelt"
+      }
+    }
+  },
+  "chat": {
+    "firstMessageLoading": "Der Helfer schreibt die erste Nachricht...",
+    "thinking": "Der Wahl-Helfer denkt nach",
+    "complete": "Gespräch beenden",
+    "streamError": "Es tut mir leid. Es ist ein Fehler passiert. Bitte versuche es noch einmal.",
+    "startError": "Es tut mir leid. Das Gespräch konnte nicht starten. Bitte lade die Seite neu.",
+    "inputPlaceholder": "Schreibe hier deine Nachricht...",
+    "sources": "Quellen",
+    "referenceTooltip": "{source} - Seite: {page}",
+    "loadingConversation": "Gespräch wird geladen...",
+    "redirecting": "Du wirst weitergeleitet..."
+  },
+  "completion": {
+    "title": "Vielen Dank fürs Mitmachen!",
+    "thanks": "Vielen Dank! Du hast dir Zeit für dieses Gespräch genommen.",
+    "research": "Deine Antworten helfen unserer Forschung. Wir untersuchen, wie sich Menschen eine politische Meinung bilden.",
+    "confidential": "Wir behandeln alle deine Antworten vertraulich. Wir nutzen sie nur für die Wissenschaft.",
+    "closeWindow": "Du kannst dieses Fenster jetzt schließen.",
+    "appreciation": "Dein Beitrag ist wichtig für die Demokratie"
+  }
+}

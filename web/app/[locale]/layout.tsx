@@ -6,6 +6,7 @@ import { MediaViewerProvider } from '@/components/providers/media-viewer-provide
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import VercelAnalytics from '@/components/providers/vercel-analytics';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { DirectionProvider } from '@radix-ui/react-direction';
 import type { Metadata, Viewport } from 'next';
 import '../globals.css';
 // pdf.js text-layer positioning for the citation PDF viewer. Imported here, NOT
@@ -90,9 +91,10 @@ export async function generateMetadata({
       url: localizedUrl('/', locale),
       siteName: 'wahl.chat',
       locale: LOCALE_INFO[locale].openGraph,
-      alternateLocale: LOCALES.filter((l) => l !== locale).map(
-        (l) => LOCALE_INFO[l].openGraph,
-      ),
+      // Einfache Sprache shares German's de_DE, so it is named once.
+      alternateLocale: [
+        ...new Set(LOCALES.map((l) => LOCALE_INFO[l].openGraph)),
+      ].filter((og) => og !== LOCALE_INFO[locale].openGraph),
       type: 'website',
     },
     twitter: {
@@ -155,7 +157,12 @@ export default async function RootLayout({
   const user = await getUser();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      lang={LOCALE_INFO[locale].lang}
+      dir={LOCALE_INFO[locale].dir}
+      data-locale={locale}
+      suppressHydrationWarning
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -210,7 +217,7 @@ export default async function RootLayout({
                   // here ties searches for the brand to this site.
                   alternateName: ['Hallo Politik', 'Hello Politik'],
                   url: BASE_URL,
-                  inLanguage: locale,
+                  inLanguage: LOCALE_INFO[locale].lang,
                   publisher: { '@id': ORGANIZATION_ID },
                   description: t('websiteDescription'),
                 },
@@ -220,34 +227,38 @@ export default async function RootLayout({
         />
       </head>
       <NextIntlClientProvider>
-        <AuthServiceWorkerProvider />
-        {!IS_EMBEDDED && <PwaInstallProvider />}
-        <TooltipProvider>
-          <AnonymousAuthProvider user={user}>
-            <TenantProvider tenant={tenant}>
-              <body>
-                <LazyMotion features={domAnimation}>
-                  <ThemeProvider
-                    attribute="class"
-                    enableSystem={!IS_EMBEDDED}
-                    disableTransitionOnChange
-                  >
-                    <StudyStatusProvider>
-                      <PushPromptProvider enabled={!IS_EMBEDDED}>
-                        <MediaViewerProvider>{children}</MediaViewerProvider>
-                      </PushPromptProvider>
-                    </StudyStatusProvider>
-                  </ThemeProvider>
-                  <Toaster expand duration={1500} position="top-right" />
-                  {/* <LoginReminderToast /> */}
-                  {/* TODO: implement again when problems are fixed <IframeChecker /> */}
-                  <PageVisitProvider embedded={IS_EMBEDDED} />
-                  <VercelAnalytics />
-                </LazyMotion>
-              </body>
-            </TenantProvider>
-          </AnonymousAuthProvider>
-        </TooltipProvider>
+        {/* Radix reads the direction from context, not from <html dir>:
+            without it menus open and arrow keys move the wrong way. */}
+        <DirectionProvider dir={LOCALE_INFO[locale].dir}>
+          <AuthServiceWorkerProvider />
+          {!IS_EMBEDDED && <PwaInstallProvider />}
+          <TooltipProvider>
+            <AnonymousAuthProvider user={user}>
+              <TenantProvider tenant={tenant}>
+                <body>
+                  <LazyMotion features={domAnimation}>
+                    <ThemeProvider
+                      attribute="class"
+                      enableSystem={!IS_EMBEDDED}
+                      disableTransitionOnChange
+                    >
+                      <StudyStatusProvider>
+                        <PushPromptProvider enabled={!IS_EMBEDDED}>
+                          <MediaViewerProvider>{children}</MediaViewerProvider>
+                        </PushPromptProvider>
+                      </StudyStatusProvider>
+                    </ThemeProvider>
+                    <Toaster expand duration={1500} position="top-right" />
+                    {/* <LoginReminderToast /> */}
+                    {/* TODO: implement again when problems are fixed <IframeChecker /> */}
+                    <PageVisitProvider embedded={IS_EMBEDDED} />
+                    <VercelAnalytics />
+                  </LazyMotion>
+                </body>
+              </TenantProvider>
+            </AnonymousAuthProvider>
+          </TooltipProvider>
+        </DirectionProvider>
       </NextIntlClientProvider>
     </html>
   );

@@ -66,15 +66,15 @@ function ChatInput() {
       {loading && <MessageLoadingBorderTrail />}
 
       {isGeneral && (
-        <div className="absolute bottom-3 left-2 z-40">
+        <div className="absolute bottom-3 start-2 z-40">
           <ChatInputGeneralMenu disabled={loading} />
         </div>
       )}
 
       <AutoGrowTextarea
         className={cn(
-          'w-full bg-chat-input py-3 pl-4 pr-11 text-[16px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed',
-          (isGeneral || quickReplies.length > 0) && 'pl-11',
+          'w-full bg-chat-input py-3 ps-4 pe-11 text-[16px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed',
+          (isGeneral || quickReplies.length > 0) && 'ps-11',
         )}
         placeholder={t('placeholder')}
         aria-label={t('label')}
@@ -88,7 +88,7 @@ function ChatInput() {
         type="submit"
         disabled={!input.length || loading}
         className={cn(
-          'absolute right-2 bottom-2 flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-foreground/80 disabled:bg-foreground/20 disabled:text-muted',
+          'absolute end-2 bottom-2 flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-foreground/80 disabled:bg-foreground/20 disabled:text-muted',
         )}
       >
         <ArrowUp className="size-4 font-bold" />

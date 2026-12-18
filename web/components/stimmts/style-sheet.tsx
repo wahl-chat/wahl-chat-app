@@ -81,7 +81,7 @@ function ThumbDecor({ id }: { id: StyleId }) {
       return (
         <svg
           aria-hidden
-          className="absolute bottom-1 left-1/2 ml-[-30px]"
+          className="absolute bottom-1 left-1/2 ms-[-30px]"
           width="60"
           height="38"
           viewBox="0 0 300 190"
@@ -107,7 +107,7 @@ function ThumbDecor({ id }: { id: StyleId }) {
           />
           <span
             aria-hidden
-            className="absolute left-2 top-1.5 size-3.5 rounded-full"
+            className="absolute start-2 top-1.5 size-3.5 rounded-full"
             style={{ boxShadow: 'inset -4px -2px 0 0 #f1e9c8' }}
           />
         </>
@@ -116,10 +116,10 @@ function ThumbDecor({ id }: { id: StyleId }) {
       return (
         <>
           {[
-            'left-2.5 top-2.5',
-            'right-2.5 top-2.5',
-            'bottom-2.5 left-2.5',
-            'bottom-2.5 right-2.5',
+            'start-2.5 top-2.5',
+            'end-2.5 top-2.5',
+            'bottom-2.5 start-2.5',
+            'bottom-2.5 end-2.5',
           ].map((position) => (
             <span
               key={position}
@@ -227,7 +227,7 @@ function Thumb({
       {isFresh && !locked && (
         <span
           aria-hidden
-          className="absolute right-1.5 top-1.5 rounded-full bg-brand-red px-1.5 py-px text-[11px] font-bold text-white"
+          className="absolute end-1.5 top-1.5 rounded-full bg-brand-red px-1.5 py-px text-[11px] font-bold text-white"
         >
           {t('new')}
         </span>
@@ -235,7 +235,7 @@ function Thumb({
       {locked && (
         <span
           aria-hidden
-          className="absolute right-1.5 top-1.5 inline-flex size-5 items-center justify-center rounded-full bg-black/55 text-white"
+          className="absolute end-1.5 top-1.5 inline-flex size-5 items-center justify-center rounded-full bg-black/55 text-white"
         >
           <Lock className="size-[11px]" strokeWidth={2.5} />
         </span>
@@ -394,14 +394,14 @@ function ProgressBar({ daysPlayed }: { daysPlayed: number }) {
     >
       <span className="absolute inset-x-0 top-0 h-1.5 rounded-full bg-[var(--daily-surface)]" />
       <span
-        className="absolute left-0 top-0 h-1.5 rounded-full bg-[var(--daily-ink)]"
+        className="absolute start-0 top-0 h-1.5 rounded-full bg-[var(--daily-ink)]"
         style={{ width: `${fill}%` }}
       />
       {milestoneMarks(daysPlayed).map((mark) => (
         <span key={mark.days}>
           <span
             className={cn(
-              'absolute top-[-5px] -ml-2 size-4 rounded-full border-2',
+              'absolute top-[-5px] -ms-2 size-4 rounded-full border-2',
               mark.reached
                 ? 'border-[var(--daily-ink)] bg-[var(--daily-ink)]'
                 : 'border-[var(--daily-muted)] bg-[var(--daily-canvas)]',
@@ -422,7 +422,7 @@ function ProgressBar({ daysPlayed }: { daysPlayed: number }) {
         </span>
       ))}
       <span
-        className="absolute top-[-9px] ml-[-1.5px] h-6 w-[3px] rounded-sm bg-[var(--daily-ink)] shadow-[0_0_0_2px_var(--daily-canvas)]"
+        className="absolute top-[-9px] ms-[-1.5px] h-6 w-[3px] rounded-sm bg-[var(--daily-ink)] shadow-[0_0_0_2px_var(--daily-canvas)]"
         style={{ left: `${fill}%` }}
       />
     </div>

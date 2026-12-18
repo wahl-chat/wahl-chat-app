@@ -1,0 +1,138 @@
+{
+  "button": "Встанови застосунок",
+  "buttonShort": "Застосунок",
+  "title": "Встановити wahl.chat",
+  "description": "Ось як wahl.chat потрапить на твій головний екран.",
+  "detected": "Виявлено",
+  "change": "Змінити пристрій або браузер",
+  "showSteps": "Показати кроки",
+  "select": {
+    "device": "Пристрій",
+    "browser": "Браузер",
+    "iosVersion": "Версія iOS · що показує твій Safari?"
+  },
+  "device": {
+    "apple": "iPhone / iPad",
+    "android": "Android",
+    "computer": "Комп’ютер"
+  },
+  "deviceName": {
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "android": "Android",
+    "windows": "Windows",
+    "macos": "Mac",
+    "linux": "Linux",
+    "chromeos": "Chromebook",
+    "computer": "Комп’ютер"
+  },
+  "browser": {
+    "safari": "Safari",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
+    "edge": "Edge",
+    "samsung": "Samsung Internet",
+    "inApp": "В Instagram, WhatsApp …",
+    "other": "Інший"
+  },
+  "browserShort": {
+    "inApp": "Браузер у застосунку"
+  },
+  "iosVersion": {
+    "26": {
+      "name": "iOS 26",
+      "hint": "••• праворуч від адресного рядка"
+    },
+    "27": {
+      "name": "iOS 27",
+      "hint": "Меню ліворуч від адресного рядка"
+    }
+  },
+  "oneTap": {
+    "button": "Встановити зараз",
+    "manual": "Або через меню",
+    "failed": "Не вдалося. Виконай кроки нижче."
+  },
+  "openInBrowser": "Тут це не працює. Відкрий wahl.chat у {browser}",
+  "switchTo": "Продовжити з {browser}",
+  "unsupported": "Цей браузер не може встановлювати застосунки. Відкрий wahl.chat у Chrome, Edge або Safari.",
+  "copyLink": "Скопіювати посилання",
+  "linkCopied": "Посилання скопійовано",
+  "storageNote": "Твоїх чатів із браузера не буде в застосунку.",
+  "step": "Крок {number}",
+  "steps": {
+    "tap": "Натисни <b>{label}</b>.",
+    "click": "Клацни <b>{label}</b>.",
+    "tapMoreNextToAddressBar": "Натисни <b>•••</b> поруч з адресним рядком.",
+    "tapMenuLeft": "Натисни <b>Меню</b> ліворуч в адресному рядку.",
+    "keepWebAppAndAdd": "Залиш <b>{openAsWebApp}</b> увімкненим і натисни <b>{label}</b>.",
+    "tabsShareInstead": "Вкладки внизу чи вгорі: замість кроків 1–2 натисни <b>{label}</b>.",
+    "tapShareInAddressBar": "В адресному рядку натисни <b>{label}</b>.",
+    "tapAddToHomeScreenOrMore": "Натисни <b>{label}</b> (немає? Спочатку <b>{viewMore}</b>).",
+    "copyLink": "Скопіюй посилання.",
+    "pasteInSafari": "Відкрий Safari та встав його в адресний рядок.",
+    "tapMoreTopRight": "Натисни <b>•••</b> угорі праворуч.",
+    "tapMenuTopRight": "Натисни <b>⋮</b> угорі праворуч.",
+    "chooseInstallThenInstall": "Вибери <b>{label}</b>, а потім ще раз <b>{label}</b>.",
+    "tapInstallIcon": "В адресному рядку натисни значок встановлення.",
+    "tapMenuBottomBar": "Натисни <b>⋮</b> на панелі внизу.",
+    "tapMoreBottomBar": "Натисни <b>•••</b> на панелі внизу.",
+    "openBrowserMenu": "Відкрий меню браузера.",
+    "chooseAddOrInstall": "Вибери <b>{addToHomeScreenAndroid}</b> або <b>{install}</b>.",
+    "clickInstallIcon": "В адресному рядку клацни значок встановлення.",
+    "clickInAddressBar": "В адресному рядку клацни <b>{label}</b>.",
+    "chooseFileAddToDock": "Вибери <b>{file} › {addToDockMenu}</b>.",
+    "clickWebAppsIcon": "В адресному рядку клацни значок вебзастосунків.",
+    "clickYesToPin": "Клацни <b>{label}</b>, щоб закріпити wahl.chat на панелі завдань."
+  },
+  "hints": {
+    "ios27ShrunkBar": "Якщо адресний рядок зменшено, спочатку натисни на нього.",
+    "addressBarBottom": "Якщо адресний рядок унизу, значок «Поділитися» розташований там скраю праворуч.",
+    "chromeAndroidLabel": "Якщо пункт меню називається інакше, шукай <b>{install}</b>.",
+    "firefoxAndroidOpens": "Цей значок відкриває wahl.chat у Firefox.",
+    "chromeMenu": "Немає значка? <b>⋮ › Трансляція, збереження та надання спільного доступу › Встановити сторінку як додаток…</b>",
+    "safariShareToDock": "Також можна через <b>{share} › {addToDockMenu}</b>.",
+    "firefoxWindowsOnly": "Працює лише у Windows, починаючи з Firefox 143."
+  },
+  "ui": {
+    "share": "Поділитися",
+    "addToBookmarks": "Додати закладку",
+    "addToFavorites": "До обраного",
+    "copy": "Копіювати",
+    "markup": "Розмітка",
+    "viewMore": "Показати більше",
+    "findOnPage": "Знайти на сторінці",
+    "addToHomeScreen": "На початковий екран",
+    "add": "Додати",
+    "openAsWebApp": "Відкрити як вебпрограму",
+    "openInExternalBrowser": "Відкрити у зовнішньому браузері",
+    "copyLink": "Скопіювати посилання",
+    "install": "Встановити",
+    "cancel": "Скасувати",
+    "bookmarks": "Закладки",
+    "addToHomeScreenAndroid": "Додати на головний екран",
+    "desktopSite": "Версія для комп’ютера",
+    "settings": "Налаштування",
+    "createShortcut": "Створити ярлик",
+    "findInPage": "Пошук на сторінці",
+    "extensions": "Розширення",
+    "more": "Більше",
+    "addToShortcuts": "Додати до ярликів",
+    "saveToCollection": "Зберегти в колекцію",
+    "addAutomatically": "Додати автоматично",
+    "addToPhone": "Додати на телефон",
+    "installApp": "Встановити застосунок",
+    "installWahlChat": "Встановити wahl.chat",
+    "appAvailable": "Застосунок доступний",
+    "pinToStart": "Закріпити на початковому екрані",
+    "pinToTaskbar": "Закріпити на панелі завдань?",
+    "yes": "Так",
+    "no": "Ні",
+    "file": "Файл",
+    "edit": "Редагувати",
+    "newWindow": "Нове вікно",
+    "closeTab": "Закрити вкладку",
+    "addToDockMenu": "Додати до Dock…",
+    "addToDock": "Додати до Dock"
+  }
+}

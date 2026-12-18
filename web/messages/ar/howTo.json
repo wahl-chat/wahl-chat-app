@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "كيف يعمل wahl.chat",
+    "description": "التعرف على كيفية استخدام wahl.chat: قراءة موجز البرلمان، وطرح الأسئلة في المحادثة، ومقارنة الأحزاب، والحصول على إجابات مدعومة بالمصادر."
+  },
+  "heading": "كيف يعمل <underline>wahl.chat</underline>",
+  "dialogDescription": "نصائح وحيل لاستخدام wahl.chat بأفضل طريقة.",
+  "positionButton": {
+    "tooltip": "تصنيف الموقف إلى مؤيد أو معارض",
+    "label": "تصنيف الموقف"
+  },
+  "votingBehaviorButton": {
+    "tooltip": "تحليل سلوك التصويت للحزب",
+    "label": "سلوك التصويت"
+  },
+  "exportPdf": {
+    "idle": "تصدير كملف PDF",
+    "busy": "جارٍ إنشاء ملف PDF..."
+  },
+  "aboutHeading": "عن <underline>wahl.chat</underline>"
+}

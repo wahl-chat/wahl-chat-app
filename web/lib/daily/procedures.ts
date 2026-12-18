@@ -6,6 +6,8 @@ import type {
   ProcedureSummary,
   StageDecision,
 } from '@/lib/firebase/firebase.types';
+import { localized } from './editions';
+import { feedLocale } from './feed-locale';
 import {
   type ProceduresT,
   dipLabel,
@@ -626,8 +628,9 @@ export function procedureTitle(
   procedure: ProcedureSummary,
   locale: Locale,
 ): { text: string; translated: boolean } {
+  const stored = feedLocale(locale);
   const translated =
-    locale === 'de' ? undefined : procedure.translations?.[locale]?.titel;
+    stored === 'de' ? undefined : procedure.translations?.[stored]?.titel;
   return translated
     ? { text: translated, translated: true }
     : { text: procedure.titel, translated: false };
@@ -701,9 +704,10 @@ function stepSummary(
   if (!milestone?.summary) {
     return { summary: null, summaryTranslated: false };
   }
+  const stored = feedLocale(locale);
   const translated =
-    locale !== 'de' && milestone.document_number
-      ? procedure.translations?.[locale]?.summaries[milestone.document_number]
+    stored !== 'de' && milestone.document_number
+      ? procedure.translations?.[stored]?.summaries[milestone.document_number]
       : undefined;
   return translated
     ? { summary: translated, summaryTranslated: true }
@@ -998,7 +1002,7 @@ export function stepFeedLinks(
     .map((item) => ({
       itemId: item.id,
       kind: item.kind === 'vote' ? 'vote' : 'debate',
-      headline: (item.content[locale] ?? item.content.de).headline,
+      headline: localized(item, locale).headline,
       detail: item.vote
         ? [
             item.vote.outcome === 'angenommen'

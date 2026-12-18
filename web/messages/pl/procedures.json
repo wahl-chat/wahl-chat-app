@@ -1,0 +1,191 @@
+{
+  "stage": {
+    "introduced": "Wniesiono",
+    "firstReading": "1. czytanie",
+    "secondReading": "2. czytanie",
+    "thirdReading": "3. czytanie",
+    "secondThirdReading": "2./3. czytanie",
+    "committeeRecommendation": "Komisja: rekomendacja",
+    "bundesratOpinion": "Bundesrat: opinia",
+    "bundesratDecision": "Bundesrat: decyzja",
+    "promulgated": "Ogłoszono",
+    "promulgation": "Ogłoszenie"
+  },
+  "stepLabel": "{stage}{repeated, select, yes { (powtórzone)} other {}}{outcome, select, rejected {: odrzucono} settled {: zakończono} agreed {: przyjęto} referredBack {: skierowano ponownie} other {}}",
+  "facts": {
+    "introduced": {
+      "byBundesrat": "Bundesrat przyjął projekt i przedłożył go Bundestagowi.",
+      "anonymous": "Projekt został {route, select, bundesratFirst {przedłożony najpierw Bundesratowi, a następnie Bundestagowi} other {wniesiony do Bundestagu}}.",
+      "government": "Rząd federalny {route, select, bundesratFirst {przedłożył projekt najpierw Bundesratowi, a następnie Bundestagowi} other {wniósł projekt do Bundestagu}}.",
+      "authors": "{authors} {count, plural, one {wniósł projekt} few {wnieśli projekt} many {wniosło projekt} other {wniosło projekt}} {route, select, bundesratFirst {najpierw do Bundesratu, a następnie do Bundestagu} other {do Bundestagu}}."
+    },
+    "firstReading": "Pierwsza debata w Bundestagu.",
+    "firstReadingReferred": "Pierwsza debata w Bundestagu. Następnie projekt skierowano do komisji.",
+    "bundesratNoObjections": "Bundesrat nie zgłosił zastrzeżeń do projektu.",
+    "bundesratOpinion": "Bundesrat zajął stanowisko wobec projektu.",
+    "committee": "Właściwa komisja przeprowadziła dyskusję i przedstawiła Bundestagowi rekomendację dotyczącą głosowania.",
+    "bundesrat": {
+      "refused": "Bundesrat nie wyraził zgody na ustawę.",
+      "mediation": "Bundesrat skierował sprawę do Vermittlungsausschuss.",
+      "agreed": "Bundesrat wyraził zgodę na ustawę.",
+      "passed": "Bundesrat nie skierował sprawy do Vermittlungsausschuss. Ustawa może zostać ogłoszona.",
+      "deliberated": "Bundesrat przeprowadził debatę nad uchwaloną ustawą."
+    },
+    "promulgated": "Ustawa została ogłoszona w Bundesgesetzblatt.",
+    "regulation": {
+      "agreed": "Bundestag wyraził zgodę na rozporządzenie.",
+      "referredBack": "Bundestag skierował rozporządzenie z powrotem do komisji w celu dalszego rozpatrzenia.",
+      "rejected": "Bundestag odrzucił rozporządzenie."
+    },
+    "vote": {
+      "settled": "Bundestag uznał projekt za bezprzedmiotowy.",
+      "held": "Bundestag przeprowadził głosowanie nad ustawą.",
+      "inquorate": "Bundestag nie miał kworum, głosowanie zostało odroczone.",
+      "passed": "Przyjęto{version, select, committee { w wersji komisji} other {}}{majority, select, twoThirds { większością dwóch trzecich głosów} absolute { większością bezwzględną} other {}}{tally, select, none {} other {: {tally}}}.",
+      "rejected": "Odrzucono{version, select, committee { w wersji komisji} other {}}{majority, select, twoThirds { większością dwóch trzecich głosów} absolute { większością bezwzględną} other {}}{tally, select, none {} other {: {tally}}}.",
+      "tally": "{yes} za, {no} przeciw, {abstain} wstrzymujących się{rollCall, select, yes { (głosowanie imienne)} other {}}",
+      "deliberated": "Bundestag przeprowadził ostateczną debatę nad ustawą.",
+      "majorityUnsettled": "Nie ustalono, czy osiągnięto {majority, select, twoThirds {wymaganą większość dwóch trzecich głosów} other {wymaganą większość bezwzględną}}.",
+      "amendmentsRejected": "{count, plural, one {Jedna poprawka została odrzucona.} few {# poprawki zostały odrzucone.} many {# poprawek zostało odrzuconych.} other {# poprawki zostało odrzuconych.}}",
+      "resolution": "W tej sprawie przyjęto uchwałę."
+    }
+  },
+  "next": {
+    "firstReading": "W następnej kolejności Bundestag przeprowadzi pierwsze czytanie projektu.",
+    "committeeRecommendation": "W następnej kolejności właściwa komisja omówi projekt i przedstawi Bundestagowi rekomendację.",
+    "secondThirdReading": "W następnej kolejności Bundestag przeprowadzi głosowanie nad ustawą.",
+    "bundesratDecision": "W następnej kolejności Bundesrat przeprowadzi debatę nad uchwaloną ustawą.",
+    "promulgation": "W następnej kolejności ustawa zostanie podpisana przez Bundespräsidenta, a następnie ogłoszona.",
+    "noDate": "Termin nie został jeszcze ustalony."
+  },
+  "question": {
+    "introduced": "Co przewiduje projekt?",
+    "firstReading": "Co powiedziano podczas 1. czytania{day, select, none {} other { w dniu {day}}}?",
+    "bundesratOpinion": "Co Bundesrat powiedział na temat projektu?",
+    "committeeRecommendation": "Co komisja zmieniła w projekcie?",
+    "promulgated": "Od kiedy ustawa obowiązuje?",
+    "vote": "Jak frakcje głosowały w dniu {day}?",
+    "other": "Co się stało{day, select, none {} other { w dniu {day}}}?",
+    "next": "Co stanie się dalej?",
+    "whatAbout": "Czego dotyczy projekt?",
+    "whatChanged": "Co zmieniono w projekcie?",
+    "howCameAbout": "Jak powstała ta ustawa?",
+    "bundesratNow": "Co dzieje się teraz w Bundesracie?",
+    "howContinued": "Co działo się dalej?"
+  },
+  "status": {
+    "promulgated": "Ogłoszono dnia {day}",
+    "passed": "Uchwalono w Bundestagu dnia {day}",
+    "outcome": "{outcome, select, rejected {Odrzucono w Bundestagu} settled {Uznano za załatwione} agreed {Przyjęto w Bundestagu} referredBack {Skierowano ponownie do komisji} other {Rozpatrywano w Bundestagu}} dnia {day}",
+    "stage": "Stan: {stage} z dnia {day}",
+    "withNext": "{where} · następnie: {next}"
+  },
+  "marker": {
+    "law": "Ustawa",
+    "amendment": "Poprawka do ustawy",
+    "regulation": "Rozporządzenie",
+    "stepOf": "Krok {index} z {total}: {step}"
+  },
+  "feedLink": {
+    "vote": "Głosowanie w feedzie",
+    "debate": "Debata w feedzie",
+    "passed": "Przyjęto",
+    "rejected": "Odrzucono",
+    "yes": "Za: {parties}",
+    "no": "Przeciw: {parties}",
+    "abstain": "Wstrzymali się: {parties}"
+  },
+  "documentLink": "{kind, select, Drucksache {Drucksache {number}} Plenarprotokoll {Plenarprotokoll {number}} other {Dokument {number}}}",
+  "section": {
+    "heading": "Przebieg prac w Bundestagu",
+    "chooseStep": "Wybierz krok, aby zobaczyć, co się wtedy wydarzyło.",
+    "here": {
+      "debate": "Ta debata",
+      "vote": "To głosowanie",
+      "amendmentVote": "To głosowanie: nad poprawką"
+    },
+    "note": {
+      "latest": "Aktualny stan",
+      "next": "Następnie",
+      "passed": "Uchwalono"
+    },
+    "dateOpen": "w toku",
+    "dateRange": "{start}<until>do</until>{end}",
+    "aiSummary": "Podsumowanie Drucksache przez AI",
+    "moreInChat": "Więcej na ten temat w czacie",
+    "debatedMotions": "{count, plural, one {Debatowano: 1 wniosek} few {Debatowano: # wnioski} many {Debatowano: # wniosków} other {Debatowano: # wniosku}}",
+    "moreResolutions": "{count, plural, one {+ 1 wniosek o podjęcie uchwały} few {+ # wnioski o podjęcie uchwały} many {+ # wniosków o podjęcie uchwały} other {+ # wniosku o podjęcie uchwały}}",
+    "moreProcedures": "{count, plural, one {+ 1 kolejne postępowanie} few {+ # kolejne postępowania} many {+ # kolejnych postępowań} other {+ # kolejnego postępowania}}",
+    "dipLink": "Postępowanie w systemie dokumentacji Bundestagu (DIP)"
+  },
+  "translatedTag": "Przetłumaczono",
+  "dip": {
+    "vorgangstyp": {
+      "gesetzgebung": "Prawodawstwo",
+      "rechtsverordnung": "Rozporządzenie wykonawcze",
+      "rechtsverordnung_aussenwirtschaftsrecht": "Rozporządzenie (prawo obrotu z zagranicą)",
+      "allgemeine_verwaltungsvorschrift": "Ogólny przepis administracyjny",
+      "verwaltungsvorschrift": "Przepis administracyjny",
+      "antrag": "Wniosek",
+      "entschliessungsantrag_bt": "Wniosek o uchwałę Bundestagu",
+      "selbstaendiger_antrag_von_laendern_auf_entschliessung": "Samodzielny wniosek krajów o przyjęcie uchwały",
+      "enquete_kommission": "Komisja ankietowa",
+      "aktuelle_stunde": "Debata bieżąca",
+      "vereinbarte_debatte": "Uzgodniona debata",
+      "regierungserklaerung": "Oświadczenie rządu",
+      "befragung_der_bundesregierung": "Pytania do Rządu Federalnego",
+      "grosse_anfrage": "Duża interpelacja",
+      "kleine_anfrage": "Małe zapytanie",
+      "muendliche_frage": "Pytanie ustne",
+      "schriftliche_frage": "Pytanie pisemne",
+      "bericht_gutachten_programm": "Sprawozdanie, ekspertyza, program",
+      "eu_vorlage": "Projekt aktu UE",
+      "unterrichtung_durch_das_europaeische_parlament": "Informacja z Parlamentu Europejskiego",
+      "entlastung_der_bundesregierung": "Absolutorium dla Rządu Federalnego",
+      "entlastung_des_bundesrechnungshofes": "Absolutorium dla Federalnego Trybunału Obrachunkowego",
+      "ueber_und_ausserplanmaessige_haushaltsausgaben": "Wydatki budżetowe ponadplanowe i pozaplanowe",
+      "ansprache_erklaerung_mitteilung": "Przemówienie/Oświadczenie/Komunikat",
+      "geschaeftsordnung": "Regulamin"
+    },
+    "beratungsstand": {
+      "noch_nicht_beraten": "Jeszcze nierozpatrzone",
+      "ueberwiesen": "Skierowano do komisji",
+      "beschlussempfehlung_liegt_vor": "Przedłożono rekomendację uchwały",
+      "dem_bundesrat_zugeleitet_noch_nicht_beraten": "Przekazano do Bundesratu – jeszcze nierozpatrzone",
+      "verabschiedet": "Uchwalono",
+      "angenommen": "Przyjęto",
+      "abgelehnt": "Odrzucono",
+      "zurueckgezogen": "Wycofano",
+      "erledigt": "Zakończono",
+      "erledigt_durch_ablauf_der_wahlperiode": "Zakończono z powodu upływu kadencji",
+      "fuer_erledigt_erklaert": "Uznano za zakończone",
+      "verkuendet": "Ogłoszono",
+      "zustimmung_erteilt": "Udzielono zgody",
+      "zustimmung_versagt": "Odmówiono zgody",
+      "beantwortet": "Udzielono odpowiedzi",
+      "abgeschlossen": "Zakończono",
+      "abgeschlossen_ergebnis_siehe_vorgangsablauf": "Zakończono – wynik w przebiegu procedury",
+      "noch_nicht_abgeschlossen": "Jeszcze niezakończone",
+      "nicht_abgeschlossen_einzelheiten_siehe_vorgangsablauf": "Niezakończone – szczegóły: zobacz przebieg procedury",
+      "kenntnisnahme": "Przyjęcie do wiadomości"
+    },
+    "stage": {
+      "beratung": "Rozpatrzenie",
+      "abschliessende_beratung": "Rozpatrzenie końcowe",
+      "1_beratung_einzelplaene": "1. rozpatrzenie (części budżetowe)",
+      "aktuelle_stunde": "Debata na aktualny temat",
+      "vereinbarte_debatte": "Uzgodniona debata",
+      "regierungserklaerung": "Oświadczenie rządu",
+      "befragung": "Pytania",
+      "befragung_der_bundesregierung": "Pytania do rządu federalnego",
+      "antrag_auf_entschliessung": "Wniosek o rezolucję",
+      "beschlussdrucksache": "Druk uchwały",
+      "empfehlungen_der_ausschuesse": "Zalecenia komisji"
+    },
+    "initiative": {
+      "bundesregierung": "Rząd federalny",
+      "bundesrat": "Bundesrat",
+      "bundestag": "Bundestag"
+    }
+  }
+}

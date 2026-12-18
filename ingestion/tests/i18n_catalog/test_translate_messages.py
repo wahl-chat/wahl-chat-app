@@ -128,3 +128,72 @@ def test_checks_catch_lost_placeholders_branches_tags_and_runaways() -> None:
     assert message_problems("Die <link>AGB</link>", "The terms")
     assert message_problems("Teilen", "Share\n\nTranslated with DeepL.com")
     assert message_problems("Teilen", "") == ["empty"]
+
+
+def test_plurals_may_take_the_target_languages_categories() -> None:
+    plural = "{count, plural, one {# Partei} other {# Parteien}}"
+    polish = "{count, plural, one {# partia} few {# partie} many {# partii} other {# partii}}"
+    assert message_problems(plural, polish, "pl") == []
+    # Turkish has no "few", and "other" may never go.
+    assert message_problems(plural, polish, "tr")
+    assert message_problems(
+        plural, "{count, plural, one {# partia} few {# partie}}", "pl"
+    )
+    # A language without known categories keeps German's branches.
+    assert message_problems(plural, polish, "fr")
+    exact = "{count, plural, =0 {Keine} one {Eine} other {#}}"
+    assert message_problems(exact, "{count, plural, one {Jedna} other {#}}", "pl")
+
+
+def test_batches_run_on_several_builders_and_each_is_saved(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    monkeypatch.setattr("ingestion.i18n_catalog.translate_messages._BATCH", 1)
+    _write(tmp_path, "de", GERMAN)
+    first, second = FakeModel(), FakeModel()
+    builders = [FeedBuilder(first), FeedBuilder(second)]
+    try:
+        report = run("fr", tmp_path, builders=builders)
+    finally:
+        for builder in builders:
+            builder.close()
+    assert first.calls + second.calls == 4
+    assert len(report.translated) == 4
+    assert read_catalog(tmp_path / "fr")["nav.donate"] == "Faire un don"
+    assert set(read_sources(tmp_path, "fr")) == set(flatten(GERMAN))
+
+
+def test_a_failed_batch_keeps_the_others(tmp_path: Path, monkeypatch: Any) -> None:
+    monkeypatch.setattr("ingestion.i18n_catalog.translate_messages._BATCH", 1)
+    _write(tmp_path, "de", GERMAN)
+
+    class FailsOnDonate(FakeModel):
+        async def __call__(self, messages: list, schema: type) -> tuple[Any, str]:
+            if "Spenden" in messages[0].content:
+                raise RuntimeError("quota")
+            return await super().__call__(messages, schema)
+
+    _run(tmp_path, FailsOnDonate())
+    written = read_catalog(tmp_path / "fr")
+    assert "nav.donate" not in written
+    assert written["nav.toElection"] == "Vers {name}"
+
+
+def test_one_word_branches_are_text_not_arguments() -> None:
+    german = "{route, select, first {Bundesrat} other {Bundestag}} am {day}"
+    turkish = "{day} tarihinde {route, select, first {Federal} other {Meclis}}"
+    assert message_problems(german, turkish, "tr") == []
+    assert message_problems(german, "{route, select, first {x} other {y}}", "tr")
+
+
+def test_added_plural_branches_may_repeat_their_tags() -> None:
+    german = "{count, plural, one {<b>#</b> Tag} other {<b>#</b> Tage}}"
+    polish = (
+        "{count, plural, one {<b>#</b> dzień} few {<b>#</b> dni}"
+        " many {<b>#</b> dni} other {<b>#</b> dnia}}"
+    )
+    assert message_problems(german, polish, "pl") == []
+    assert message_problems(
+        german, "{count, plural, one {# dzień} other {# dni}}", "pl"
+    )
+    assert message_problems(german, polish.replace("</b> dni}", " dni}", 1), "pl")

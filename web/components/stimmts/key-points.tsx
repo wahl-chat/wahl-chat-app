@@ -28,7 +28,7 @@ function KeyPoints({
       <p className={cn(SECTION_LABEL, 'text-[13px]')}>{t('label')}</p>
       <ul
         lang={lang}
-        className="flex list-disc flex-col gap-1 pl-[18px] text-[15px] leading-[21px] text-[var(--daily-body)] md:gap-2 md:text-base md:leading-6"
+        className="flex list-disc flex-col gap-1 ps-[18px] text-[15px] leading-[21px] text-[var(--daily-body)] md:gap-2 md:text-base md:leading-6"
       >
         {points.map((point) => (
           <li key={point.text}>

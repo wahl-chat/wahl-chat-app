@@ -28,6 +28,7 @@ import {
   SHARE_TITLE_WIDTH,
   type ShareImageData,
   type ShareTheme,
+  shareImageLocale,
   shareTitleSize,
 } from '@/lib/stimmts/share-image';
 import type { StyleId } from '@/lib/stimmts/styles';
@@ -101,7 +102,7 @@ export const SHARE_IMAGE_TEXT = [
   ...new Set(
     [
       "Stimmt's?’ wahl.chat/stimmts",
-      ...LOCALES.map(imageWords),
+      ...LOCALES.filter((l) => shareImageLocale(l) === l).map(imageWords),
       '0123456789 .',
       TITLE_CHARACTERS,
     ].join(''),

@@ -1,0 +1,21 @@
+{
+  "teamImageAlt": "wahl.chat ekibi",
+  "founders": "<link>wahl.chat</link> kurucuları",
+  "foundersCaption": "(fotoğrafta soldan sağa)",
+  "story": "wahl.chat'in kurucuları Münihli olup başlangıçta Cambridge, Birleşik Krallık'ta yapay zekâ üzerine ortak araştırma yapmak için bir araya geldiler. Artık farklı ülkelere dağılmış durumdayız, ancak ortak bir hedefimiz var: wahl.chat ile siyaseti daha kolay erişilebilir hale getirerek demokrasiye katkıda bulunmak istiyoruz. Partilerin seçim programlarına, genel kurul tutanaklarına ve oylama davranışlarına dayanarak, siyasi eğitimi yeniden düşündüğümüz kolay ve kaynak destekli bir bilgi edinme imkânı sunuyoruz.",
+  "studentTeam": "Artık wahl.chat'in teknik olarak geliştirilmesinde, <link>TUM Social AI</link> derneğinden bir öğrenci ekibi tarafından da aktif şekilde destekleniyoruz",
+  "lastName": "ve {name}",
+  "thanks": "Ayrıca destekleri için teşekkür ederiz",
+  "joinTeam": "Bize yardım etmek istersen <link>wahl.chat</link> ekibinin bir parçası olabilirsin. Bizimle iletişime geçmen yeterli: <email>info@wahl.chat</email>",
+  "thesis": "Bizimle lisans veya yüksek lisans tezi yazma imkânı da bulunmaktadır. Bunun için bir konu önerisiyle doğrudan <email>robin@wahl.chat</email> adresine yazabilirsin.",
+  "supportTitle": "Bizi destekle",
+  "supportDescription": "Yapay zekânın devam eden maliyetlerini karşılamamıza yardımcı ol!",
+  "donate": "Bağış yap",
+  "sections": {
+    "about": "wahl.chat nedir?",
+    "reception": "Yansımalar",
+    "data": "Hangi veriler kullanılıyor?",
+    "faq": "Sıkça Sorulan Sorular",
+    "support": "wahl.chat'i destekle"
+  }
+}

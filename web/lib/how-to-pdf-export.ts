@@ -1,4 +1,16 @@
+import type { Locale } from '@/i18n/locales';
 import type { HowToContent } from '@/lib/how-to-content';
+
+/**
+ * The languages the PDF can print. jsPDF's built-in Helvetica covers Latin-1
+ * only: Polish and Turkish letters, Cyrillic and Arabic would come out as
+ * garbage, and Arabic would need its letters joined besides.
+ */
+const PDF_LOCALES: ReadonlySet<Locale> = new Set(['de', 'de-simple', 'en']);
+
+export function canExportHowToPdf(locale: Locale): boolean {
+  return PDF_LOCALES.has(locale);
+}
 
 // Type declaration for jsPDF
 type JsPDFConstructor = new (options?: {

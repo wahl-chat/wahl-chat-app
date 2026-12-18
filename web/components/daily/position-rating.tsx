@@ -41,9 +41,9 @@ export function PositionRating({
     <div
       role="group"
       aria-label={t('rate', { party: partyName })}
-      className="-mr-2 inline-flex shrink-0 items-center"
+      className="-me-2 inline-flex shrink-0 items-center"
     >
-      <span className="mr-1 text-[13px] font-medium text-[var(--daily-muted)]">
+      <span className="me-1 text-[13px] font-medium text-[var(--daily-muted)]">
         {t('question')}
       </span>
       <button

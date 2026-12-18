@@ -1231,20 +1231,39 @@ The two stores are seeded by different mechanisms, on purpose:
 
 ## Languages
 
-The site speaks German and English. German is the default and keeps its URLs
-(`wahl.chat/…`); every other language sits under its prefix
-(`wahl.chat/en/…`), so links and search results stay language-specific.
+The site speaks German, Einfache Sprache, English, Polish, Turkish, Ukrainian
+and Arabic. German is the default and keeps its URLs (`wahl.chat/…`); every
+other language sits under its prefix (`wahl.chat/en/…`, `wahl.chat/einfach/…`
+for Einfache Sprache), so links and search results stay language-specific.
 
 - **Library and routing.** next-intl. Every page route lives under
   `web/app/[locale]/`; `web/i18n/routing.ts` sets `localePrefix: 'as-needed'`
   and no Accept-Language detection (many German readers run English browsers,
-  and `/` must serve crawlers and visitors alike). The selector (flag + code in
-  the headers) sets the `NEXT_LOCALE` cookie; `middleware.ts` sends prefix-less
-  visits to the chosen language, runs its own rules on the path without the
-  prefix and keeps the prefix in every redirect.
+  and `/` must serve crawlers and visitors alike). The selector (a translation
+  icon in the headers; the menu names each language in itself, no flags: Arabic
+  is no one country's) sets the `NEXT_LOCALE` cookie; `middleware.ts` sends
+  prefix-less visits to the chosen language, runs its own rules on the path
+  without the prefix and keeps the prefix in every redirect.
 - **One registry.** `web/i18n/locales.ts` lists the locales with endonym,
-  `Intl` tag (`en-GB`) and Open Graph locale. Routing, the selector, dates,
-  hreflang and the sitemap all read from it.
+  `Intl` tag (`en-GB`), Open Graph locale, page `lang`, writing direction, URL
+  prefix and hreflang. Routing, the selector, dates, hreflang and the sitemap
+  all read from it. A prefix need not be the code: `de-simple` is served at
+  `/einfach` (`localeFromSegment`, next-intl's `prefixes`).
+- **Einfache Sprache** (`de-simple`) is plain German written by the LLM from
+  the German catalogs, with its own prompt (`SIMPLE_GERMAN_PROMPT` in
+  `ingestion/src/ingestion/i18n_catalog/prompts.py`). No reader group
+  (Prüfgruppe) has checked it, so it is never called Leichte Sprache and
+  carries no Leichte Sprache logo. To screen readers it is German (`lang="de"`;
+  `<html data-locale>` tells the code which one), and it has no hreflang, which
+  would be a second `de`. The general chat answers German questions asked
+  there in Einfache Sprache (`language_rule` in `wahlchat_common.answer_rules`).
+- **Right to left.** Arabic sets `<html dir="rtl">` and Radix's
+  `DirectionProvider`. Use logical classes (`ms-`/`me-`, `ps-`/`pe-`,
+  `start-`/`end-`, `text-start`, `rounded-s`, `border-s`), never `ml-`/`left-`
+  and the like, unless the side is physical: centring with `left-1/2
+  -translate-x-1/2`, sheets that slide from a side, decorative art. Arrows
+  that mean forward or back are mirrored by one rule in `globals.css` (by
+  their `lucide-*` class); add an icon there when it means a direction.
 - **Where text goes.**
   - Short UI strings: `web/messages/{locale}/{namespace}.json`, one namespace
     per area, registered in `messages/{locale}/index.ts`. Components use
@@ -1252,7 +1271,12 @@ The site speaks German and English. German is the default and keeps its URLs
     `{count, plural, …}`, `t.rich` tags), never sentences glued from fragments.
   - Long structured prose (the how-to guide, topic example questions, legal
     pages): per-locale modules with one shared shape (`*.de.ts` / `*.en.ts`),
-    picked by locale.
+    picked by locale. The legal pages exist only in German and English; every
+    other language shows the binding German with a notice saying so. The
+    how-to PDF is offered only in the languages jsPDF's built-in font can
+    print (`canExportHowToPdf`), and the Stimmt's? share image is drawn in
+    English for Arabic, which its renderer cannot lay out
+    (`shareImageLocale`).
   - Links: `Link`, `useRouter`, `redirect` from `@/i18n/navigation`, so internal
     links keep the language. ESLint refuses `next/link` and the redirecting
     parts of `next/navigation` outside `web/i18n/`. Absolute URLs:
@@ -1263,7 +1287,11 @@ The site speaks German and English. German is the default and keeps its URLs
   `messages/catalogs.test.ts` checks that every locale has exactly the German
   keys and placeholders.
 - **Content the jobs translate.** Each job writes its own languages, so new
-  content reaches English readers without a manual step:
+  content reaches English readers without a manual step. The jobs translate
+  into English only (`TRANSLATED_LOCALES`); the web's `feedLocale`
+  (`web/lib/daily/feed-locale.ts`) shows every other language the German
+  texts and German glossary, and the notices say the content is German-only.
+  Adding a language to the jobs means adding it to both lists:
   - The feed stores its texts per locale, including the suggested answers, the
     glossary, speakers' offices and politician records (see "The parliament
     feed").
@@ -1280,7 +1308,8 @@ The site speaks German and English. German is the default and keeps its URLs
   answers in the language the question is written in, and in the page's when
   it cannot tell (`generic_chat/language.py`); its preset cache key includes
   the language. The election chat
-  answers in German, and English readers see a note saying so; before it
+  answers in German, and readers of every other language see a note saying
+  so; before it
   follows the language, the language must enter its answer cache key
   (`ai-backend/src/services/chat/answer_cache.py`).
 - **Stays German.** Firestore content (election and party names, proposed
@@ -1304,22 +1333,32 @@ The site speaks German and English. German is the default and keeps its URLs
   `translation` notices, reviewed.
 - **The legal pages** have English courtesy translations behind the `legal`
   notice saying only the German version is binding. Have changes to them
-  reviewed.
+  reviewed. The other languages show the German text (`legalGermanOnly`).
 
 ### Adding a language
 
 1. Add its code to `LOCALES` and an entry to `LOCALE_INFO` in
-   `web/i18n/locales.ts`, and its flag to `web/components/locale/flags.tsx`.
+   `web/i18n/locales.ts`. A right-to-left language also needs its own check
+   of the pages, the PDF export and the share image.
 2. `make translate-messages LOCALE=xx` fills `web/messages/xx/` from German
-   with the publication LLM roster. Only missing or changed messages are sent;
-   placeholders, plural branches and tags are checked, and anything that fails
+   with the publication LLM roster, four batches at a time (`ARGS="--workers
+   N"`), saving after each. Only missing or changed messages are sent;
+   placeholders, tags and plural branches are checked (a language may add the
+   CLDR plural forms it needs: `_PLURAL_CATEGORIES`), and anything that fails
    is reported instead of written. Review the result.
 3. Create `web/messages/xx/index.ts` like the German one, and add the catalog
-   to `messages/catalogs.test.ts`.
+   to `messages/catalogs.test.ts` and to the lookups that run outside React
+   (`tsc` lists each `Record<Locale, …>` missing it; they import one
+   namespace each, so a client bundle does not carry every catalog). Add the
+   language to the chat
+   (`AnswerLanguage` in `wahlchat_common.answer_rules`, the tool labels in
+   `generic_chat/stream.py`, `REPLY_LANGUAGE`, and detection in
+   `generic_chat/language.py` and `web/lib/chat-language.ts`).
 4. Translate the per-locale prose modules (`*.de.ts` siblings) and decide on the
    legal pages.
 5. For the feed and the procedures, add the code to `TRANSLATED_LOCALES` in
-   `ingestion/src/ingestion/feed/models.py` and run `make build-feed` with
+   `ingestion/src/ingestion/feed/models.py`, to `FEED_LOCALES` and
+   `FeedLocale` on the web, and run `make build-feed` with
    translation; the next `make run-procedures` translates the procedures.
 6. For Stimmt's?, add the code to `LOCALES` (and its short-name start to
    `SHORT_NAME_START`) in `ingestion/src/ingestion/i18n_catalog/translate_stimmts.py`

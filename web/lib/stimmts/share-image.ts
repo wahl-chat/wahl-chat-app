@@ -1,4 +1,10 @@
-import { DEFAULT_LOCALE, type Locale, isLocale } from '@/i18n/locales';
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_INFO,
+  type Locale,
+  isLocale,
+} from '@/i18n/locales';
 import { addDays, isIsoDate } from './berlin-time';
 import { SEATING_ORDER } from './parties';
 import { type DayRecord, PERIOD_LENGTH, encodePeriod } from './period';
@@ -314,12 +320,26 @@ function decodePeriod(
 }
 
 /**
+ * The languages the image can be drawn in. Its renderer (Satori) lays text
+ * out left to right only and its fonts carry no Arabic, so an Arabic reader
+ * shares the English image.
+ */
+const DRAWN_LOCALES: ReadonlySet<Locale> = new Set(
+  LOCALES.filter((locale) => LOCALE_INFO[locale].dir === 'ltr'),
+);
+
+/** The language a reader of `locale` shares the image in. */
+export function shareImageLocale(locale: Locale): Locale {
+  return DRAWN_LOCALES.has(locale) ? locale : 'en';
+}
+
+/**
  * The language a share URL asks for (`l`). German, the default, is never
  * spelled out, and an unknown value is drawn in German too: the canonical
  * redirect then drops it, so a typo can neither loop nor fill the cache.
  */
 export function parseShareLocale(value: string | null): Locale {
-  return isLocale(value) ? value : DEFAULT_LOCALE;
+  return isLocale(value) && DRAWN_LOCALES.has(value) ? value : DEFAULT_LOCALE;
 }
 
 /**
@@ -409,8 +429,9 @@ export function shareImagePath(
   }
   // German stays off the URL too, so every image shared before the site
   // spoke English keeps its one canonical spelling.
-  if (locale !== DEFAULT_LOCALE) {
-    params.set('l', locale);
+  const drawn = shareImageLocale(locale);
+  if (drawn !== DEFAULT_LOCALE) {
+    params.set('l', drawn);
   }
   return `/stimmts/share?${params}`;
 }

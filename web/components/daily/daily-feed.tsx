@@ -518,7 +518,7 @@ function DailyFeed({
 
             <AiDisclaimer
               variant="feed"
-              className={cn('-mt-2 mb-0 text-left text-[13px]', MUTED_TEXT)}
+              className={cn('-mt-2 mb-0 text-start text-[13px]', MUTED_TEXT)}
             />
 
             {stimmtsContent && (

@@ -86,26 +86,50 @@ _TOOL_LABELS: dict[str, dict[str, tuple[str, str]]] = {
     "search": {
         "de": ("Durchsuche Quellen …", "Quellen durchsucht"),
         "en": ("Searching sources …", "Sources searched"),
+        "pl": ("Przeszukuję źródła …", "Źródła przeszukane"),
+        "tr": ("Kaynaklar aranıyor …", "Kaynaklar arandı"),
+        "uk": ("Шукаю в джерелах …", "Джерела переглянуто"),
+        "ar": ("جارٍ البحث في المصادر …", "تم البحث في المصادر"),
     },
     "get_vote": {
         "de": ("Suche Abstimmung …", "Abstimmung nachgeschlagen"),
         "en": ("Looking up the vote …", "Vote looked up"),
+        "pl": ("Szukam głosowania …", "Głosowanie znalezione"),
+        "tr": ("Oylama aranıyor …", "Oylamaya bakıldı"),
+        "uk": ("Шукаю голосування …", "Голосування знайдено"),
+        "ar": ("جارٍ البحث عن التصويت …", "تم العثور على التصويت"),
     },
     "get_debate": {
         "de": ("Lade Debatte …", "Debatte geladen"),
         "en": ("Loading the debate …", "Debate loaded"),
+        "pl": ("Wczytuję debatę …", "Debata wczytana"),
+        "tr": ("Tartışma yükleniyor …", "Tartışma yüklendi"),
+        "uk": ("Завантажую дебати …", "Дебати завантажено"),
+        "ar": ("جارٍ تحميل النقاش …", "تم تحميل النقاش"),
     },
     "get_process": {
         "de": ("Lese das Verfahren …", "Verfahren gelesen"),
         "en": ("Reading the procedure …", "Procedure read"),
+        "pl": ("Czytam procedurę …", "Procedura przeczytana"),
+        "tr": ("Süreç okunuyor …", "Süreç okundu"),
+        "uk": ("Читаю процедуру …", "Процедуру прочитано"),
+        "ar": ("جارٍ قراءة الإجراء …", "تمت قراءة الإجراء"),
     },
     "list_feed_items": {
         "de": ("Prüfe den Feed …", "Feed geprüft"),
         "en": ("Checking the feed …", "Feed checked"),
+        "pl": ("Sprawdzam aktualności …", "Aktualności sprawdzone"),
+        "tr": ("Akış kontrol ediliyor …", "Akış kontrol edildi"),
+        "uk": ("Перевіряю стрічку …", "Стрічку перевірено"),
+        "ar": ("جارٍ فحص الأخبار …", "تم فحص الأخبار"),
     },
     "web_search": {
         "de": ("Suche im Web …", "Web durchsucht"),
         "en": ("Searching the web …", "Web searched"),
+        "pl": ("Szukam w internecie …", "Internet przeszukany"),
+        "tr": ("Web'de aranıyor …", "Web'de arandı"),
+        "uk": ("Шукаю в інтернеті …", "Інтернет переглянуто"),
+        "ar": ("جارٍ البحث في الويب …", "تم البحث في الويب"),
     },
 }
 
@@ -389,9 +413,7 @@ async def stream_generic_chat(
     session_id: str = body.session_id
     earlier = [t.content for t in reversed(body.chat_history) if t.role == Role.USER]
     language, detected = answer_language(
-        body.user_message,
-        earlier,
-        "en" if getattr(body, "language", None) == "en" else "de",
+        body.user_message, earlier, getattr(body, "language", None) or "de"
     )
     for part in start_message(str(uuid.uuid4())):
         yield part

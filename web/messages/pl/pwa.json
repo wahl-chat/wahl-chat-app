@@ -1,0 +1,138 @@
+{
+  "button": "Zainstaluj aplikację",
+  "buttonShort": "Aplikacja",
+  "title": "Zainstaluj wahl.chat",
+  "description": "Tak wahl.chat trafi na twój ekran główny.",
+  "detected": "Wykryto",
+  "change": "Zmień urządzenie lub przeglądarkę",
+  "showSteps": "Pokaż kroki",
+  "select": {
+    "device": "Urządzenie",
+    "browser": "Przeglądarka",
+    "iosVersion": "Wersja iOS · co pokazuje twoje Safari?"
+  },
+  "device": {
+    "apple": "iPhone / iPad",
+    "android": "Android",
+    "computer": "Komputer"
+  },
+  "deviceName": {
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "android": "Android",
+    "windows": "Windows",
+    "macos": "Mac",
+    "linux": "Linux",
+    "chromeos": "Chromebook",
+    "computer": "Komputer"
+  },
+  "browser": {
+    "safari": "Safari",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
+    "edge": "Edge",
+    "samsung": "Samsung Internet",
+    "inApp": "W Instagramie, WhatsAppie …",
+    "other": "Inna"
+  },
+  "browserShort": {
+    "inApp": "Przeglądarka w aplikacji"
+  },
+  "iosVersion": {
+    "26": {
+      "name": "iOS 26",
+      "hint": "••• po prawej stronie paska adresu"
+    },
+    "27": {
+      "name": "iOS 27",
+      "hint": "Menu po lewej stronie paska adresu"
+    }
+  },
+  "oneTap": {
+    "button": "Zainstaluj teraz",
+    "manual": "Albo przez menu",
+    "failed": "To się nie udało. Wykonaj poniższe kroki."
+  },
+  "openInBrowser": "Tutaj to nie działa. Otwórz wahl.chat w {browser}",
+  "switchTo": "Kontynuuj w {browser}",
+  "unsupported": "Ta przeglądarka nie może instalować aplikacji. Otwórz wahl.chat w Chrome, Edge lub Safari.",
+  "copyLink": "Skopiuj link",
+  "linkCopied": "Skopiowano link",
+  "storageNote": "Twoich czatów z przeglądarki nie ma w aplikacji.",
+  "step": "Krok {number}",
+  "steps": {
+    "tap": "Dotknij <b>{label}</b>.",
+    "click": "Kliknij <b>{label}</b>.",
+    "tapMoreNextToAddressBar": "Dotknij <b>•••</b> obok paska adresu.",
+    "tapMenuLeft": "Dotknij <b>Menu</b> po lewej stronie paska adresu.",
+    "keepWebAppAndAdd": "Zostaw <b>{openAsWebApp}</b> włączone i dotknij <b>{label}</b>.",
+    "tabsShareInstead": "Karty na dole lub na górze: zamiast kroków 1–2 dotknij <b>{label}</b>.",
+    "tapShareInAddressBar": "Dotknij <b>{label}</b> na pasku adresu.",
+    "tapAddToHomeScreenOrMore": "Dotknij <b>{label}</b> (nie ma? Najpierw <b>{viewMore}</b>).",
+    "copyLink": "Skopiuj link.",
+    "pasteInSafari": "Otwórz Safari i wklej go do paska adresu.",
+    "tapMoreTopRight": "Dotknij <b>•••</b> w prawym górnym rogu.",
+    "tapMenuTopRight": "Dotknij <b>⋮</b> w prawym górnym rogu.",
+    "chooseInstallThenInstall": "Wybierz <b>{label}</b>, a potem jeszcze raz <b>{label}</b>.",
+    "tapInstallIcon": "Dotknij ikony instalacji na pasku adresu.",
+    "tapMenuBottomBar": "Dotknij <b>⋮</b> na pasku u dołu.",
+    "tapMoreBottomBar": "Dotknij <b>•••</b> na pasku u dołu.",
+    "openBrowserMenu": "Otwórz menu przeglądarki.",
+    "chooseAddOrInstall": "Wybierz <b>{addToHomeScreenAndroid}</b> lub <b>{install}</b>.",
+    "clickInstallIcon": "Kliknij ikonę instalacji na pasku adresu.",
+    "clickInAddressBar": "Kliknij <b>{label}</b> na pasku adresu.",
+    "chooseFileAddToDock": "Wybierz <b>{file} › {addToDockMenu}</b>.",
+    "clickWebAppsIcon": "Kliknij ikonę aplikacji internetowych na pasku adresu.",
+    "clickYesToPin": "Kliknij <b>{label}</b>, aby przypiąć wahl.chat do paska zadań."
+  },
+  "hints": {
+    "ios27ShrunkBar": "Jeśli pasek adresu jest zwinięty, najpierw go dotknij.",
+    "addressBarBottom": "Jeśli pasek adresu jest na dole, ikona udostępniania znajduje się tam skrajnie po prawej.",
+    "chromeAndroidLabel": "Jeśli pozycja w menu nazywa się inaczej, poszukaj <b>{install}</b>.",
+    "firefoxAndroidOpens": "Ta ikona otwiera wahl.chat w Firefoksie.",
+    "chromeMenu": "Brak ikony? <b>⋮ › Przesyłaj, zapisuj i udostępniaj › Zainstaluj stronę jako aplikację…</b>",
+    "safariShareToDock": "Można też przez <b>{share} › {addToDockMenu}</b>.",
+    "firefoxWindowsOnly": "Działa tylko w Windows, od Firefoksa 143."
+  },
+  "ui": {
+    "share": "Udostępnij",
+    "addToBookmarks": "Dodaj zakładkę",
+    "addToFavorites": "Do ulubionych",
+    "copy": "Kopiuj",
+    "markup": "Oznaczenia",
+    "viewMore": "Pokaż więcej",
+    "findOnPage": "Znajdź na stronie",
+    "addToHomeScreen": "Do ekranu początkowego",
+    "add": "Dodaj",
+    "openAsWebApp": "Otwórz jako aplikację internetową",
+    "openInExternalBrowser": "Otwórz w zewnętrznej przeglądarce",
+    "copyLink": "Kopiuj link",
+    "install": "Zainstaluj",
+    "cancel": "Anuluj",
+    "bookmarks": "Zakładki",
+    "addToHomeScreenAndroid": "Dodaj do ekranu głównego",
+    "desktopSite": "Wersja na komputer",
+    "settings": "Ustawienia",
+    "createShortcut": "Utwórz skrót",
+    "findInPage": "Znajdź na stronie",
+    "extensions": "Rozszerzenia",
+    "more": "Więcej",
+    "addToShortcuts": "Dodaj do skrótów",
+    "saveToCollection": "Zapisz w kolekcji",
+    "addAutomatically": "Dodaj automatycznie",
+    "addToPhone": "Dodaj do telefonu",
+    "installApp": "Zainstaluj aplikację",
+    "installWahlChat": "Zainstaluj wahl.chat",
+    "appAvailable": "Aplikacja dostępna",
+    "pinToStart": "Przypnij do menu Start",
+    "pinToTaskbar": "Przypiąć do paska zadań?",
+    "yes": "Tak",
+    "no": "Nie",
+    "file": "Plik",
+    "edit": "Edycja",
+    "newWindow": "Nowe okno",
+    "closeTab": "Zamknij kartę",
+    "addToDockMenu": "Dodaj do Docka…",
+    "addToDock": "Dodaj do Docka"
+  }
+}

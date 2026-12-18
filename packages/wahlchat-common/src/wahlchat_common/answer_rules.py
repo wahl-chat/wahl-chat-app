@@ -14,9 +14,27 @@ from __future__ import annotations
 
 from typing import Literal
 
-AnswerLanguage = Literal["de", "en"]
+# The site's locales (web/i18n/locales.ts). "de-simple" is German in
+# Einfache Sprache: a style of German, not a language a question is written in.
+AnswerLanguage = Literal["de", "de-simple", "en", "pl", "tr", "uk", "ar"]
 
-LANGUAGE_NAMES: dict[AnswerLanguage, str] = {"de": "German", "en": "English"}
+LANGUAGE_NAMES: dict[AnswerLanguage, str] = {
+    "de": "German",
+    "de-simple": "plain German (Einfache Sprache)",
+    "en": "English",
+    "pl": "Polish",
+    "tr": "Turkish",
+    "uk": "Ukrainian",
+    "ar": "Modern Standard Arabic",
+}
+
+# Einfache Sprache keeps German's sources and terms, but explains them.
+_SIMPLE_GERMAN_RULE = (
+    " Write in Einfache Sprache: short sentences with one idea each, everyday"
+    " words, active voice, no abbreviations, numbers as digits. Explain each"
+    " institutional term (e.g. Drucksache, Fraktion, Ausschuss) in a few plain"
+    " words the first time."
+)
 
 PREFERRED_OUTLETS: tuple[str, ...] = (
     "tagesschau.de",
@@ -91,6 +109,8 @@ def language_rule(language: AnswerLanguage, *, detected: bool = False) -> str:
         else "Answer in the language of the user's last message; if it is unclear,"
         f" answer in {name}."
     )
+    if language == "de-simple":
+        return first + _SIMPLE_GERMAN_RULE
     return (
         f"{first} Only when the answer is not in"
         " German: say in that language what the German sources say; quote a"

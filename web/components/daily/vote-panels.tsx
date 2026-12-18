@@ -64,7 +64,7 @@ export function PartyVoteTable({
                 onClick={() => onSelect(party.party_id)}
                 className={cn(
                   FOCUS_RING,
-                  'flex w-full items-center justify-between gap-2 border-b py-3 text-left text-[15px]',
+                  'flex w-full items-center justify-between gap-2 border-b py-3 text-start text-[15px]',
                   active
                     ? 'border-[var(--daily-ink)] font-semibold'
                     : 'border-[var(--daily-border)]',

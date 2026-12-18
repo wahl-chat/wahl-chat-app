@@ -112,7 +112,7 @@ function InstallGuide({ onInstalled }: { onInstalled: () => void }) {
 
   return (
     <>
-      <ResponsiveDialogHeader className="text-left">
+      <ResponsiveDialogHeader className="text-start">
         <ResponsiveDialogTitle className="flex items-center gap-2 text-[17px] font-bold">
           <span aria-hidden>
             <Logo variant="small" className="size-5 text-[var(--daily-ink)]" />

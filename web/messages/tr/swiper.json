@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "fallbackTitle": "Wahl-Swiper",
+    "title": "Wahl-Swiper – {context}",
+    "description": "{context} için Wahl-Swiper – Hangi partinin sana uygun olduğunu öğren."
+  },
+  "header": {
+    "home": "Ana sayfaya dön"
+  },
+  "teaserTag": "Wahl Swiper",
+  "cards": {
+    "no": "Hayır",
+    "skip": "Atla",
+    "yes": "Evet"
+  },
+  "skipPopover": {
+    "title": "Tez hakkında daha fazla bilgi edinmek ister misin?",
+    "body": "Tez hakkında daha fazla bilgi edinmek ve <b>daha iyi bir karar</b> vermek için <b>sohbetimizi</b> kullan.",
+    "startChat": "Sohbeti başlat"
+  },
+  "experimentalDisclaimer": {
+    "title": "⚠️ Sorumluluk Reddi",
+    "description": "Deneysel özellik",
+    "intro": "Wahl-O-Mat benzeri bir şey istediniz – işte geri bildirimlerinizi hayata geçirmeye yönelik ilk deneme.",
+    "notice": "Bunun yalnızca bir ilk taslak olduğunu ve resmi bir seçim tavsiyesi niteliği taşımadığını özellikle vurgulamak isteriz.",
+    "feedback": "Geri bildirimin, bir sonraki seçim için mevcut sorunları çözen nihai bir sürüm geliştirmemize yardımcı olur.",
+    "thanks": "Anlayışınız için çok teşekkür ederiz 🙏 - geri bildirimlerinizi sabırsızlıkla bekliyoruz! 🤗",
+    "start": "Hadi başlayalım!"
+  },
+  "prolificDisclaimer": {
+    "title": "Araştırmaya hoş geldin",
+    "description": "Önemli bilgiler",
+    "requirement": "Bitiş kodunu almak için en az <b>bir</b> soruyu <b>evet</b> veya <b>hayır</b> olarak yanıtlamalısın.",
+    "keepTabOpen": "Lütfen bitiş kodunu almadan önce bu tarayıcı sekmesini kapatma.",
+    "codeAtEnd": "Kod, Swiper'ın sonunda sana gösterilecek ve araştırmayı tamamlamak için gereklidir.",
+    "start": "Anlaşıldı, hadi başlayalım!"
+  },
+  "input": {
+    "openChat": "Sohbeti aç",
+    "closeChat": "Sohbeti kapat",
+    "placeholder": "wahl.chat'e sor...",
+    "defaultQuickReplies": {
+      "currentSituation": "Mevcut durum nasıl?",
+      "prosAndCons": "Bunun avantaj ve dezavantajları nelerdir?",
+      "alternatives": "Alternatif çözümler nelerdir?"
+    }
+  },
+  "chat": {
+    "empty": "Bu tez hakkında daha fazla bilgi edinmek için bir sohbet başlat.",
+    "dialogDescription": "Wahl-Swiper ile sohbet et"
+  },
+  "swiper": {
+    "calculating": "Sonuçlarını hesaplıyoruz...",
+    "resultsError": "Sonuçların hesaplanırken bir hata oluştu. Lütfen sayfayı yenile."
+  },
+  "result": {
+    "title": "Swiper Sonuçları",
+    "disclaimer": "Bu sonuç yalnızca ilk yönlendirme amaçlıdır. Bunu eleştirel bir gözle değerlendir ve seçim programlarını kendin incele - karşılaştırma sohbetimiz yardımcı olabilir: <chat>Karşılaştırma Sohbeti</chat>",
+    "noResults": "Kullanılabilir sonuç yok. Partilerle olan uyuşmaları görmek için en az bir soruyu Evet veya Hayır olarak yanıtla.",
+    "tryAgain": "Yeniden dene"
+  },
+  "partyCard": {
+    "consensusHeading": "{party} ile senin arandaki görüş birliği",
+    "consensusSummary": "{party}, <b>{total} sorudan {consensus}</b> tanesinde seninle aynı görüşte.",
+    "clickHint": "Daha fazla bilgi için bir soruya tıkla.",
+    "question": "Soru",
+    "agree": "Katılıyorum",
+    "consensus": "Görüş birliği",
+    "noConsensus": "Görüş ayrılığı",
+    "toChat": "Sohbete git"
+  },
+  "share": {
+    "button": "Paylaş",
+    "title": "Swiper sonucunu paylaş",
+    "description": "Bu bağlantıya sahip olan herkes bu sonucu görebilir.",
+    "shareTitle": "Wahl Swiper Sonucu",
+    "linkLabel": "Bağlantı"
+  },
+  "survey": {
+    "title": "⭐️ Lütfen bize geri bildirimini ilet",
+    "intro": "Wahl Swiper hakkındaki geri bildirimini bizimle paylaşırsan çok seviniriz.",
+    "signUpHint": "Görüşlerin hayata geçirildiğinde seçimden sonra da bizden bildirim almak istersen buradan kaydolabilirsin.",
+    "signIn": "Kaydol",
+    "feedback": "Geri Bildirim"
+  }
+}

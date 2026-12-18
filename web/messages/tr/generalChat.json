@@ -1,0 +1,75 @@
+{
+  "emptyView": {
+    "heading": "Bundestag hakkında sohbet: Oylamalar, genel kurul tutanakları ve yasama süreçleri",
+    "intro": "Bundestag'daki güncel gelişmeler hakkında soru sor: Tartışmalar, oylamalar ve meclis gruplarının tutumları üzerine."
+  },
+  "starters": {
+    "week": "Bu hafta Bundestag'da neler oldu?",
+    "debating": "Bundestag'da şu anda ne tartışılıyor?",
+    "lawMaking": "Bundestag'da bir yasa nasıl yapılır?",
+    "recentVotes": "Bundestag'da son zamanlarda hangi oylamalar yapıldı?"
+  },
+  "kind": {
+    "vote": "Oylama",
+    "debate": "Tartışma",
+    "procedure": "Süreç"
+  },
+  "outcome": {
+    "angenommen": "kabul edildi",
+    "abgelehnt": "reddedildi"
+  },
+  "anchor": {
+    "pollTitle": "Oylama No. {id}",
+    "stage": "Durum: {stage}",
+    "stageOn": "Durum: {stage}, {date}",
+    "toItem": "{kind, select, vote {Oylamaya git} other {Tartışmaya git}}",
+    "backToItem": "{kind, select, vote {Oylamaya geri dön} other {Tartışmaya geri dön}}",
+    "backToFeed": "Akışa geri dön",
+    "back": "Geri",
+    "details": "Detaylar"
+  },
+  "feedRow": {
+    "title": "Akıştaki bir konu hakkında",
+    "all": "Tümü"
+  },
+  "feedPicker": {
+    "title": "Akıştan",
+    "description": "Sohbet konusu olarak son iki haftadaki bir tartışmayı veya oylamayı seç.",
+    "searchPlaceholder": "Konu ara…",
+    "searchLabel": "Akışta ara",
+    "loadFailed": "Akış yüklenemedi.",
+    "empty": "Akışta şu an hiçbir şey yok.",
+    "noMatch": "Hiçbir şey bulunamadı."
+  },
+  "related": {
+    "previous": "Geri",
+    "next": "İleri"
+  },
+  "thumb": {
+    "minutes": "{minutes} dk."
+  },
+  "focus": {
+    "label": "Odak",
+    "remove": "{party} odaktan kaldır",
+    "dialogTitle": "Odaktaki partiler",
+    "dialogDescription": "Yanıtlar, sen onları tekrar kaldırana kadar seçilen partilere odaklanır.",
+    "apply": "Odağı uygula",
+    "continueWithout": "Odak olmadan devam et"
+  },
+  "inputMenu": {
+    "label": "Akıştan parti veya konu seç",
+    "parties": "Partiler",
+    "feed": "Akıştan"
+  },
+  "liveElection": {
+    "askParties": "Partilere seçim hakkında soru sor"
+  },
+  "nav": {
+    "newChat": "Yeni sohbet",
+    "elections": "Seçimler",
+    "allElections": "Tüm seçimler",
+    "generalChat": "Genel sohbet",
+    "generalShort": "Genel"
+  },
+  "yourChat": "Sohbetin"
+}

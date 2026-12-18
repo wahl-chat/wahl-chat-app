@@ -1,8 +1,19 @@
-import { DEFAULT_LOCALE, LOCALES, type Locale, isLocale } from '@/i18n/locales';
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_INFO,
+  type Locale,
+  isLocale,
+} from '@/i18n/locales';
 import type { Context } from '@/lib/firebase/firebase.types';
 import { IS_EMBEDDED, formatDate } from '@/lib/utils';
+import arMessages from '@/messages/ar';
 import deMessages from '@/messages/de';
+import deSimpleMessages from '@/messages/de-simple';
 import enMessages from '@/messages/en';
+import plMessages from '@/messages/pl';
+import trMessages from '@/messages/tr';
+import ukMessages from '@/messages/uk';
 import type { Metadata } from 'next';
 import { createTranslator } from 'next-intl';
 
@@ -37,11 +48,17 @@ export function resolveLocale(value: string | undefined): Locale {
 
 /** `/chat` in `en` → `/en/chat`. German keeps its unprefixed URLs. */
 export function localizedPath(path: string, locale: Locale): string {
-  if (locale === DEFAULT_LOCALE) {
+  const { prefix } = LOCALE_INFO[locale];
+  if (!prefix) {
     return path;
   }
-  return path === '/' ? `/${locale}` : `/${locale}${path}`;
+  return path === '/' ? prefix : `${prefix}${path}`;
 }
+
+/** The locales search engines get an hreflang for; see `LOCALE_INFO`. */
+export const HREFLANG_LOCALES = LOCALES.filter(
+  (locale) => LOCALE_INFO[locale].hreflang !== null,
+);
 
 /** Absolute URL of `path` in `locale`; the German home page stays the bare
  * origin, as it has always been advertised. */
@@ -63,7 +80,12 @@ export function localeAlternates(
   return {
     canonical: localizedPath(path, locale),
     languages: {
-      ...Object.fromEntries(LOCALES.map((l) => [l, localizedPath(path, l)])),
+      ...Object.fromEntries(
+        HREFLANG_LOCALES.map((l) => [
+          LOCALE_INFO[l].hreflang,
+          localizedPath(path, l),
+        ]),
+      ),
       'x-default': localizedPath(path, DEFAULT_LOCALE),
     },
   };
@@ -72,7 +94,17 @@ export function localeAlternates(
 // Synchronous on purpose: these helpers are spread into metadata objects by
 // callers that do not await them, so they read the catalogs directly instead
 // of going through the request-scoped getTranslations().
-const CATALOGS = { de: deMessages, en: enMessages } as const;
+// Typed as German's shape: the catalogs test holds every locale to it, and a
+// union of seven catalog types is too deep for the translator's key types.
+const CATALOGS: Record<Locale, typeof deMessages> = {
+  de: deMessages,
+  'de-simple': deSimpleMessages,
+  en: enMessages,
+  pl: plMessages,
+  tr: trMessages,
+  uk: ukMessages,
+  ar: arMessages,
+};
 
 function metaTranslator(locale: Locale) {
   return createTranslator({
