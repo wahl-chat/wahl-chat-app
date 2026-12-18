@@ -53,7 +53,11 @@ def parties() -> list[ContextParty]:
             is_already_in_parliament=in_parliament,
         )
 
-    return [party("spd", "SPD", True), party("cdu", "CDU/CSU", True), party("volt", "Volt", False)]
+    return [
+        party("spd", "SPD", True),
+        party("cdu", "CDU/CSU", True),
+        party("volt", "Volt", False),
+    ]
 
 
 def make_deps(language: str = "de") -> GenericChatDeps:
@@ -78,8 +82,22 @@ def vote_payload(poll_id: int = POLL_ID) -> dict:
         "meta": {
             "motion_outcome": "angenommen",
             "vote_results": [
-                {"party_id": "spd", "stance": "agree", "yes": 120, "no": 0, "abstain": 1, "no_show": 4},
-                {"party_id": "cdu", "stance": "agree", "yes": 180, "no": 2, "abstain": 0, "no_show": 6},
+                {
+                    "party_id": "spd",
+                    "stance": "agree",
+                    "yes": 120,
+                    "no": 0,
+                    "abstain": 1,
+                    "no_show": 4,
+                },
+                {
+                    "party_id": "cdu",
+                    "stance": "agree",
+                    "yes": 180,
+                    "no": 2,
+                    "abstain": 0,
+                    "no_show": 6,
+                },
             ],
         },
     }
@@ -161,6 +179,7 @@ def _in_range(payload: dict, window: Any) -> bool:
         and (window.lt is None or day < window.lt.date().isoformat())
     )
 
+
 def retrieve_signature_check(query: str, **kwargs: Any) -> None:
     """Fakes of retrieve() accept only what the real one does."""
     import inspect
@@ -190,7 +209,9 @@ class FakeIO:
         self.retrieve_calls.append({"query": query, **kwargs})
         hits = [
             (payload, score)
-            for payload, score in self.retrieve_results.get(kwargs.get("source_type", ""), [])
+            for payload, score in self.retrieve_results.get(
+                kwargs.get("source_type", ""), []
+            )
             if score >= (kwargs.get("score_threshold") or 0)
             and _in_range(payload, kwargs.get("publish_range"))
         ][: kwargs.get("limit", 5)]
@@ -208,8 +229,12 @@ class FakeIO:
     async def aget_feed_item(self, item_id: str) -> Optional[dict]:
         return self.feed.get(item_id)
 
-    async def aget_feed_items(self, parliament: str, since, until, kind=None, limit=200) -> list[dict]:
-        self.feed_list_calls.append({"parliament": parliament, "since": since, "until": until, "kind": kind})
+    async def aget_feed_items(
+        self, parliament: str, since, until, kind=None, limit=200
+    ) -> list[dict]:
+        self.feed_list_calls.append(
+            {"parliament": parliament, "since": since, "until": until, "kind": kind}
+        )
         items = [
             i
             for i in self.feed.values()
@@ -249,6 +274,15 @@ def _no_citation_check(monkeypatch: pytest.MonkeyPatch) -> None:
     from src.generic_chat import citation_check
 
     monkeypatch.setenv(citation_check.ENV, "off")
+
+
+@pytest.fixture(autouse=True)
+def _no_language_detection(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No language model from tests: answers follow the page's language;
+    test_language switches it on with a fake."""
+    from src.generic_chat import language
+
+    monkeypatch.setenv(language.ENV, "off")
 
 
 @pytest.fixture(autouse=True)

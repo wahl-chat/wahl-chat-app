@@ -253,7 +253,7 @@ The stream adds a `tool_status` event per tool call.
 | `ingestion/src/ingestion/feed/` | The parliament feed: builds feed items from the corpus, translates and indexes them (see "The parliament feed"). |
 | `ingestion/src/ingestion/procedures/` | Bundestag procedures: DIP sync, Drucksache text, links on votes/speeches/feed items, coverage report (`make run-procedures`, `make procedures-report`). |
 | `ingestion/tests/` | pytest suite for the corpus layer (runner, schema, connectors). |
-| `evals/` | Offline evaluations (uv workspace member `wahlchat-evals`): the feed eval (`make eval-feed`) and its gold set in `evals/data/feed_eval/`; the Drucksache retrieval comparison (`make eval-procedure-documents`); the generic chat on procedure and "why" questions (`make eval-procedure-chat`), with and without press coverage for blind judging (`make eval-web-context`), and its citation check (`make eval-citation-check`). Not part of any image. |
+| `evals/` | Offline evaluations (uv workspace member `wahlchat-evals`): the feed eval (`make eval-feed`) and its gold set in `evals/data/feed_eval/`; the Drucksache retrieval comparison (`make eval-procedure-documents`); the generic chat on procedure and "why" questions (`make eval-procedure-chat`), with and without press coverage for blind judging (`make eval-web-context`), and its citation check (`make eval-citation-check`); the language the general chat answers in, asked of a running backend before and after a change (`make eval-answer-language`). Not part of any image. |
 | `ingestion/data/` | Connector inputs: `manifesto_uploads/{env}.txt` manifests; MdB-Stammdaten XML (gitignored, fetched on demand). |
 | `ai-backend/src/models/` | Pydantic DTOs and domain models for the chat API. |
 | `ai-backend/tests/` | pytest suite for the chat service and retrieval (Qdrant/embeddings mocked in `conftest.py`). |
@@ -1276,10 +1276,21 @@ The site speaks German and English. German is the default and keeps its URLs
   - Stimmt's? puzzles carry `translations.en` (`docs/stimmts/CONTENT.md`).
     `make seed-stimmts` runs `make translate-stimmts` first, and the validator
     refuses a scheduled puzzle without a current translation.
-- **Chat answers.** The web sends the page's language. The general chat
-  answers in the language the question is written in, and in the page's when
-  it cannot tell (`generic_chat/language.py`); its preset cache key includes
-  the language. The election chat
+- **Chat answers.** The general chat answers in the language of the
+  question, German and English included: a clear German question on the
+  English page is answered in German. One small model call
+  (`generic_chat/language.py`) labels the question and up to three earlier
+  messages, each clear or unclear. Unclear means only names, party
+  abbreviations, political terms or numbers, a word used alike in many
+  languages ("ok"), or a mix without a leading language; German names and law
+  titles never make a message German. The question's language wins when
+  clear, else the newest clear earlier message's, else the page's language,
+  which the web sends. A failed or slow call (over 2 s) counts as unclear.
+  A feed button's question skips the call and uses the page's language.
+  Status lines, feed headlines and the chat's labels on an answer ("In
+  short") follow the page. `GENERIC_CHAT_LANGUAGE_DETECTION=off` turns the
+  call off; `make eval-answer-language` measures it on a gold set. Its preset
+  cache key includes the language. The election chat
   answers in German, and English readers see a note saying so; before it
   follows the language, the language must enter its answer cache key
   (`ai-backend/src/services/chat/answer_cache.py`).
