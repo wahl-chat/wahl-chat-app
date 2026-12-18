@@ -7,6 +7,8 @@ the numbered source registry, and the agent's per-turn dependencies."""
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import time
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -16,6 +18,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.models.context import Context, ContextParty
 from wahlchat_common.answer_rules import LANGUAGE_NAMES, AnswerLanguage
+
+_logger = logging.getLogger(__name__)
 
 # Feed item ids as the feed builder writes them:
 # "{parliament}_{YYYY-MM-DD}_v{poll_id}" or "..._d{session}-{agenda_slug}".
@@ -402,6 +406,32 @@ class Language:
 
 
 @dataclass
+class PendingLanguage:
+    """The answer language while its detection runs alongside the turn."""
+
+    task: asyncio.Task[Language]
+    page: AnswerLanguage
+    # How long a request that needs the language waits for it.
+    timeout_s: float
+
+    def ready(self) -> Optional[Language]:
+        """The detected language if the call has ended, without waiting."""
+        if not self.task.done():
+            return None
+        if self.task.cancelled() or self.task.exception() is not None:
+            return Language.of_page(self.page)
+        return self.task.result()
+
+    async def get(self) -> Language:
+        """The detected language; the page's when the call fails or is slow."""
+        try:
+            return await asyncio.wait_for(asyncio.shield(self.task), self.timeout_s)
+        except Exception as exc:  # noqa: BLE001 (the page's language is a safe answer)
+            _logger.warning("answer language: detection skipped: %r", exc)
+            return Language.of_page(self.page)
+
+
+@dataclass
 class GenericChatDeps:
     context: Context
     parties: list[ContextParty]
@@ -411,6 +441,11 @@ class GenericChatDeps:
     session_id: str
     # The answer's language; the page's until the question's is known.
     answer_language: Optional[Language] = None
+    # The detection still running: the first model request does not wait for
+    # it, every later one does (see ``agent``).
+    pending_language: Optional[PendingLanguage] = None
+    # The language the latest model request was told to write in.
+    prompted_language: Optional[Language] = None
     sources: SourceRegistry = field(default_factory=SourceRegistry)
     anchor: Optional[AnchorContext] = None
     preset: Optional[Preset] = None
@@ -432,6 +467,21 @@ class GenericChatDeps:
     def __post_init__(self) -> None:
         if self.answer_language is None:
             self.answer_language = Language.of_page(self.language)
+
+    def take_ready_language(self) -> None:
+        """Adopts the detected language if it is already known."""
+        if self.pending_language is not None:
+            ready = self.pending_language.ready()
+            if ready is not None:
+                self.answer_language = ready
+                self.pending_language = None
+
+    async def settle_language(self) -> Language:
+        """Waits for the detected language (bounded) and adopts it."""
+        if self.pending_language is not None:
+            self.answer_language = await self.pending_language.get()
+            self.pending_language = None
+        return self.answer_language or Language.of_page(self.language)
 
     @property
     def answer_language_name(self) -> str:

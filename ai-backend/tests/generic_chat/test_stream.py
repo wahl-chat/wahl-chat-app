@@ -824,3 +824,94 @@ async def test_a_looked_up_vote_stays_among_the_related_items(
         {"id": f"bundestag_2026-11-13_v{POLL_ID}"},
         {"id": "bundestag_2026-11-12_d1-top3"},
     ]
+
+
+def _detected_after_first_request(
+    monkeypatch: pytest.MonkeyPatch, found: Language
+) -> Callable[[Step], Step]:
+    """Fakes a language call that ends only once the first model request has
+    gone out; returns a wrapper for that request's step."""
+    released = asyncio.Event()
+
+    async def detect(*_a: Any, **_k: Any) -> Language:
+        await released.wait()
+        return found
+
+    monkeypatch.setattr(stream.answer_language, "detect", detect)
+
+    def first(step: Step) -> Step:
+        def run(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+            released.set()
+            return step(messages, info)
+
+        return run
+
+    return first
+
+
+def _question(request: tuple[list[ModelMessage], AgentInfo]) -> str:
+    return next(
+        str(part.content)
+        for message in reversed(request[0])
+        for part in getattr(message, "parts", [])
+        if isinstance(part, UserPromptPart) and str(part.content).startswith("Wie hat")
+    )
+
+
+async def test_the_first_request_does_not_wait_for_the_language(
+    turn_io: FakeIO, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = _detected_after_first_request(
+        monkeypatch, Language("de", "German", "message")
+    )
+    script = Script(first(call(("search", {"query": "Rente"}))), say("Antwort."))
+    parts = await _run(
+        script, monkeypatch, user_message="Wie hat die SPD abgestimmt?", language="en"
+    )
+
+    # Sent with the page's language, before the detection ended ...
+    assert "Write the whole answer in English" in (
+        script.requests[0][1].instructions or ""
+    )
+    # ... every later request with the detected one.
+    assert "Write the whole answer in German" in (
+        script.requests[1][1].instructions or ""
+    )
+    assert _question(script.requests[1]).endswith("(Answer in German.)")
+    assert _events(parts, "party_complete")[-1]["complete_message"] == "Antwort."
+
+
+async def test_a_direct_answer_in_a_replaced_guess_is_written_again(
+    turn_io: FakeIO, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = _detected_after_first_request(
+        monkeypatch, Language("de", "German", "message")
+    )
+    script = Script(first(say("The answer.")), say("Die Antwort."))
+    parts = await _run(
+        script, monkeypatch, user_message="Wie hat die SPD abgestimmt?", language="en"
+    )
+
+    assert len(script.requests) == 2
+    assert "Write the whole answer in German" in (
+        script.requests[1][1].instructions or ""
+    )
+    assert _question(script.requests[1]).endswith("(Answer in German.)")
+    streamed = "".join(
+        p["delta"] for p in parts if p != "[DONE]" and p["type"] == "text-delta"
+    )
+    assert streamed == "Die Antwort."
+    assert _events(parts, "party_complete")[-1]["complete_message"] == "Die Antwort."
+
+
+async def test_a_direct_answer_in_the_right_guess_streams_once(
+    turn_io: FakeIO, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = _detected_after_first_request(
+        monkeypatch, Language("en", "English", "page")
+    )
+    script = Script(first(say("The answer.")), say("unused"))
+    parts = await _run(script, monkeypatch, user_message="Wie hat sie?", language="en")
+
+    assert len(script.requests) == 1
+    assert _events(parts, "party_complete")[-1]["complete_message"] == "The answer."

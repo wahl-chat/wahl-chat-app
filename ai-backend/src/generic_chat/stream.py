@@ -59,6 +59,7 @@ from src.generic_chat import tools
 from src.generic_chat.schemas import (
     GenericChatDeps,
     Language,
+    PendingLanguage,
     NumberedDocument,
     ProcessStep,
 )
@@ -346,18 +347,13 @@ def _cancel(*tasks: Optional[asyncio.Task[Any]]) -> None:
             task.cancel()
 
 
-async def _answer_language(
-    task: Optional[asyncio.Task[Language]], page: AnswerLanguage
-) -> Language:
-    """The detected answer language; the page's without a detection or when
-    it takes too long."""
-    if task is None:
-        return Language.of_page(page)
-    try:
-        return await asyncio.wait_for(task, _LANGUAGE_TIMEOUT_S)
-    except Exception as exc:  # noqa: BLE001 (the page's language is a safe answer)
-        logger.warning("answer language: detection skipped: %r", exc)
-        return Language.of_page(page)
+async def _written_in_guess(deps: GenericChatDeps) -> bool:
+    """Whether the text about to stream was written in a guessed language the
+    detection has since replaced. Only the first model request goes out before
+    the detection ends, so only an answer without tools can be."""
+    told = deps.prompted_language
+    found = await deps.settle_language()
+    return told is not None and found.code != told.code
 
 
 async def _related_items(task: Optional[asyncio.Task[list[str]]]) -> list[str]:
@@ -499,59 +495,72 @@ async def stream_generic_chat(
                     yield part
                 return
 
-        deps.answer_language = await _answer_language(language_task, language)
-        guidelines = prompt.quick_reply_guidelines(
-            deps.parties, prompt.reply_language(deps.answer_language)
-        )
+        if language_task is not None:
+            deps.pending_language = PendingLanguage(
+                language_task, language, _LANGUAGE_TIMEOUT_S
+            )
 
         # Every document the model saw this turn, for the citation check.
         anchored = _documents_of(deps.anchor.result) if deps.anchor else []
         seen: dict[int, NumberedDocument] = {d.id: d for d in anchored}
         sources_sent = 0
         output: Optional[str] = None
-        async with agent_module.agent.run_stream_events(
-            prompt.with_language(body.user_message, deps.answer_language_name),
-            message_history=history,
-            deps=deps,
-            model=resolve_model(),
-            usage_limits=agent_module.USAGE_LIMITS,
-            timeout=agent_module.TURN_TIMEOUT_S,
-        ) as events:
-            async for event in events:
-                if isinstance(event, FunctionToolCallEvent):
-                    yield _tool_status(
-                        session_id,
-                        event.tool_call_id,
-                        event.part.tool_name,
-                        "running",
-                        language,
-                    )
-                elif isinstance(event, FunctionToolResultEvent):
-                    returned = _documents_of(getattr(event.part, "content", None))
-                    seen.update({d.id: d for d in returned})
-                    yield _tool_status(
-                        session_id,
-                        event.tool_call_id,
-                        event.part.tool_name,
-                        "done",
-                        language,
-                    )
-                elif isinstance(event, AgentRunResultEvent):
-                    output = str(event.result.output or "")
-                    logger.info(
-                        "generic chat run: %d model requests, %d sources",
-                        event.result.usage.requests,
-                        len(deps.sources.entries),
-                    )
-                elif delta := _text_of(event):
-                    if text_id is None:
-                        yield _sources_ready(session_id, deps)
-                        sources_sent = len(deps.sources.entries)
-                        text_id = str(uuid.uuid4())
-                        yield text_start(text_id)
-                    answer += delta
-                    yield text_delta(text_id, delta)
-                    yield _party_chunk(session_id, delta)
+        for attempt in (1, 2):
+            restart = False
+            output, answer = None, ""
+            async with agent_module.agent.run_stream_events(
+                body.user_message,
+                message_history=history,
+                deps=deps,
+                model=resolve_model(),
+                usage_limits=agent_module.USAGE_LIMITS,
+                timeout=agent_module.TURN_TIMEOUT_S,
+            ) as events:
+                async for event in events:
+                    if isinstance(event, FunctionToolCallEvent):
+                        yield _tool_status(
+                            session_id,
+                            event.tool_call_id,
+                            event.part.tool_name,
+                            "running",
+                            language,
+                        )
+                    elif isinstance(event, FunctionToolResultEvent):
+                        returned = _documents_of(getattr(event.part, "content", None))
+                        seen.update({d.id: d for d in returned})
+                        yield _tool_status(
+                            session_id,
+                            event.tool_call_id,
+                            event.part.tool_name,
+                            "done",
+                            language,
+                        )
+                    elif isinstance(event, AgentRunResultEvent):
+                        output = str(event.result.output or "")
+                        logger.info(
+                            "generic chat run: %d model requests, %d sources",
+                            event.result.usage.requests,
+                            len(deps.sources.entries),
+                        )
+                    elif delta := _text_of(event):
+                        if text_id is None:
+                            if attempt == 1 and await _written_in_guess(deps):
+                                restart = True
+                                break
+                            yield _sources_ready(session_id, deps)
+                            sources_sent = len(deps.sources.entries)
+                            text_id = str(uuid.uuid4())
+                            yield text_start(text_id)
+                        answer += delta
+                        yield text_delta(text_id, delta)
+                        yield _party_chunk(session_id, delta)
+
+            if not restart:
+                break
+            logger.info(
+                "answer language: answer restarted in %s",
+                deps.answer_language.code if deps.answer_language else "?",
+            )
 
         if text_id is None:
             # Nothing streamed (e.g. an empty answer): send what the run returned.
@@ -569,6 +578,9 @@ async def stream_generic_chat(
             # A tool ran after the text began; the client replaces the sources.
             yield _sources_ready(session_id, deps)
 
+        reply_language = prompt.reply_language(await deps.settle_language())
+        guidelines = prompt.quick_reply_guidelines(deps.parties, reply_language)
+
         # The final response alone: text a model wrote before a tool call is
         # not part of the answer.
         answer = output or answer
@@ -585,7 +597,7 @@ async def stream_generic_chat(
                     answer,
                     replies=choices or None,
                     guidelines=guidelines,
-                    reply_language=prompt.reply_language(deps.answer_language),
+                    reply_language=reply_language,
                 ),
                 _QUICK_REPLIES_TIMEOUT_S,
             )

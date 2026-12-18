@@ -26,7 +26,11 @@ from pydantic_ai.tools import ToolDefinition
 from pydantic_ai.usage import UsageLimits
 
 from src.generic_chat import process, tools, web_context
-from src.generic_chat.prompt import build_system_prompt, tool_result_reminder
+from src.generic_chat.prompt import (
+    build_system_prompt,
+    tool_result_reminder,
+    with_language,
+)
 from src.generic_chat.schemas import (
     DebateResult,
     FeedItemsResult,
@@ -139,34 +143,61 @@ async def _within_budget(
     return None if _answer_now(ctx) or off_web else tool_def
 
 
+def _with_question_language(
+    messages: list[Any], question: Any, language_name: str
+) -> list[Any]:
+    """The messages with this turn's question naming its answer language:
+    earlier answers in another language outweigh the system prompt. Added per
+    request, since the language can be settled after the first one."""
+    if not isinstance(question, str):
+        return messages
+    for index in range(len(messages) - 1, -1, -1):
+        message = messages[index]
+        if not isinstance(message, ModelRequest):
+            continue
+        parts = [
+            replace(part, content=with_language(question, language_name))
+            if isinstance(part, UserPromptPart) and part.content == question
+            else part
+            for part in message.parts
+        ]
+        if parts != list(message.parts):
+            return [
+                *messages[:index],
+                replace(message, parts=parts),
+                *messages[index + 1 :],
+            ]
+    return messages
+
+
 @dataclass
 class RepeatLanguageRule(AbstractCapability[GenericChatDeps]):
-    """Appends the language rule, the rule against linked events and the
-    format reminder after tool results, for this request only, so long German
-    sources do not pull the answer into German or into narrative. With the
-    budget spent it also says to answer now: Gemini otherwise calls a hidden
-    tool from the history, and ignores a forbidding tool_choice. Not with open
-    choices, whose answer is the question which one."""
+    """Names the answer language beside the question, and appends the
+    language rule, the rule against linked events and the format reminder
+    after tool results, for this request only, so long German sources do not
+    pull the answer into German or into narrative. With the budget spent it
+    also says to answer now: Gemini otherwise calls a hidden tool from the
+    history, and ignores a forbidding tool_choice. Not with open choices,
+    whose answer is the question which one."""
 
     async def before_model_request(
         self,
         ctx: RunContext[GenericChatDeps],
         request_context: ModelRequestContext,
     ) -> ModelRequestContext:
-        messages = request_context.messages
+        language_name = ctx.deps.answer_language_name
+        messages = _with_question_language(
+            request_context.messages, ctx.prompt, language_name
+        )
         last = messages[-1] if messages else None
         if isinstance(last, ModelRequest) and any(
             isinstance(part, ToolReturnPart) for part in last.parts
         ):
             reminder = UserPromptPart(
-                tool_result_reminder(
-                    ctx.deps.answer_language_name, answer_now=_out_of_budget(ctx)
-                )
+                tool_result_reminder(language_name, answer_now=_out_of_budget(ctx))
             )
-            request_context.messages = [
-                *messages[:-1],
-                replace(last, parts=[*last.parts, reminder]),
-            ]
+            messages = [*messages[:-1], replace(last, parts=[*last.parts, reminder])]
+        request_context.messages = messages
         return request_context
 
 
@@ -353,7 +384,15 @@ agent: Agent[GenericChatDeps, str] = Agent(
 
 
 @agent.instructions
-def _instructions(ctx: RunContext[GenericChatDeps]) -> str:
+async def _instructions(ctx: RunContext[GenericChatDeps]) -> str:
+    # The first request does not wait for the answer language: it mostly
+    # picks tools, and a direct answer is held until the language is known
+    # (see ``stream``). By the second the detection has long ended.
+    if ctx.run_step > 1:
+        await ctx.deps.settle_language()
+    else:
+        ctx.deps.take_ready_language()
+    ctx.deps.prompted_language = ctx.deps.answer_language
     return build_system_prompt(ctx.deps)
 
 
