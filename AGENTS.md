@@ -1287,11 +1287,22 @@ for Einfache Sprache), so links and search results stay language-specific.
   `messages/catalogs.test.ts` checks that every locale has exactly the German
   keys and placeholders.
 - **Content the jobs translate.** Each job writes its own languages, so new
-  content reaches English readers without a manual step. The jobs translate
-  into English only (`TRANSLATED_LOCALES`); the web's `feedLocale`
-  (`web/lib/daily/feed-locale.ts`) shows every other language the German
-  texts and German glossary, and the notices say the content is German-only.
-  Adding a language to the jobs means adding it to both lists:
+  content reaches every reader without a manual step. The jobs write every
+  language the site speaks (`TRANSLATED_LOCALES`), the web reads them through
+  `feedLocale` (`web/lib/daily/feed-locale.ts`), and a text a job has not
+  reached yet shows in German. Adding a language to the jobs means adding it
+  to both lists:
+  - The prompts name the target language and keep English's own examples
+    (`_LANGUAGES` in `ingestion/src/ingestion/feed/prompts.py`). The English
+    wording is pinned by hash in `tests/feed/test_prompts.py`: change it only
+    with a bump of the matching `*_TRANSLATION_PROMPT_VERSION`. A run sends
+    every language's calls side by side, up to the builder's concurrency, to
+    stay inside the job's time cap.
+  - Einfache Sprache is German rewritten by the rules of Leichte Sprache, as
+    far as a model follows them, with prompts of its own (`SIMPLE_*` in the
+    same file). It keeps quotes, government offices and glossary terms word
+    for word, and speakers' records stay German (`POLITICIAN_LOCALES`):
+    offices and Gremien are names as the Bundestag publishes them.
   - The feed stores its texts per locale, including the suggested answers, the
     glossary, speakers' offices and politician records (see "The parliament
     feed").
@@ -1301,9 +1312,13 @@ for Einfache Sprache), so links and search results stay language-specific.
     web labels DIP's fixed vocabulary (stage names, Vorgangstypen) from the
     `procedures` catalog; `lib/daily/procedure-messages.test.ts` fails on a
     value without a label.
-  - Stimmt's? puzzles carry `translations.en` (`docs/stimmts/CONTENT.md`).
+  - Stimmt's? puzzles carry `translations.{locale}` (`docs/stimmts/CONTENT.md`).
     `make seed-stimmts` runs `make translate-stimmts` first, and the validator
-    refuses a scheduled puzzle without a current translation.
+    refuses a scheduled puzzle without a current English translation; the
+    other languages show German until theirs is there. Outside German,
+    English and Einfache Sprache the „Ja bedeutet:“ lead-in is left out, since
+    the screens strip only those. The web skips a puzzle language it does not
+    know, so puzzles can be uploaded before a deployment shows the language.
 - **Chat answers.** The web sends the page's language. The general chat
   answers in the language the question is written in, and in the page's when
   it cannot tell (`generic_chat/language.py`); its preset cache key includes
@@ -1357,9 +1372,10 @@ for Einfache Sprache), so links and search results stay language-specific.
 4. Translate the per-locale prose modules (`*.de.ts` siblings) and decide on the
    legal pages.
 5. For the feed and the procedures, add the code to `TRANSLATED_LOCALES` in
-   `ingestion/src/ingestion/feed/models.py`, to `FEED_LOCALES` and
-   `FeedLocale` on the web, and run `make build-feed` with
-   translation; the next `make run-procedures` translates the procedures.
+   `ingestion/src/ingestion/feed/models.py` and its name to `_LANGUAGES` in
+   `feed/prompts.py`, to `FEED_LOCALES` and `FeedLocale` on the web, and run
+   `make build-feed ARGS="--translate-backfill"`; `make run-procedures
+   ARGS="--link-only"` translates the procedures.
 6. For Stimmt's?, add the code to `LOCALES` (and its short-name start to
    `SHORT_NAME_START`) in `ingestion/src/ingestion/i18n_catalog/translate_stimmts.py`
    and to the puzzle types and validator in `web/lib/stimmts/`, then run

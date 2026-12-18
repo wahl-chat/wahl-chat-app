@@ -71,6 +71,7 @@ from ingestion.feed.glossary_sources import (
 from ingestion.feed.items import item_roles
 from ingestion.feed.models import (
     CANONICAL_LOCALE,
+    SIMPLE_GERMAN,
     TRANSLATED_LOCALES,
     FeedItem,
     Locale,
@@ -93,7 +94,7 @@ from ingestion.feed.prompts import (
     format_terms_prompt,
 )
 from ingestion.feed.store import commit_writes
-from ingestion.feed.translate import request_segments, segment_line, text_problems
+from ingestion.feed.translate import request_all_segments, segment_line, text_problems
 
 logger = logging.getLogger(__name__)
 
@@ -745,12 +746,16 @@ def needs_entry_translation(entry: GlossaryEntry, locale: Locale) -> bool:
 
 
 def entry_translation_problems(
-    entry: GlossaryEntry, term: str, definition: str
+    entry: GlossaryEntry, term: str, definition: str, locale: Optional[str] = None
 ) -> list[str]:
-    problems = text_problems("term", entry.term, term)
-    problems += text_problems("definition", entry.definition or "", definition)
+    problems = text_problems("term", entry.term, term, locale)
+    problems += text_problems("definition", entry.definition or "", definition, locale)
     if len(term.split()) > _TERM_MAX_WORDS:
         problems.append("term too long")
+    # Einfache Sprache explains the German word itself; a reworded term would
+    # head an explanation of a word the texts do not use.
+    if locale == SIMPLE_GERMAN and term != entry.term:
+        problems.append("term changed")
     return problems
 
 
@@ -767,53 +772,69 @@ def translate_entries(
     or stale. One that fails its checks keeps no translation of an older
     German text; one whose call failed keeps what it had and is tried again
     next run."""
+    batches: list[tuple[Locale, list[GlossaryEntry]]] = []
     for locale in locales:
         todo = [e for e in glossary.values() if needs_entry_translation(e, locale)]
         for start in range(0, len(todo), _TRANSLATION_BATCH):
-            batch = todo[start : start + _TRANSLATION_BATCH]
-            lines = []
-            for i, entry in enumerate(batch):
-                lines.append(segment_line(f"S{2 * i + 1}", entry.term))
-                lines.append(segment_line(f"S{2 * i + 2}", entry.definition or ""))
-            answers, model = request_segments(
-                builder,
-                format_glossary_translation_prompt(parliament_name, "\n".join(lines)),
-                f"{len(batch)} glossary entries",
+            batches.append((locale, todo[start : start + _TRANSLATION_BATCH]))
+    requests = []
+    for locale, batch in batches:
+        lines = []
+        for i, entry in enumerate(batch):
+            lines.append(segment_line(f"S{2 * i + 1}", entry.term))
+            lines.append(segment_line(f"S{2 * i + 2}", entry.definition or ""))
+        prompt = format_glossary_translation_prompt(
+            parliament_name, "\n".join(lines), locale
+        )
+        requests.append((prompt, f"{len(batch)} glossary entries ({locale})"))
+    for (locale, batch), (answers, model) in zip(
+        batches, request_all_segments(builder, requests)
+    ):
+        if not answers:
+            report.entries_translation_failed += len(batch)
+            continue
+        for i, entry in enumerate(batch):
+            term = answers.get(f"S{2 * i + 1}", "")
+            definition = " ".join(answers.get(f"S{2 * i + 2}", "").split())
+            _store_entry_translation(
+                entry, locale, term, definition, model, now=now, report=report
             )
-            if not answers:
-                report.entries_translation_failed += len(batch)
-                continue
-            for i, entry in enumerate(batch):
-                term = answers.get(f"S{2 * i + 1}", "")
-                definition = " ".join(answers.get(f"S{2 * i + 2}", "").split())
-                problems = entry_translation_problems(entry, term, definition)
-                if not problems:
-                    entry.translations = {
-                        **entry.translations,
-                        locale: GlossaryTranslation(
-                            term=term,
-                            definition=definition,
-                            source_hash=entry_source_hash(entry),
-                            prompt_version=GLOSSARY_TRANSLATION_PROMPT_VERSION,
-                            generated_by=model,
-                            generated_at=now,
-                        ),
-                    }
-                    entry.updated_at = now
-                    report.entries_translated += 1
-                    continue
-                logger.warning(
-                    "Not storing %s translation of %r: %s", locale, entry.term, problems
-                )
-                report.entries_translation_failed += 1
-                stored = entry.translations.get(locale)
-                if stored is not None and stored.source_hash != entry_source_hash(
-                    entry
-                ):
-                    entry.translations = {
-                        k: v for k, v in entry.translations.items() if k != locale
-                    }
-                    entry.updated_at = now
+
+
+def _store_entry_translation(
+    entry: GlossaryEntry,
+    locale: Locale,
+    term: str,
+    definition: str,
+    model: Optional[str],
+    *,
+    now: datetime,
+    report: GlossaryReport,
+) -> None:
+    problems = entry_translation_problems(entry, term, definition, locale)
+    if not problems:
+        entry.translations = {
+            **entry.translations,
+            locale: GlossaryTranslation(
+                term=term,
+                definition=definition,
+                source_hash=entry_source_hash(entry),
+                prompt_version=GLOSSARY_TRANSLATION_PROMPT_VERSION,
+                generated_by=model,
+                generated_at=now,
+            ),
+        }
+        entry.updated_at = now
+        report.entries_translated += 1
+        return
+    logger.warning("Not storing %s translation of %r: %s", locale, entry.term, problems)
+    report.entries_translation_failed += 1
+    stored = entry.translations.get(locale)
+    if stored is not None and stored.source_hash != entry_source_hash(entry):
+        entry.translations = {
+            k: v for k, v in entry.translations.items() if k != locale
+        }
+        entry.updated_at = now
 
 
 # --- step 4: map ------------------------------------------------------------
@@ -891,6 +912,7 @@ def map_terms(
     whose call failed, or whose answer left a term out, keeps what it had and
     is tried again next run."""
     changed: dict[str, FeedItem] = {}
+    batches: list[tuple[str, Locale, list[FeedItem]]] = []
     for locale in locales:
         pending: dict[str, list[FeedItem]] = {}
         for item in items:
@@ -904,29 +926,55 @@ def map_terms(
             pending.setdefault(item.parliament_name, []).append(item)
         for parliament_name, todo in pending.items():
             for start in range(0, len(todo), _ITEM_BATCH):
-                batch = todo[start : start + _ITEM_BATCH]
-                for item in _map_batch(
-                    batch, builder, glossary, parliament_name, locale, report
-                ):
-                    changed[item.id] = item
+                batches.append(
+                    (parliament_name, locale, todo[start : start + _ITEM_BATCH])
+                )
+    if batches:
+        results = builder.run(_map_all(builder, glossary, batches))
+        for (_, locale, batch), (refs, result) in zip(batches, results):
+            for item in _apply_mapping(batch, locale, refs, result, report):
+                changed[item.id] = item
     return list(changed.values())
 
 
-def _map_batch(
-    batch: list[FeedItem],
+MappingResult = tuple[dict[str, tuple[int, TermRef]], Optional[TermSurfaceBatch]]
+
+
+async def _map_all(
     builder: FeedBuilder,
     glossary: dict[str, GlossaryEntry],
-    parliament_name: str,
+    batches: list[tuple[str, Locale, list[FeedItem]]],
+) -> list[MappingResult]:
+    """Every batch's refs and answer, side by side as the translations run;
+    a failed call answers None."""
+    gate = asyncio.Semaphore(builder.concurrency)
+
+    async def one(
+        parliament_name: str, locale: Locale, batch: list[FeedItem]
+    ) -> MappingResult:
+        block, refs = _mapping_block(batch, locale, glossary)
+        prompt = format_term_mapping_prompt(parliament_name, block, locale)
+        try:
+            async with gate:
+                result, _ = await builder.acall(prompt, TermSurfaceBatch)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "Terms not mapped for %d %s items: %s", len(batch), locale, exc
+            )
+            return refs, None
+        return refs, result
+
+    return await asyncio.gather(*(one(*b) for b in batches))
+
+
+def _apply_mapping(
+    batch: list[FeedItem],
     locale: Locale,
+    refs: dict[str, tuple[int, TermRef]],
+    result: Optional[TermSurfaceBatch],
     report: GlossaryReport,
 ) -> list[FeedItem]:
-    block, refs = _mapping_block(batch, locale, glossary)
-    try:
-        result, _ = builder.call(
-            format_term_mapping_prompt(parliament_name, block), TermSurfaceBatch
-        )
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Terms not mapped for %d items: %s", len(batch), exc)
+    if result is None:
         report.items_map_failed += len(batch)
         return []
     answers: dict[str, str] = {}

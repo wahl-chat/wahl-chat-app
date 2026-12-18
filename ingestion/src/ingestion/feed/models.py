@@ -123,9 +123,12 @@ def edition_doc_id(parliament: str, day: date) -> str:
 # ``source_hash`` matches the German text it was made from.
 # ---------------------------------------------------------------------------
 
-Locale = Literal["de", "en"]
+Locale = Literal["de", "de-simple", "en", "pl", "tr", "uk", "ar"]
 CANONICAL_LOCALE: Locale = "de"
-TRANSLATED_LOCALES: tuple[Locale, ...] = ("en",)
+# Einfache Sprache is German rewritten plainly rather than translated, but it
+# is stored, checked and kept current exactly like a translation.
+SIMPLE_GERMAN: Locale = "de-simple"
+TRANSLATED_LOCALES: tuple[Locale, ...] = ("en", "pl", "tr", "uk", "ar", SIMPLE_GERMAN)
 FeedItemKind = Literal["debate", "vote"]
 FeedItemStatus = Literal["published", "retracted"]
 

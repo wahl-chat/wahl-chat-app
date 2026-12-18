@@ -7,6 +7,7 @@ import re
 from datetime import date
 from typing import Any
 
+from ingestion.feed.models import TRANSLATED_LOCALES
 from ingestion.feed.prompts import (
     PROCEDURE_TRANSLATION_PROMPT_VERSION,
     TranslatedSegment,
@@ -148,3 +149,20 @@ def test_the_summary_carries_the_translations_to_the_feed() -> None:
     shown = law(translations=written["338341"]).summary()
     assert shown.translations["en"].titel == ENGLISH[TITLE]
     assert shown.translations["en"].summaries["21/9161"] == ENGLISH[REPORT]
+
+
+def test_every_language_is_written_and_one_failure_keeps_the_others() -> None:
+    class OneLanguageDown(Model):
+        async def __call__(self, messages: list[Any], schema: type) -> tuple[Any, str]:
+            if "ins Türkische" in messages[0].content:
+                raise RuntimeError("model down")
+            return await super().__call__(messages, schema)
+
+    report, written = run(law(), OneLanguageDown())
+    assert set(written["338341"]) == set(TRANSLATED_LOCALES) - {"tr"}
+    assert report.translated == ["338341"] and report.failed == ["338341"]
+    # The next run asks only for what is missing.
+    stored = law(translations=written["338341"])
+    assert [loc for loc in TRANSLATED_LOCALES if needs_translation(stored, loc)] == [
+        "tr"
+    ]

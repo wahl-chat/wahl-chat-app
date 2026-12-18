@@ -46,12 +46,18 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ingestion.feed.builder import FeedBuilder
 from ingestion.feed.calendar import fetch_page
-from ingestion.feed.models import TRANSLATED_LOCALES, FeedItem, Locale, TranslatedText
+from ingestion.feed.models import (
+    SIMPLE_GERMAN,
+    TRANSLATED_LOCALES,
+    FeedItem,
+    Locale,
+    TranslatedText,
+)
 from ingestion.feed.prompts import (
     POLITICIAN_TRANSLATION_PROMPT_VERSION,
     format_politician_translation_prompt,
 )
-from ingestion.feed.translate import request_segments, segment_line, text_problems
+from ingestion.feed.translate import request_all_segments, segment_line, text_problems
 from ingestion.feed.speaker_parties import (
     OutsideSpeaker,
     Roster,
@@ -94,6 +100,12 @@ RECHECK_AFTER = timedelta(days=30)
 _PAUSE_S = 1.0
 # Display texts per translation call: short, and shared by many records.
 _TEXT_BATCH = 40
+# Offices, Gremien and roll-call titles are names as the Bundestag publishes
+# them; rewritten in Einfache Sprache they would no longer be those names, so
+# its readers see them in German.
+POLITICIAN_LOCALES: tuple[Locale, ...] = tuple(
+    locale for locale in TRANSLATED_LOCALES if locale != SIMPLE_GERMAN
+)
 
 
 class PoliticianTranslation(BaseModel):
@@ -264,32 +276,47 @@ def _translate_texts(
     texts: list[str],
     builder: FeedBuilder,
     out_of_time: Callable[[], bool],
+    locale: Locale,
 ) -> tuple[dict[str, str], bool]:
     """German -> translation of the texts that passed their checks, and
     whether every batch was asked: a batch the budget or a failed call
-    skipped is tried again next run."""
+    skipped is tried again next run. As many batches as the builder runs at
+    once go out together, and the budget is checked between rounds."""
     found: dict[str, str] = {}
     asked_all = True
-    for start in range(0, len(texts), _TEXT_BATCH):
+    batches = [
+        texts[start : start + _TEXT_BATCH]
+        for start in range(0, len(texts), _TEXT_BATCH)
+    ]
+    step = max(builder.concurrency, 1)
+    for first in range(0, len(batches), step):
         if out_of_time():
             return found, False
-        batch = texts[start : start + _TEXT_BATCH]
-        lines = [segment_line(f"S{i + 1}", t) for i, t in enumerate(batch)]
-        answers, _ = request_segments(
-            builder,
-            format_politician_translation_prompt("Bundestag", "\n".join(lines)),
-            f"{len(batch)} politician texts",
-        )
-        if not answers:
-            asked_all = False
-            continue
-        for i, german in enumerate(batch):
-            text = " ".join(answers.get(f"S{i + 1}", "").split())
-            problems = text_problems("text", german, text)
-            if problems:
-                logger.warning("Not storing translation of %r: %s", german, problems)
+        round_ = batches[first : first + step]
+        requests = [
+            (
+                format_politician_translation_prompt(
+                    "Bundestag",
+                    "\n".join(segment_line(f"S{i + 1}", t) for i, t in enumerate(b)),
+                    locale,
+                ),
+                f"{len(b)} politician texts ({locale})",
+            )
+            for b in round_
+        ]
+        for batch, (answers, _) in zip(round_, request_all_segments(builder, requests)):
+            if not answers:
+                asked_all = False
                 continue
-            found[german] = text
+            for i, german in enumerate(batch):
+                text = " ".join(answers.get(f"S{i + 1}", "").split())
+                problems = text_problems("text", german, text, locale)
+                if problems:
+                    logger.warning(
+                        "Not storing %s translation of %r: %s", locale, german, problems
+                    )
+                    continue
+                found[german] = text
     return found, asked_all
 
 
@@ -300,7 +327,7 @@ def translate_politicians(
     known: Optional[dict[Locale, dict[str, str]]] = None,
     now: datetime,
     out_of_time: Callable[[], bool] = lambda: False,
-    locales: tuple[Locale, ...] = TRANSLATED_LOCALES,
+    locales: tuple[Locale, ...] = POLITICIAN_LOCALES,
 ) -> list[Politician]:
     """``records`` with their translations brought up to date, in their
     order. Only texts no record holds yet are sent, in batches. A record
@@ -318,7 +345,7 @@ def translate_politicians(
         )
         asked_all = True
         if missing:
-            found, asked_all = _translate_texts(missing, builder, out_of_time)
+            found, asked_all = _translate_texts(missing, builder, out_of_time, locale)
             cache.update(found)
         for n in todo:
             record = out[n]
@@ -634,11 +661,11 @@ def _translated(
         record
         for mdb_id, record in stored.items()
         if mdb_id not in written
-        and any(needs_politician_translation(record, loc) for loc in TRANSLATED_LOCALES)
+        and any(needs_politician_translation(record, loc) for loc in POLITICIAN_LOCALES)
     ]
     known = {
         locale: known_translations(stored.values(), locale)
-        for locale in TRANSLATED_LOCALES
+        for locale in POLITICIAN_LOCALES
     }
     renewed = translate_politicians(
         [*fresh, *stale], builder, known=known, now=now, out_of_time=out_of_time

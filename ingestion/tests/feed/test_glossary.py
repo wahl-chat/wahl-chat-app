@@ -19,7 +19,12 @@ from ingestion.feed.glossary import (
     term_id,
 )
 from ingestion.feed.glossary_sources import GlossarySource, Research
-from ingestion.feed.models import FeedItem, LocalizedContent, LocalizedPosition
+from ingestion.feed.models import (
+    TRANSLATED_LOCALES,
+    FeedItem,
+    LocalizedContent,
+    LocalizedPosition,
+)
 from ingestion.feed.prompts import (
     GLOSSARY_PROMPT_VERSION,
     GLOSSARY_TRANSLATION_PROMPT_VERSION,
@@ -231,7 +236,9 @@ def _entry(term: str, **fields: Any) -> GlossaryEntry:
     values.update(fields)
     entry = GlossaryEntry(**values)
     if "translations" not in fields and entry.definition:
-        entry.translations = {"en": _translation(entry)}
+        entry.translations = {
+            locale: _translation(entry) for locale in TRANSLATED_LOCALES
+        }
     return entry
 
 

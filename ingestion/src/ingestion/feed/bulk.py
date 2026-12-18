@@ -68,6 +68,7 @@ from ingestion.feed.index import FEED_COLLECTION_NAME, IndexReport, index_items
 from ingestion.feed.items import BuildNeed, assemble_edition, build_needed
 from ingestion.feed.models import (
     FEED_FORMAT_VERSION,
+    TRANSLATED_LOCALES,
     FeedEdition,
     FeedItem,
 )
@@ -127,7 +128,7 @@ from ingestion.feed.store import (
 )
 from ingestion.feed.translate import (
     TranslationReport,
-    needs_translation,
+    needs_any_translation,
     translate_items,
 )
 from ingestion.firestore_guard import guard_firestore_target
@@ -496,7 +497,9 @@ def plan_day(
         }
     )
     untranslated = any(
-        needs_translation(i, "en") or needs_terms(i) or needs_translated_terms(i, "en")
+        needs_any_translation(i)
+        or needs_terms(i)
+        or any(needs_translated_terms(i, locale) for locale in TRANSLATED_LOCALES)
         for i in ranked
     )
     if (
@@ -609,7 +612,7 @@ def publish(
     out.translations_kept = carry_over_translations(built, stored)
     to_write = {i.id for i in day.items if i.id in day.changed}
     if translate:
-        pending = [i for i in day.items if needs_translation(i, "en")]
+        pending = [i for i in day.items if needs_any_translation(i)]
         out.translation = translate_items(pending, builder)
         to_write |= {i.id for i in pending}
     if glossary is not None:

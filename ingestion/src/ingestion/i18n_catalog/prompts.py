@@ -12,7 +12,11 @@ text into translation-tool footers.
 from __future__ import annotations
 
 # The same editorial rule the feed's prompts use, so UI text is held to it too.
-from ingestion.feed.prompts import _NEUTRALITY_RULE
+from ingestion.feed.prompts import (
+    _NEUTRALITY_RULE,
+    _SIMPLE_FIDELITY_RULE,
+    _SIMPLE_LANGUAGE_RULES,
+)
 
 # Stored per translated key: bumping it re-translates on the next run.
 CATALOG_PROMPT_VERSION = "1"
@@ -119,6 +123,32 @@ def format_catalog_prompt(locale: str, segments_block: str) -> str:
 # Stimmt's? puzzles (``translate_stimmts``): bumping it re-translates them.
 STIMMTS_PROMPT_VERSION = "1"
 
+# The English rules carry the examples the English puzzles were made with.
+# Other languages drop the „Ja bedeutet:“ lead-in instead of translating it:
+# the screens say it themselves and strip only the German and English one.
+_STIMMTS_RULES: dict[str, tuple[str, str, str]] = {
+    "en": (
+        ": „Die Bundesregierung will …“ → „The Federal Government wants to …“",
+        "Der Kurzname beginnt im Englischen mit „The “, wie der deutsche mit "
+        "seinem Artikel („Der Tankrabatt“ → „The fuel discount“).",
+        "Der Text zu „Ja“ beginnt wie im Deutschen: „Ja bedeutet: …“ → „Yes means: …“.",
+    ),
+}
+_STIMMTS_DEFAULT_RULES = (
+    "",
+    "Der Kurzname bleibt ein kurzer Name für die Vorlage, wie der deutsche "
+    "(„Der Tankrabatt“), kein Satz.",
+    "Der Text zu „Ja“ sagt nur, was Ja bei dieser Abstimmung bedeutet, ohne "
+    "Einleitung wie „Ja bedeutet:“.",
+)
+_STIMMTS_NUMBERS_RULE = (
+    "Zahlen, Beträge, Daten, Namen und Drucksachennummern unverändert übernehmen."
+)
+_STIMMTS_DIGITS = {
+    "ar": " Zahlen mit westlichen Ziffern (0–9) schreiben, nicht mit "
+    "arabisch-indischen."
+}
+
 STIMMTS_TRANSLATION_PROMPT = f"""\
 Du übersetzt ein Rätsel aus „Stimmt’s?“, dem täglichen Quiz von wahl.chat, \
 ins {{language}}. Wer spielt, tippt, wie die Fraktionen im Bundestag über \
@@ -131,15 +161,11 @@ Regeln:
 - Übersetze treu: nichts hinzufügen, nichts weglassen, nichts abschwächen \
 oder zuspitzen, und nichts, was das Ergebnis verrät.
 - {_NEUTRALITY_RULE}
-- Schreibe zu, wer etwas will: „Die Bundesregierung will …“ → „The Federal \
-Government wants to …“.
-- Der Kurzname beginnt im Englischen mit „The “, wie der deutsche mit seinem \
-Artikel („Der Tankrabatt“ → „The fuel discount“).
-- Der Text zu „Ja“ beginnt wie im Deutschen: „Ja bedeutet: …“ → \
-„Yes means: …“.
-- Zahlen, Beträge, Daten, Namen und Drucksachennummern unverändert \
-übernehmen. Eigennamen deutscher Institutionen (Bundestag, Bundesrat) \
-bleiben deutsch.
+- Schreibe zu, wer etwas will{{attribution}}.
+- {{short_name}}
+- {{yes_means}}
+- {_STIMMTS_NUMBERS_RULE}{{digits}} Eigennamen deutscher Institutionen \
+(Bundestag, Bundesrat) bleiben deutsch.
 - Jeder Abschnitt wird für sich übersetzt: genau ein Eintrag je Abschnitt, \
 mit seiner Kennung, und nur der übersetzte Text, ohne Anmerkungen.
 - Die Kennungen (S1, S2, …) gehören NUR in ref, nie in die übersetzten Texte.
@@ -148,8 +174,43 @@ Abschnitte:
 {{segments}}
 """
 
+SIMPLE_STIMMTS_PROMPT = f"""\
+Du schreibst ein Rätsel aus „Stimmt’s?“, dem täglichen Quiz von wahl.chat, \
+in Einfache Sprache um, für Menschen, die mit schwerem Deutsch Mühe haben. \
+Wer spielt, tippt, wie die Fraktionen im Bundestag über eine Vorlage \
+abgestimmt haben; die Texte erklären die Vorlage vorher, ohne das Ergebnis zu \
+verraten. Jeder Abschnitt ist ein eigener Text: Titel, Kurzname, Erklärung, \
+drei Kernpunkte und was „Ja“ bei dieser Abstimmung bedeutet.
+
+Regeln:
+- {_SIMPLE_FIDELITY_RULE} Und nichts, was das Ergebnis verrät.
+- {_NEUTRALITY_RULE}
+- Schreibe zu, wer etwas will („Die Bundesregierung will …“).
+{_SIMPLE_LANGUAGE_RULES}
+- Der Kurzname beginnt wie der deutsche mit seinem Artikel und bleibt kurz \
+(„Der Tankrabatt“).
+- Der Text zu „Ja“ beginnt wie im Deutschen mit „Ja bedeutet:“.
+- {_STIMMTS_NUMBERS_RULE}
+- Jeder Abschnitt wird für sich umgeschrieben: genau ein Eintrag je \
+Abschnitt, mit seiner Kennung, und nur der neue Text, ohne Anmerkungen.
+- Die Kennungen (S1, S2, …) gehören NUR in ref, nie in die neuen Texte.
+
+Abschnitte:
+{{segments}}
+"""
+
 
 def format_stimmts_prompt(locale: str, segments_block: str) -> str:
+    if locale == SIMPLE_GERMAN_LOCALE:
+        return SIMPLE_STIMMTS_PROMPT.format(segments=segments_block)
+    attribution, short_name, yes_means = _STIMMTS_RULES.get(
+        locale, _STIMMTS_DEFAULT_RULES
+    )
     return STIMMTS_TRANSLATION_PROMPT.format(
-        language=LANGUAGE_NAMES_DE.get(locale, locale), segments=segments_block
+        language=LANGUAGE_NAMES_DE.get(locale, locale),
+        segments=segments_block,
+        attribution=attribution,
+        short_name=short_name,
+        yes_means=yes_means,
+        digits=_STIMMTS_DIGITS.get(locale, ""),
     )

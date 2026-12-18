@@ -374,7 +374,7 @@ export type DailyDigest = {
 // by the feed builder (`ingestion/src/ingestion/feed/models.py`). One item per
 // agenda item of a sitting (debate) or per poll (vote).
 
-export type FeedLocale = 'de' | 'en';
+export type FeedLocale = 'de' | 'de-simple' | 'en' | 'pl' | 'tr' | 'uk' | 'ar';
 
 export type LocalizedPosition = { party_id: string; text: string };
 

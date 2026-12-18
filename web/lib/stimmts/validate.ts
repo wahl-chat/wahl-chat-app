@@ -349,6 +349,8 @@ function readTranslation(
  * Only the shape is checked here: a translation that no longer matches the
  * German is ignored when shown, so a German edit never breaks the game. What
  * a translation must say is checked before upload (validateTranslations).
+ * A language this build does not know is skipped, not refused: puzzles are
+ * uploaded with a new language before every deployment shows it.
  */
 function readTranslations(value: unknown, id: string): Puzzle['translations'] {
   if (!isRecord(value)) {
@@ -357,7 +359,7 @@ function readTranslations(value: unknown, id: string): Puzzle['translations'] {
   const translations: NonNullable<Puzzle['translations']> = {};
   for (const [locale, translation] of Object.entries(value)) {
     if (!(TRANSLATED_LOCALES as readonly string[]).includes(locale)) {
-      return fail(id, `"translations" has an unknown language "${locale}"`);
+      continue;
     }
     translations[locale as (typeof TRANSLATED_LOCALES)[number]] =
       readTranslation(translation, locale, id);

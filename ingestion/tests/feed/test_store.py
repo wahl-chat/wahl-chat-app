@@ -5,7 +5,7 @@
 from types import SimpleNamespace
 from typing import Any
 
-from ingestion.feed.models import CardVideo, FeedItem, LocalizedContent
+from ingestion.feed.models import CardVideo, FeedItem, Locale, LocalizedContent
 from ingestion.feed.prompts import TRANSLATION_PROMPT_VERSION
 from ingestion.feed.store import (
     carry_over_translations,
@@ -18,15 +18,16 @@ from ingestion.feed.store import (
 from tests.feed.samples import sample_items
 
 
-def _with_english(item: FeedItem) -> FeedItem:
+def _with_english(item: FeedItem, locales: tuple[Locale, ...] = ("en",)) -> FeedItem:
     de = item.content["de"]
-    item.content["en"] = LocalizedContent(
-        headline="EN",
-        origin="translated",
-        source_hash=de.source_hash,
-        prompt_version=TRANSLATION_PROMPT_VERSION,
-        generated_at=de.generated_at,
-    )
+    for locale in locales:
+        item.content[locale] = LocalizedContent(
+            headline=locale.upper(),
+            origin="translated",
+            source_hash=de.source_hash,
+            prompt_version=TRANSLATION_PROMPT_VERSION,
+            generated_at=de.generated_at,
+        )
     return item
 
 

@@ -20,6 +20,7 @@ from ingestion.feed.glossary import (
 )
 from ingestion.feed.models import (
     FEED_FORMAT_VERSION,
+    TRANSLATED_LOCALES,
     CardVideo,
     FeedItem,
     TranslatedText,
@@ -87,10 +88,11 @@ def _translated(items: list[FeedItem]) -> dict[str, FeedItem]:
     """Stored as a finished run leaves them: translated, terms looked for."""
     from tests.feed.test_store import _with_english
 
-    stored = {i.id: _with_english(i) for i in items}
+    stored = {i.id: _with_english(i, TRANSLATED_LOCALES) for i in items}
     for item in stored.values():
         item.content["de"].terms_hash = terms_hash(item)
-        item.content["en"].terms_hash = translated_terms_hash(item, "en")
+        for locale in TRANSLATED_LOCALES:
+            item.content[locale].terms_hash = translated_terms_hash(item, locale)
     return stored
 
 
@@ -991,17 +993,22 @@ def test_the_backfill_brings_every_language_up_to_date(
         report = bulk.backfill_translations(object(), None, builder, [BUNDESTAG], 14)  # type: ignore[arg-type]
     finally:
         builder.close()
-    assert report.translation.translated == len(items)
+    assert report.translation.translated == len(items) * len(TRANSLATED_LOCALES)
     for item in written["items"]:
-        assert not needs_translation(item, "en")
-        assert not needs_translated_terms(item, "en")
+        for locale in TRANSLATED_LOCALES:
+            assert not needs_translation(item, locale)
+            assert not needs_translated_terms(item, locale)
     assert debate.content["en"].speaker_roles == [
         TranslatedText(
             source="Bundesministerin der Finanzen",
             text="EN Bundesministerin der Finanzen",
         )
     ]
+    # Einfache Sprache keeps the office as it is named.
+    assert debate.content["de-simple"].speaker_roles == []
     [entry] = written["glossary"]
     assert entry.translations["en"].term == "EN Aktuelle Stunde"
+    # ...and the term it explains: the fake's reworded one is refused.
+    assert set(entry.translations) == set(TRANSLATED_LOCALES) - {"de-simple"}
     assert written["politicians"] == ["11005000"]
     assert report.politicians == ["11005000"]
