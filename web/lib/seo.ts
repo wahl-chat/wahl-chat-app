@@ -5,6 +5,7 @@ import {
   type Locale,
   isLocale,
 } from '@/i18n/locales';
+import { wordmarkPreviewPath } from '@/lib/daily/hallo-politik';
 import type { Context } from '@/lib/firebase/firebase.types';
 import { IS_EMBEDDED, formatDate } from '@/lib/utils';
 import arMessages from '@/messages/ar';
@@ -126,7 +127,7 @@ export function feedSiteName(locale: Locale): string {
 
 /** The feed's link-preview image: the Hallo Politik wordmark, 1200×630. */
 export function feedImageUrl(locale: Locale): string {
-  return `${BASE_URL}/images/hallo-politik/og_${locale}.png`;
+  return `${BASE_URL}${wordmarkPreviewPath(locale)}`;
 }
 
 /** The address the general chat is linked and indexed under. */

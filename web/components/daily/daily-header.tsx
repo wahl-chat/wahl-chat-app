@@ -5,9 +5,11 @@ import MobileNavbar from '@/components/navbar/mobile-navbar';
 import { InstallAppButton } from '@/components/pwa/install-app-button';
 import { Link } from '@/i18n/navigation';
 import { HEADER_ASK_SLOT } from '@/lib/daily/chat-handoff';
+import { wordmark } from '@/lib/daily/hallo-politik';
 import { IS_EMBEDDED, cn } from '@/lib/utils';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
+import type { CSSProperties } from 'react';
 import { FOCUS_RING } from './card-styles';
 import WeeklySignupButton from './weekly-signup-button';
 
@@ -27,44 +29,49 @@ import WeeklySignupButton from './weekly-signup-button';
 function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
   const locale = useLocale();
   const t = useTranslations('nav');
-  const wordmark = `/images/hallo-politik/hallo-politik_${locale}`;
-  const wordmarkClass = 'h-10 w-auto max-[380px]:h-9 sm:h-12';
+  const mark = wordmark(locale);
+  // Sized by width, not height: the greeting's bubble is taller in some
+  // languages, and a fixed width keeps POLITIK the same size in all of them.
+  const wordmarkClass = 'h-auto w-[var(--wordmark-width)]';
 
   return (
     <header className="daily-header sticky top-0 z-30 h-header border-b border-[var(--daily-border)] bg-[var(--daily-canvas)]">
       <div className="mx-auto flex size-full max-w-screen-sm items-center justify-between gap-2 px-4 sm:gap-4">
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div
+          className="flex shrink-0 items-center gap-2 [--wordmark-width:79px] max-[380px]:[--wordmark-width:71px] sm:gap-3 sm:[--wordmark-width:95px]"
+          style={{ '--politik-drop': mark.politikDrop } as CSSProperties}
+        >
           <Link
             href="/"
             aria-label={t('feedBrand')}
             className={cn(FOCUS_RING, 'flex items-center rounded-md')}
           >
             <Image
-              src={`${wordmark}_light.svg`}
+              src={mark.light}
               alt=""
-              width={531}
-              height={269}
+              width={mark.width}
+              height={mark.height}
               unoptimized
               className={cn(wordmarkClass, 'dark:hidden')}
             />
             <Image
-              src={`${wordmark}_dark.svg`}
+              src={mark.dark}
               alt=""
-              width={531}
-              height={269}
+              width={mark.width}
+              height={mark.height}
               unoptimized
               className={cn(wordmarkClass, 'hidden dark:block')}
             />
           </Link>
           {/* Beside the brand rather than in the menu: the feed is published
               in more than one language, and readers should see that at a
-              glance. Lowered onto the POLITIK line, whose middle sits a fifth
-              of the wordmark's height below the wordmark's middle. */}
+              glance. Lowered onto the POLITIK line, whose drop below the
+              wordmark's middle depends on the language's artwork. */}
           {!IS_EMBEDDED && (
             <LocaleSwitcher
               align="start"
               chevron="leading"
-              className="translate-y-2 gap-1 border-0 px-1.5 text-[var(--daily-ink)] hover:text-[var(--daily-ink)] max-[380px]:translate-y-[7px] sm:translate-y-[9.5px]"
+              className="translate-y-[calc(var(--politik-drop)*var(--wordmark-width))] gap-1 border-0 px-1.5 text-[var(--daily-ink)] hover:text-[var(--daily-ink)]"
             />
           )}
         </div>
