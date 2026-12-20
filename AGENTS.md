@@ -735,6 +735,78 @@ reuse the same item: the feed now, later briefings and social posts.
   video without a rebuild. Posters are not cut against the emulator, with
   `--dry-run` or with `--skip-posters`. A remote run needs an ffmpeg that
   writes WebP (libwebp) on the PATH; Homebrew's does not, the image's does.
+- **Subtitles.** Each debate card's video has a German and an English
+  track (`ingestion/src/ingestion/feed/subtitles/`).
+  - **Source.** The Bundestag's own WebVTT for the video
+    (`webtv.bundestag.de/pservices/player/vtt/`), which appears two to four
+    days after the sitting. An empty file means "not out yet": neither a
+    failure nor an attempt, the next run looks again. The parser accepts the
+    variants the Bundestag serves (BOM, CRLF, cue ids and settings, no hours).
+  - **Shift.** The file runs a near-constant number of seconds off the MP4.
+    The job downloads each speech's audio once and measures one shift from
+    short clips (`shift.py`): at most 15 recognition calls and 60 s per
+    speech, candidates -2 to +8 s in half-second steps, a winner needs at
+    least 4 of 6 probes, a hit at the start and the end, and a clear lead over
+    every shift more than 1 s away. No clear shift means no subtitles: no
+    subtitles are better than wrong ones. Recogniser: whisper.cpp
+    when `WHISPER_CLI` (default `whisper-cli`) is on the PATH and
+    `WHISPER_MODEL_PATH` names a model file; no recogniser or no ffmpeg skips
+    the step. A Gemini transcriber exists for the eval but is not the default.
+  - **Deployed runs make no subtitles yet.** The image has no whisper.cpp, so
+    the step skips there until the eval has chosen an engine and it ships:
+    the whisper binary and a model in the image with `WHISPER_MODEL_PATH`, or
+    Gemini as the default.
+  - **Tracks.** German is the Bundestag's cues, shifted and otherwise as
+    published. English is translated sentence by sentence with the
+    publication roster and checked like the feed's texts (empty, runaway
+    text, lost numbers) and for lost or doubled sentences, all or nothing per
+    speech (`SUBTITLE_TRANSLATION_PROMPT`). Only English is cut into cues
+    (`sentences.py`): at most 2 lines of 42 characters, never past its
+    sentence's end and never into a cue under 0.7 s. A sentence whose span is
+    too short for its text gets cues of more than two lines.
+  - **Storage.** `public/feed/subtitles/{content_id}/{hash}.{locale}.vtt` in
+    the env bucket, `text/vtt; charset=utf-8`, public and immutable. The hash
+    covers the source cues, the shift and `SUBTITLE_PROMPT_VERSION`. A card
+    with both tracks is never due again, so a corrected source or a new
+    prompt reaches it only under `--force-subtitles`; a bump alone leaves
+    every finished card as it is. A refused English keeps the German track
+    and the stored shift, so the retry costs no listening.
+  - **On the card.** `debate.card_video.subtitles` (`CardSubtitles`): `shift`,
+    `tracks` (locale to path), `source_hash`, `attempts`. Subtitles belong to
+    the video: a new `start` on the same `video_url` keeps them. A failure
+    never removes a track made from the same source and shift.
+  - **Attempts.** At most `MAX_SUBTITLE_ATTEMPTS` (3). Only "no clear shift",
+    "English refused" and an audio download that ran its full timeout count.
+    A missing file, a timed-out step and a host error count for nothing. After
+    `MAX_FAILURES_IN_A_ROW` host errors the step ends for the run.
+  - **When it runs.** After the posters and the speakers, before the late
+    cache clear and the push, so a slow recogniser never holds back the feed.
+    Its time ends with the grace, 75 s after `--time-budget`. A speech starts
+    only while at least 200 s remain before that end, so only when the steps
+    before it finished at least 125 s before `--time-budget`. Each card is
+    stored as soon as it is made. It never fails the run.
+    `--skip-subtitles` leaves it out; `--force-subtitles`
+    measures and writes every card of the window again. Against the emulator,
+    or with `--dry-run`, it does nothing (no uploads); the seed carries a
+    sample under `web/public/feed-subtitles/fixture/`.
+  - **Older days.** A run with a longer `--days` window picks up cards that
+    lack tracks. A run handles as many speeches as its grace allows, so
+    backfill over several runs.
+  - **Web.** One `<track>` in the video's native controls, for the page's
+    language only (Chrome keeps it in the ⋮ menu). It is on by default except
+    in German; the reader's choice is remembered per language in
+    `localStorage` (`video:subtitles:{locale}`, never sent anywhere).
+    `web/lib/daily/subtitles.ts` holds `SPEECH_SUBTITLES_ENABLED`, the kill
+    switch. The files are served same-origin through the `/feed-subtitles`
+    rewrite in `web/next.config.ts`, because the video host sends no CORS.
+    A locale without a track shows nothing. The large views credit the
+    Bundestag and show `TranslationNotice`. Events (categories only):
+    `speech_video_play`, `speech_subtitles_toggled`
+    (`web/lib/daily/analytics.ts`).
+  - **Eval.** `make eval-subtitles` compares the recognisers against
+    `evals/data/subtitles_eval/gold.json`, which counts only entries a person
+    has checked by ear (see the README next to it). Run it before changing the
+    probes, the shifts or the engine.
 - **Stores.**
   - Firestore `feed_items/{item_id}` is the source of truth.
   - `feed_editions/{parliament}_{YYYY-MM-DD}` lists the items of one day in
@@ -1264,6 +1336,12 @@ The site speaks German and English. German is the default and keeps its URLs
   keys and placeholders.
 - **Content the jobs translate.** Each job writes its own languages, so new
   content reaches English readers without a manual step:
+  - Subtitles: the feed job translates each speech's German track
+    (see "Subtitles" under "The parliament feed"). The step and the prompt are
+    English-only today: a new language needs its code in `SUBTITLE_LOCALES`
+    in `ingestion/src/ingestion/feed/subtitles/step.py`, a translation call and
+    prompt per language (`translate.py`, `SUBTITLE_TRANSLATION_PROMPT`), and a
+    `SUBTITLE_PROMPT_VERSION` bump.
   - The feed stores its texts per locale, including the suggested answers, the
     glossary, speakers' offices and politician records (see "The parliament
     feed").
