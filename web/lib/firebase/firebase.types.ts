@@ -300,6 +300,18 @@ export type DigestQuote = {
   party_name: string;
 };
 
+/** The subtitle files of a card's speech; see `CardSubtitles` in the
+ * backend's `feed/models.py`. */
+export type CardSubtitles = {
+  /** Seconds added to every Bundestag cue; null until one was measured. */
+  shift: number | null;
+  /** Locale to a path under `public/feed/subtitles/` in the env bucket. A
+   * locale without a file has no subtitles. */
+  tracks: Partial<Record<string, string>>;
+  source_hash: string | null;
+  attempts: number;
+};
+
 /** The speech a debate card plays. The poster is cut at `start` and the
  * player opens at `start`, so play continues from the frame the poster shows;
  * see `CardVideo` in the backend's `feed/models.py`. */
@@ -311,6 +323,8 @@ export type CardVideo = {
   poster_url: string | null;
   speaker: string | null;
   party_name: string | null;
+  /** Absent or null until the subtitle step has looked at the speech. */
+  subtitles?: CardSubtitles | null;
 };
 
 export type DigestSessionSection = {
