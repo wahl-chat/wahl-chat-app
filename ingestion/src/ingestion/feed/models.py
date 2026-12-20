@@ -237,6 +237,24 @@ class DebateParty(BaseModel):
     position_sources: list[SpeechSource] = Field(default_factory=list)
 
 
+class CardSubtitles(BaseModel):
+    """The subtitle files of a card's speech. Facts, like ``poster_url``: the
+    same in every locale, which picks its own track."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Seconds added to every Bundestag cue so it starts with the words; None
+    # until one was measured.
+    shift: Optional[float] = None
+    # Locale to path under ``public/feed/subtitles/`` in the env bucket. A
+    # locale without a track has none: no file is better than a wrong one.
+    tracks: dict[str, str] = Field(default_factory=dict)
+    # The hash in the paths (source cues, shift, prompt version).
+    source_hash: Optional[str] = None
+    # Runs that found no clear shift or could not translate the speech.
+    attempts: int = 0
+
+
 class CardVideo(BaseModel):
     """The speech a debate card plays, and a still of where it starts. The
     poster is cut at ``start`` and the player opens at ``start``, so pressing
@@ -252,6 +270,8 @@ class CardVideo(BaseModel):
     poster_url: Optional[str] = None
     speaker: Optional[str] = None
     party_name: Optional[str] = None
+    # None until the subtitle step has looked at the speech.
+    subtitles: Optional[CardSubtitles] = None
 
 
 class DebateFacts(BaseModel):

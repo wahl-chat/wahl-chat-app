@@ -9,7 +9,7 @@
         run-manifestos run-manifesto-uploads upload-manifesto-uploads \
         collect-speeches fetch-mdb-stammdaten \
         update-speeches speeches-stats export-prod-slice \
-        build-feed setup-feed-collection backfill-feed eval-feed \
+        build-feed setup-feed-collection backfill-feed eval-feed eval-subtitles \
         run-procedures procedures-report eval-procedure-documents \
         eval-procedure-chat eval-web-context eval-citation-check \
         translate-messages translate-stimmts
@@ -373,6 +373,13 @@ backfill-feed:
 #   make eval-feed ARGS="--make-gold"   # once: draft gold positions to check by hand
 eval-feed:
 	cd evals && uv run python -m wahlchat_evals.feed $(ARGS)
+
+# Speech recognition engines for subtitle timing against the shifts checked by
+# ear (recognition calls, writes nothing; --make-gold drafts candidates):
+#   make eval-subtitles
+#   make eval-subtitles ARGS="--make-gold --videos-json /tmp/card_videos.json"
+eval-subtitles:
+	cd evals && uv run python -m wahlchat_evals.subtitles $(ARGS)
 
 # Procedures in answers: speeches + votes alone vs. with procedure profiles and
 # Drucksachen, on a fixed question set, side by side for a person to judge.
