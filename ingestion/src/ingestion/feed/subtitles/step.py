@@ -22,10 +22,13 @@ What counts against a speech, and what does not:
   ``MAX_SUBTITLE_ATTEMPTS`` it is left alone. A refused English keeps the
   German track: German readers lose nothing over it.
 
-The step runs in the grace after the job's time budget, which ends before the
-task's hard cap. A speech starts only with ``SUBTITLE_SPEECH_RESERVE_S`` left
-of it, its download and listening are cut at its end, and each card is stored
-as soon as it is made, so a stop loses at most the speech in hand.
+The step runs after the build, against the same deadline as the job's other
+late steps (the time budget plus a short grace), which ends before the task's
+hard cap. A speech starts only while ``SUBTITLE_SPEECH_RESERVE_S`` remain
+before that deadline, so on a run whose build used most of its budget the step
+makes nothing and a later run catches up. A speech's download and word timing
+end in time for the deadline, and each card is stored as soon as it is made, so a
+stop loses at most the speech in hand.
 """
 
 from __future__ import annotations
@@ -50,12 +53,13 @@ from ingestion.feed.subtitles.sentences import (
     cues_to_sentences,
     sentences_to_cues,
 )
-from ingestion.feed.subtitles.shift import Transcriber, measure_shift
 from ingestion.feed.subtitles.transcribe import (
     DOWNLOAD_TIMEOUT_S,
     DownloadTimeout,
+    WORD_PROBE_MAX_S,
     TranscriptionError,
-    default_transcriber,
+    WordTimer,
+    default_word_timer,
     local_audio,
 )
 from ingestion.feed.subtitles.vtt import (
@@ -65,6 +69,7 @@ from ingestion.feed.subtitles.vtt import (
     shift_cues,
     write_vtt,
 )
+from ingestion.feed.subtitles.word_shift import measure_shift_by_words
 
 if TYPE_CHECKING:
     from google.cloud.storage import Bucket
@@ -81,17 +86,14 @@ SUBTITLE_CONTENT_TYPE = "text/vtt; charset=utf-8"
 # A card is done once it has a track in each.
 SUBTITLE_LOCALES = ("de", "en")
 MAX_SUBTITLE_ATTEMPTS = 3
-# Listening time per speech, so a sitting day's debates fit the job's runs.
+# Word-timing time per speech, so a sitting day's debates fit the job's runs.
 SPEECH_SECONDS = 60.0
-# Listening, the translation calls and the uploads after the download. The
-# deadline is checked before each probe, not during one: a probe already in
-# flight when listening ends can still take its cut and recognition timeouts
-# (15 s + 30 s in ``transcribe``). That eats the 20 s left here for
-# translation and uploads, so a speech can end some 25 s past the grace end,
-# plus its translation and uploads.
-LISTEN_AND_STORE_S = SPEECH_SECONDS + 20.0
+# Worst case after the download: word timing stops starting calls
+# ``WORD_PROBE_MAX_S`` before the deadline, so the last call ends by the
+# deadline; the 20 s left cover the translation and the uploads.
+LISTEN_AND_STORE_S = SPEECH_SECONDS + WORD_PROBE_MAX_S + 20.0
 # What a speech may take at most: its full download and everything after.
-SUBTITLE_SPEECH_RESERVE_S = 200.0
+SUBTITLE_SPEECH_RESERVE_S = DOWNLOAD_TIMEOUT_S + LISTEN_AND_STORE_S
 
 # ``not_yet``: nothing failed, try again next run (the file is not out, or the
 # time budget ended the speech). ``host_error``: the Bundestag, the video host
@@ -115,7 +117,7 @@ StoreCard = Callable[[str, CardVideo], None]
 
 
 class AudioSource(Protocol):
-    """A video URL in, a local audio file to cut the probes from while open."""
+    """A video URL in, a local audio file to cut the clips from while open."""
 
     def __call__(
         self, video_url: str, *, timeout: float = ...
@@ -165,7 +167,7 @@ def _known_shift(previous: Optional[CardSubtitles], cues: list[Cue]) -> Optional
 def subtitles_maker(
     env: Optional[str] = None,
     bucket: Optional["Bucket"] = None,
-    transcribe: Optional[Transcriber] = None,
+    transcribe: Optional[WordTimer] = None,
     fetch: Callable[[str], list[Cue]] = fetch_bundestag_vtt,
     *,
     translate: Translate,
@@ -175,15 +177,15 @@ def subtitles_maker(
 ) -> SubtitleMaker:
     """Makes and uploads a card's subtitles into the env's bucket.
 
-    ``transcribe`` defaults to ``default_transcriber()``; it gets the path of
-    the speech's downloaded audio where it would take the video URL.
-    ``deadline`` (a ``clock()`` reading) is the end of the step's time: the
-    download and the listening end in time for it.
+    ``transcribe`` is the word timer and defaults to ``default_word_timer()``;
+    it gets the path of the speech's downloaded audio. ``deadline`` (a
+    ``clock()`` reading) is the end of the step's time: the download and the
+    word timing end in time for it.
     """
     target = (
         bucket if bucket is not None else storage_client().bucket(bucket_for_env(env))
     )
-    hear = transcribe if transcribe is not None else default_transcriber()
+    hear = transcribe if transcribe is not None else default_word_timer()
     if hear is None:
         raise ValueError("no speech recogniser available")
 
@@ -204,21 +206,30 @@ def subtitles_maker(
             return DOWNLOAD_TIMEOUT_S
         return min(DOWNLOAD_TIMEOUT_S, deadline - clock() - LISTEN_AND_STORE_S)
 
-    def measure(cues: list[Cue], video_url: str, timeout: float) -> Optional[float]:
+    def measure(
+        cues: list[Cue], video_url: str, timeout: float
+    ) -> tuple[Optional[float], bool]:
         with audio(video_url, timeout=timeout) as path:
             listen_until = clock() + SPEECH_SECONDS
+            run_capped = (
+                deadline is not None and deadline - WORD_PROBE_MAX_S < listen_until
+            )
             if deadline is not None:
-                listen_until = min(listen_until, deadline)
-            result = measure_shift(cues, path, hear, deadline=listen_until, clock=clock)
+                listen_until = min(listen_until, deadline - WORD_PROBE_MAX_S)
+            result = measure_shift_by_words(
+                cues, path, hear, deadline=listen_until, clock=clock
+            )
         logger.info(
-            "Shift for %s: %s (%d of %d probes, %d calls)",
+            "Shift for %s: %s (%d of %d probes agree, %d calls)",
             video_url,
             result.shift,
             result.hits,
             result.probes,
             result.calls,
         )
-        return result.shift
+        # Only the run's end says nothing about the speech; one that cannot
+        # finish within its own minute is a speech without a clear shift.
+        return result.shift, result.out_of_time and run_capped
 
     def make(card: CardVideo) -> SubtitleResult:
         content = content_id(card.video_url)
@@ -237,7 +248,7 @@ def subtitles_maker(
             if timeout <= 0:
                 return "not_yet", None
             try:
-                shift = measure(cues, card.video_url, timeout)
+                shift, out_of_time = measure(cues, card.video_url, timeout)
             except DownloadTimeout as exc:
                 logger.warning("Could not download %s: %s", card.video_url, exc)
                 # Only the full timeout says something about the speech; one
@@ -249,7 +260,8 @@ def subtitles_maker(
                 logger.warning("Could not listen to %s: %s", card.video_url, exc)
                 return "host_error", None
             if shift is None:
-                return "no_shift", None
+                # Time that ran out says nothing about the speech.
+                return ("not_yet" if out_of_time else "no_shift"), None
         key = subtitle_hash(cues, shift)
         shifted = shift_cues(cues, shift)
         german = CardSubtitles(

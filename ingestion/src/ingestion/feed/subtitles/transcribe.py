@@ -4,10 +4,11 @@
 
 """Speech recognition for the shift probes: what is heard in a short clip.
 
-Two engines fit the `Transcriber` shape: whisper.cpp run locally, and Gemini
-with audio input. Both hear the same clip, cut by ffmpeg straight from the
-video URL, so the subtitle eval (`make eval-subtitles`) compares the engines
-and nothing else.
+The feed job times words with `whisper_word_timer` / `default_word_timer`.
+The `Transcriber` engines (whisper.cpp run locally, and Gemini with audio
+input) remain only for the subtitle eval's old method (`make eval-subtitles`),
+which compares them on the same clip, cut by ffmpeg straight from the video
+URL, so the engines are all that differs.
 
 The feed job downloads a speech's audio once (`local_audio`) and hands the
 transcribers that file's path in place of the URL: ffmpeg opens either, and a
@@ -23,16 +24,18 @@ a speech without a shift.
 from __future__ import annotations
 
 import base64
+import json
 import os
 import shutil
 import subprocess
 import tempfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional, Protocol
 
-from ingestion.feed.subtitles.shift import Transcriber
+from ingestion.feed.subtitles.shift import Transcriber, _words
 
 # A clip needs the file's index and a few seconds around `start`; a cut that
 # takes longer is a slow host, not a long file.
@@ -44,6 +47,12 @@ DOWNLOAD_TIMEOUT_S = 120.0
 # stops a hung process.
 _WHISPER_TIMEOUT_S = 30
 _GEMINI_TIMEOUT_S = 30
+# Word timing runs the model with DTW over a clip of about 14 s, which takes
+# a few seconds on the base model; this only stops a hung process.
+_WORD_TIMER_TIMEOUT_S = 30
+# The longest one word-timing call can take (cut, then recognition): the step
+# stops starting calls this long before its deadline so the last one ends by it.
+WORD_PROBE_MAX_S = _CUT_TIMEOUT_S + _WORD_TIMER_TIMEOUT_S
 # Whisper and Gemini both resample to 16 kHz mono; cutting it that way keeps
 # each request small.
 _SAMPLE_RATE = 16000
@@ -292,9 +301,121 @@ def whisper_from_env() -> Optional[Transcriber]:
 
 
 def default_transcriber() -> Optional[Transcriber]:
-    """The engine the subtitle step uses, or None when it is not available here.
+    """The whisper.cpp `Transcriber`, or None when it is not available here.
 
-    whisper.cpp until the subtitle eval has compared it with Gemini on the
-    hand-checked gold set.
+    Kept for the eval's old method only; the feed job uses `default_word_timer`.
     """
     return whisper_from_env()
+
+
+@dataclass(frozen=True)
+class HeardWord:
+    """A lower-case word the recogniser heard and when it starts in the clip."""
+
+    word: str
+    start: float
+
+
+WordTimer = Callable[[str, float, float], list[HeardWord]]
+
+
+def _is_special_token(text: str) -> bool:
+    # whisper.cpp marks its control tokens as `[_BEG_]` or `[_TT_123]`.
+    return text.startswith("[_") and text.endswith("]")
+
+
+def words_from_whisper_json(data: dict[str, Any]) -> list[HeardWord]:
+    """Words with start times from whisper-cli's full JSON (`-ojf -dtw`).
+
+    A token that begins with a space starts a word; the rest, punctuation
+    included, continues it. The start is the first token's DTW time, which
+    follows the audio far more closely than the segment offsets. DTW is applied
+    only with flash attention off: otherwise every time is -1, and timing
+    words at -0.01 s would pass as a real result, so it is refused.
+    """
+    groups: list[tuple[float, str]] = []
+    for segment in data.get("transcription", []):
+        for token in segment.get("tokens", []):
+            text = str(token.get("text", ""))
+            if _is_special_token(text):
+                continue
+            if text.startswith(" ") or not groups:
+                if not _words(text):
+                    continue
+                dtw = token.get("t_dtw", -1)
+                if dtw < 0:
+                    raise TranscriptionError(
+                        "whisper gave no DTW word times (flash attention on?)"
+                    )
+                groups.append((dtw / 100, text))
+            else:
+                start, joined = groups[-1]
+                groups[-1] = (start, joined + text)
+    return [
+        HeardWord(word=word, start=start)
+        for start, text in groups
+        for word in _words(text)
+    ]
+
+
+def whisper_word_timer(
+    model_path: str,
+    *,
+    dtw_preset: str = "base",
+    cut: Optional[AudioCutter] = None,
+) -> WordTimer:
+    """whisper.cpp with DTW token timestamps on each clip, German forced."""
+
+    def time_words(video_url: str, start: float, duration: float) -> list[HeardWord]:
+        audio = (cut or cut_audio)(video_url, start, duration)
+        with tempfile.TemporaryDirectory() as folder:
+            clip = Path(folder) / "clip.wav"
+            clip.write_bytes(audio)
+            prefix = Path(folder) / "out"
+            try:
+                subprocess.run(
+                    [
+                        _whisper_cli(),
+                        "-m",
+                        model_path,
+                        "-f",
+                        str(clip),
+                        "-l",
+                        "de",
+                        "-np",
+                        "-ojf",
+                        # DTW silently yields no times with flash attention on.
+                        "-nfa",
+                        "-dtw",
+                        dtw_preset,
+                        "-of",
+                        str(prefix),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=_WORD_TIMER_TIMEOUT_S,
+                    check=True,
+                )
+                data = json.loads(
+                    prefix.with_suffix(".json").read_text(encoding="utf-8")
+                )
+            except (subprocess.SubprocessError, OSError, ValueError) as exc:
+                if isinstance(exc, (subprocess.SubprocessError, OSError)):
+                    raise _process_error("whisper", exc) from exc
+                raise TranscriptionError(
+                    f"whisper wrote unreadable JSON: {exc}"
+                ) from exc
+        return words_from_whisper_json(data)
+
+    return time_words
+
+
+def default_word_timer() -> Optional[WordTimer]:
+    """The word timer when whisper.cpp is available here, under the same
+    environment rules as `whisper_from_env`."""
+    model_path = os.getenv("WHISPER_MODEL_PATH")
+    if not model_path or not Path(model_path).is_file():
+        return None
+    if shutil.which(_whisper_cli()) is None:
+        return None
+    return whisper_word_timer(model_path)

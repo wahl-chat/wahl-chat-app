@@ -74,6 +74,9 @@ class ShiftResult:
     hits: int
     probes: int
     calls: int
+    # The deadline stopped the search before every probe was timed and what was
+    # timed did not settle a shift: the speech is undecided, not shiftless.
+    out_of_time: bool = False
 
 
 def _words(text: str) -> list[str]:

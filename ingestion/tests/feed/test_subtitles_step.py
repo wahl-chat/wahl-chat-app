@@ -25,10 +25,32 @@ from ingestion.feed.subtitles.step import (
 from ingestion.feed.subtitles.transcribe import (
     DOWNLOAD_TIMEOUT_S,
     DownloadTimeout,
+    WORD_PROBE_MAX_S,
+    HeardWord,
     TranscriptionError,
+    WordTimer,
 )
 from ingestion.feed.subtitles.vtt import Cue, parse_vtt
-from tests.feed.test_subtitles_shift import CUES, URL, fake
+from tests.feed.test_subtitles_shift import CUES, URL, _spoken_words
+
+
+def fake(shift: float, cues: list[Cue] = CUES) -> WordTimer:
+    """A word timer for a video that runs `shift` seconds behind the file."""
+    words = _spoken_words(cues, lambda _: shift)
+
+    def timer(audio: str, start: float, duration: float) -> list[HeardWord]:
+        return [
+            HeardWord(w.lower(), t - start)
+            for t, w in words
+            if start <= t < start + duration
+        ]
+
+    return timer
+
+
+def deaf(audio: str, start: float, duration: float) -> list[HeardWord]:
+    return []
+
 
 DE = "2/aaaa.de.vtt"
 EN = "2/aaaa.en.vtt"
@@ -282,6 +304,12 @@ def test_upload_is_utf8_vtt_immutable_public() -> None:
     assert english[0].start == pytest.approx(2.0)
 
 
+def test_step_stores_shift_to_tenth() -> None:
+    outcome, made = _maker(_Bucket(), shift=0.43)(_card())
+    assert outcome == "written"
+    assert made is not None and made.shift == 0.4
+
+
 def test_a_stored_file_is_not_uploaded_again() -> None:
     bucket = _Bucket(exists=True)
     outcome, _ = _maker(bucket)(_card())
@@ -330,7 +358,7 @@ def test_a_failed_download_is_a_host_error() -> None:
     assert _maker(_Bucket(), audio=failing)(_card()) == ("host_error", None)
 
 
-def test_the_audio_is_downloaded_once_and_the_probes_cut_from_it() -> None:
+def test_the_audio_is_downloaded_once_and_the_clips_cut_from_it() -> None:
     opened: list[str] = []
     heard: list[str] = []
     spoken = fake(2.0)
@@ -340,9 +368,9 @@ def test_the_audio_is_downloaded_once_and_the_probes_cut_from_it() -> None:
         opened.append(video_url)
         yield "/tmp/speech.wav"
 
-    def transcribe(path: str, start: float, duration: float) -> str:
+    def transcribe(path: str, start: float, duration: float) -> list[HeardWord]:
         heard.append(path)
-        return spoken(URL, start, duration)
+        return spoken(path, start, duration)
 
     make = subtitles_maker(
         "dev",
@@ -362,7 +390,7 @@ def test_no_clear_shift_writes_nothing() -> None:
     unheard = subtitles_maker(
         "dev",
         bucket=bucket,  # type: ignore[arg-type]
-        transcribe=lambda *_: "",
+        transcribe=deaf,
         fetch=lambda url: CUES,
         translate=_english,
         audio=_same_url,
@@ -407,13 +435,13 @@ def test_a_known_shift_is_not_measured_again() -> None:
     key = subtitle_hash(CUES, 2.0)
     german = CardSubtitles(shift=2.0, tracks={"de": f"2/{key}.de.vtt"}, source_hash=key)
 
-    def deaf(*_: Any) -> str:
+    def not_called(*_: Any) -> list[HeardWord]:
         raise AssertionError("the stored shift still fits the file")
 
     make = subtitles_maker(
         "dev",
         bucket=_Bucket(),  # type: ignore[arg-type]
-        transcribe=deaf,
+        transcribe=not_called,
         fetch=lambda url: CUES,
         translate=_english,
         audio=_same_url,
@@ -554,13 +582,13 @@ def test_no_download_starts_without_time_to_listen() -> None:
 
 def test_listening_ends_with_the_grace(monkeypatch: pytest.MonkeyPatch) -> None:
     deadlines: list[Optional[float]] = []
-    measure = step.measure_shift
+    measure = step.measure_shift_by_words
 
     def spy(*args: Any, deadline: Optional[float] = None, **kwargs: Any) -> Any:
         deadlines.append(deadline)
         return measure(*args, deadline=deadline, **kwargs)
 
-    monkeypatch.setattr(step, "measure_shift", spy)
+    monkeypatch.setattr(step, "measure_shift_by_words", spy)
     _timed_maker(_Clock(0.0), 10_000.0, [])(_card())
     clock = _Clock(0.0)
     grace_end = step.LISTEN_AND_STORE_S + 40.0
@@ -571,7 +599,19 @@ def test_listening_ends_with_the_grace(monkeypatch: pytest.MonkeyPatch) -> None:
         yield video_url
 
     _timed_maker(clock, grace_end, [], audio=slow)(_card())
-    assert deadlines == [step.SPEECH_SECONDS, grace_end]
+    assert deadlines == [step.SPEECH_SECONDS, grace_end - WORD_PROBE_MAX_S]
+
+
+def test_the_last_probe_ends_by_the_deadline_and_the_download_leaves_room() -> None:
+    assert WORD_PROBE_MAX_S == 45
+    assert step.LISTEN_AND_STORE_S == step.SPEECH_SECONDS + WORD_PROBE_MAX_S + 20.0
+    assert step.LISTEN_AND_STORE_S == 125.0
+
+
+def test_a_download_gets_the_deadline_minus_what_follows() -> None:
+    opened: list[float] = []
+    _timed_maker(_Clock(10.0), 200.0, opened)(_card())
+    assert opened == [min(DOWNLOAD_TIMEOUT_S, 200.0 - 10.0 - 125.0)]
 
 
 def test_a_download_that_times_out_in_full_is_an_audio_timeout() -> None:
@@ -589,3 +629,32 @@ def test_a_download_that_times_out_in_full_is_an_audio_timeout() -> None:
 
 def test_the_reserve_covers_a_full_download_and_what_follows() -> None:
     assert SUBTITLE_SPEECH_RESERVE_S >= DOWNLOAD_TIMEOUT_S + step.LISTEN_AND_STORE_S
+
+
+def test_a_speech_cut_by_the_runs_end_is_not_yet_and_counts_nothing() -> None:
+    clock = _Clock(0.0)
+    grace_end = step.LISTEN_AND_STORE_S + 40.0
+
+    @contextmanager
+    def slow(video_url: str, *, timeout: float = DOWNLOAD_TIMEOUT_S) -> Iterator[str]:
+        clock.now = grace_end  # no time left to listen once the download is done
+        yield video_url
+
+    made = _timed_maker(clock, grace_end, [], audio=slow)(_card())
+    assert made == ("not_yet", None)
+
+
+def test_a_speech_cut_by_its_own_minute_still_counts_with_a_late_deadline() -> None:
+    # The grace is far away, so the speech's minute is the binding cap.
+    ticks = iter([0.0, 0.0, *[100.0] * 100])
+    made = subtitles_maker(
+        "dev",
+        bucket=_Bucket(),  # type: ignore[arg-type]
+        transcribe=fake(2.0),
+        fetch=lambda url: CUES,
+        translate=_english,
+        audio=_same_url,
+        clock=lambda: next(ticks),
+        deadline=10_000.0,
+    )(_card())
+    assert made == ("no_shift", None)

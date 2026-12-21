@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ from typing import Any
 import pytest
 
 from ingestion.feed.subtitles import transcribe
+from ingestion.feed.subtitles.shift import _words
 
 VIDEO = "https://example.invalid/app1/2/2_h264.mp4"
 
@@ -383,3 +385,118 @@ def test_probes_are_cut_from_the_local_file(monkeypatch: pytest.MonkeyPatch) -> 
     heard = transcribe.whisper_transcriber("/m.bin")("/tmp/x/speech.wav", 12.0, 2.5)
     assert heard == "Guten Tag"
     assert cut == [transcribe.ffmpeg_audio_command("/tmp/x/speech.wav", 12.0, 2.5)]
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "whisper_dtw.json"
+
+
+def _fixture() -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    return data
+
+
+def test_words_from_whisper_json_joins_tokens_into_words() -> None:
+    data = _fixture()
+    words = transcribe.words_from_whisper_json(data)
+    expected = [w for seg in data["transcription"] for w in _words(seg["text"])]
+    assert [w.word for w in words] == expected
+    first_tokens = [
+        t["t_dtw"] / 100
+        for seg in data["transcription"]
+        for t in seg["tokens"]
+        if t["text"].startswith(" ")
+    ]
+    assert [w.start for w in words] == first_tokens
+
+
+def test_words_skip_special_tokens() -> None:
+    data = {
+        "transcription": [
+            {
+                "tokens": [
+                    {"text": "[_BEG_]", "t_dtw": -1},
+                    {"text": " Guten", "t_dtw": 10},
+                    {"text": " Tag", "t_dtw": 40},
+                    {"text": "[_TT_123]", "t_dtw": -1},
+                ]
+            }
+        ]
+    }
+    words = transcribe.words_from_whisper_json(data)
+    assert [(w.word, w.start) for w in words] == [("guten", 0.1), ("tag", 0.4)]
+
+
+def test_punctuation_joins_the_current_word() -> None:
+    data = {
+        "transcription": [
+            {
+                "tokens": [
+                    {"text": " Ja", "t_dtw": 10},
+                    {"text": ",", "t_dtw": 20},
+                    {"text": " gut", "t_dtw": 30},
+                    {"text": ".", "t_dtw": 40},
+                ]
+            }
+        ]
+    }
+    words = transcribe.words_from_whisper_json(data)
+    assert [(w.word, w.start) for w in words] == [("ja", 0.1), ("gut", 0.3)]
+
+
+def test_words_refuse_missing_dtw() -> None:
+    data = {"transcription": [{"tokens": [{"text": " Hallo", "t_dtw": -1}]}]}
+    with pytest.raises(transcribe.TranscriptionError):
+        transcribe.words_from_whisper_json(data)
+
+
+def test_word_timer_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("WHISPER_CLI", raising=False)
+    seen: list[tuple[list[str], dict[str, Any]]] = []
+
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        seen.append((command, kwargs))
+        out = Path(command[command.index("-of") + 1] + ".json")
+        out.write_text(FIXTURE.read_text(encoding="utf-8"), encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(transcribe.subprocess, "run", run)
+    timer = transcribe.whisper_word_timer("/m/ggml-base.bin", cut=lambda *_: b"RIFF")
+    words = timer(VIDEO, 1.0, 14.0)
+    command, kwargs = seen[0]
+    assert words and words[0].word == "sie"
+    assert command[command.index("-m") + 1] == "/m/ggml-base.bin"
+    assert command[command.index("-l") + 1] == "de"
+    assert command[command.index("-dtw") + 1] == "base"
+    for flag in ("-ojf", "-nfa", "-np"):
+        assert flag in command
+    assert kwargs["timeout"] == 30
+
+
+def test_word_timer_wraps_process_failures(monkeypatch: pytest.MonkeyPatch) -> None:
+    def run(command: list[str], **kwargs: Any) -> None:
+        raise subprocess.TimeoutExpired(command, 60)
+
+    monkeypatch.setattr(transcribe.subprocess, "run", run)
+    timer = transcribe.whisper_word_timer("/m", cut=lambda *_: b"RIFF")
+    with pytest.raises(transcribe.TranscriptionError):
+        timer(VIDEO, 0.0, 14.0)
+
+
+def test_default_word_timer_needs_model_and_binary(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    for name, kwargs in (
+        ("ok", {}),
+        ("nobin", {"binary": False}),
+        ("nomodel", {"model": False}),
+    ):
+        folder = tmp_path / name
+        folder.mkdir()
+        _whisper_available(monkeypatch, folder, **kwargs)
+        timer = transcribe.default_word_timer()
+        assert (timer is not None) == (name == "ok")
+    folder = tmp_path / "nopath"
+    folder.mkdir()
+    _whisper_available(monkeypatch, folder)
+    monkeypatch.delenv("WHISPER_MODEL_PATH")
+    assert transcribe.default_word_timer() is None

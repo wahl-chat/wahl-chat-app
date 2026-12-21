@@ -101,7 +101,7 @@ from ingestion.feed.subtitles.step import (
     no_speech_after,
     subtitles_maker,
 )
-from ingestion.feed.subtitles.transcribe import default_transcriber
+from ingestion.feed.subtitles.transcribe import default_word_timer
 from ingestion.feed.subtitles.translate import translate_sentences
 from ingestion.feed.glossary import (
     GlossaryEntry,
@@ -1090,7 +1090,7 @@ def card_subtitles(
     if shutil.which("ffmpeg") is None:
         logger.warning("No ffmpeg; debate cards get no subtitles this run")
         return None
-    transcribe = default_transcriber()
+    transcribe = default_word_timer()
     if transcribe is None:
         logger.warning("No speech recogniser; debate cards get no subtitles this run")
         return None

@@ -653,7 +653,7 @@ def test_card_subtitles_are_off_against_the_emulator_and_without_a_recogniser(
     builder = FeedBuilder(FakeLLM())
     try:
         monkeypatch.setattr(bulk, "subtitles_maker", lambda *_, **__: "maker")
-        monkeypatch.setattr(bulk, "default_transcriber", lambda: lambda *_: "")
+        monkeypatch.setattr(bulk, "default_word_timer", lambda: lambda *_: [])
         monkeypatch.setattr(bulk.shutil, "which", lambda name: f"/bin/{name}")
         monkeypatch.setenv("FIRESTORE_EMULATOR_HOST", "localhost:8081")
         assert bulk.card_subtitles("dev", builder) is None
@@ -663,7 +663,7 @@ def test_card_subtitles_are_off_against_the_emulator_and_without_a_recogniser(
         monkeypatch.setattr(bulk.shutil, "which", lambda name: None)
         assert bulk.card_subtitles("dev", builder) is None
         monkeypatch.setattr(bulk.shutil, "which", lambda name: f"/bin/{name}")
-        monkeypatch.setattr(bulk, "default_transcriber", lambda: None)
+        monkeypatch.setattr(bulk, "default_word_timer", lambda: None)
         assert bulk.card_subtitles("dev", builder) is None
     finally:
         builder.close()
@@ -678,7 +678,7 @@ def test_card_subtitles_without_a_bucket_skip_the_step(
     builder = FeedBuilder(FakeLLM())
     try:
         monkeypatch.setattr(bulk, "subtitles_maker", no_credentials)
-        monkeypatch.setattr(bulk, "default_transcriber", lambda: lambda *_: "")
+        monkeypatch.setattr(bulk, "default_word_timer", lambda: lambda *_: [])
         monkeypatch.setattr(bulk.shutil, "which", lambda name: f"/bin/{name}")
         monkeypatch.delenv("FIRESTORE_EMULATOR_HOST", raising=False)
         assert bulk.card_subtitles("dev", builder) is None
@@ -696,7 +696,7 @@ def test_card_subtitles_end_with_the_grace(monkeypatch: pytest.MonkeyPatch) -> N
     builder = FeedBuilder(FakeLLM())
     try:
         monkeypatch.setattr(bulk, "subtitles_maker", maker)
-        monkeypatch.setattr(bulk, "default_transcriber", lambda: lambda *_: "")
+        monkeypatch.setattr(bulk, "default_word_timer", lambda: lambda *_: [])
         monkeypatch.setattr(bulk.shutil, "which", lambda name: f"/bin/{name}")
         monkeypatch.delenv("FIRESTORE_EMULATOR_HOST", raising=False)
         assert bulk.card_subtitles("dev", builder, grace_end=123.0) == "maker"
