@@ -33,7 +33,9 @@
   "markdown": {
     "referenceTooltip": "{source} - Seite: {page}",
     "referenceFallback": "Ref. {number}",
-    "videoReference": "Video {name}"
+    "videoReference": "Video {name}",
+    "summary": "Kurz gesagt",
+    "backToSummary": "Zurück zu Kurz gesagt"
   },
   "messageIcon": {
     "noParty": "Keine Partei ausgewählt"
