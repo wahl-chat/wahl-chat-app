@@ -14,8 +14,8 @@ import WeeklySignupButton from './weekly-signup-button';
  * language. Both inks are rendered and CSS shows the one for the colour mode;
  * the wordmarks stay lazy, so the hidden one is never fetched. Beside it only
  * the app and the menu, which holds the account and the language too: the
- * header stays calm and the app its one call. "App installieren" opens the
- * install guide; in the installed app, where it has nothing to do, "Meine
+ * header stays calm and the app its one call. "Als App" opens the install
+ * guide; in the installed app, where it has nothing to do, "Meine
  * Woche" (the weekly digest sign-up, otherwise in the menu) takes its place.
  * Stimmt's? sits in the menu while the game is switched on (`stimmtsEnabled`,
  * the server's reading of the switch), with the rest

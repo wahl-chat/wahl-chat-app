@@ -14,7 +14,7 @@ import { useInstallGuide } from './use-install-guide';
 const NUDGED_KEY = 'pwa:button-nudged';
 
 /**
- * "App installieren" in the feed header, its one filled button. Hidden in CSS
+ * "Als App" in the feed header, its one filled button. Hidden in CSS
  * inside the installed app (`.pwa-browser-only`, from a mark set before the
  * first paint); a JS check would flash the button until hydration. Its logo
  * moves once, on this browser's first visit, and never again.
