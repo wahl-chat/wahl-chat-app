@@ -9,10 +9,14 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Optional
-from src.generic_chat.schemas import AnchorContext, GenericChatDeps, ProcessResult
+from src.generic_chat.schemas import (
+    AnchorContext,
+    GenericChatDeps,
+    Language,
+    ProcessResult,
+)
 from src.generic_chat.tools import BERLIN, federal_terms
 from src.models.context import ContextParty
-from src.generic_chat.schemas import Language
 from wahlchat_common.answer_rules import (
     CITATION_RULES,
     PREFERRED_OUTLETS,

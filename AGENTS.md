@@ -217,6 +217,11 @@ The stream adds a `tool_status` event per tool call.
   citation to the source that supports its sentence, or drops the number; the
   text stays (`generic_chat/citation_check.py`). Fails open after 5 s.
   `GENERIC_CHAT_CITATION_CHECK=off` turns it off.
+- **Answer language.** One small-model call names the language of the
+  question and up to three earlier messages (`generic_chat/language.py`);
+  the answer is written in the first clear one, else the page's. Uses the
+  page's language after 2 s. `GENERIC_CHAT_LANGUAGE_DETECTION=off` turns it
+  off. Details under "Languages".
 - **Related feed items.** A turn without an anchor searches the feed index
   (`wahlchat_feed_{ENV}`, see `generic_chat/related.py`) alongside the answer
   and, when items clearly match, sends `related_items` (`items: [{id}]`, up to

@@ -440,7 +440,7 @@ class GenericChatDeps:
     language: AnswerLanguage
     session_id: str
     # The answer's language; the page's until the question's is known.
-    answer_language: Optional[Language] = None
+    answer_language: Language = field(init=False)
     # The detection still running: the first model request does not wait for
     # it, every later one does (see ``agent``).
     pending_language: Optional[PendingLanguage] = None
@@ -465,8 +465,7 @@ class GenericChatDeps:
     press_seen: set[str] = field(default_factory=set)
 
     def __post_init__(self) -> None:
-        if self.answer_language is None:
-            self.answer_language = Language.of_page(self.language)
+        self.answer_language = Language.of_page(self.language)
 
     def take_ready_language(self) -> None:
         """Adopts the detected language if it is already known."""
@@ -481,11 +480,11 @@ class GenericChatDeps:
         if self.pending_language is not None:
             self.answer_language = await self.pending_language.get()
             self.pending_language = None
-        return self.answer_language or Language.of_page(self.language)
+        return self.answer_language
 
     @property
     def answer_language_name(self) -> str:
-        return (self.answer_language or Language.of_page(self.language)).name
+        return self.answer_language.name
 
     def set_focus(self, party_ids: list[str]) -> None:
         """Keeps the ids the context knows, in request order."""

@@ -558,8 +558,7 @@ async def stream_generic_chat(
             if not restart:
                 break
             logger.info(
-                "answer language: answer restarted in %s",
-                deps.answer_language.code if deps.answer_language else "?",
+                "answer language: answer restarted in %s", deps.answer_language.code
             )
 
         if text_id is None:

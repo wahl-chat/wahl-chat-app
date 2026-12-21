@@ -2,11 +2,10 @@
 
 import { Markdown } from '@/components/markdown';
 import { useMediaViewer } from '@/components/providers/media-viewer-provider';
-import { answerLanguage } from '@/lib/chat-language';
 import { opensWithLabel, splitSummary } from '@/lib/chat-summary';
 import type { Source } from '@/lib/stores/chat-store.types';
 import { getSourceMediaLinks } from '@/lib/utils';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import AnswerSummary from './answer-summary';
 
@@ -20,7 +19,6 @@ type Props = {
 
 function ChatMarkdown({ message }: Props) {
   const t = useTranslations('chat.markdown');
-  const locale = useLocale();
   const mediaViewer = useMediaViewer();
   const ownId = useId().replace(/[^\w-]/g, '');
 
@@ -102,12 +100,7 @@ function ChatMarkdown({ message }: Props) {
   return (
     <>
       {summary && summary.length > 0 && (
-        <AnswerSummary
-          id={anchorPrefix}
-          points={summary}
-          targets={targets}
-          language={answerLanguage(locale)}
-        />
+        <AnswerSummary id={anchorPrefix} points={summary} targets={targets} />
       )}
       <Markdown
         onReferenceClick={onReferenceClick}

@@ -38,6 +38,8 @@ dependencies = [
     # Test-client transport (AsyncASGITransport).
     "httpx>=0.27",
     "pydantic-ai-slim[google,openai]>=2.68.0",
+    # English names of the languages the chat answers in (generic_chat.language).
+    "babel>=2.18.0",
 ]
 
 [tool.uv.sources]

@@ -1929,6 +1929,7 @@ name = "wahl-chat-backend"
 version = "1.0.0"
 source = { editable = "ai-backend" }
 dependencies = [
+    { name = "babel" },
     { name = "fastapi" },
     { name = "firebase-admin" },
     { name = "google-auth" },
@@ -1960,6 +1961,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "babel", specifier = ">=2.18.0" },
     { name = "fastapi", specifier = ">=0.136.3" },
     { name = "firebase-admin", specifier = ">=7.4.0,<7.5" },
     { name = "google-auth", specifier = ">=2.53.0" },
