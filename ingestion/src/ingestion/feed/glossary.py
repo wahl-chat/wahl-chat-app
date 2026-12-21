@@ -461,6 +461,7 @@ def define_terms(
     fetch: Fetch = fetch_page,
     contexts: Optional[dict[str, str]] = None,
     confirmed: Optional[set[tuple[str, str]]] = None,
+    locales: tuple[Locale, ...] = TRANSLATED_LOCALES,
 ) -> None:
     """Write, or check again, the explanation of every term that needs it,
     in place, and translate every verified one whose translation is missing or
@@ -485,7 +486,9 @@ def define_terms(
         )
     # In the same pass, so an entry verified here is written with its
     # translations unless they fail.
-    translate_entries(glossary, builder, parliament_name, now=now, report=report)
+    translate_entries(
+        glossary, builder, parliament_name, now=now, report=report, locales=locales
+    )
 
 
 def _recheck_forms(
@@ -1028,10 +1031,11 @@ def annotate_terms(
     now: Optional[datetime] = None,
     research: ResearchFn = grounded_research,
     fetch: Fetch = fetch_page,
+    locales: tuple[Locale, ...] = TRANSLATED_LOCALES,
 ) -> tuple[list[FeedItem], list[GlossaryEntry], GlossaryReport]:
-    """Find the terms of every item that needs it, explain and translate the
-    new ones, then find them in the items' translations. Returns the items
-    and glossary entries to write."""
+    """Find the terms of every item that needs it, explain the new ones and
+    translate them into ``locales``, then find them in the items'
+    translations. Returns the items and glossary entries to write."""
     now = now or datetime.now(timezone.utc)
     report = GlossaryReport()
     before = {k: e.model_copy(deep=True) for k, e in glossary.items()}
@@ -1057,8 +1061,9 @@ def annotate_terms(
         fetch=fetch,
         contexts=contexts,
         confirmed=confirmed,
+        locales=locales,
     )
-    mapped = map_terms(items, builder, glossary, report=report)
+    mapped = map_terms(items, builder, glossary, report=report, locales=locales)
     changed = {i.id: i for i in [*changed_items, *mapped]}
     changed_entries = [e for k, e in glossary.items() if before.get(k) != e]
     return list(changed.values()), changed_entries, report

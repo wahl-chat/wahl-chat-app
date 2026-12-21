@@ -71,6 +71,7 @@ from ingestion.feed.models import (
     TRANSLATED_LOCALES,
     FeedEdition,
     FeedItem,
+    Locale,
 )
 from ingestion.feed.parliaments import (
     FEED_PARLIAMENTS,
@@ -79,6 +80,7 @@ from ingestion.feed.parliaments import (
     load_party_display,
 )
 from ingestion.feed.politicians import (
+    POLITICIAN_LOCALES,
     RefreshReport,
     refresh_politicians,
     speaker_ids,
@@ -97,9 +99,11 @@ from ingestion.feed.glossary import (
     GlossaryEntry,
     GlossaryReport,
     annotate_terms,
+    map_terms,
     needs_terms,
     needs_translated_terms,
     read_glossary,
+    translate_entries,
     write_glossary,
 )
 from ingestion.feed.op_links import apply_video_sources
@@ -648,7 +652,11 @@ def backfill_translations(
     """Bring every stored text in the window up to what a run writes in each
     language: item translations (speakers' offices included), the glossary
     and its translations, the terms of each translation, and the records of
-    the window's Bundestag speakers."""
+    the window's Bundestag speakers.
+
+    Each language is written as soon as it is done: a backfill runs for
+    hours, and a failed write or a lost connection then costs one language,
+    not all of them. A rerun skips what is already stored."""
     total = BackfillReport()
     glossary = read_glossary(db)
     for parliament in parliaments:
@@ -656,25 +664,70 @@ def backfill_translations(
         if window is None:
             continue
         items = read_items_since(db, parliament.id, window[0])
-        report = translate_items(items, builder)
-        total.translation.translated += report.translated
-        total.translation.failed += report.failed
-        total.translation.dropped_stale += report.dropped_stale
-        changed = report.translated or report.dropped_stale
+        published = [i for i in items if i.status == "published"]
+        # The German terms and the explanations of new ones come first, so
+        # each language below has every entry to translate and map.
         annotated, entries, terms = annotate_terms(
-            [i for i in items if i.status == "published"], builder, glossary
+            published, builder, glossary, locales=()
         )
         total.glossary.add(terms)
-        # Before the items, so an item never refers to an entry not there yet.
-        if entries:
-            write_glossary(db, entries)
-        if changed or annotated:
-            write_feed(db, [], items)
-        if parliament.id == "bundestag":
-            total.politicians += translate_stored_politicians(
-                db, speaker_ids(items), builder, out_of_time=out_of_time
+        _write_backfill(db, entries, annotated)
+        for locale in TRANSLATED_LOCALES:
+            _backfill_locale(
+                db, builder, parliament, items, glossary, locale, total, out_of_time
             )
     return total
+
+
+def _backfill_locale(
+    db: Any,
+    builder: FeedBuilder,
+    parliament: Parliament,
+    items: list[FeedItem],
+    glossary: dict[str, GlossaryEntry],
+    locale: Locale,
+    total: BackfillReport,
+    out_of_time: Callable[[], bool],
+) -> None:
+    report = translate_items(items, builder, (locale,))
+    total.translation.translated += report.translated
+    total.translation.failed += report.failed
+    total.translation.dropped_stale += report.dropped_stale
+    before = {k: e.model_copy(deep=True) for k, e in glossary.items()}
+    terms = GlossaryReport()
+    translate_entries(
+        glossary,
+        builder,
+        parliament.name,
+        now=datetime.now(timezone.utc),
+        report=terms,
+        locales=(locale,),
+    )
+    published = [i for i in items if i.status == "published"]
+    mapped = map_terms(published, builder, glossary, report=terms, locales=(locale,))
+    total.glossary.add(terms)
+    entries = [e for k, e in glossary.items() if before.get(k) != e]
+    changed = report.translated or report.dropped_stale or mapped
+    _write_backfill(db, entries, items if changed else [])
+    if parliament.id == "bundestag" and locale in POLITICIAN_LOCALES:
+        written = translate_stored_politicians(
+            db,
+            speaker_ids(items),
+            builder,
+            out_of_time=out_of_time,
+            locales=(locale,),
+        )
+        total.politicians += [i for i in written if i not in total.politicians]
+
+
+def _write_backfill(
+    db: Any, entries: list[GlossaryEntry], items: list[FeedItem]
+) -> None:
+    # Entries before items, so an item never refers to an entry not there yet.
+    if entries:
+        write_glossary(db, entries)
+    if items:
+        write_feed(db, [], items)
 
 
 def backfill_speech_ids(

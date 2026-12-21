@@ -1012,3 +1012,34 @@ def test_the_backfill_brings_every_language_up_to_date(
     assert set(entry.translations) == set(TRANSLATED_LOCALES) - {"de-simple"}
     assert written["politicians"] == ["11005000"]
     assert report.politicians == ["11005000"]
+
+
+def test_the_backfill_keeps_the_languages_written_before_a_failed_write(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    day, _ = _day(FakeLLM(), _plan(), {})
+    assert day is not None
+    items = day.items
+    stored: dict[str, set[str]] = {}
+    failing = TRANSLATED_LOCALES[2]
+
+    def write_feed(_db: Any, _editions: Any, found: list[FeedItem]) -> None:
+        if any(failing in i.content for i in found):
+            raise ConnectionError("firestore unreachable")
+        stored.update({i.id: set(i.content) for i in found})
+
+    monkeypatch.setattr(bulk, "parliament_window", lambda *_: WINDOW)
+    monkeypatch.setattr(bulk, "read_items_since", lambda *_: items)
+    monkeypatch.setattr(bulk, "read_glossary", lambda _: {})
+    monkeypatch.setattr(bulk, "write_feed", write_feed)
+    monkeypatch.setattr(bulk, "write_glossary", lambda *_: None)
+    monkeypatch.setattr(bulk, "translate_stored_politicians", lambda *_, **__: [])
+    builder = FeedBuilder(_TranslatingLLM())
+    try:
+        with pytest.raises(ConnectionError):
+            bulk.backfill_translations(object(), None, builder, [BUNDESTAG], 14)  # type: ignore[arg-type]
+    finally:
+        builder.close()
+    assert stored
+    for languages in stored.values():
+        assert set(TRANSLATED_LOCALES[:2]) <= languages

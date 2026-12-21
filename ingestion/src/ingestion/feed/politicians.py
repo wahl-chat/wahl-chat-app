@@ -651,6 +651,7 @@ def _translated(
     builder: Optional[FeedBuilder],
     now: datetime,
     out_of_time: Callable[[], bool],
+    locales: tuple[Locale, ...] = POLITICIAN_LOCALES,
 ) -> list[Politician]:
     """The fresh records, translated, then the stored ones whose translation
     this pass renewed. Without a builder, the fresh records as they are."""
@@ -661,14 +662,16 @@ def _translated(
         record
         for mdb_id, record in stored.items()
         if mdb_id not in written
-        and any(needs_politician_translation(record, loc) for loc in POLITICIAN_LOCALES)
+        and any(needs_politician_translation(record, loc) for loc in locales)
     ]
-    known = {
-        locale: known_translations(stored.values(), locale)
-        for locale in POLITICIAN_LOCALES
-    }
+    known = {locale: known_translations(stored.values(), locale) for locale in locales}
     renewed = translate_politicians(
-        [*fresh, *stale], builder, known=known, now=now, out_of_time=out_of_time
+        [*fresh, *stale],
+        builder,
+        known=known,
+        now=now,
+        out_of_time=out_of_time,
+        locales=locales,
     )
     return renewed[: len(fresh)] + [
         new for old, new in zip(stale, renewed[len(fresh) :]) if new != old
@@ -682,12 +685,14 @@ def translate_stored_politicians(
     *,
     now: Optional[datetime] = None,
     out_of_time: Callable[[], bool] = lambda: False,
+    locales: tuple[Locale, ...] = POLITICIAN_LOCALES,
 ) -> list[str]:
-    """Translate the stored records of these speakers whose translation is
-    missing or stale, without reading bundestag.de. Returns the ids written."""
+    """Translate the stored records of these speakers whose translation into
+    ``locales`` is missing or stale, without reading bundestag.de. Returns
+    the ids written."""
     now = now or datetime.now(timezone.utc)
     stored = read_politicians(db, ids) if ids else {}
-    written = _translated([], stored, builder, now, out_of_time)
+    written = _translated([], stored, builder, now, out_of_time, locales)
     for politician in written:
         write_politician(db, politician)
     return [p.mdb_id for p in written]
