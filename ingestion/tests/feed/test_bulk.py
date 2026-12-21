@@ -20,6 +20,7 @@ from ingestion.feed.glossary import (
 )
 from ingestion.feed.models import (
     FEED_FORMAT_VERSION,
+    CardSubtitles,
     CardVideo,
     FeedItem,
     TranslatedText,
@@ -27,6 +28,7 @@ from ingestion.feed.models import (
 from ingestion.feed.parliaments import FEED_PARLIAMENTS
 from ingestion.feed.politicians import RefreshReport
 from ingestion.feed.posters import MAX_FAILURES_IN_A_ROW, PosterReport, add_posters
+from ingestion.feed.subtitles.step import SubtitleReport
 from ingestion.feed.prompts import (
     GLOSSARY_PROMPT_VERSION,
     DebateDraft,
@@ -61,6 +63,7 @@ def _day(
     stored_edition_ids: Optional[list[str]] = None,
     out_of_time: Any = lambda: False,
     lookup_poll: Any = None,
+    force: bool = False,
 ) -> tuple[Optional[bulk.DayBuild], bulk.ParliamentRun]:
     run = bulk.ParliamentRun(BUNDESTAG, None)
     builder = FeedBuilder(llm)
@@ -72,7 +75,7 @@ def _day(
             DISPLAY,
             stored=stored,
             stored_edition_ids=stored_edition_ids,
-            force=False,
+            force=force,
             run=run,
             out_of_time=out_of_time,
             now=NOW,
@@ -541,6 +544,167 @@ def test_a_poster_of_another_second_is_dropped() -> None:
     assert (video.start, video.poster_url) == (3.0, None)
 
 
+SUBTITLES = CardSubtitles(
+    shift=2.0, tracks={"de": "1/k.de.vtt", "en": "1/k.en.vtt"}, source_hash="k"
+)
+
+
+def test_card_switch_drops_subtitles_but_same_video_new_start_keeps_them() -> None:
+    # The poster is the frame at ``start``; the subtitles belong to the video.
+    stored, edition_ids = _stored_day()
+    stored[TOP1] = _with_card_video(
+        stored[TOP1],
+        start=9.0,
+        poster_url="https://posters/old.webp",
+        subtitles=SUBTITLES,
+    )
+    video = _card_videos(_day(FakeLLM(), _plan(), stored, edition_ids)[0])[TOP1]
+    assert (video.start, video.poster_url, video.subtitles) == (3.0, None, SUBTITLES)
+
+    stored[TOP1] = _with_card_video(
+        stored[TOP1], video_url="https://video/other.mp4", subtitles=SUBTITLES
+    )
+    video = _card_videos(_day(FakeLLM(), _plan(), stored, edition_ids)[0])[TOP1]
+    assert (video.video_url, video.subtitles) == ("https://video/s1.mp4", None)
+
+
+def test_a_rebuilt_debate_keeps_the_subtitles_and_poster_of_its_video() -> None:
+    # A rebuilt item arrives without a card video; the stored one is what the
+    # poster and subtitles were made for.
+    stored, edition_ids = _stored_day()
+    stored[TOP1] = _with_card_video(
+        stored[TOP1], poster_url="https://posters/p.webp", subtitles=SUBTITLES
+    )
+    day, _ = _day(FakeLLM(), _plan(), stored, edition_ids, force=True)
+    assert day is not None and TOP1 in day.built
+    video = _card_videos(day)[TOP1]
+    assert (video.poster_url, video.subtitles) == ("https://posters/p.webp", SUBTITLES)
+
+
+def test_a_rebuilt_debate_on_another_video_drops_its_subtitles() -> None:
+    stored, edition_ids = _stored_day()
+    stored[TOP1] = _with_card_video(
+        stored[TOP1],
+        video_url="https://video/other.mp4",
+        poster_url="https://posters/old.webp",
+        subtitles=SUBTITLES,
+    )
+    day, _ = _day(FakeLLM(), _plan(), stored, edition_ids, force=True)
+    assert day is not None and TOP1 in day.built
+    video = _card_videos(day)[TOP1]
+    assert (video.video_url, video.poster_url, video.subtitles) == (
+        "https://video/s1.mp4",
+        None,
+        None,
+    )
+
+
+def test_a_topped_up_debate_keeps_its_subtitles() -> None:
+    stored, edition_ids = _stored_without_cdu()
+    stored[TOP1] = _with_card_video(
+        stored[TOP1], poster_url="https://posters/p.webp", subtitles=SUBTITLES
+    )
+    day, _ = _day(FakeLLM(), _plan(), stored, edition_ids)
+    assert day is not None and TOP1 in day.built
+    video = _card_videos(day)[TOP1]
+    assert (video.poster_url, video.subtitles) == ("https://posters/p.webp", SUBTITLES)
+
+
+def test_stored_subtitles_cause_no_churn() -> None:
+    stored, edition_ids = _stored_day()
+    stored[TOP1] = _with_card_video(stored[TOP1], subtitles=SUBTITLES)
+    assert _day(FakeLLM(), _plan(), stored, edition_ids)[0] is None
+
+
+def test_refresh_subtitles_never_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unreadable(*_: Any) -> list[FeedItem]:
+        raise RuntimeError("Firestore unavailable")
+
+    def make(card: CardVideo) -> Any:
+        raise AssertionError("nothing was read")
+
+    monkeypatch.setattr(bulk, "read_items_since", unreadable)
+    report = bulk.refresh_subtitles(object(), [("bundestag", date(2026, 9, 24))], make)
+    assert report.written == {}
+
+
+def test_refresh_subtitles_stores_tracks_and_attempts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stored, _ = _stored_day()
+    monkeypatch.setattr(bulk, "read_items_since", lambda *_: _published(stored))
+    stores: list[dict[str, CardVideo]] = []
+    monkeypatch.setattr(
+        bulk, "write_card_videos", lambda db, cards: stores.append(cards)
+    )
+    outcomes = iter([("written", SUBTITLES), ("no_shift", None)])
+    report = bulk.refresh_subtitles(
+        object(), [("bundestag", date(2026, 9, 24))], lambda card: next(outcomes)
+    )
+    assert len(report.written) == 1 and len(report.attempted) == 1
+    # One write per card, as soon as it is made: a killed task keeps them.
+    assert [len(s) for s in stores] == [1, 1]
+    assert {i for s in stores for i in s} == DEBATES
+
+
+def test_card_subtitles_are_off_against_the_emulator_and_without_a_recogniser(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    builder = FeedBuilder(FakeLLM())
+    try:
+        monkeypatch.setattr(bulk, "subtitles_maker", lambda *_, **__: "maker")
+        monkeypatch.setattr(bulk, "default_word_timer", lambda: lambda *_: [])
+        monkeypatch.setattr(bulk.shutil, "which", lambda name: f"/bin/{name}")
+        monkeypatch.setenv("FIRESTORE_EMULATOR_HOST", "localhost:8081")
+        assert bulk.card_subtitles("dev", builder) is None
+        monkeypatch.delenv("FIRESTORE_EMULATOR_HOST")
+        assert bulk.card_subtitles("dev", builder, skip=True) is None
+        assert bulk.card_subtitles("dev", builder) == "maker"
+        monkeypatch.setattr(bulk.shutil, "which", lambda name: None)
+        assert bulk.card_subtitles("dev", builder) is None
+        monkeypatch.setattr(bulk.shutil, "which", lambda name: f"/bin/{name}")
+        monkeypatch.setattr(bulk, "default_word_timer", lambda: None)
+        assert bulk.card_subtitles("dev", builder) is None
+    finally:
+        builder.close()
+
+
+def test_card_subtitles_without_a_bucket_skip_the_step(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def no_credentials(*_: Any, **__: Any) -> Any:
+        raise RuntimeError("no default credentials")
+
+    builder = FeedBuilder(FakeLLM())
+    try:
+        monkeypatch.setattr(bulk, "subtitles_maker", no_credentials)
+        monkeypatch.setattr(bulk, "default_word_timer", lambda: lambda *_: [])
+        monkeypatch.setattr(bulk.shutil, "which", lambda name: f"/bin/{name}")
+        monkeypatch.delenv("FIRESTORE_EMULATOR_HOST", raising=False)
+        assert bulk.card_subtitles("dev", builder) is None
+    finally:
+        builder.close()
+
+
+def test_card_subtitles_end_with_the_grace(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, Any] = {}
+
+    def maker(*_: Any, **kwargs: Any) -> str:
+        seen.update(kwargs)
+        return "maker"
+
+    builder = FeedBuilder(FakeLLM())
+    try:
+        monkeypatch.setattr(bulk, "subtitles_maker", maker)
+        monkeypatch.setattr(bulk, "default_word_timer", lambda: lambda *_: [])
+        monkeypatch.setattr(bulk.shutil, "which", lambda name: f"/bin/{name}")
+        monkeypatch.delenv("FIRESTORE_EMULATOR_HOST", raising=False)
+        assert bulk.card_subtitles("dev", builder, grace_end=123.0) == "maker"
+        assert seen["deadline"] == 123.0
+    finally:
+        builder.close()
+
+
 def _published(stored: dict[str, FeedItem]) -> list[FeedItem]:
     return sorted(stored.values(), key=lambda i: i.id)
 
@@ -736,6 +900,9 @@ def _main(
     written: Optional[list[str]] = None,
     calls: Optional[list[str]] = None,
     posters: Optional[list[str]] = None,
+    subtitles: Optional[list[str]] = None,
+    argv: Optional[list[str]] = None,
+    stubs: Optional[dict[str, Any]] = None,
 ) -> tuple[int, list[str]]:
     """Runs the job's main; ``calls`` records the order of the cache busts,
     the poster pass and the speaker refresh."""
@@ -752,6 +919,11 @@ def _main(
         card_video = CardVideo(video_url="https://video/s1.mp4", start=3.0)
         return PosterReport(written={i: card_video for i in posters or []})
 
+    def refresh_subtitles(*_: Any, **__: Any) -> SubtitleReport:
+        calls.append("subtitles")
+        card_video = CardVideo(video_url="https://video/s1.mp4", start=3.0)
+        return SubtitleReport(written={i: card_video for i in subtitles or []})
+
     def post_revalidate(env: str) -> None:
         calls.append("revalidate")
         revalidated.append(env)
@@ -764,12 +936,16 @@ def _main(
     monkeypatch.setattr(bulk, "refresh_speakers", refresh_speakers)
     monkeypatch.setattr(bulk, "refresh_posters", refresh_posters)
     monkeypatch.setattr(bulk, "card_posters", lambda *_, **__: None)
+    monkeypatch.setattr(bulk, "refresh_subtitles", refresh_subtitles)
+    monkeypatch.setattr(bulk, "card_subtitles", lambda *_, **__: None)
     monkeypatch.setattr(bulk, "build_and_publish", lambda *_, **__: runs)
     monkeypatch.setattr(bulk, "post_revalidate", post_revalidate)
     monkeypatch.setattr(
         bulk, "post_hot_topic_push", lambda env: calls.append(f"push {env}")
     )
-    return bulk.main(["--revalidate", "--allow-remote"]), revalidated
+    for name, stub in (stubs or {}).items():
+        monkeypatch.setattr(bulk, name, stub)
+    return bulk.main(["--revalidate", "--allow-remote", *(argv or [])]), revalidated
 
 
 WINDOW = (date(2026, 9, 24), date(2026, 9, 24))
@@ -810,10 +986,46 @@ def test_the_feed_is_shown_before_posters_and_speakers_are_refreshed(
     runs = [(run, bulk.Published(retracted=1))]
     calls: list[str] = []
     _main(monkeypatch, runs, written=["11005000"], calls=calls, posters=[TOP1])
-    assert calls == ["revalidate", "posters", "speakers", "revalidate", "push dev"]
+    # Subtitles last: a slow speech must not starve the speakers' records.
+    assert calls == [
+        "revalidate",
+        "posters",
+        "speakers",
+        "subtitles",
+        "revalidate",
+        "push dev",
+    ]
     calls.clear()
     _main(monkeypatch, runs, calls=calls)
-    assert calls == ["revalidate", "posters", "speakers", "push dev"]
+    assert calls == ["revalidate", "posters", "speakers", "subtitles", "push dev"]
+
+
+def test_a_run_that_only_wrote_subtitles_busts_the_web_cache(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published())]
+    assert _main(monkeypatch, runs, subtitles=[TOP1]) == (0, ["dev"])
+
+
+def test_the_subtitle_flags_reach_the_step(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, Any] = {}
+    runs = [(bulk.ParliamentRun(BUNDESTAG, WINDOW), bulk.Published())]
+
+    def card_subtitles(env: str, builder: Any, *, skip: bool = False, **_: Any) -> Any:
+        seen["skip"] = skip
+        return None
+
+    def refresh_subtitles(*_: Any, force: bool = False, **__: Any) -> SubtitleReport:
+        seen["force"] = force
+        return SubtitleReport()
+
+    stubs = {"card_subtitles": card_subtitles, "refresh_subtitles": refresh_subtitles}
+    _main(monkeypatch, runs, stubs=stubs)
+    assert seen == {"skip": False, "force": False}
+    _main(
+        monkeypatch, runs, stubs=stubs, argv=["--skip-subtitles", "--force-subtitles"]
+    )
+    assert seen == {"skip": True, "force": True}
 
 
 def test_a_run_that_wrote_nothing_pushes_nothing(

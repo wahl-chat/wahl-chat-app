@@ -10,7 +10,7 @@ import {
 } from '@/lib/daily/items';
 import { cn } from '@/lib/utils';
 import { FlameIcon } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { CardFooter, ItemTeaser } from './card-footer';
 import {
   CARD_GROUP,
@@ -90,9 +90,13 @@ type Props = {
  */
 export function PlenaryCard({ item, heat, onOpen, variant }: Props) {
   const t = useTranslations('feed');
+  const locale = useLocale();
   const { section, digest } = item;
-  const media = sectionMedia(section, (speaker, time) =>
-    t('startsAt', { speaker, time }),
+  const media = sectionMedia(
+    section,
+    (speaker, time) => t('startsAt', { speaker, time }),
+    locale,
+    t('subtitlesLabel'),
   );
   const hot = variant === 'hot';
   const protocol = protocolLabel(digest);

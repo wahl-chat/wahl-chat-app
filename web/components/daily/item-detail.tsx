@@ -188,6 +188,7 @@ function SectionDetail({
   askConsent: AskConsent | undefined;
 }) {
   const t = useTranslations('feed');
+  const locale = useLocale();
   const { section, digest } = item;
   // Local previews have no stored item to attach opinions to.
   const rateable = Boolean(section.item_id) && askConsent !== undefined;
@@ -196,8 +197,11 @@ function SectionDetail({
     askConsent,
   );
   const hasSpeakers = section.positions?.some((p) => p.speakers.length > 0);
-  const media = sectionMedia(section, (speaker, time) =>
-    t('startsAt', { speaker, time }),
+  const media = sectionMedia(
+    section,
+    (speaker, time) => t('startsAt', { speaker, time }),
+    locale,
+    t('subtitlesLabel'),
   );
   const protocol = digest.session?.protocols[0];
   const videoSource = videoSourceUrl(section, digest);

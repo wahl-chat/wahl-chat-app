@@ -36,6 +36,7 @@ if __name__ == "__main__":
 import json
 import logging
 import os
+import shutil
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -68,6 +69,7 @@ from ingestion.feed.index import FEED_COLLECTION_NAME, IndexReport, index_items
 from ingestion.feed.items import BuildNeed, assemble_edition, build_needed
 from ingestion.feed.models import (
     FEED_FORMAT_VERSION,
+    CardVideo,
     FeedEdition,
     FeedItem,
 )
@@ -92,6 +94,15 @@ from ingestion.feed.posters import (
     poster_maker,
     writes_webp,
 )
+from ingestion.feed.subtitles.step import (
+    SubtitleMaker,
+    SubtitleReport,
+    add_subtitles,
+    no_speech_after,
+    subtitles_maker,
+)
+from ingestion.feed.subtitles.transcribe import default_word_timer
+from ingestion.feed.subtitles.translate import translate_sentences
 from ingestion.feed.glossary import (
     GlossaryEntry,
     GlossaryReport,
@@ -376,26 +387,45 @@ def attach_source_facts(
     return out, changed
 
 
-def attach_card_videos(items: list[FeedItem]) -> tuple[list[FeedItem], set[str]]:
+def attach_card_videos(
+    items: list[FeedItem], stored: dict[str, FeedItem]
+) -> tuple[list[FeedItem], set[str]]:
     """Give each debate the video its card plays. Like ``attach_source_facts``,
     a stored item gets it without being rebuilt. The poster is cut after the
     run has published (``refresh_posters``); a stored one is kept while it
     still shows the same video at the same second, since any other still would
-    not be the frame playback starts on.
+    not be the frame playback starts on. Subtitles belong to the video alone:
+    they stay when only the start moves, and go with the old speech.
+
+    The stored item's card video is the reference, not the item's own: an item
+    rebuilt this run arrives without one, and would otherwise lose the poster
+    and subtitles made for the very same video.
     """
     out: list[FeedItem] = []
     changed: set[str] = set()
     for item in items:
         if item.debate is not None:
-            stored = item.debate.card_video
+            current = item.debate.card_video
+            previous = stored.get(item.id)
+            kept = (
+                previous.debate.card_video
+                if previous is not None and previous.debate is not None
+                else None
+            ) or current
             chosen = choose_card_video(item.debate)
             if (
                 chosen is not None
-                and stored is not None
-                and (stored.video_url, stored.start) == (chosen.video_url, chosen.start)
+                and kept is not None
+                and (kept.video_url, kept.start) == (chosen.video_url, chosen.start)
             ):
-                chosen = chosen.model_copy(update={"poster_url": stored.poster_url})
-            if chosen != stored:
+                chosen = chosen.model_copy(update={"poster_url": kept.poster_url})
+            if (
+                chosen is not None
+                and kept is not None
+                and kept.video_url == chosen.video_url
+            ):
+                chosen = chosen.model_copy(update={"subtitles": kept.subtitles})
+            if chosen != current:
                 debate = item.debate.model_copy(update={"card_video": chosen})
                 item = item.model_copy(
                     update={"debate": debate, "format_version": FEED_FORMAT_VERSION}
@@ -480,7 +510,7 @@ def plan_day(
         if item is not None and item.status == "published":
             listed.append(item)
     listed, documented = attach_source_facts(listed, plan, lookup_poll, procedures)
-    listed, filmed = attach_card_videos(listed)
+    listed, filmed = attach_card_videos(listed, stored)
     edition, ranked = assemble_edition(
         parliament, plan.edition_id, plan.day, plan.protocols, listed, now
     )
@@ -885,6 +915,56 @@ def refresh_posters(
     return report
 
 
+def refresh_subtitles(
+    db: Any,
+    windows: Sequence[tuple[str, date]],
+    make: Optional[SubtitleMaker],
+    out_of_time: Callable[[], bool] = lambda: False,
+    *,
+    force: bool = False,
+) -> SubtitleReport:
+    """Make the subtitles the debate cards stored in ``windows`` (parliament,
+    first day) do not have yet (see ``subtitles.step``).
+
+    Never fails the run: until its subtitles are there, a card plays without.
+    Each card is written as soon as it is made, so a task stopped at its cap
+    keeps every card before the one in hand.
+    """
+    if make is None:
+        return SubtitleReport()
+    report = SubtitleReport()
+
+    def store(item_id: str, card_video: CardVideo) -> None:
+        write_card_videos(db, {item_id: card_video})
+
+    try:
+        for parliament_id, since in windows:
+            found = add_subtitles(
+                read_items_since(db, parliament_id, since),
+                make,
+                out_of_time,
+                force=force,
+                store=store,
+            )
+            report.written.update(found.written)
+            report.attempted.update(found.attempted)
+            report.failed += found.failed
+            report.out_of_time |= found.out_of_time
+            report.gave_up |= found.gave_up
+            if found.out_of_time or found.gave_up:
+                break
+    except Exception as exc:  # noqa: BLE001 — the feed stands without them
+        logger.warning("Subtitles not made: %s", exc)
+    logger.info(
+        "subtitles: %d written, %d failed%s%s",
+        len(report.written),
+        len(report.failed),
+        "  stopped: time budget spent" if report.out_of_time else "",
+        "  stopped: a host failing" if report.gave_up else "",
+    )
+    return report
+
+
 def _summary_line(run: ParliamentRun, published: Published) -> str:
     window = f"{run.window[0]}..{run.window[1]}" if run.window else "no data"
     t = published.translation
@@ -992,6 +1072,41 @@ def card_posters(env: str, *, skip: bool = False) -> Optional[PosterMaker]:
     return poster_maker(env)
 
 
+def card_subtitles(
+    env: str,
+    builder: FeedBuilder,
+    *,
+    skip: bool = False,
+    grace_end: Optional[float] = None,
+) -> Optional[SubtitleMaker]:
+    """The subtitle maker for a run that writes ``env``, translating on
+    ``builder``'s event loop and listening no later than ``grace_end`` (a
+    ``time.monotonic()`` reading). None against the emulator (no Storage
+    emulator, and a local run must not write into a deployed bucket), and None
+    without ffmpeg or a speech recogniser: no shift can be measured without
+    them. Never raises: a bucket that cannot be opened skips the step."""
+    if skip or os.getenv("FIRESTORE_EMULATOR_HOST"):
+        return None
+    if shutil.which("ffmpeg") is None:
+        logger.warning("No ffmpeg; debate cards get no subtitles this run")
+        return None
+    transcribe = default_word_timer()
+    if transcribe is None:
+        logger.warning("No speech recogniser; debate cards get no subtitles this run")
+        return None
+
+    def translate(sentences: list[str]) -> Optional[list[str]]:
+        return builder.run(builder.bounded(translate_sentences(sentences)))
+
+    try:
+        return subtitles_maker(
+            env, transcribe=transcribe, translate=translate, deadline=grace_end
+        )
+    except Exception as exc:  # noqa: BLE001 — the feed stands without them
+        logger.warning("No subtitles this run: %s", exc)
+        return None
+
+
 def _embeddings() -> Any:
     from wahlchat_common.embeddings import get_embeddings  # noqa: PLC0415
 
@@ -1071,6 +1186,19 @@ def main(argv: Optional[list[str]] = None) -> int:
         "--skip-posters",
         action="store_true",
         help="Do not cut or upload debate card posters (needs ffmpeg otherwise)",
+    )
+    parser.add_argument(
+        "--skip-subtitles",
+        action="store_true",
+        help=(
+            "Do not make debate card subtitles (needs ffmpeg and a speech "
+            "recogniser otherwise)"
+        ),
+    )
+    parser.add_argument(
+        "--force-subtitles",
+        action="store_true",
+        help="Make the subtitles of every debate card in the window again",
     )
     args = parser.parse_args(argv)
 
@@ -1205,6 +1333,27 @@ def main(argv: Optional[list[str]] = None) -> int:
         if db is not None and in_bundestag and window is not None:
             speakers = refresh_speakers(db, window[0], out_of_grace, builder)
             wrote_late = wrote_late or bool(speakers.written)
+        # Last of the late steps: one speech can take minutes, and the
+        # speakers' records are quick and wanted on every card.
+        if db is not None:
+            grace_end = (
+                started + args.time_budget + _CALL_GRACE_S
+                if args.time_budget is not None
+                else None
+            )
+            subtitles = refresh_subtitles(
+                db,
+                windows,
+                card_subtitles(
+                    env,
+                    builder,
+                    skip=args.skip_subtitles or args.dry_run,
+                    grace_end=grace_end,
+                ),
+                no_speech_after(grace_end),
+                force=args.force_subtitles,
+            )
+            wrote_late |= bool(subtitles.written)
         if args.revalidate and wrote_late:
             post_revalidate(env)
         # Last, so the push carries the poster cut above and a tap on it lands

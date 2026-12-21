@@ -3061,6 +3061,22 @@
           }
         ],
         "video_url": "https://cldf-od.r53.cdn.tv1.eu/1000153copo/ondemand/app144277506/145293313/7655856/7655856_h264_1280_720_3000kb_baseline_de_3000.mp4",
+        "card_video": {
+          "video_url": "https://cldf-od.r53.cdn.tv1.eu/1000153copo/ondemand/app144277506/145293313/7655857/7655857_h264_1280_720_3000kb_baseline_de_3000.mp4",
+          "start": 85.0,
+          "poster_url": null,
+          "speaker": "Simone Borchardt",
+          "party_name": "CDU/CSU",
+          "subtitles": {
+            "shift": 3.0,
+            "tracks": {
+              "de": "fixture/7655857.de.vtt",
+              "en": "fixture/7655857.en.vtt"
+            },
+            "source_hash": "fixture",
+            "attempts": 1
+          }
+        },
         "heat": null,
         "debate_minutes": 75,
         "opened_by": "gruene",

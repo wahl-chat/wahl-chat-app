@@ -1,0 +1,326 @@
+{
+ "transcription": [
+  {
+   "text": " Sie kriegen auch gleiche Ordnungsruf noch einmal, dann ist jetzt gut.",
+   "tokens": [
+    {
+     "text": "[_BEG_]",
+     "offsets": {
+      "from": 0,
+      "to": 0
+     },
+     "t_dtw": -1
+    },
+    {
+     "text": " Sie",
+     "offsets": {
+      "from": 0,
+      "to": 150
+     },
+     "t_dtw": 32
+    },
+    {
+     "text": " kriegen",
+     "offsets": {
+      "from": 150,
+      "to": 490
+     },
+     "t_dtw": 56
+    },
+    {
+     "text": " auch",
+     "offsets": {
+      "from": 490,
+      "to": 690
+     },
+     "t_dtw": 70
+    },
+    {
+     "text": " gleich",
+     "offsets": {
+      "from": 690,
+      "to": 980
+     },
+     "t_dtw": 96
+    },
+    {
+     "text": "e",
+     "offsets": {
+      "from": 1020,
+      "to": 1030
+     },
+     "t_dtw": 104
+    },
+    {
+     "text": " Ord",
+     "offsets": {
+      "from": 1030,
+      "to": 1180
+     },
+     "t_dtw": 128
+    },
+    {
+     "text": "n",
+     "offsets": {
+      "from": 1180,
+      "to": 1200
+     },
+     "t_dtw": 134
+    },
+    {
+     "text": "ungs",
+     "offsets": {
+      "from": 1220,
+      "to": 1410
+     },
+     "t_dtw": 148
+    },
+    {
+     "text": "ru",
+     "offsets": {
+      "from": 1410,
+      "to": 1410
+     },
+     "t_dtw": 158
+    },
+    {
+     "text": "f",
+     "offsets": {
+      "from": 1510,
+      "to": 1540
+     },
+     "t_dtw": 168
+    },
+    {
+     "text": " noch",
+     "offsets": {
+      "from": 1540,
+      "to": 1740
+     },
+     "t_dtw": 180
+    },
+    {
+     "text": " einmal",
+     "offsets": {
+      "from": 1740,
+      "to": 2040
+     },
+     "t_dtw": 218
+    },
+    {
+     "text": ",",
+     "offsets": {
+      "from": 2040,
+      "to": 2200
+     },
+     "t_dtw": 218
+    },
+    {
+     "text": " dann",
+     "offsets": {
+      "from": 2200,
+      "to": 2360
+     },
+     "t_dtw": 238
+    },
+    {
+     "text": " ist",
+     "offsets": {
+      "from": 2360,
+      "to": 2480
+     },
+     "t_dtw": 258
+    },
+    {
+     "text": " jetzt",
+     "offsets": {
+      "from": 2480,
+      "to": 2660
+     },
+     "t_dtw": 264
+    },
+    {
+     "text": " gut",
+     "offsets": {
+      "from": 2800,
+      "to": 2810
+     },
+     "t_dtw": 294
+    },
+    {
+     "text": ".",
+     "offsets": {
+      "from": 2810,
+      "to": 2940
+     },
+     "t_dtw": 300
+    },
+    {
+     "text": "[_TT_148]",
+     "offsets": {
+      "from": 2960,
+      "to": 2960
+     },
+     "t_dtw": -1
+    }
+   ]
+  },
+  {
+   "text": " Nee, es ist hier keine Show, wir sind hier im Deutschen Bundestag und ich habe",
+   "tokens": [
+    {
+     "text": " Nee",
+     "offsets": {
+      "from": 2960,
+      "to": 3100
+     },
+     "t_dtw": 320
+    },
+    {
+     "text": ",",
+     "offsets": {
+      "from": 3100,
+      "to": 3150
+     },
+     "t_dtw": 332
+    },
+    {
+     "text": " es",
+     "offsets": {
+      "from": 3200,
+      "to": 3280
+     },
+     "t_dtw": 344
+    },
+    {
+     "text": " ist",
+     "offsets": {
+      "from": 3280,
+      "to": 3420
+     },
+     "t_dtw": 356
+    },
+    {
+     "text": " hier",
+     "offsets": {
+      "from": 3420,
+      "to": 3600
+     },
+     "t_dtw": 368
+    },
+    {
+     "text": " keine",
+     "offsets": {
+      "from": 3600,
+      "to": 3830
+     },
+     "t_dtw": 398
+    },
+    {
+     "text": " Show",
+     "offsets": {
+      "from": 3830,
+      "to": 4010
+     },
+     "t_dtw": 422
+    },
+    {
+     "text": ",",
+     "offsets": {
+      "from": 4010,
+      "to": 4100
+     },
+     "t_dtw": 436
+    },
+    {
+     "text": " wir",
+     "offsets": {
+      "from": 4100,
+      "to": 4160
+     },
+     "t_dtw": 440
+    },
+    {
+     "text": " sind",
+     "offsets": {
+      "from": 4250,
+      "to": 4370
+     },
+     "t_dtw": 456
+    },
+    {
+     "text": " hier",
+     "offsets": {
+      "from": 4470,
+      "to": 4570
+     },
+     "t_dtw": 472
+    },
+    {
+     "text": " im",
+     "offsets": {
+      "from": 4640,
+      "to": 4690
+     },
+     "t_dtw": 480
+    },
+    {
+     "text": " Deutschen",
+     "offsets": {
+      "from": 4690,
+      "to": 5110
+     },
+     "t_dtw": 506
+    },
+    {
+     "text": " Bundest",
+     "offsets": {
+      "from": 5110,
+      "to": 5430
+     },
+     "t_dtw": 552
+    },
+    {
+     "text": "ag",
+     "offsets": {
+      "from": 5430,
+      "to": 5600
+     },
+     "t_dtw": 566
+    },
+    {
+     "text": " und",
+     "offsets": {
+      "from": 5600,
+      "to": 5800
+     },
+     "t_dtw": 574
+    },
+    {
+     "text": " ich",
+     "offsets": {
+      "from": 5800,
+      "to": 5890
+     },
+     "t_dtw": 590
+    },
+    {
+     "text": " habe",
+     "offsets": {
+      "from": 6000,
+      "to": 6000
+     },
+     "t_dtw": 596
+    },
+    {
+     "text": "[_TT_300]",
+     "offsets": {
+      "from": 6000,
+      "to": 6000
+     },
+     "t_dtw": -1
+    }
+   ]
+  }
+ ]
+}
