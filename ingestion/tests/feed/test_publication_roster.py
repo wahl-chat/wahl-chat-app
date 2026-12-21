@@ -134,7 +134,9 @@ def test_without_vertex_or_a_key_the_roster_is_openai_alone(
     assert _roster_names(monkeypatch, vertex=False) == {"openai-gpt-6.1-terra-minimal"}
 
 
-def test_gemini_3_7_leads_each_tier(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_gemini_3_7_leads_each_tier_and_openai_comes_last(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "key")
     monkeypatch.setattr(publication_llms, "vertex_enabled", lambda: True)
     monkeypatch.setattr(publication_llms, "vertex_project", lambda: "project")
@@ -145,6 +147,6 @@ def test_gemini_3_7_leads_each_tier(monkeypatch: pytest.MonkeyPatch) -> None:
         "vertex-gemini-3.7-flash-high",
         "vertex-gemini-3.6-flash-high",
         "google-gemini-3.7-flash-high",
-        "openai-gpt-6.1-terra-minimal",
         "google-gemini-3.6-flash-high",
+        "openai-gpt-6.1-terra-minimal",
     ]

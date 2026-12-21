@@ -894,9 +894,9 @@ reuse the same item: the feed now, later briefings and social posts.
   not a registry connector.
 - **Models and prompts.**
   - All texts use the publication roster (`feed/publication_llms.py`): Gemini
-    on Vertex with high reasoning first (3.7 Flash, then 3.6 Flash),
-    `gpt-6.1-terra` as a fallback. It
-    does not change the chat's rate-limit status.
+    on Vertex with high reasoning first (3.7 Flash, then 3.6 Flash), then
+    the same two on AI Studio when `GOOGLE_API_KEY` is set, `gpt-6.1-terra`
+    last. It does not change the chat's rate-limit status.
   - The prompts give the task and the shared rules (`feed/prompts.py`:
     neutrality, grounding, attribution, position fidelity). The schema field
     descriptions give the rules for each field. Edit the constants, not
