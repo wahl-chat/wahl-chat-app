@@ -5,11 +5,18 @@
 from __future__ import annotations
 
 import json
+import statistics
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 
-from ingestion.feed.subtitles.transcribe import TranscriptionError
+from ingestion.feed.subtitles.transcribe import (
+    HeardWord,
+    TranscriptionError,
+    WordTimer,
+)
 from ingestion.feed.subtitles.vtt import Cue
 from wahlchat_evals import subtitles
 
@@ -274,3 +281,228 @@ def test_the_eval_gives_each_speech_the_step_s_deadline() -> None:
     # Calls start at 0, 25 and 50 s; at 75 s the 60 s deadline has passed.
     assert result.calls == 3
     assert result.found is None and result.error is None
+
+
+# --- Word-timing method ------------------------------------------------------
+
+_WORDS = "Haushalt Bürger Wirtschaft Energie Zukunft Schule Arbeit Rente".split()
+
+
+def _word_cues() -> list[Cue]:
+    return [
+        Cue(
+            10.0 * i,
+            10.0 * i + 4.0,
+            f"{_WORDS[i % 8]} {_WORDS[(i + 1) % 8]} {_WORDS[(i + 2) % 8]} und mehr",
+        )
+        for i in range(12)
+    ]
+
+
+def _timer_heard_at(cues: list[Cue], shift: float) -> WordTimer:
+    """A word timer for audio in which every cue is heard `shift` s late."""
+
+    def timer(path: str, start: float, duration: float) -> list[HeardWord]:
+        heard: list[HeardWord] = []
+        for cue in cues:
+            at = cue.start + shift
+            if start <= at <= start + duration:
+                for i, word in enumerate(cue.text.lower().split()):
+                    heard.append(HeardWord(word, at - start + 0.4 * i))
+        return heard
+
+    return timer
+
+
+@contextmanager
+def _audio(video_url: str) -> Iterator[str]:
+    yield "speech.wav"
+
+
+def test_the_words_method_scores_a_found_shift() -> None:
+    cues = _word_cues()
+    (result,) = subtitles.run_words(
+        _timer_heard_at(cues, 2.0),
+        [subtitles.GoldEntry(URL, 2.0)],
+        fetch=lambda _: cues,
+        audio=_audio,
+    )
+    assert result.found == 2.0 and result.error is None
+    assert result.calls == 6
+    score = subtitles.score("words", [result])
+    assert score.agreed == 1
+
+
+def test_the_words_method_scores_a_wrong_shift_with_its_sign() -> None:
+    cues = _word_cues()
+    (result,) = subtitles.run_words(
+        _timer_heard_at(cues, 4.0),
+        [subtitles.GoldEntry(URL, 2.0)],
+        fetch=lambda _: cues,
+        audio=_audio,
+    )
+    score = subtitles.score("words", [result])
+    assert score.wrong_offsets == [2.0] and score.late == 1
+
+
+def test_the_words_method_keeps_none_and_errors() -> None:
+    cues = _word_cues()
+
+    def deaf(path: str, start: float, duration: float) -> list[HeardWord]:
+        return []
+
+    def broken(video_url: str) -> list[Cue]:
+        raise ConnectionError("host down")
+
+    (none,) = subtitles.run_words(
+        deaf, [subtitles.GoldEntry(URL, 2.0)], fetch=lambda _: cues, audio=_audio
+    )
+    (error,) = subtitles.run_words(
+        deaf, [subtitles.GoldEntry(URL, 2.0)], fetch=broken, audio=_audio
+    )
+    assert none.found is None and none.error is None
+    assert error.error is not None and "host down" in error.error
+
+
+def test_seconds_cover_the_finder_not_the_download() -> None:
+    cues = _word_cues()
+    now = [0.0]
+
+    @contextmanager
+    def slow_download(video_url: str) -> Iterator[str]:
+        now[0] += 300.0
+        yield "speech.wav"
+
+    inner = _timer_heard_at(cues, 2.0)
+
+    def timer(path: str, start: float, duration: float) -> list[HeardWord]:
+        now[0] += 3.0
+        return inner(path, start, duration)
+
+    (result,) = subtitles.run_words(
+        timer,
+        [subtitles.GoldEntry(URL, 2.0)],
+        fetch=lambda _: cues,
+        audio=slow_download,
+        clock=lambda: now[0],
+    )
+    assert result.seconds == 18.0
+
+
+def test_the_words_method_gives_each_speech_the_step_s_deadline() -> None:
+    cues = _word_cues()
+    now = [0.0]
+
+    def slow(path: str, start: float, duration: float) -> list[HeardWord]:
+        now[0] += 25.0
+        return []
+
+    (result,) = subtitles.run_words(
+        slow,
+        [subtitles.GoldEntry(URL, 2.0)],
+        fetch=lambda _: cues,
+        audio=_audio,
+        clock=lambda: now[0],
+    )
+    assert result.calls == 3
+
+
+def test_two_gold_files_are_scored_apart_under_their_names(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    cues = _word_cues()
+    for name in ("gold.json", "heldout.json"):
+        (tmp_path / name).write_text(
+            json.dumps([{"video_url": name, "shift": 2.0, "checked_by_ear": True}])
+        )
+    monkeypatch.setattr(
+        subtitles, "default_word_timer", lambda: _timer_heard_at(cues, 2.0)
+    )
+    status = subtitles.evaluate(
+        [],
+        [tmp_path / "gold.json", tmp_path / "heldout.json"],
+        "words",
+        fetch=lambda _: cues,
+        audio=_audio,
+    )
+    out = capsys.readouterr().out
+    assert status == 0
+    assert "== gold.json ==" in out and "== heldout.json ==" in out
+    assert out.count("within 0.5 s of gold: 1/1") == 2
+
+
+def test_make_gold_by_words_writes_the_finder_s_shift(tmp_path: Path) -> None:
+    path = tmp_path / "gold.json"
+    kept = {"video_url": "old", "shift": 1.0, "checked_by_ear": True}
+    path.write_text(json.dumps([kept]))
+    cues = _word_cues()
+    run = subtitles.make_gold_by_words(
+        ["old", URL],
+        _timer_heard_at(cues, 2.0),
+        path,
+        fetch=lambda _: cues,
+        audio=_audio,
+    )
+    entries = json.loads(path.read_text())
+    assert entries[0] == kept and (run.written, run.skipped) == (1, 0)
+    new = entries[1]
+    assert new["shift"] == 2.0 and new["checked_by_ear"] is False
+    assert new["listen_at"] == pytest.approx(new["listen_cue_start"] + 2.0)
+
+
+def test_make_gold_by_words_falls_back_to_the_median_of_the_estimates(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "gold.json"
+    cues = _word_cues()
+    probes = subtitles.choose_probes(cues)
+    # Only three probes are heard: too few agree for the finder, but the
+    # median of what was heard is still a starting point.
+    heard_starts = {subtitles.clip_window(c)[0] for c in probes[:3]}
+    inner = _timer_heard_at(cues, 1.04)
+
+    def timer(audio: str, start: float, duration: float) -> list[HeardWord]:
+        return inner(audio, start, duration) if start in heard_starts else []
+
+    assert subtitles.measure_shift_by_words(cues, "x.wav", timer).shift is None
+    run = subtitles.make_gold_by_words(
+        [URL], timer, path, fetch=lambda _: cues, audio=_audio
+    )
+    (entry,) = json.loads(path.read_text())
+    assert run.written == 1
+    assert entry["estimates"]
+    assert entry["shift"] == round(statistics.median(entry["estimates"]), 1)
+    assert entry["checked_by_ear"] is False
+
+
+def test_make_gold_refuses_several_gold_files(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        subtitles.main(
+            [
+                "--make-gold",
+                "--videos",
+                URL,
+                "--gold",
+                str(tmp_path / "a.json"),
+                "--gold",
+                str(tmp_path / "b.json"),
+            ]
+        )
+
+
+def test_make_gold_by_words_skips_a_video_nothing_was_heard_in(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "gold.json"
+    cues = _word_cues()
+    run = subtitles.make_gold_by_words(
+        [URL],
+        lambda audio, start, duration: [],
+        path,
+        fetch=lambda _: cues,
+        audio=_audio,
+    )
+    assert (run.written, run.skipped) == (0, 1)
+    assert not path.exists()
