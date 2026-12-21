@@ -13,7 +13,9 @@ works on a doc stored in an older shape that no longer validates.
 
 from __future__ import annotations
 
+import json
 import logging
+from collections.abc import Iterator
 from datetime import date
 from typing import Any, Iterable
 
@@ -34,8 +36,10 @@ logger = logging.getLogger(__name__)
 EDITION_COLLECTION = "feed_editions"
 ITEM_COLLECTION = "feed_items"
 CALENDAR_COLLECTION = "feed_calendar"
-# Firestore caps a write batch at 500 operations.
+# Firestore caps a write batch at 500 operations and 10 MiB. The JSON size
+# only estimates what a document takes in Firestore, hence the margin.
 _BATCH_OPS = 450
+_BATCH_BYTES = 5_000_000
 
 
 def _valid_item(snapshot: Any) -> FeedItem | None:
@@ -116,11 +120,25 @@ def commit_writes(db: Any, writes: list[tuple[Any, dict]]) -> None:
 
 
 def _commit(db: Any, writes: list[tuple[Any, dict]]) -> None:
-    for start in range(0, len(writes), _BATCH_OPS):
+    for chunk in _batches(writes):
         batch = db.batch()
-        for ref, data in writes[start : start + _BATCH_OPS]:
+        for ref, data in chunk:
             batch.set(ref, data)
         batch.commit()
+
+
+def _batches(writes: list[tuple[Any, dict]]) -> Iterator[list[tuple[Any, dict]]]:
+    chunk: list[tuple[Any, dict]] = []
+    size = 0
+    for ref, data in writes:
+        doc_size = len(json.dumps(data, ensure_ascii=False, default=str).encode())
+        if chunk and (len(chunk) >= _BATCH_OPS or size + doc_size > _BATCH_BYTES):
+            yield chunk
+            chunk, size = [], 0
+        chunk.append((ref, data))
+        size += doc_size
+    if chunk:
+        yield chunk
 
 
 def write_feed(

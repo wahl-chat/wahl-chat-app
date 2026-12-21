@@ -5,10 +5,14 @@
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
 from ingestion.feed.models import CardVideo, FeedItem, Locale, LocalizedContent
 from ingestion.feed.prompts import TRANSLATION_PROMPT_VERSION
+from ingestion.feed import store
 from ingestion.feed.store import (
     carry_over_translations,
+    commit_writes,
     read_edition_item_ids,
     read_items,
     vanished_item_ids,
@@ -108,3 +112,24 @@ def test_unchanged_texts_keep_their_translation_across_a_rebuild() -> None:
     assert kept == len(items) - 1
     assert "en" not in items[0].content
     assert all("en" in i.content for i in items[1:])
+
+
+def test_large_writes_are_split_into_batches_firestore_accepts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(store, "_BATCH_BYTES", 1000)
+    commits: list[int] = []
+
+    class CountingDb(FakeDb):
+        def batch(self) -> Any:
+            writes: list[str] = []
+            return SimpleNamespace(
+                set=lambda ref, data: writes.append(ref.id),
+                commit=lambda: commits.append(len(writes)),
+            )
+
+    db = CountingDb({})
+    docs = [(FakeDoc({}, f"d{i}"), {"text": "ü" * 300}) for i in range(5)]
+    commit_writes(db, docs)
+    # 600 bytes each: one per batch, and none is dropped.
+    assert commits == [1, 1, 1, 1, 1]
