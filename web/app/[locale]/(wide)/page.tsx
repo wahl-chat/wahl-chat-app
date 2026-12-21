@@ -221,6 +221,7 @@ async function HomePage({ params, searchParams }: Props) {
         editionDates={editionDates}
         glossary={glossary}
         opinionsEnabled={!IS_EMBEDDED}
+        languageHintEnabled={!IS_EMBEDDED}
         stimmtsStatus={stimmtsCardStatus}
         stimmtsContent={stimmtsContent}
       />

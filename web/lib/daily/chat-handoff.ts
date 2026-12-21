@@ -7,9 +7,6 @@ import type { DetailItem } from './items';
 /** Shows the ask bars on the feed and in the detail view. */
 export const FEED_CHAT_ENABLED = true;
 
-/** The header's place for the feed's search field on wide screens. */
-export const HEADER_ASK_SLOT = 'feed-header-ask';
-
 /** The feed item id a detail item is stored under; a local preview has none. */
 export function storedItemId(item: DetailItem): string | undefined {
   return item.kind === 'vote' ? item.vote.item_id : item.section.item_id;
