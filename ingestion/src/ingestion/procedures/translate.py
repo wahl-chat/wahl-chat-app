@@ -50,6 +50,8 @@ class ProcedureTranslationReport:
     translated: list[str] = field(default_factory=list)
     rejected: list[str] = field(default_factory=list)
     failed: list[str] = field(default_factory=list)
+    # Not started: the run was out of time. The next run picks them up.
+    deferred: list[str] = field(default_factory=list)
 
 
 def german_summaries(record: ProcedureRecord) -> dict[str, str]:
@@ -132,11 +134,17 @@ async def translate_procedures(
     *,
     call: Call,
     write: Callable[[str, dict[str, ProcedureTexts]], None],
+    out_of_time: Callable[[], bool] = lambda: False,
 ) -> ProcedureTranslationReport:
     """Translate the procedures whose texts are new or changed; ``write``
-    stores a procedure's full translation map."""
+    stores a procedure's full translation map. No procedure starts once
+    ``out_of_time()`` says so; each is written as it finishes, so the next
+    run continues where this one stopped."""
     report = ProcedureTranslationReport()
     gate = asyncio.Semaphore(_CONCURRENCY)
+    # Procedures start a few at a time, so the time is checked as each one
+    # starts, not once for all of them when the run begins.
+    turn = asyncio.Semaphore(_CONCURRENCY)
 
     async def translated(
         record: ProcedureRecord, locale: Locale
@@ -148,9 +156,14 @@ async def translate_procedures(
         stale = [loc for loc in TRANSLATED_LOCALES if needs_translation(record, loc)]
         if not stale:
             return
-        results = await asyncio.gather(
-            *(translated(record, locale) for locale in stale), return_exceptions=True
-        )
+        async with turn:
+            if out_of_time():
+                report.deferred.append(record.vorgang_id)
+                return
+            results = await asyncio.gather(
+                *(translated(record, locale) for locale in stale),
+                return_exceptions=True,
+            )
         current = dict(record.translations)
         outcomes: set[str] = set()
         for locale, texts in zip(stale, results):
@@ -162,6 +175,11 @@ async def translate_procedures(
                     locale,
                     exc_info=texts,
                 )
+                # Kept only while its German is: the web never checks, and
+                # an older summary must not stand in for the current one.
+                stored = current.get(locale)
+                if stored and stored.source_hash != procedure_texts_hash(record):
+                    current.pop(locale)
                 outcomes.add("failed")
             elif texts is None:
                 # A stale translation must not outlive its German.
