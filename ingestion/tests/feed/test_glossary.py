@@ -4,19 +4,21 @@
 
 import re
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from typing import Any, Optional
 
 from ingestion.feed.builder import FeedBuilder
 from ingestion.feed.glossary import (
-    MAX_DEFINITION_ATTEMPTS,
-    GlossaryEntry,
-    GlossaryTranslation,
     annotate_terms,
     entry_source_hash,
+    MAX_DEFINITION_ATTEMPTS,
     needs_entry_translation,
     needs_terms,
     needs_translated_terms,
+    read_glossary,
     term_id,
+    GlossaryEntry,
+    GlossaryTranslation,
 )
 from ingestion.feed.glossary_sources import GlossarySource, Research
 from ingestion.feed.models import (
@@ -750,3 +752,17 @@ def test_a_new_translation_is_mapped_again() -> None:
     assert needs_translated_terms(item, "en")
     _run(llm, [item], {})
     assert [r.surface for r in item.content["en"].terms] == ["topical hour"]
+
+
+def test_an_entry_with_a_language_this_code_does_not_know_is_read() -> None:
+    entry = _entry("Aktuelle Stunde")
+    doc = entry.model_dump(mode="json")
+    doc["translations"]["xx"] = doc["translations"]["en"]
+    db = SimpleNamespace(
+        collection=lambda _name: SimpleNamespace(
+            stream=lambda: [SimpleNamespace(id=entry.term_id, to_dict=lambda: doc)]
+        )
+    )
+    read = read_glossary(db)[entry.term_id]
+    assert "xx" in read.translations
+    assert "xx" in read.model_dump(mode="json")["translations"]

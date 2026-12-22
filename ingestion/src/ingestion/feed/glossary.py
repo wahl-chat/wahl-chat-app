@@ -75,6 +75,7 @@ from ingestion.feed.models import (
     TRANSLATED_LOCALES,
     FeedItem,
     Locale,
+    StoredLocale,
     TermRef,
 )
 from ingestion.feed.prompts import (
@@ -152,7 +153,7 @@ class GlossaryEntry(BaseModel):
     prompt_version: Optional[str] = None
     # Term and definition in every other locale; shown only while the entry
     # is verified, and only while its ``source_hash`` matches the German.
-    translations: dict[Locale, GlossaryTranslation] = Field(default_factory=dict)
+    translations: dict[StoredLocale, GlossaryTranslation] = Field(default_factory=dict)
     updated_at: datetime
 
 

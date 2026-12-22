@@ -133,3 +133,18 @@ def test_large_writes_are_split_into_batches_firestore_accepts(
     commit_writes(db, docs)
     # 600 bytes each: one per batch, and none is dropped.
     assert commits == [1, 1, 1, 1, 1]
+
+
+def test_a_language_this_code_does_not_know_is_kept() -> None:
+    # Written by a newer deployment: it must neither read as an older shape
+    # (and so be rebuilt without it) nor be dropped by a rebuild.
+    [item, *_] = sample_items()
+    stored = _with_english(item)
+    doc = stored.model_dump(mode="json")
+    doc["content"]["xx"] = doc["content"]["en"]
+    db = FakeDb({item.id: doc})
+    [read] = read_items(db, [item.id]).values()
+    assert "xx" in read.content
+    [rebuilt, *_] = sample_items()
+    carry_over_translations([rebuilt], {read.id: read})
+    assert "xx" in rebuilt.content

@@ -24,7 +24,7 @@ from pydantic import ValidationError
 
 from ingestion.feed.items import translation_source_hash
 from ingestion.feed.models import (
-    TRANSLATED_LOCALES,
+    CANONICAL_LOCALE,
     CardVideo,
     FeedEdition,
     FeedItem,
@@ -100,9 +100,12 @@ def carry_over_translations(
         if old is None:
             continue
         source_hash = translation_source_hash(item)
-        for locale in TRANSLATED_LOCALES:
-            translation = old.content.get(locale)
-            if translation and translation.source_hash == source_hash:
+        # Every stored language, not only those this code translates: one a
+        # newer deployment added is still current while its German is.
+        for locale, translation in old.content.items():
+            if locale == CANONICAL_LOCALE or locale in item.content:
+                continue
+            if translation.source_hash == source_hash:
                 item.content[locale] = translation
                 kept += 1
     return kept

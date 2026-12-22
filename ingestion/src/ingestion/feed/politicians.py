@@ -51,6 +51,7 @@ from ingestion.feed.models import (
     TRANSLATED_LOCALES,
     FeedItem,
     Locale,
+    StoredLocale,
     TranslatedText,
 )
 from ingestion.feed.prompts import (
@@ -162,7 +163,9 @@ class Politician(BaseModel):
     # only the party and office from ``government_speakers.json``.
     source: Literal["bundestag", "roster"] = "bundestag"
     # The display texts in every other locale (see ``display_texts``).
-    translations: dict[Locale, PoliticianTranslation] = Field(default_factory=dict)
+    translations: dict[StoredLocale, PoliticianTranslation] = Field(
+        default_factory=dict
+    )
 
 
 def merge(

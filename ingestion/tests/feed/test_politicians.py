@@ -658,3 +658,16 @@ def test_einfache_sprache_keeps_the_published_names() -> None:
     # Offices and Gremien are names as the Bundestag publishes them.
     assert "de-simple" not in p.POLITICIAN_LOCALES
     assert "en" in p.POLITICIAN_LOCALES
+
+
+def test_a_record_with_a_language_this_code_does_not_know_is_kept(
+    stammdaten: Path,
+) -> None:
+    db = FakeDb()
+    fetch = _fetcher(_pages(**{"2314": profile_xml()}))
+    _translated_refresh(db, ["11005000"], stammdaten, fetch, Translator())
+    db.docs["11005000"]["translations"]["xx"] = db.docs["11005000"]["translations"][
+        "en"
+    ]
+    read = p.read_politicians(db, ["11005000"])["11005000"]
+    assert "xx" in read.translations

@@ -129,6 +129,11 @@ CANONICAL_LOCALE: Locale = "de"
 # is stored, checked and kept current exactly like a translation.
 SIMPLE_GERMAN: Locale = "de-simple"
 TRANSLATED_LOCALES: tuple[Locale, ...] = ("en", "pl", "tr", "uk", "ar", SIMPLE_GERMAN)
+# The keys of a stored per-language map. Any code, not just ``Locale``: a
+# language written by a newer deployment then survives a run of this one,
+# which carries it along unchanged instead of reading the doc as an older
+# shape and rebuilding it without that language.
+StoredLocale = str
 FeedItemKind = Literal["debate", "vote"]
 FeedItemStatus = Literal["published", "retracted"]
 
@@ -329,7 +334,7 @@ class FeedItem(BaseModel):
     status: FeedItemStatus = "published"
     debate: Optional[DebateFacts] = None
     vote: Optional[VoteFacts] = None
-    content: dict[Locale, LocalizedContent]
+    content: dict[StoredLocale, LocalizedContent]
     # Hash of this item's own sources only. None when a vote's texts fell back
     # to its title, so the next run retries it.
     input_hash: Optional[str] = None
