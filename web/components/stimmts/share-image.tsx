@@ -69,12 +69,15 @@ const markHeight = (width: number) => Math.round((width * 1.2) / 2.2);
 const logoWidth = (height: number) => Math.round((height * 368) / 201);
 
 /**
- * Every character a puzzle title may use. The puzzles live in Firestore and
- * can change while a server keeps its fonts, so the subset covers German
- * text in general rather than the titles of the moment.
+ * Every character a puzzle title may use, in every language the image is
+ * drawn in (German, English, Polish, Turkish). The puzzles live in Firestore
+ * and can change while a server keeps its fonts, so the subset covers those
+ * languages' letters in general rather than the titles of the moment.
  */
 export const TITLE_CHARACTERS =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß' +
+  'ĄĆĘŁŃÓŚŹŻąćęłńóśźż' +
+  'ÇĞİŞçğış' +
   '0123456789 .,:;!?()-–—/&%§+€₂\'’‘"„“”';
 
 /** Every word an image of `locale` draws besides the title and the numbers. */

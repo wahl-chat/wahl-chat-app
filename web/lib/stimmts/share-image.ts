@@ -321,11 +321,14 @@ function decodePeriod(
 
 /**
  * The languages the image can be drawn in. Its renderer (Satori) lays text
- * out left to right only and its fonts carry no Arabic, so an Arabic reader
+ * out left to right only and its fonts carry no Arabic, and the title's face
+ * (Bricolage Grotesque) has no Cyrillic, so an Arabic or Ukrainian reader
  * shares the English image.
  */
 const DRAWN_LOCALES: ReadonlySet<Locale> = new Set(
-  LOCALES.filter((locale) => LOCALE_INFO[locale].dir === 'ltr'),
+  LOCALES.filter(
+    (locale) => LOCALE_INFO[locale].dir === 'ltr' && locale !== 'uk',
+  ),
 );
 
 /** The language a reader of `locale` shares the image in. */

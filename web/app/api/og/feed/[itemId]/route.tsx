@@ -7,7 +7,7 @@ import {
 } from '@/lib/daily/hemicycle';
 import { getLinkedItem } from '@/lib/daily/linked-item';
 import { SEAT_FILLS } from '@/lib/daily/palette';
-import { OG_IMAGE_SIZE } from '@/lib/daily/share-metadata';
+import { OG_IMAGE_SIZE, voteImageLocale } from '@/lib/daily/share-metadata';
 import { resolveLocale } from '@/lib/seo';
 import { getTranslations } from 'next-intl/server';
 import { ImageResponse } from 'next/og';
@@ -46,8 +46,8 @@ export async function GET(
   { params }: { params: Promise<{ itemId: string }> },
 ) {
   const { itemId } = await params;
-  const locale = resolveLocale(
-    new URL(request.url).searchParams.get('locale') ?? undefined,
+  const locale = voteImageLocale(
+    resolveLocale(new URL(request.url).searchParams.get('locale') ?? undefined),
   );
   const t = await getTranslations({ locale, namespace: 'feed' });
   const item = await getLinkedItem(itemId, locale);
