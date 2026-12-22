@@ -33,7 +33,9 @@
   "markdown": {
     "referenceTooltip": "{source} - Сторінка: {page}",
     "referenceFallback": "Посил. {number}",
-    "videoReference": "Відео {name}"
+    "videoReference": "Відео {name}",
+    "summary": "Коротко",
+    "backToSummary": "Назад до «Коротко»"
   },
   "messageIcon": {
     "noParty": "Жодної партії не обрано"

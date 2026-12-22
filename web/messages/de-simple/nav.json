@@ -20,5 +20,8 @@
   "feedback": "Rückmeldung",
   "deleteOpinions": "Meine Bewertungen löschen",
   "stimmtsHint": "„Stimmt’s?“ findest du jetzt im Menü",
-  "elections": "Wahlen"
+  "elections": "Wahlen",
+  "installApp": "App installieren",
+  "aiInfo": "So arbeitet wahl.chat mit Künstlicher Intelligenz",
+  "account": "Mein Konto"
 }

@@ -20,5 +20,8 @@
   "feedback": "الآراء والتعليقات",
   "deleteOpinions": "حذف تقييماتي",
   "stimmtsHint": "«Stimmt’s?» تجده الآن في القائمة",
-  "elections": "الانتخابات"
+  "elections": "الانتخابات",
+  "installApp": "تثبيت التطبيق",
+  "aiInfo": "كيف يعمل wahl.chat مع الذكاء الاصطناعي",
+  "account": "حسابي"
 }

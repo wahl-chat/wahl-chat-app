@@ -33,7 +33,9 @@
   "markdown": {
     "referenceTooltip": "{source} - strona: {page}",
     "referenceFallback": "Ref. {number}",
-    "videoReference": "Wideo {name}"
+    "videoReference": "Wideo {name}",
+    "summary": "W skrócie",
+    "backToSummary": "Wróć do: W skrócie"
   },
   "messageIcon": {
     "noParty": "Nie wybrano żadnej partii"

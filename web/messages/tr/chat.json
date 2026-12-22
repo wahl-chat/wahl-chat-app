@@ -33,7 +33,9 @@
   "markdown": {
     "referenceTooltip": "{source} - Sayfa: {page}",
     "referenceFallback": "Ref. {number}",
-    "videoReference": "Video {name}"
+    "videoReference": "Video {name}",
+    "summary": "Kısaca",
+    "backToSummary": "Kısaca'ya geri dön"
   },
   "messageIcon": {
     "noParty": "Hiçbir parti seçilmedi"

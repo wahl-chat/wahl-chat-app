@@ -11,8 +11,10 @@ license = {text = "PolyForm-Noncommercial-1.0.0"}
 requires-python = ">=3.12,<3.13"
 
 # Evaluates what the ingestion jobs generate, so it depends on them; nothing
-# depends on it.
+# depends on it. The chat evals talk to a running backend over HTTP.
 dependencies = [
+    "fast-langdetect>=1.2",
+    "httpx>=0.28",
     "ingestion",
     "wahlchat-common",
 ]

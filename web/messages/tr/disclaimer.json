@@ -1,8 +1,7 @@
 {
   "notice": {
     "chat": "wahl.chat yapay zekâ ile yanıt verir.",
-    "feed": "wahl.chat yapay zekâ ile çalışır.",
-    "feedTranslated": "wahl.chat Almanca kaynaklara dayanır (<read>Almanca oku</read>) ve yapay zekâ ile çalışır."
+    "feed": "wahl.chat yapay zekâ ile çalışır."
   },
   "learnMore": {
     "chat": "Buradan daha fazla bilgi edin.",

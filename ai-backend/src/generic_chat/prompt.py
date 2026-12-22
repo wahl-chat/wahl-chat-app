@@ -9,16 +9,19 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Optional
-from src.generic_chat.schemas import AnchorContext, GenericChatDeps, ProcessResult
+from src.generic_chat.schemas import (
+    AnchorContext,
+    GenericChatDeps,
+    Language,
+    ProcessResult,
+)
 from src.generic_chat.tools import BERLIN, federal_terms
 from src.models.context import ContextParty
 from wahlchat_common.answer_rules import (
     CITATION_RULES,
-    LANGUAGE_NAMES,
-    AnswerLanguage,
     PREFERRED_OUTLETS,
     VOICE_RULES,
-    language_rule,
+    fixed_language_rule,
 )
 
 TOOL_GUIDANCE = """\
@@ -193,14 +196,10 @@ ANSWER_NOW = (
 )
 
 
-def tool_result_reminder(
-    language: AnswerLanguage, *, detected: bool = False, answer_now: bool = False
-) -> str:
+def tool_result_reminder(language_name: str, *, answer_now: bool = False) -> str:
     """What ``agent.RepeatLanguageRule`` appends after tool results."""
     # The language last: closest to the answer, where German sources pull.
-    rules = (
-        f"{LINK_RULE}\n{FORMAT_REMINDER}\n{language_rule(language, detected=detected)}"
-    )
+    rules = f"{LINK_RULE}\n{FORMAT_REMINDER}\n{fixed_language_rule(language_name)}"
     return f"{rules}\n{ANSWER_NOW}" if answer_now else rules
 
 
@@ -317,7 +316,7 @@ def build_system_prompt(deps: GenericChatDeps, today: Optional[date] = None) -> 
     press = PRESS_GUIDANCE if web_context.enabled() else ""
     return (
         "## Language\n"
-        f"{language_rule(deps.language, detected=deps.language_detected)}\n\n"
+        f"{fixed_language_rule(deps.answer_language_name)}\n\n"
         f"{VOICE_RULES}\n"
         "## Format\n"
         f"{FORMAT_RULES}\n\n"
@@ -337,18 +336,14 @@ def build_system_prompt(deps: GenericChatDeps, today: Optional[date] = None) -> 
     )
 
 
-# Follow-ups for an answer about current politics: they stay on its topic.
-# The election chat's set (electoral system, how wahl.chat works) suits a
-# fresh election chat, not the turn after an answer about a law.
-def with_language(question: str, language: AnswerLanguage, detected: bool) -> str:
-    """The question with its language named beside it: earlier answers in
-    another language outweigh the system prompt."""
-    if not detected:
-        return question
-    return f"{question}\n\n(Answer in {LANGUAGE_NAMES[language]}.)"
+def with_language(question: str, language_name: str) -> str:
+    """The question with its answer language named beside it: earlier answers
+    in another language outweigh the system prompt."""
+    return f"{question}\n\n(Answer in {language_name}.)"
 
 
-REPLY_LANGUAGE: dict[AnswerLanguage, str] = {
+# The quick-reply prompt is German, so it names the site's languages in German.
+_GERMAN_NAMES = {
     "de": "Deutsch",
     "de-simple": "Deutsch in Einfacher Sprache",
     "en": "Englisch",
@@ -359,8 +354,15 @@ REPLY_LANGUAGE: dict[AnswerLanguage, str] = {
 }
 
 
+def reply_language(language: Language) -> str:
+    return _GERMAN_NAMES.get(language.code, language.name)
+
+
+# Follow-ups for an answer about current politics: they stay on its topic.
+# The election chat's set (electoral system, how wahl.chat works) suits a
+# fresh election chat, not the turn after an answer about a law.
 def quick_reply_guidelines(
-    parties: list[ContextParty], language: AnswerLanguage = "de"
+    parties: list[ContextParty], language: str = "Deutsch"
 ) -> str:
     in_parliament = ", ".join(p.name for p in parties if p.is_already_in_parliament)
     who = (
@@ -376,5 +378,5 @@ Generiere 3 Quick Replies, mit denen der Nutzer an die letzte Antwort anknüpfen
 Stelle dabei sicher, dass:
 - die Quick Replies kurz und prägnant sind. Quick Replies dürfen maximal sieben Wörter lang sein.
 - sie sich nur auf Themen beziehen, die in der Antwort vorkommen.
-- die Quick Replies und der Titel auf {REPLY_LANGUAGE[language]} formuliert sind.
+- die Quick Replies und der Titel auf {language} formuliert sind.
 """

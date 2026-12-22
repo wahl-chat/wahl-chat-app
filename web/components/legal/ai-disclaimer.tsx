@@ -5,8 +5,7 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from '@/components/chat/responsive-drawer-dialog';
-import { ReadInGerman } from '@/components/locale/translation-notice';
-import { DEFAULT_LOCALE } from '@/i18n/locales';
+import { TranslationNotice } from '@/components/locale/translation-notice';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import {
@@ -16,7 +15,7 @@ import {
   DatabaseIcon,
   GitBranch,
 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 type Variant = 'chat' | 'feed';
 
@@ -61,26 +60,57 @@ function AiDisclaimerContent({ variant }: { variant: Variant }) {
       </ul>
 
       <p>{t.rich(`outro.${variant}`, { b: bold })}</p>
+      {/* The feed's texts are translated; the chat writes its own. */}
+      {variant === 'feed' && (
+        <TranslationNotice kind="content" className="mt-4" />
+      )}
     </div>
   );
 }
 
-type Props = {
+/** What the AI does here and what to watch out for, for a menu entry that is
+ * gone by the time this opens. */
+export function AiInfoDialog({
+  open,
+  onOpenChange,
+  variant,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  variant: Variant;
+}) {
+  return (
+    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
+      <AiInfoContent variant={variant} />
+    </ResponsiveDialog>
+  );
+}
+
+export function AiInfoContent({ variant }: { variant: Variant }) {
+  const t = useTranslations('disclaimer');
+  return (
+    <ResponsiveDialogContent className="flex max-h-[90dvh] flex-col">
+      <ResponsiveDialogHeader>
+        <ResponsiveDialogTitle>{t('title')}</ResponsiveDialogTitle>
+      </ResponsiveDialogHeader>
+      <AiDisclaimerContent variant={variant} />
+    </ResponsiveDialogContent>
+  );
+}
+
+/**
+ * Says that AI is at work, with the explanation one tap away. On the feed's
+ * pages it stands before the first summary; in a translation, the explanation
+ * also says that German is the reliable version and links it.
+ */
+function AiDisclaimer({
+  className,
+  variant = 'chat',
+}: {
   className?: string;
   variant?: Variant;
-};
-
-const readInGerman = (chunks: React.ReactNode) => (
-  <ReadInGerman>{chunks}</ReadInGerman>
-);
-
-function AiDisclaimer({ className, variant = 'chat' }: Props) {
+}) {
   const t = useTranslations('disclaimer');
-  const locale = useLocale();
-  // A translated feed says in the same line that it rests on German sources,
-  // rather than in a second notice under it.
-  const translatedFeed = variant === 'feed' && locale !== DEFAULT_LOCALE;
-
   return (
     <ResponsiveDialog>
       <p
@@ -89,19 +119,12 @@ function AiDisclaimer({ className, variant = 'chat' }: Props) {
           className,
         )}
       >
-        {translatedFeed
-          ? t.rich('notice.feedTranslated', { read: readInGerman })
-          : t(`notice.${variant}`)}{' '}
+        {t(`notice.${variant}`)}{' '}
         <ResponsiveDialogTrigger className="font-semibold underline">
           {t(`learnMore.${variant}`)}
         </ResponsiveDialogTrigger>
       </p>
-      <ResponsiveDialogContent className="flex max-h-[90dvh] flex-col">
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>{t('title')}</ResponsiveDialogTitle>
-        </ResponsiveDialogHeader>
-        <AiDisclaimerContent variant={variant} />
-      </ResponsiveDialogContent>
+      <AiInfoContent variant={variant} />
     </ResponsiveDialog>
   );
 }

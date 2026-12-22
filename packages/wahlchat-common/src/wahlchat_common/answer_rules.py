@@ -96,26 +96,40 @@ CITATION_RULES = """\
 """
 
 
-def language_rule(language: AnswerLanguage, *, detected: bool = False) -> str:
-    """The output-language instruction; repeated after tool results so long
-    German source text does not pull the answer into German. ``detected``:
-    the language was read off the user's own words."""
-    name = LANGUAGE_NAMES[language]
-    first = (
-        f"The user writes in {name}. Write the whole answer in {name}, every"
-        " bullet and every paragraph, although the sources, the examples and"
-        " this chat's starting point are German."
-        if detected
-        else "Answer in the language of the user's last message; if it is unclear,"
-        f" answer in {name}."
-    )
-    if language == "de-simple":
-        return first + _SIMPLE_GERMAN_RULE
+# How an answer that is not in German speaks about German sources.
+_NOT_GERMAN = (
+    " Only when the answer is not in"
+    " German: say in that language what the German sources say; quote a"
+    " German phrase only now and then, in quotation marks with a"
+    " translation in parentheses, and keep German institutional terms"
+    " (e.g. Drucksache, Fraktion) with a short explanation the first time."
+    " A German answer explains no such terms."
+)
+
+
+def language_rule(language: AnswerLanguage) -> str:
+    """The output-language instruction when the model judges the language
+    itself, with ``language`` as the fallback."""
     return (
-        f"{first} Only when the answer is not in"
-        " German: say in that language what the German sources say; quote a"
-        " German phrase only now and then, in quotation marks with a"
-        " translation in parentheses, and keep German institutional terms"
-        " (e.g. Drucksache, Fraktion) with a short explanation the first time."
-        " A German answer explains no such terms."
+        "Answer in the language of the user's last message; if it is unclear,"
+        f" answer in {LANGUAGE_NAMES[language]}.{_style(LANGUAGE_NAMES[language])}"
     )
+
+
+def fixed_language_rule(name: str) -> str:
+    """The output-language instruction once the answer language is decided
+    (``name`` in English, e.g. "Turkish"); repeated after tool results so long
+    German source text does not pull the answer into German."""
+    return (
+        f"Write the whole answer in {name}, every bullet and every paragraph,"
+        " although the sources, the examples and this chat's starting point"
+        f" are German.{_style(name)}"
+    )
+
+
+def _style(name: str) -> str:
+    # Einfache Sprache is German that explains its terms, where any other
+    # German answer explains none.
+    if name == LANGUAGE_NAMES["de-simple"]:
+        return _SIMPLE_GERMAN_RULE
+    return _NOT_GERMAN

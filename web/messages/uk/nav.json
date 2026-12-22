@@ -20,5 +20,8 @@
   "feedback": "Зворотний зв'язок",
   "deleteOpinions": "Видалити мої оцінки",
   "stimmtsHint": "«Stimmt’s?» тепер у меню",
-  "elections": "Вибори"
+  "elections": "Вибори",
+  "installApp": "Встановити додаток",
+  "aiInfo": "Як wahl.chat працює з ШІ",
+  "account": "Мій обліковий запис"
 }

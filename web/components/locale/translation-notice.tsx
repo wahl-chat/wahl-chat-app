@@ -98,14 +98,7 @@ function noticeKey(
 }
 
 /** Opens this page in German and remembers it, so the reader stays there. */
-export function ReadInGerman({
-  className,
-  children,
-}: {
-  className?: string;
-  /** The link's text, where a sentence names it; "Read in German" else. */
-  children?: React.ReactNode;
-}) {
+function ReadInGerman() {
   const t = useTranslations('translation');
   const { switchTo, pending } = useSwitchLocale();
   return (
@@ -113,9 +106,9 @@ export function ReadInGerman({
       type="button"
       onClick={() => switchTo(DEFAULT_LOCALE)}
       disabled={pending}
-      className={cn('underline underline-offset-2', className)}
+      className="underline underline-offset-2"
     >
-      {children ?? t('readGerman')}
+      {t('readGerman')}
     </button>
   );
 }

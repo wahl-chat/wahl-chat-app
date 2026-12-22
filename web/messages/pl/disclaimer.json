@@ -1,8 +1,7 @@
 {
   "notice": {
     "chat": "wahl.chat odpowiada za pomocą SI.",
-    "feed": "wahl.chat korzysta z SI.",
-    "feedTranslated": "wahl.chat opiera się na niemieckich źródłach (<read>czytaj po niemiecku</read>) i korzysta z SI."
+    "feed": "wahl.chat korzysta z SI."
   },
   "learnMore": {
     "chat": "Dowiedz się więcej tutaj.",

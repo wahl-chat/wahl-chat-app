@@ -238,3 +238,29 @@ def test_the_tool_result_reminder_is_part_of_the_key(
     before = presets.cache_key(deps, WHY, object())
     monkeypatch.setattr(presets, "tool_result_reminder", lambda *_a, **_k: "changed")
     assert presets.cache_key(deps, WHY, object()) != before
+
+
+async def test_a_button_question_is_answered_in_the_pages_language_without_asking(
+    turn_io: FakeIO,  # noqa: F811
+    cache: dict,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import src.generic_chat.stream as stream
+
+    async def detect(*_a: Any, **_k: Any) -> Any:
+        raise AssertionError("a button's question needs no language call")
+
+    monkeypatch.setattr(stream.answer_language, "detect", detect)
+    script = Script(say("The SPD voted yes [0]."))
+    await _run(
+        script,
+        monkeypatch,
+        user_message="Why did the Fraktionen vote this way?",
+        anchor={"poll_id": POLL_ID},
+        preset="why",
+        language="en",
+    )
+
+    assert "Write the whole answer in English" in (
+        script.requests[0][1].instructions or ""
+    )

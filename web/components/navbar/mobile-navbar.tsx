@@ -8,7 +8,10 @@ import {
 } from '@/components/daily/stimmts-fly-in';
 import DeleteOpinionsDialog from '@/components/delete-opinions-dialog';
 import FeedbackDialog from '@/components/feedback-dialog';
+import { AiInfoDialog } from '@/components/legal/ai-disclaimer';
+import { useCurrentContext } from '@/components/providers/context-provider';
 import { usePushPrompt } from '@/components/push/push-prompt-provider';
+import { useInstallGuide } from '@/components/pwa/use-install-guide';
 import { markWeeklySignupOpened } from '@/lib/daily/weekly-signup';
 import { claimButtonHint } from '@/lib/stimmts/menu-hint';
 import { usePlayedToday } from '@/lib/stimmts/use-todays-result';
@@ -17,8 +20,18 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import MobileNavbarItems from './mobile-navbar-items';
+
+// With its drawings, and needed only on a tap: kept out of every page's load.
+const InstallGuideDialog = dynamic(
+  () =>
+    import('@/components/pwa/install-guide-dialog').then(
+      (module) => module.InstallGuideDialog,
+    ),
+  { ssr: false },
+);
 
 type Props = {
   userDetails?: UserDetails;
@@ -26,8 +39,6 @@ type Props = {
   alwaysVisible?: boolean;
   /** The server's reading of the Stimmt’s? switch, where the page has one. */
   stimmtsServerEnabled?: boolean;
-  /** Off where the header shows the language switcher itself. */
-  showLocaleSwitcher?: boolean;
 };
 
 const HINT_MS = 4000;
@@ -82,15 +93,18 @@ function MobileNavbar({
   userDetails,
   alwaysVisible = false,
   stimmtsServerEnabled,
-  showLocaleSwitcher,
 }: Props) {
   const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isDeleteOpinionsOpen, setIsDeleteOpinionsOpen] = useState(false);
   const [isWeeklySignupOpen, setIsWeeklySignupOpen] = useState(false);
+  const [isAiInfoOpen, setIsAiInfoOpen] = useState(false);
   const { user } = useAnonymousAuth();
   const push = usePushPrompt();
+  const installGuide = useInstallGuide();
+  // An election's pages answer from party programmes, the feed from sittings.
+  const context = useCurrentContext({ optional: true });
   const reduceMotion = useReducedMotion() ?? false;
   const { pulse, hint } = useLanding(reduceMotion);
   // Keeps the presence mark current on every page that has this menu.
@@ -103,6 +117,16 @@ function MobileNavbar({
   const handleFeedback = () => {
     setIsOpen(false);
     setIsFeedbackOpen(true);
+  };
+
+  const handleInstall = () => {
+    setIsOpen(false);
+    installGuide.openGuide('menu');
+  };
+
+  const handleAiInfo = () => {
+    setIsOpen(false);
+    setIsAiInfoOpen(true);
   };
 
   const handleWeeklySignup = () => {
@@ -132,7 +156,7 @@ function MobileNavbar({
             <button
               {...{ [FLY_TARGET_ATTRIBUTE]: '' }}
               className={cn(
-                'group relative flex size-8 shrink-0 flex-col items-end justify-center gap-1 rounded-md p-2 transition-colors hover:bg-muted',
+                'group relative flex size-10 shrink-0 flex-col items-end justify-center gap-1 rounded-md p-2.5 transition-colors hover:bg-muted',
                 hiddenOnDesktop,
               )}
               type="button"
@@ -159,7 +183,7 @@ function MobileNavbar({
               <>
                 <span
                   aria-hidden
-                  className="me-[9px] size-0 border-x-[7px] border-b-[7px] border-x-transparent border-b-[var(--daily-ink)]"
+                  className="me-[13px] size-0 border-x-[7px] border-b-[7px] border-x-transparent border-b-[var(--daily-ink)]"
                 />
                 <span className="whitespace-nowrap rounded-lg bg-[var(--daily-ink)] px-2.5 py-[7px] text-[13px] font-semibold text-[var(--daily-canvas)]">
                   {t('stimmtsHint')}
@@ -179,7 +203,7 @@ function MobileNavbar({
 
           <Dialog.Content
             className={cn(
-              'fixed inset-x-0 bottom-0 top-[calc(var(--header-height)-1px)] z-50 flex flex-col items-center justify-center bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+              'fixed inset-x-0 bottom-0 top-[calc(var(--header-height)-1px)] z-50 flex flex-col items-center overflow-y-auto bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
               hiddenOnDesktop,
             )}
           >
@@ -192,6 +216,8 @@ function MobileNavbar({
               userDetails={userDetails}
               mobileClose={handleClose}
               onFeedback={handleFeedback}
+              onInstall={handleInstall}
+              onAiInfo={handleAiInfo}
               onWeeklySignup={
                 user && !user.isAnonymous ? undefined : handleWeeklySignup
               }
@@ -200,7 +226,6 @@ function MobileNavbar({
                 user?.feed_opinion_consent ? handleDeleteOpinions : undefined
               }
               stimmtsServerEnabled={stimmtsServerEnabled}
-              showLocaleSwitcher={showLocaleSwitcher}
             />
           </Dialog.Content>
         </Dialog.Portal>
@@ -208,6 +233,15 @@ function MobileNavbar({
 
       {/* Outside the menu, whose content unmounts when it closes. */}
       <FeedbackDialog open={isFeedbackOpen} onOpenChange={setIsFeedbackOpen} />
+      <InstallGuideDialog
+        open={installGuide.open}
+        onOpenChange={installGuide.setOpen}
+      />
+      <AiInfoDialog
+        open={isAiInfoOpen}
+        onOpenChange={setIsAiInfoOpen}
+        variant={context ? 'chat' : 'feed'}
+      />
       <LoginDialog
         open={isWeeklySignupOpen}
         onOpenChange={setIsWeeklySignupOpen}

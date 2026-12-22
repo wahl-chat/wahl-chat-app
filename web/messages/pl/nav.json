@@ -20,5 +20,8 @@
   "feedback": "Opinie",
   "deleteOpinions": "Usuń moje oceny",
   "stimmtsHint": "„Stimmt’s?” znajdziesz teraz w menu",
-  "elections": "Wybory"
+  "elections": "Wybory",
+  "installApp": "Zainstaluj aplikację",
+  "aiInfo": "Jak wahl.chat korzysta z AI",
+  "account": "Moje konto"
 }

@@ -1,6 +1,5 @@
 {
-  "button": "Uygulamayı yükle",
-  "buttonShort": "Uygulama",
+  "button": "Uygulama olarak",
   "title": "wahl.chat'i yükle",
   "description": "wahl.chat ana ekranına böyle eklenir.",
   "detected": "Algılanan",
@@ -134,5 +133,14 @@
     "closeTab": "Sekmeyi kapat",
     "addToDockMenu": "Dock'a ekle…",
     "addToDock": "Dock'a ekle"
+  },
+  "phone": {
+    "title": "Uygulamayı telefonuna yükle",
+    "qrAlt": "QR kodu: wahl.chat'i telefonda aç",
+    "scan": "Kodu telefonunun kamerasıyla tara.",
+    "open": "Bağlantıyı aç. Orada sana gereken adımları göstereceğiz.",
+    "manual": "Kamera olmadan: Telefonda wahl.chat'i aç ve „Uygulama olarak“ üzerine dokun.",
+    "here": "Bunun yerine bu bilgisayara yükle",
+    "back": "QR koduna geri dön"
   }
 }

@@ -1,6 +1,5 @@
 {
-  "button": "Zainstaluj aplikację",
-  "buttonShort": "Aplikacja",
+  "button": "Jako aplikacja",
   "title": "Zainstaluj wahl.chat",
   "description": "Tak wahl.chat trafi na twój ekran główny.",
   "detected": "Wykryto",
@@ -134,5 +133,14 @@
     "closeTab": "Zamknij kartę",
     "addToDockMenu": "Dodaj do Docka…",
     "addToDock": "Dodaj do Docka"
+  },
+  "phone": {
+    "title": "Pobierz aplikację na telefon",
+    "qrAlt": "Kod QR: otwórz wahl.chat na telefonie",
+    "scan": "Zeskanuj kod aparatem w telefonie.",
+    "open": "Otwórz link. Tam pokażemy ci odpowiednie kroki.",
+    "manual": "Bez aparatu: otwórz wahl.chat na telefonie i dotknij „Jako aplikacja”.",
+    "here": "Zainstaluj raczej na tym komputerze",
+    "back": "Wróć do kodu QR"
   }
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import AiDisclaimer from '@/components/legal/ai-disclaimer';
 import { Link } from '@/i18n/navigation';
 import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import type { DetailItem } from '@/lib/daily/items';
@@ -9,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { ChevronLeftIcon, ShareIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { FOCUS_RING, MUTED_TEXT } from './card-styles';
+import { FOCUS_RING, META_TEXT, MUTED_TEXT } from './card-styles';
 import { FeedChatProvider } from './feed-chat';
 import { GlossaryProvider } from './glossary-text';
 import {
@@ -77,6 +78,10 @@ export function NewsItemPage({
               <ShareIcon className="size-5" />
             </button>
           </header>
+          <AiDisclaimer
+            variant="feed"
+            className={cn(META_TEXT, 'my-0 px-4 py-2 text-start')}
+          />
           <div className="pb-6">
             <ItemDetail
               item={item}

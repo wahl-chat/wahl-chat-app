@@ -42,6 +42,7 @@
     "noMatch": "Nic nie znaleziono."
   },
   "related": {
+    "heading": "Powiązane w Bundestagu",
     "previous": "Wstecz",
     "next": "Dalej"
   },

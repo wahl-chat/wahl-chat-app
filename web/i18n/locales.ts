@@ -37,6 +37,10 @@ type LocaleInfo = {
   /** hreflang, or null for a version search engines cannot tell apart from
    * another by language alone (Einfache Sprache would be a second `de`). */
   hreflang: string | null;
+  /** The feed's offer to a browser in this language ("Polski? Czytaj po
+   * polsku"), in the language itself: the German page has no catalog for it.
+   * Null for the German versions, which are never offered. */
+  offer: string | null;
 };
 
 export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
@@ -48,6 +52,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     dir: 'ltr',
     prefix: '',
     hreflang: 'de',
+    offer: null,
   },
   // `de-simple` resolves to German in `Intl` (numbers, plurals), which a
   // made-up code such as `einfach` would not; the URL says /einfach instead.
@@ -59,6 +64,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     dir: 'ltr',
     prefix: '/einfach',
     hreflang: null,
+    offer: null,
   },
   en: {
     endonym: 'English',
@@ -68,6 +74,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     dir: 'ltr',
     prefix: '/en',
     hreflang: 'en',
+    offer: 'English? Read in English',
   },
   pl: {
     endonym: 'Polski',
@@ -77,6 +84,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     dir: 'ltr',
     prefix: '/pl',
     hreflang: 'pl',
+    offer: 'Polski? Czytaj po polsku',
   },
   tr: {
     endonym: 'Türkçe',
@@ -86,6 +94,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     dir: 'ltr',
     prefix: '/tr',
     hreflang: 'tr',
+    offer: 'Türkçe? Türkçe oku',
   },
   uk: {
     endonym: 'Українська',
@@ -95,6 +104,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     dir: 'ltr',
     prefix: '/uk',
     hreflang: 'uk',
+    offer: 'Українська? Читати українською',
   },
   // Plain `ar` (Modern Standard Arabic) with Latin digits, the default, so
   // vote counts and dates read as in the German sources they cite.
@@ -106,6 +116,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
     dir: 'rtl',
     prefix: '/ar',
     hreflang: 'ar',
+    offer: 'العربية؟ اقرأ بالعربية',
   },
 };
 

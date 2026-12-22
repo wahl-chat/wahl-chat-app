@@ -33,7 +33,9 @@
   "markdown": {
     "referenceTooltip": "{source} - الصفحة: {page}",
     "referenceFallback": "المرجع {number}",
-    "videoReference": "فيديو {name}"
+    "videoReference": "فيديو {name}",
+    "summary": "باختصار",
+    "backToSummary": "العودة إلى باختصار"
   },
   "messageIcon": {
     "noParty": "لم يتم اختيار أي حزب"
