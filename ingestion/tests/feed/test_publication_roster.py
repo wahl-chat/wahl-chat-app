@@ -162,21 +162,16 @@ def _google_error(code: int, status: str) -> Exception:
 
 
 class _Flaky:
-    """Fails with ``errors`` in turn, then answers; records each try's timeout."""
+    """Fails with ``errors`` in turn, then answers; counts its tries."""
 
-    def __init__(self, *errors: Exception, timeout: float = 120) -> None:
-        self.errors, self.timeout, self.tries = list(errors), timeout, []
-
-    def model_copy(self, update: dict) -> "_Flaky":
-        copy = _Flaky(timeout=update["timeout"])
-        copy.errors, copy.tries = self.errors, self.tries
-        return copy
+    def __init__(self, *errors: Exception) -> None:
+        self.errors, self.tries = list(errors), 0
 
     def with_structured_output(self, schema: type) -> "_Flaky":
         return self
 
     async def ainvoke(self, messages: list) -> Any:
-        self.tries.append(self.timeout)
+        self.tries += 1
         if self.errors:
             raise self.errors.pop(0)
         return Answer(text="ok")
@@ -192,43 +187,49 @@ def _entry(name: str, model: Any, priority: int, retries: int = 0) -> Any:
     return llm_clients.RosterLLM(name, model, priority, retries=retries)
 
 
-def test_a_deadline_is_tried_again_with_twice_the_time() -> None:
-    vertex = _Flaky(_google_error(504, "DEADLINE_EXCEEDED"))
+@pytest.fixture
+def pauses(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    taken: list[float] = []
+
+    async def pause(seconds: float) -> None:
+        taken.append(seconds)
+
+    monkeypatch.setattr(llm_clients.asyncio, "sleep", pause)
+    return taken
+
+
+@pytest.mark.parametrize("code, status", [(503, "UNAVAILABLE"), (500, "INTERNAL")])
+def test_a_server_error_is_tried_again_after_a_pause(
+    pauses: list[float], code: int, status: str
+) -> None:
+    vertex = _Flaky(_google_error(code, status))
     assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
         "vertex"
     )
-    assert vertex.tries == [120, 240]
+    assert vertex.tries == 2 and pauses == [llm_clients.RETRY_PAUSE_S]
 
 
-def test_a_server_error_is_tried_again_after_a_pause(
-    monkeypatch: pytest.MonkeyPatch,
+def test_the_roster_moves_on_once_the_retries_are_spent(pauses: list[float]) -> None:
+    vertex = _Flaky(*(_google_error(503, "UNAVAILABLE") for _ in range(2)))
+    assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
+        "next"
+    )
+    assert vertex.tries == 2
+
+
+@pytest.mark.parametrize(
+    "error",
+    [_google_error(504, "DEADLINE_EXCEEDED"), ValueError("does not fit the schema")],
+    ids=["deadline", "schema"],
+)
+def test_an_error_that_would_repeat_is_not_tried_again(
+    pauses: list[float], error: Exception
 ) -> None:
-    pauses: list[float] = []
-
-    async def pause(seconds: float) -> None:
-        pauses.append(seconds)
-
-    monkeypatch.setattr(llm_clients.asyncio, "sleep", pause)
-    vertex = _Flaky(_google_error(503, "UNAVAILABLE"))
-    assert _first(_entry("vertex", vertex, 2, 1)) == "vertex"
-    assert vertex.tries == [120, 120] and pauses == [llm_clients.RETRY_PAUSE_S]
-
-
-def test_the_roster_moves_on_once_the_retries_are_spent() -> None:
-    errors = [_google_error(504, "DEADLINE_EXCEEDED") for _ in range(2)]
-    vertex = _Flaky(*errors)
+    vertex = _Flaky(error)
     assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
         "next"
     )
-    assert vertex.tries == [120, 240]
-
-
-def test_an_error_that_cannot_pass_is_not_tried_again() -> None:
-    vertex = _Flaky(ValueError("does not fit the schema"))
-    assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
-        "next"
-    )
-    assert vertex.tries == [120]
+    assert vertex.tries == 1 and pauses == []
 
 
 def test_only_the_vertex_models_are_tried_again(

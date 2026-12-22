@@ -38,12 +38,10 @@ class RosterLLM(NamedTuple):
     priority: int
     back_up_only: bool = False
     # Further tries of this model after an error that can pass (rate limit,
-    # server error, deadline) before the roster moves on to the next one.
+    # server error) before the roster moves on to the next one.
     retries: int = 0
 
 
-# A short pause before retrying a rate limit or a server error. A deadline is
-# retried at once, with twice the time.
 RETRY_PAUSE_S = 5.0
 _DEADLINE_EXCEEDED = 504
 
@@ -114,28 +112,24 @@ def _can_pass(exc: Exception) -> bool:
     """Whether another try of the same model could succeed. LangChain marks
     rate limits, server errors and timeouts ``is_retryable``; a refused
     request or an answer that does not fit the schema would fail the same way
-    again."""
+    again. So would a 504: the client sends its timeout as the server's
+    deadline, so it means the answer took longer than the roster allows."""
+    if getattr(exc, "code", None) == _DEADLINE_EXCEEDED:
+        return False
     return bool(getattr(exc, "is_retryable", False))
 
 
 async def _invoke(llm: RosterLLM, messages: list[BaseMessage], schema: type) -> Any:
-    model: Any = llm.model
+    prepared = llm.model.with_structured_output(schema)
     for attempt in range(llm.retries + 1):
         try:
             logger.debug("Invoking LLM %s...", llm.name)
-            return await model.with_structured_output(schema).ainvoke(messages)
+            return await prepared.ainvoke(messages)
         except Exception as exc:
             if attempt == llm.retries or not _can_pass(exc):
                 raise
             logger.warning("Retrying LLM %s after: %s", llm.name, exc)
-            # The client sends its timeout as the server's deadline, so a 504
-            # means the answer took longer than we allowed, not an outage: the
-            # same deadline would most likely run out again.
-            timeout = getattr(model, "timeout", None)
-            if getattr(exc, "code", None) == _DEADLINE_EXCEEDED and timeout:
-                model = model.model_copy(update={"timeout": timeout * 2})
-            else:
-                await asyncio.sleep(RETRY_PAUSE_S)
+            await asyncio.sleep(RETRY_PAUSE_S)
     raise AssertionError("unreachable")
 
 
