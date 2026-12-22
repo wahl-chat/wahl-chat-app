@@ -12,7 +12,7 @@
         build-feed setup-feed-collection backfill-feed eval-feed \
         run-procedures procedures-report eval-procedure-documents \
         eval-procedure-chat eval-web-context eval-citation-check eval-answer-language \
-        translate-messages translate-stimmts
+        translate-messages translate-stimmts copy-translations
 
 # --- Install dependencies ---
 
@@ -412,6 +412,15 @@ eval-web-context:
 # missing or changed messages go to the model; see AGENTS.md "Adding a language".
 #   make translate-messages LOCALE=fr ARGS="--dry-run"
 #   make translate-messages LOCALE=fr
+# Copies translations between environments where the German is identical
+# (politician records and procedures mostly; dev and prod write their own
+# feed texts). A dry run unless ARGS="--write"; writing prod also needs
+# ARGS="--write --confirm-project wahl-chat". Run after both deployments
+# carry the same languages.
+copy-translations:
+	@test -n "$(FROM)" -a -n "$(TO)" || (echo "ERROR: set FROM and TO, e.g. make copy-translations FROM=dev TO=prod" && exit 1)
+	cd ai-backend && env -u FIRESTORE_EMULATOR_HOST uv run python -m ingestion.i18n_catalog.copy_translations --from $(FROM) --to $(TO) $(ARGS)
+
 translate-messages:
 	@test -n "$(LOCALE)" || (echo "ERROR: set LOCALE, e.g. make translate-messages LOCALE=fr" && exit 1)
 	cd ingestion && uv run python -m ingestion.i18n_catalog.translate_messages --locale $(LOCALE) $(ARGS)
