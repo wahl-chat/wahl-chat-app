@@ -2,10 +2,13 @@
 #
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+import asyncio
 import json
 import re
 from pathlib import Path
 from typing import Any, Callable, Optional
+
+import pytest
 
 from ingestion.feed.builder import FeedBuilder
 from ingestion.feed.prompts import TranslatedSegment, TranslationBatch
@@ -74,8 +77,10 @@ def _file(tmp_path: Path, *puzzles: dict) -> Path:
     return path
 
 
-def _run(path: Path, model: Any, locales: tuple[str, ...] = ("en",)) -> Any:
-    builder = FeedBuilder(model)
+def _run(
+    path: Path, model: Any, locales: tuple[str, ...] = ("en",), concurrency: int = 4
+) -> Any:
+    builder = FeedBuilder(model, concurrency=concurrency)
     try:
         return run(path, builder=builder, locales=locales)
     finally:
@@ -185,3 +190,38 @@ def test_einfache_sprache_keeps_the_lead_in(tmp_path: Path) -> None:
     model = TaggingModel("Einfach:")
     _run(path, model, ("de-simple",))
     assert "Ja bedeutet: dem Gesetzentwurf zustimmen." in model.sent
+
+
+class Stopped(BaseException):
+    """What a run stopped by hand raises: not an Exception, so no call
+    swallows it as a failed translation."""
+
+
+def test_a_stopped_run_keeps_what_it_finished(tmp_path: Path) -> None:
+    path = _file(tmp_path, PUZZLE)
+    english = FakeModel()
+
+    async def stop_after_english(messages: list, schema: type) -> tuple[Any, str]:
+        if english.calls:
+            raise Stopped
+        return await english(messages, schema)
+
+    with pytest.raises(Stopped):
+        _run(path, stop_after_english, ("en", "pl"), concurrency=1)
+    assert list(json.loads(path.read_text())[0]["translations"]) == ["en"]
+
+
+def test_translations_run_side_by_side(tmp_path: Path) -> None:
+    path = _file(tmp_path, PUZZLE)
+    running, most = 0, 0
+
+    async def slow(messages: list, schema: type) -> tuple[Any, str]:
+        nonlocal running, most
+        running += 1
+        most = max(most, running)
+        await asyncio.sleep(0.01)
+        running -= 1
+        return await TaggingModel("X")(messages, schema)
+
+    report = _run(path, slow, ("pl", "tr", "uk"), concurrency=2)
+    assert most == 2 and len(report.translated) == 3

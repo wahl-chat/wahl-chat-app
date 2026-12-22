@@ -36,6 +36,7 @@ if __name__ == "__main__":
     if _env_path.exists():
         load_dotenv(_env_path, override=False)
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -44,7 +45,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from ingestion.feed.builder import FeedBuilder, strip_refs
 from ingestion.feed.prompts import TranslationBatch
@@ -144,7 +145,7 @@ class StimmtsReport:
     failed: dict[str, list[str]] = field(default_factory=dict)
 
 
-def translate_puzzle(
+async def translate_puzzle(
     builder: FeedBuilder, puzzle: Puzzle, locale: str
 ) -> tuple[Optional[dict[str, Any]], list[str]]:
     """The translation entry, or None and why."""
@@ -155,7 +156,7 @@ def translate_puzzle(
         "\n".join(segment_line(ref, german[name]) for ref, name in refs.items()),
     )
     try:
-        result, _ = builder.call(prompt, TranslationBatch)
+        result, _ = await builder.acall(prompt, TranslationBatch)
     except Exception as exc:  # noqa: BLE001
         return None, [f"model call failed: {exc}"]
     answers = {
@@ -168,6 +169,33 @@ def translate_puzzle(
     return assemble(puzzle, translated), []
 
 
+async def _translate_all(
+    builder: FeedBuilder,
+    pending: list[tuple[Puzzle, str]],
+    report: StimmtsReport,
+    save: Callable[[], None],
+) -> None:
+    """Up to the builder's concurrency at a time, each saved as it finishes:
+    a slow model takes minutes per call, and a stopped run keeps what it did."""
+    gate = asyncio.Semaphore(builder.concurrency)
+
+    async def one(puzzle: Puzzle, locale: str) -> None:
+        name = f"{puzzle['id']} ({locale})"
+        async with gate:
+            entry, problems = await translate_puzzle(builder, puzzle, locale)
+        if entry is None:
+            report.failed[name] = problems
+        else:
+            puzzle.setdefault("translations", {})[locale] = entry
+            report.translated.append(name)
+            save()
+        done = len(report.translated) + len(report.failed)
+        outcome = "ok" if entry is not None else "; ".join(problems)
+        print(f"[{done}/{len(pending)}] {name}: {outcome}", flush=True)
+
+    await asyncio.gather(*(one(puzzle, locale) for puzzle, locale in pending))
+
+
 def run(
     puzzles_file: Path,
     *,
@@ -176,25 +204,25 @@ def run(
     locales: tuple[str, ...] = LOCALES,
 ) -> StimmtsReport:
     puzzles: list[Puzzle] = json.loads(puzzles_file.read_text())
-    report = StimmtsReport()
-    for puzzle in puzzles:
-        for locale in locales:
-            if not needs_translation(puzzle, locale):
-                continue
-            report.pending.append(f"{puzzle['id']} ({locale})")
-            if dry_run:
-                continue
-            assert builder is not None
-            entry, problems = translate_puzzle(builder, puzzle, locale)
-            if entry is None:
-                report.failed[f"{puzzle['id']} ({locale})"] = problems
-                continue
-            puzzle.setdefault("translations", {})[locale] = entry
-            report.translated.append(f"{puzzle['id']} ({locale})")
-    if report.translated:
+    pending = [
+        (puzzle, locale)
+        for puzzle in puzzles
+        for locale in locales
+        if needs_translation(puzzle, locale)
+    ]
+    report = StimmtsReport(
+        pending=[f"{puzzle['id']} ({locale})" for puzzle, locale in pending]
+    )
+    if dry_run or not pending:
+        return report
+    assert builder is not None
+
+    def save() -> None:
         puzzles_file.write_text(
             json.dumps(puzzles, ensure_ascii=False, indent=2) + "\n"
         )
+
+    builder.run(_translate_all(builder, pending, report, save))
     return report
 
 
