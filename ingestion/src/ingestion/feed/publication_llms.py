@@ -7,9 +7,10 @@
 Summaries, headlines, party positions and translations are generated once and
 then reused by every surface, so correctness on the first try outweighs
 latency and cost: the chat's strongest Gemini flash models with high
-reasoning, and an OpenAI model as the last fallback. No flash-lite here. The timeout fits one debate's prompt; a model that takes
-longer fails over to the next, and the builder's deadline cuts the failover
-once the job's time budget is spent.
+reasoning, and an OpenAI model as the last fallback. No flash-lite here. The
+timeout leaves high reasoning room on one debate's prompt; a model that takes
+longer is more likely stuck than slow, so the roster fails over to the next,
+and the builder's deadline cuts all of it once the job's time budget is spent.
 
 An exhausted roster does not touch ``system_status/llm_status``: that flag
 tells chat users the service is degraded, and a batch run running out of
@@ -39,7 +40,13 @@ from wahlchat_common.vertex_credentials import (
 logger = logging.getLogger(__name__)
 
 PUBLICATION_THINKING = "high"
-_TIMEOUT_S = 120
+# Gemini 3.7 at high reasoning often needs more than two minutes. A shorter
+# timeout cut those answers off and sent the call down the roster, away from
+# its best model.
+_TIMEOUT_S = 240
+# Vertex is where the texts should come from: a Vertex model gets one more
+# try after a rate limit or a server error before the roster moves on.
+_VERTEX_RETRIES = 1
 
 
 def _build_publication_llms() -> list[RosterLLM]:
@@ -116,6 +123,7 @@ def _build_publication_llms() -> list[RosterLLM]:
                 timeout=_TIMEOUT_S,
             ),
             200,
+            retries=_VERTEX_RETRIES,
         ),
         RosterLLM(
             "vertex-gemini-3.6-flash-high",
@@ -126,6 +134,7 @@ def _build_publication_llms() -> list[RosterLLM]:
                 timeout=_TIMEOUT_S,
             ),
             190,
+            retries=_VERTEX_RETRIES,
         ),
     ] + roster
 
