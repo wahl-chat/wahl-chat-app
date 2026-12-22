@@ -1,6 +1,7 @@
 'use server';
 
 import type { FullUser } from '@/components/anonymous-auth';
+import { type Locale, isLocale } from '@/i18n/locales';
 import {
   CacheTags,
   contextPartiesTag,
@@ -1137,11 +1138,26 @@ async function getEditionItemIdsImpl(
     editions.docs
       .map((d) => d.data() as FeedEdition)
       .filter((edition) => edition.item_ids.length > 0)
-      .map((edition) => ({ date: edition.date, itemIds: edition.item_ids })),
+      .map((edition) => ({
+        date: edition.date,
+        itemIds: edition.item_ids,
+        itemLocales: Object.fromEntries(
+          Object.entries(edition.item_locales ?? {}).map(([id, locales]) => [
+            id,
+            locales.filter(isLocale),
+          ]),
+        ),
+      })),
   );
 }
 
-export type EditionItemIds = { date: string; itemIds: string[] };
+export type EditionItemIds = {
+  date: string;
+  itemIds: string[];
+  /** Each item's languages; an item missing here is in every language, as
+   * far as anyone knows. */
+  itemLocales: Record<string, Locale[]>;
+};
 
 /** Every item the parliament's feed has published, by day, newest first: each
  * has its own page. The same few dozen small documents a year as
@@ -1153,7 +1169,7 @@ export async function getEditionItemIds(
     () =>
       cachedRead(
         getEditionItemIdsImpl,
-        ['getEditionItemIds', 'v1', parliament],
+        ['getEditionItemIds', 'v2', parliament],
         [CacheTags.FEED],
       )(parliament),
     [],

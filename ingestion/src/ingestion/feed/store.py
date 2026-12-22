@@ -181,6 +181,28 @@ def write_feed(
             for edition in editions
         ],
     )
+    # After the editions, whose full write would remove it.
+    _write_item_locales(db, items)
+
+
+def _write_item_locales(db: Any, items: list[FeedItem]) -> None:
+    """Each item's languages on its edition, merged in: the web lists an
+    item's page only in the languages it has, and reads the small editions
+    for that, not every item. A translation run writes items alone, so this
+    is written with every item, not only with an edition."""
+    by_edition: dict[str, dict[str, list[str]]] = {}
+    for item in items:
+        by_edition.setdefault(item.edition_id, {})[item.id] = sorted(item.content)
+    updates = list(by_edition.items())
+    for start in range(0, len(updates), _BATCH_OPS):
+        batch = db.batch()
+        for edition_id, locales in updates[start : start + _BATCH_OPS]:
+            batch.set(
+                db.collection(EDITION_COLLECTION).document(edition_id),
+                {"item_locales": locales},
+                merge=True,
+            )
+        batch.commit()
 
 
 def write_card_videos(db: Any, card_videos: dict[str, CardVideo]) -> None:

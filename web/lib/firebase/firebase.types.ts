@@ -596,6 +596,9 @@ export type FeedEdition = {
   date: string;
   protocols: { protocol_id: string; pdf_url: string | null }[];
   item_ids: string[];
+  /** The languages each item is published in, by item id; written with
+   * every item. Missing on editions no run has written since. */
+  item_locales?: Record<string, string[]>;
 };
 
 export type PoliticianMembershipLevel =

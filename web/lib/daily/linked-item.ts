@@ -1,4 +1,4 @@
-import type { Locale } from '@/i18n/locales';
+import { DEFAULT_LOCALE, type Locale, isLocale } from '@/i18n/locales';
 import { getLinkedFeedDay } from '@/lib/firebase/firebase-server';
 import { feedToDigests } from './editions';
 import { buildFeed, rankFeed } from './feed';
@@ -19,7 +19,9 @@ export async function getLinkedItem(
 export async function getNewsItem(
   itemKey: string,
   locale: Locale,
-): Promise<{ item: DetailItem; heat: number | undefined } | undefined> {
+): Promise<
+  { item: DetailItem; heat: number | undefined; locales: Locale[] } | undefined
+> {
   const day = await getLinkedFeedDay(itemKey);
   if (!day) {
     return undefined;
@@ -30,5 +32,13 @@ export async function getNewsItem(
     return undefined;
   }
   const [ranked] = rankFeed(buildFeed([digests], null), DEFAULT_FILTER);
-  return { item, heat: ranked?.heat.get(itemKey) };
+  const stored = day.items.find((i) => i.id === itemKey);
+  // The languages its texts are published in; German always.
+  const locales = [
+    DEFAULT_LOCALE,
+    ...Object.keys(stored?.content ?? {}).filter(
+      (l): l is Locale => isLocale(l) && l !== DEFAULT_LOCALE,
+    ),
+  ];
+  return { item, heat: ranked?.heat.get(itemKey), locales };
 }

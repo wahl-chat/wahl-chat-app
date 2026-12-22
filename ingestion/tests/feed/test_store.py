@@ -148,3 +148,23 @@ def test_a_language_this_code_does_not_know_is_kept() -> None:
     [rebuilt, *_] = sample_items()
     carry_over_translations([rebuilt], {read.id: read})
     assert "xx" in rebuilt.content
+
+
+def test_each_item_s_languages_are_merged_onto_its_edition() -> None:
+    sets: list[tuple[str, dict, bool]] = []
+
+    class RecordingDb(FakeDb):
+        def batch(self) -> Any:
+            return SimpleNamespace(
+                set=lambda ref, data, merge=False: sets.append((ref.id, data, merge)),
+                update=lambda ref, data: None,
+                commit=lambda: None,
+            )
+
+    [item, *_] = sample_items()
+    write_feed(RecordingDb({}), [], [_with_english(item, ("en", "pl"))])
+    assert (
+        item.edition_id,
+        {"item_locales": {item.id: ["de", "en", "pl"]}},
+        True,
+    ) in sets

@@ -69,20 +69,24 @@ export function localizedUrl(path: string, locale: Locale): string {
 }
 
 /**
- * Canonical plus hreflang for an indexable page that exists in every
- * language. The canonical points at the page's own language, so an English
- * page is not folded into its German twin, and `x-default` sends readers of
- * any other language to German, the site's primary audience.
+ * Canonical plus hreflang for an indexable page. The canonical points at the
+ * page's own language, so an English page is not folded into its German
+ * twin, and `x-default` sends readers of any other language to German, the
+ * site's primary audience. A page that exists only in `available` names only
+ * those, and one opened in another language (showing German there) points
+ * its canonical at the German page.
  */
 export function localeAlternates(
   path: string,
   locale: Locale = DEFAULT_LOCALE,
+  available: readonly Locale[] = LOCALES,
 ): NonNullable<Metadata['alternates']> {
+  const own = available.includes(locale) ? locale : DEFAULT_LOCALE;
   return {
-    canonical: localizedPath(path, locale),
+    canonical: localizedPath(path, own),
     languages: {
       ...Object.fromEntries(
-        HREFLANG_LOCALES.map((l) => [
+        HREFLANG_LOCALES.filter((l) => available.includes(l)).map((l) => [
           LOCALE_INFO[l].hreflang,
           localizedPath(path, l),
         ]),

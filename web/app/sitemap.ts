@@ -1,4 +1,4 @@
-import { LOCALES, LOCALE_INFO } from '@/i18n/locales';
+import { LOCALES, LOCALE_INFO, type Locale } from '@/i18n/locales';
 import { newsItemPath } from '@/lib/daily/news-path';
 import { electionContexts, isUpcomingElection } from '@/lib/elections';
 import { getContexts, getEditionItemIds } from '@/lib/firebase/firebase-server';
@@ -6,7 +6,11 @@ import { GENERAL_CHAT_PATH, HREFLANG_LOCALES, localizedUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
-type PageEntry = Omit<SitemapEntry, 'url' | 'alternates'> & { path: string };
+type PageEntry = Omit<SitemapEntry, 'url' | 'alternates'> & {
+  path: string;
+  /** The languages the page has; every one when unset. */
+  locales?: readonly Locale[];
+};
 
 /**
  * One entry per language version, each listing every version (itself
@@ -16,15 +20,15 @@ type PageEntry = Omit<SitemapEntry, 'url' | 'alternates'> & { path: string };
  */
 function withLanguageVersions({
   path,
+  locales = LOCALES,
   ...rest
 }: PageEntry): MetadataRoute.Sitemap {
   const languages = Object.fromEntries(
-    HREFLANG_LOCALES.map((locale) => [
-      LOCALE_INFO[locale].hreflang,
-      localizedUrl(path, locale),
-    ]),
+    HREFLANG_LOCALES.filter((locale) => locales.includes(locale)).map(
+      (locale) => [LOCALE_INFO[locale].hreflang, localizedUrl(path, locale)],
+    ),
   );
-  return LOCALES.map((locale) => ({
+  return locales.map((locale) => ({
     ...rest,
     url: localizedUrl(path, locale),
     ...(LOCALE_INFO[locale].hreflang ? { alternates: { languages } } : {}),
@@ -119,13 +123,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // One page per debate and vote. A sitting is reported once; later runs
   // only correct it, so the day it was held is a fair last-modified date.
-  const newsPages: PageEntry[] = editions.flatMap(({ date, itemIds }) =>
-    itemIds.map((id) => ({
-      path: newsItemPath(id),
-      lastModified: date,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    })),
+  // Only in the languages an item is published in: an untranslated one
+  // would serve German under a Polish URL.
+  const newsPages: PageEntry[] = editions.flatMap(
+    ({ date, itemIds, itemLocales }) =>
+      itemIds.map((id) => ({
+        path: newsItemPath(id),
+        locales: itemLocales[id],
+        lastModified: date,
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+      })),
   );
 
   return [...staticPages, ...contextPages, ...newsPages].flatMap(
