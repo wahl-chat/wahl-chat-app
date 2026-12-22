@@ -169,13 +169,19 @@ def post_revalidate(
 
     payload = {"tags": tags} if tags is not None else revalidate_payload(context_ids)
     url = f"{site}/api/revalidate"
+    headers = {
+        "Authorization": f"Bearer {secret}",
+        "Content-Type": "application/json",
+    }
+    # dev.wahl.chat sits behind Vercel's deployment protection, which answers
+    # 401 before the route sees the secret.
+    bypass = os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET")
+    if bypass:
+        headers["x-vercel-protection-bypass"] = bypass
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode(),
-        headers={
-            "Authorization": f"Bearer {secret}",
-            "Content-Type": "application/json",
-        },
+        headers=headers,
         method="POST",
     )
     print(f"Revalidating frontend cache at {url} ...")
