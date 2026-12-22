@@ -37,6 +37,7 @@ import {
   useState,
 } from 'react';
 import { FOCUS_RING, MUTED_TEXT, SECTION_LABEL } from './card-styles';
+import { DetailSkeleton } from './day-skeleton';
 import { ItemChatSlot, ItemChatSlotSpace, useFeedChat } from './feed-chat';
 import { GlossaryText } from './glossary-text';
 import { Hemicycle, PartyVoteBreakdown, SeatLegend } from './hemicycle';
@@ -471,6 +472,7 @@ export function ItemDetail({
   Title,
   overlays,
   opinionsEnabled,
+  pending,
 }: {
   item: DetailItem;
   /** Day-relative heat of the item, see `dayHeat`. */
@@ -480,6 +482,8 @@ export function ItemDetail({
   /** Off in embedded deployments: they have no menu to withdraw consent from,
    * so they must not ask for it. */
   opinionsEnabled: boolean;
+  /** Set while `item` is the card's part only and the rest is loading. */
+  pending?: { failed: boolean; onRetry: () => void };
 }) {
   const askConsent = opinionsEnabled ? overlays.askConsent : undefined;
   return (
@@ -505,16 +509,24 @@ export function ItemDetail({
           }
         />
       )}
-      <ProcedureSection
-        day={item.digest.date}
-        kind={item.kind === 'vote' ? 'vote' : 'debate'}
-        itemId={item.key}
-        voteTitle={item.kind === 'vote' ? item.vote.title : undefined}
-        procedures={
-          item.kind === 'vote' ? item.vote.procedures : item.section.procedures
-        }
-      />
-      <ItemAnswers item={item} />
+      {pending ? (
+        <DetailSkeleton failed={pending.failed} onRetry={pending.onRetry} />
+      ) : (
+        <>
+          <ProcedureSection
+            day={item.digest.date}
+            kind={item.kind === 'vote' ? 'vote' : 'debate'}
+            itemId={item.key}
+            voteTitle={item.kind === 'vote' ? item.vote.title : undefined}
+            procedures={
+              item.kind === 'vote'
+                ? item.vote.procedures
+                : item.section.procedures
+            }
+          />
+          <ItemAnswers item={item} />
+        </>
+      )}
       {FEED_CHAT_ENABLED && <ItemChatSlotSpace item={item} />}
     </>
   );

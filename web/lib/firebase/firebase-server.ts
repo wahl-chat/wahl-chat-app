@@ -1,7 +1,7 @@
 'use server';
 
 import type { FullUser } from '@/components/anonymous-auth';
-import { type Locale, isLocale } from '@/i18n/locales';
+import { DEFAULT_LOCALE, type Locale, isLocale } from '@/i18n/locales';
 import {
   CacheTags,
   contextPartiesTag,
@@ -10,6 +10,7 @@ import {
   contextTag,
 } from '@/lib/cache-tags';
 import { GROUP_PARTY_ID, WAHL_CHAT_PARTY_ID } from '@/lib/constants';
+import { forList, inLocale } from '@/lib/daily/feed-projection';
 import { speakerPhotos } from '@/lib/daily/politicians';
 import { editionIdOf, pageStart } from '@/lib/daily/window';
 import type { PartyDetails } from '@/lib/party-details';
@@ -784,11 +785,13 @@ const DIGEST_PARLIAMENTS: readonly DigestParliamentId[] = [
   'landtag_st',
   'landtag_bw',
 ];
-// A safety cap only: two weeks of one parliament are far fewer items.
-const ITEMS_PER_PAGE = 500;
 // Two sitting weeks of editions: more than are ever stored waiting for their
 // items at once.
 const ANCHOR_LOOKBACK = 10;
+
+/** Which days a slice holds: its editions, newest first, and the cursor of
+ * the next older slice. Small: the items are read per day. */
+type FeedSlice = { editions: FeedEdition[]; from: string; hasOlder: boolean };
 
 /**
  * The slice of one parliament's feed that ends on its newest edition with
@@ -797,15 +800,15 @@ const ANCHOR_LOOKBACK = 10;
  * an edition, not the calendar, skips recesses, so an older slice is never
  * empty while `hasOlder` is true.
  */
-async function getFeedPageImpl(
+async function getFeedSliceImpl(
   parliament: DigestParliamentId,
   before: string | null,
-): Promise<FeedPage> {
+): Promise<FeedSlice> {
   const serverDb = await getServerFirestore({ useHeaders: false });
-  const ofParliament = (name: string, ...constraints: QueryConstraint[]) =>
+  const editionsOf = (...constraints: QueryConstraint[]) =>
     getDocs(
       query(
-        collection(serverDb, name),
+        collection(serverDb, 'feed_editions'),
         where('parliament', '==', parliament),
         ...(before ? [where('date', '<', before)] : []),
         ...constraints,
@@ -814,29 +817,89 @@ async function getFeedPageImpl(
     );
 
   // Anchored on a day stored before its items, the page would open empty.
-  const newest = (
-    await ofParliament('feed_editions', limit(ANCHOR_LOOKBACK))
-  ).docs.map((d) => d.data() as FeedEdition);
+  const newest = (await editionsOf(limit(ANCHOR_LOOKBACK))).docs.map(
+    (d) => d.data() as FeedEdition,
+  );
   const anchor = (newest.find((e) => e.item_ids.length > 0) ?? newest[0])?.date;
   if (!anchor) {
     throw new UncacheableEmptyError();
   }
   const from = pageStart(anchor);
-  const [editions, items, older] = await Promise.all([
-    ofParliament('feed_editions', where('date', '>=', from)),
-    ofParliament(
-      'feed_items',
-      where('date', '>=', from),
-      limit(ITEMS_PER_PAGE),
-    ),
-    ofParliament('feed_editions', where('date', '<', from), limit(1)),
+  const [editions, older] = await Promise.all([
+    editionsOf(where('date', '>=', from)),
+    editionsOf(where('date', '<', from), limit(1)),
   ]);
   return {
     editions: rejectEmpty(editions.docs.map((d) => d.data() as FeedEdition)),
-    items: items.docs.map((d) => d.data() as FeedItem),
     from,
     hasOlder: !older.empty,
   };
+}
+
+/**
+ * How a read hands out items: `list` as the feed's cards need them, `locale`
+ * whole in one language, `all` as stored. See `feed-projection.ts`.
+ */
+type ItemShape = 'list' | 'locale' | 'all';
+
+function shaped(item: FeedItem, shape: ItemShape, locale: Locale): FeedItem {
+  if (shape === 'list') return forList(item, locale);
+  if (shape === 'locale') return inLocale(item, locale);
+  return item;
+}
+
+async function getDayItemsImpl(
+  parliament: DigestParliamentId,
+  date: string,
+  shape: ItemShape,
+  locale: Locale,
+): Promise<FeedItem[]> {
+  const serverDb = await getServerFirestore({ useHeaders: false });
+  const items = await getDocs(
+    query(
+      collection(serverDb, 'feed_items'),
+      where('parliament', '==', parliament),
+      where('date', '==', date),
+    ),
+  );
+  return items.docs.map((d) => shaped(d.data() as FeedItem, shape, locale));
+}
+
+/** One sitting day's items in a shape, cached per day and language: a page
+ * of two weeks in every language passes the cache's entry limit, and a new
+ * day leaves the cached older ones as they are. All languages are read
+ * live: only the push route asks for them. */
+function dayItems(
+  parliament: DigestParliamentId,
+  date: string,
+  shape: ItemShape,
+  locale: Locale,
+): Promise<FeedItem[]> {
+  if (shape === 'all') {
+    return getDayItemsImpl(parliament, date, shape, locale);
+  }
+  return cachedRead(
+    getDayItemsImpl,
+    ['getFeedDayItems', 'v1', parliament, date, shape, locale],
+    [CacheTags.FEED],
+  )(parliament, date, shape, locale);
+}
+
+async function feedPage(
+  parliament: DigestParliamentId,
+  before: string | null,
+  shape: ItemShape,
+  locale: Locale,
+): Promise<FeedPage> {
+  const slice = await cachedRead(
+    getFeedSliceImpl,
+    ['getFeedSlice', 'v1', parliament, before ?? 'newest'],
+    [CacheTags.FEED],
+  )(parliament, before);
+  const days = await Promise.all(
+    slice.editions.map((e) => dayItems(parliament, e.date, shape, locale)),
+  );
+  return { ...slice, items: days.flat() };
 }
 
 const EMPTY_PAGE: FeedPage = {
@@ -846,20 +909,42 @@ const EMPTY_PAGE: FeedPage = {
   hasOlder: false,
 };
 
-/** The latest slice per parliament with its items, newest first. Both
- * languages come along, so switching language needs no round-trip. */
+/** The latest slice of one parliament, newest first, each item cut to its
+ * card in `locale` (see `forList`): a language switch renders the page
+ * again, and the detail view reads the rest with `getFeedItemIn`. */
 export async function getParliamentFeed(
+  parliament: DigestParliamentId,
+  locale: Locale,
+): Promise<FeedPage> {
+  return uncachedFallback(
+    () => feedPage(parliament, null, 'list', locale),
+    EMPTY_PAGE,
+    `FAILED to fetch the feed for "${parliament}"`,
+  );
+}
+
+/** The latest slice with each item whole in `locale`, as the chat's feed
+ * picks read it. */
+export async function getParliamentFeedIn(
+  parliament: DigestParliamentId,
+  locale: Locale,
+): Promise<FeedPage> {
+  return uncachedFallback(
+    () => feedPage(parliament, null, 'locale', locale),
+    EMPTY_PAGE,
+    `FAILED to fetch the feed for "${parliament}" in ${locale}`,
+  );
+}
+
+/** The latest slice in every language, read live: for the Hot Topic push,
+ * which writes one message per language once a day. */
+export async function getParliamentFeedAllLanguages(
   parliament: DigestParliamentId,
 ): Promise<FeedPage> {
   return uncachedFallback(
-    () =>
-      cachedRead(
-        getFeedPageImpl,
-        ['getParliamentFeed', 'v3', parliament],
-        [CacheTags.FEED],
-      )(parliament, null),
+    () => feedPage(parliament, null, 'all', DEFAULT_LOCALE),
     EMPTY_PAGE,
-    `FAILED to fetch the feed for "${parliament}"`,
+    `FAILED to fetch the feed for "${parliament}" in every language`,
   );
 }
 
@@ -883,8 +968,9 @@ async function getFeedDayImpl(editionId: string): Promise<ParliamentFeed> {
   };
 }
 
-/** The sitting day of a shared item, so a link to an item older than the
- * first slice still opens it. Null when the key names no stored day. */
+/** The sitting day of a shared item, as stored, so a link to an item older
+ * than the first slice still opens it. Null when the key names no stored
+ * day. Server-side only: it carries every language. */
 export async function getLinkedFeedDay(
   itemKey: string,
 ): Promise<ParliamentFeed | null> {
@@ -904,24 +990,70 @@ export async function getLinkedFeedDay(
   );
 }
 
+/** The sitting day of a shared item for the feed: its other items cut to
+ * their cards, the item itself whole, in `locale`. */
+export async function getLinkedFeedDayIn(
+  itemKey: string,
+  locale: string,
+): Promise<ParliamentFeed | null> {
+  if (!isLocale(locale)) {
+    return null;
+  }
+  const day = await getLinkedFeedDay(itemKey);
+  return (
+    day && {
+      editions: day.editions,
+      items: day.items.map((item) =>
+        item.id === itemKey ? inLocale(item, locale) : forList(item, locale),
+      ),
+    }
+  );
+}
+
+async function getFeedItemImpl(
+  itemKey: string,
+  locale: Locale,
+): Promise<FeedItem | null> {
+  const serverDb = await getServerFirestore({ useHeaders: false });
+  const snapshot = await getDoc(doc(serverDb, 'feed_items', itemKey));
+  return snapshot.exists()
+    ? inLocale(snapshot.data() as FeedItem, locale)
+    : null;
+}
+
+/** One item whole in `locale`, for its detail view once it opens. Throws on
+ * a failed read, so the view can offer a retry; null when there is no such
+ * item. Called from the browser, so both arguments are checked. */
+export async function getFeedItemIn(
+  itemKey: string,
+  locale: string,
+): Promise<FeedItem | null> {
+  if (!editionIdOf(itemKey) || !isLocale(locale)) {
+    return null;
+  }
+  return cachedRead(
+    getFeedItemImpl,
+    ['getFeedItemIn', 'v1', itemKey, locale],
+    [CacheTags.FEED],
+  )(itemKey, locale);
+}
+
 /** The next older slice, for "Ältere Tage anzeigen". Called from the
- * browser, so both arguments are checked before they reach a query. */
+ * browser, so the arguments are checked before they reach a query. */
 export async function getOlderParliamentFeed(
   parliament: DigestParliamentId,
   before: string,
+  locale: string,
 ): Promise<FeedPage> {
   if (
     !DIGEST_PARLIAMENTS.includes(parliament) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(before)
+    !/^\d{4}-\d{2}-\d{2}$/.test(before) ||
+    !isLocale(locale)
   ) {
     return EMPTY_PAGE;
   }
   try {
-    return await cachedRead(
-      getFeedPageImpl,
-      ['getOlderParliamentFeed', 'v2', parliament, before],
-      [CacheTags.FEED],
-    )(parliament, before);
+    return await feedPage(parliament, before, 'list', locale);
   } catch (error) {
     // No older edition: the feed's real end. Any other failure has to reach
     // the client, which offers a retry; an empty page would read as the end.

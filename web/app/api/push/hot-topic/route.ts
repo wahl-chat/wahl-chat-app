@@ -1,6 +1,6 @@
 import { rejectUnlessBearer } from '@/lib/bearer-secret';
 import { localized } from '@/lib/daily/editions';
-import { getParliamentFeed } from '@/lib/firebase/firebase-server';
+import { getParliamentFeedAllLanguages } from '@/lib/firebase/firebase-server';
 import { claimSend, sendToTopic } from '@/lib/firebase/push-admin';
 import { pushOrigin } from '@/lib/push/fcm';
 import { newestHotTopic } from '@/lib/push/hot-topic';
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   }
   try {
     const hot = newestHotTopic(
-      await getParliamentFeed('bundestag'),
+      await getParliamentFeedAllLanguages('bundestag'),
       new Date(),
     );
     if (!hot) {

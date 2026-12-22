@@ -508,6 +508,9 @@ export type FeedItem = {
    * no procedures run has reached yet. */
   procedure_ids?: string[];
   procedures?: ProcedureSummary[];
+  /** Set on an item cut to its card for the feed's list (`forList`): its
+   * detail view reads the whole item when it opens. Never stored. */
+  detail_omitted?: true;
 };
 
 /** Where a procedure stands, as feed items carry it

@@ -142,6 +142,8 @@
     "forward": "{label}: ileri"
   },
   "loadingOlderDays": "Daha eski günleri yükle",
+  "loadingDetail": "Ayrıntılar yükleniyor",
+  "detailFailed": "Ayrıntılar yüklenemedi.",
   "glossary": {
     "explain": "{term}: Açıklamayı göster",
     "source": "Kaynak"

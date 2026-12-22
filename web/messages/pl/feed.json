@@ -142,6 +142,8 @@
     "forward": "{label}: dalej"
   },
   "loadingOlderDays": "Załaduj wcześniejsze dni",
+  "loadingDetail": "Wczytywanie szczegółów",
+  "detailFailed": "Nie udało się wczytać szczegółów.",
   "glossary": {
     "explain": "{term}: pokaż wyjaśnienie",
     "source": "Źródło"

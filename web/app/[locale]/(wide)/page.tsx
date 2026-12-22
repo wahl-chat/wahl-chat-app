@@ -16,7 +16,7 @@ import { parseTopicsParam } from '@/lib/daily/topics';
 import {
   getEditionDates,
   getGlossary,
-  getLinkedFeedDay,
+  getLinkedFeedDayIn,
   getParliamentFeed,
   getSittingCalendar,
   getStimmtsContent,
@@ -180,9 +180,9 @@ async function HomePage({ params, searchParams }: Props) {
     stimmtsContent,
   ] = await Promise.all([
     feedCopy(locale),
-    getParliamentFeed('bundestag'),
+    getParliamentFeed('bundestag', locale),
     getLocalPreviewDigests(),
-    item ? getLinkedFeedDay(item) : null,
+    item ? getLinkedFeedDayIn(item, locale) : null,
     getSittingCalendar('bundestag'),
     getEditionDates('bundestag'),
     getGlossary(),

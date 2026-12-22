@@ -142,6 +142,8 @@
     "forward": "{label}: التالي"
   },
   "loadingOlderDays": "تحميل الأيام السابقة",
+  "loadingDetail": "جارٍ تحميل التفاصيل",
+  "detailFailed": "تعذّر تحميل التفاصيل.",
   "glossary": {
     "explain": "{term}: عرض الشرح",
     "source": "المصدر"
