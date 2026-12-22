@@ -1,0 +1,30 @@
+{
+  "dialog": {
+    "title": "Spenden",
+    "description": "Hilf wahl.chat mit deiner Spende!"
+  },
+  "form": {
+    "title": "Hilf <link>wahl.chat</link> mit deiner Spende!",
+    "description": "Wir bezahlen <link>wahl.chat</link> zurzeit noch komplett selbst. Deine Spende hilft uns, das Projekt weiterzumachen. So können wir die Kosten für Server und KI bezahlen.",
+    "amount": "<amount></amount> <currency>€</currency>",
+    "oneTime": "Einmalige Spende",
+    "peopleInformed": "Menschen informiert",
+    "other": "Andere",
+    "submit": "Jetzt spenden"
+  },
+  "result": {
+    "successTitle": "Deine Spende hat geklappt!",
+    "successDescription": "Vielen Dank für deine Hilfe! Wir nutzen deine Spende für neutrale und unabhängige Informationen.",
+    "backHome": "Zurück zur Startseite",
+    "failedTitle": "Deine Spende hat leider nicht geklappt.",
+    "failedDescription": "Bitte versuche es noch einmal.",
+    "backToDonate": "Zurück zur Spendenseite"
+  },
+  "budgetSpent": {
+    "title": "Geld ist aufgebraucht",
+    "explanation": "Wir bezahlen alles nur mit Spenden. Deshalb ist unser Geld manchmal aufgebraucht.",
+    "invitation": "Wenn du uns helfen möchtest, kannst du Geld spenden.",
+    "supportUs": "Hilf uns"
+  },
+  "productName": "Spende für wahl.chat"
+}

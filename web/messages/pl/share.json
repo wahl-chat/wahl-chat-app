@@ -1,0 +1,16 @@
+{
+  "dialog": {
+    "shareSession": "Udostępnij sesję czatu",
+    "shareApp": "Udostępnij wahl.chat",
+    "sessionDescription": "Każdy, kto ma ten link, może zobaczyć tę sesję czatu.",
+    "appDescription": "Udostępnij wahl.chat znajomym i rodzinie.",
+    "linkLabel": "Link",
+    "nativeShare": "Udostępnij"
+  },
+  "input": {
+    "error": "Wystąpił błąd. Spróbuj ponownie lub odśwież stronę."
+  },
+  "page": {
+    "backToTopics": "Powrót do przeglądu tematów"
+  }
+}

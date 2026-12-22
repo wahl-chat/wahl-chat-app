@@ -62,7 +62,7 @@ function WahlSwiperPartyResultCard({ party, score }: Props) {
     >
       <AccordionTrigger className="relative flex w-full flex-row items-center p-4">
         <div
-          className="absolute left-0 top-0 h-full bg-primary/5"
+          className="absolute start-0 top-0 h-full bg-primary/5"
           style={{
             width: `${score.score}%`,
           }}
@@ -83,7 +83,7 @@ function WahlSwiperPartyResultCard({ party, score }: Props) {
           </div>
           <p className="font-medium text-foreground">{party.name}</p>
         </div>
-        <h2 className="z-10 mr-2 text-xl font-bold no-underline">
+        <h2 className="z-10 me-2 text-xl font-bold no-underline">
           {prettyScore}%
         </h2>
       </AccordionTrigger>
@@ -114,7 +114,7 @@ function WahlSwiperPartyResultCard({ party, score }: Props) {
             <TableHeader className="bg-muted">
               <TableRow>
                 <TableHead>{t('question')}</TableHead>
-                <TableHead className="min-w-[100px] text-right">
+                <TableHead className="min-w-[100px] text-end">
                   {t('agree')}
                 </TableHead>
               </TableRow>

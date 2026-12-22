@@ -1,0 +1,43 @@
+{
+  "dialog": {
+    "button": "Kaynaklar",
+    "title": "Kaynaklar",
+    "viewerDescription": "Kanıtı pencerede gör.",
+    "description": "Kanıtları doğrudan burada gör – Konuşmaları video, belgeleri PDF olarak.",
+    "referenced": "Metinde atıfta bulunulan",
+    "notReferenced": "Ayrıca analiz edilen",
+    "external": "Harici kaynaklar"
+  },
+  "viewer": {
+    "back": "Geri",
+    "newTab": "Yeni sekme",
+    "loadFailed": "Bu kanıt burada yüklenemedi.",
+    "openInNewTab": "Yeni sekmede aç",
+    "loading": "Kanıt yükleniyor …"
+  },
+  "row": {
+    "pageBadge": "S. {page}",
+    "publishedOn": "Yayınlanma tarihi: <bold>{date}</bold>",
+    "watchVideoFrom": "Videoyu {time} itibarıyla izle",
+    "watchVideo": "Videoyu izle",
+    "viewTranscript": "PDF transkriptini gör"
+  },
+  "pdf": {
+    "previousPage": "Önceki sayfa",
+    "nextPage": "Sonraki sayfa",
+    "zoomOut": "Küçült",
+    "zoomIn": "Büyüt",
+    "page": "Sayfa {page}",
+    "pageOf": "Sayfa {page} / {total}",
+    "pageLabel": "{title} – Sayfa {page}",
+    "unavailableTitle": "Kanıt mevcut değil",
+    "unavailable": "Bu kanıt burada yüklenemedi.",
+    "openInNewTab": "Yeni sekmede aç"
+  },
+  "page": {
+    "metaTitle": "Kaynaklar",
+    "title": "<u>wahl.chat'in</u> kaynakları",
+    "titleForContext": "<u>wahl.chat'in</u> şunun için kaynakları",
+    "intro": "Yapay zekamız genel yanıtlar için bu kaynakları kullanır. Pozisyonları değerlendirmek için internetteki güncel bilgilere dayanan Perplexity.ai'ı kullanıyoruz."
+  }
+}

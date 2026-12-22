@@ -98,7 +98,7 @@ function RelatedFeedItems({ ids }: { ids?: string[] }) {
             type="button"
             aria-label={t('previous')}
             onClick={() => row.step(-1)}
-            className={`${ARROW} -left-3`}
+            className={`${ARROW} -start-3`}
           >
             <ChevronLeftIcon className="size-4" aria-hidden />
           </button>
@@ -112,7 +112,7 @@ function RelatedFeedItems({ ids }: { ids?: string[] }) {
               <button
                 type="button"
                 onClick={() => leave.openItem(item)}
-                className="flex size-full flex-col overflow-hidden rounded-xl border bg-background text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex size-full flex-col overflow-hidden rounded-xl border bg-background text-start transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <FeedPickThumb pick={pick} className="w-full rounded-none" />
                 <span className="flex flex-col gap-0.5 p-2.5">
@@ -132,7 +132,7 @@ function RelatedFeedItems({ ids }: { ids?: string[] }) {
             type="button"
             aria-label={t('next')}
             onClick={() => row.step(1)}
-            className={`${ARROW} -right-3`}
+            className={`${ARROW} -end-3`}
           >
             <ChevronRightIcon className="size-4" aria-hidden />
           </button>

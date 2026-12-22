@@ -1,0 +1,24 @@
+{
+  "notice": {
+    "chat": "wahl.chat antwortet mit KI.",
+    "feed": "wahl.chat arbeitet mit KI."
+  },
+  "learnMore": {
+    "chat": "Erfahre hier mehr.",
+    "feed": "Erfahre hier mehr"
+  },
+  "title": "KI-Hinweis",
+  "intro": {
+    "chat": "Eine <b>künstliche Intelligenz</b> erstellt die Antworten auf wahl.chat. Sie nutzt Informationen aus <b>öffentlich zugänglichen Partei-Programmen</b> und <b>Wahlprogrammen</b>. wahl.chat möchte dir genaue Informationen über die Parteien geben. Es gilt",
+    "feed": "Eine <b>künstliche Intelligenz</b> erstellt die Zusammenfassungen im Feed. Die Informationen stammen aus den <b>Protokollen und Videos</b> von den Sitzungen und aus den <b>Abstimmungen mit Namen</b>. Die Quellen sind verlinkt. wahl.chat möchte die Debatten genau zeigen. Aber denk daran"
+  },
+  "automated": "Das <b>Bearbeiten und Erstellen</b> aller Inhalte passiert <b>automatisch.</b>",
+  "notOfficial": "Die Antworten sind <b>keine offiziellen Aussagen von den Parteien</b>.",
+  "nuance": "<b>Schwierige politische Themen</b> werden vielleicht nicht in allen Einzelheiten verstanden.",
+  "inaccuracies": "Es können manchmal <b>Fehler</b> oder <b>falsche Erklärungen</b> vorkommen.",
+  "storage": "<b>Wir speichern deine Nachrichten</b>. So können wir Antworten erstellen und dir deinen Chatverlauf zeigen. Mehr dazu steht in der <link>Datenschutzerklärung</link>.",
+  "outro": {
+    "chat": "Dieser KI-Chat ist ein <b>Lern-Werkzeug</b>. Du kannst damit verschiedene politische Meinungen kennenlernen. Für <b>sichere Informationen</b> nutze bitte die <b>offiziellen Quellen von den Parteien</b>.",
+    "feed": "Dieser Feed ist ein <b>Lern-Werkzeug</b>. Du kannst damit verschiedene politische Meinungen kennenlernen. Für <b>sichere Informationen</b> nutze bitte die <b>offiziellen Quellen von den Parteien</b>."
+  }
+}

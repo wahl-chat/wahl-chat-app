@@ -2,6 +2,7 @@ import LoginButton from '@/components/auth/login-button';
 import MobileNavbar from '@/components/navbar/mobile-navbar';
 import { InstallAppButton } from '@/components/pwa/install-app-button';
 import { Link } from '@/i18n/navigation';
+import { wordmark } from '@/lib/daily/hallo-politik';
 import { IS_EMBEDDED, cn } from '@/lib/utils';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
@@ -25,8 +26,10 @@ import WeeklySignupButton from './weekly-signup-button';
 function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
   const locale = useLocale();
   const t = useTranslations('nav');
-  const wordmark = `/images/hallo-politik/hallo-politik_${locale}`;
-  const wordmarkClass = 'h-10 w-auto max-[380px]:h-9 sm:h-12';
+  const mark = wordmark(locale);
+  // Sized by width, not height: the greeting's bubble is taller in some
+  // languages, and a fixed width keeps POLITIK the same size in all of them.
+  const wordmarkClass = 'h-auto w-[var(--wordmark-width)]';
 
   return (
     <header className="daily-header sticky top-0 z-30 h-header border-b border-[var(--daily-border)] bg-[var(--daily-canvas)]">
@@ -34,21 +37,24 @@ function DailyHeader({ stimmtsEnabled }: { stimmtsEnabled: boolean }) {
         <Link
           href="/"
           aria-label={t('feedBrand')}
-          className={cn(FOCUS_RING, 'flex items-center rounded-md')}
+          className={cn(
+            FOCUS_RING,
+            'flex shrink-0 items-center rounded-md [--wordmark-width:79px] max-[380px]:[--wordmark-width:71px] sm:[--wordmark-width:95px]',
+          )}
         >
           <Image
-            src={`${wordmark}_light.svg`}
+            src={mark.light}
             alt=""
-            width={531}
-            height={269}
+            width={mark.width}
+            height={mark.height}
             unoptimized
             className={cn(wordmarkClass, 'dark:hidden')}
           />
           <Image
-            src={`${wordmark}_dark.svg`}
+            src={mark.dark}
             alt=""
-            width={531}
-            height={269}
+            width={mark.width}
+            height={mark.height}
             unoptimized
             className={cn(wordmarkClass, 'hidden dark:block')}
           />

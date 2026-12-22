@@ -63,7 +63,7 @@ from ingestion.feed.bulk import (
 )
 from ingestion.feed.index import FEED_COLLECTION_NAME, setup_feed_collection
 from ingestion.feed.items import build_needed
-from ingestion.feed.models import FeedItem
+from ingestion.feed.models import TRANSLATED_LOCALES, FeedItem
 from ingestion.feed.parliaments import FEED_PARLIAMENTS, PARLIAMENTS, Parliament
 from ingestion.feed.politicians import speakers_without_id
 from ingestion.feed.store import read_items_since
@@ -255,11 +255,14 @@ def coverage_lines(items: list[FeedItem], parliament_id: str) -> list[str]:
     chip cannot open a profile."""
     published = [i for i in items if i.status == "published"]
     days = {i.date for i in published}
-    untranslated = sum(1 for i in published if needs_translation(i, "en"))
+    untranslated = " ".join(
+        f"without_{locale}={sum(1 for i in published if needs_translation(i, locale))}"
+        for locale in TRANSLATED_LOCALES
+    )
     unanswered = sum(1 for i in published if needs_answers(i))
     return [
         f"{parliament_id:>10}  days={len(days)} items={len(published)} "
-        f"without_english={untranslated} unanswered={unanswered} "
+        f"{untranslated} unanswered={unanswered} "
         f"speakers_without_mdb_id={speakers_without_id(published)}"
     ]
 

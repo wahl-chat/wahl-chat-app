@@ -1,0 +1,191 @@
+{
+  "stage": {
+    "introduced": "تم تقديمه",
+    "firstReading": "القراءة الأولى",
+    "secondReading": "القراءة الثانية",
+    "thirdReading": "القراءة الثالثة",
+    "secondThirdReading": "القراءة 2 / 3",
+    "committeeRecommendation": "اللجنة: توصية",
+    "bundesratOpinion": "Bundesrat: بيان موقف",
+    "bundesratDecision": "Bundesrat: قرار",
+    "promulgated": "تم إصداره",
+    "promulgation": "الإصدار"
+  },
+  "stepLabel": "{stage}{repeated, select, yes { (مكرر)} other {}}{outcome, select, rejected {: تم رفضه} settled {: تم حسمه} agreed {: تمت الموافقة عليه} referredBack {: أُحِيل مجدداً} other {}}",
+  "facts": {
+    "introduced": {
+      "byBundesrat": "أقر Bundesrat مشروع القانون وقدمه إلى Bundestag.",
+      "anonymous": "تم تقديم مشروع القانون {route, select, bundesratFirst {أولاً إلى Bundesrat ثم إلى Bundestag} other {في Bundestag}}.",
+      "government": "قدمت الحكومة الاتحادية مشروع القانون {route, select, bundesratFirst {أولاً إلى Bundesrat ثم إلى Bundestag} other {في Bundestag}}.",
+      "authors": "{authors} {count, plural, zero {قدم مشروع القانون} one {قدم مشروع القانون} two {قدما مشروع القانون} few {قدموا مشروع القانون} many {قدموا مشروع القانون} other {قدموا مشروع القانون}} {route, select, bundesratFirst {أولاً إلى البوندسرات، ثم إلى البوندستاغ} other {في البوندستاغ}}."
+    },
+    "firstReading": "المناقشة الأولى في البوندستاغ.",
+    "firstReadingReferred": "المناقشة الأولى في البوندستاغ. بعد ذلك أُحيل مشروع القانون إلى اللجان.",
+    "bundesratNoObjections": "لم يبدِ البوندسرات أي اعتراضات على مشروع القانون.",
+    "bundesratOpinion": "أبدى البوندسرات رأيه في مشروع القانون.",
+    "committee": "تداولت اللجنة المختصة وأوصت البوندستاغ بكيفية التصويت.",
+    "bundesrat": {
+      "refused": "لم يوافق البوندسرات على القانون.",
+      "mediation": "لجأ البوندسرات إلى لجنة الوساطة.",
+      "agreed": "وافق البوندسرات على القانون.",
+      "passed": "لم يلجأ البوندسرات إلى لجنة الوساطة. وبذلك يمكن إصدار القانون.",
+      "deliberated": "تداول البوندسرات بشأن القانون المُقر."
+    },
+    "promulgated": "نُشر القانون في الجريدة الرسمية الاتحادية (Bundesgesetzblatt).",
+    "regulation": {
+      "agreed": "وافق البوندستاغ على اللائحة التنفيذية.",
+      "referredBack": "أعاد البوندستاغ اللائحة التنفيذية إلى اللجنة لمزيد من المناقشة.",
+      "rejected": "رفض البوندستاغ اللائحة التنفيذية."
+    },
+    "vote": {
+      "settled": "أعلن البوندستاغ انتهاء النظر في مشروع القانون.",
+      "held": "صوّت البوندستاغ على القانون.",
+      "inquorate": "لم يكتمل النصاب القانوني في البوندستاغ، وتم تأجيل التصويت.",
+      "passed": "تمت الموافقة{version, select, committee { بالصيغة التي أعدتها اللجنة} other {}}{majority, select, twoThirds { بأغلبية الثلثين} absolute { بالأغلبية المطلقة} other {}}{tally, select, none {} other {: {tally}}}.",
+      "rejected": "تم الرفض{version, select, committee { بالصيغة التي أعدتها اللجنة} other {}}{majority, select, twoThirds { بأغلبية الثلثين} absolute { بالأغلبية المطلقة} other {}}{tally, select, none {} other {: {tally}}}.",
+      "tally": "{yes} نعم، {no} لا، {abstain} امتناع{rollCall, select, yes { (تصويت اسمي)} other {}}",
+      "deliberated": "أجرى البوندستاغ المداولة الختامية بشأن القانون.",
+      "majorityUnsettled": "لم يُثبت ما إذا تم تحقيق {majority, select, twoThirds {أغلبية الثلثين المطلوبة} other {الأغلبية المطلقة المطلوبة}}.",
+      "amendmentsRejected": "{count, plural, zero {لم يتم رفض أي طلب تعديل.} one {تم رفض طلب تعديل واحد.} two {تم رفض طلبَيْ تعديل.} few {تم رفض # طلبات تعديل.} many {تم رفض # طلب تعديل.} other {تم رفض # طلب تعديل.}}",
+      "resolution": "تم اعتماد قرار بهذا الشأن."
+    }
+  },
+  "next": {
+    "firstReading": "في الخطوة التالية، يناقش البوندستاغ مشروع القانون للمرة الأولى.",
+    "committeeRecommendation": "في الخطوة التالية، تناقش اللجنة المختصة مشروع القانون وتُقدّم توصية إلى البوندستاغ.",
+    "secondThirdReading": "في الخطوة التالية، يصوّت البوندستاغ على القانون.",
+    "bundesratDecision": "في الخطوة التالية، يناقش البوندسرات القانون المُقر.",
+    "promulgation": "في الخطوة التالية، يوقع الرئيس الاتحادي على القانون، ثم يُنشر.",
+    "noDate": "لم يُحدد موعد بعد."
+  },
+  "question": {
+    "introduced": "ما الذي ينص عليه مشروع القانون؟",
+    "firstReading": "ماذا قيل في القراءة الأولى{day, select, none {} other { بتاريخ {day}}}؟",
+    "bundesratOpinion": "ماذا قال البوندسرات بشأن مشروع القانون؟",
+    "committeeRecommendation": "ما التعديلات التي أدخلتها اللجنة على مشروع القانون؟",
+    "promulgated": "متى يدخل القانون حيز التنفيذ؟",
+    "vote": "كيف صوّتت الكتل البرلمانية بتاريخ {day}؟",
+    "other": "ماذا حدث{day, select, none {} other { بتاريخ {day}}}؟",
+    "next": "ما الخطوة التالية؟",
+    "whatAbout": "ما موضوع مشروع القانون؟",
+    "whatChanged": "ما الذي تغيّر في المسودة؟",
+    "howCameAbout": "كيف تم إقرار هذا القانون؟",
+    "bundesratNow": "ما الذي يحدث الآن في Bundesrat؟",
+    "howContinued": "ما الذي حدث بعد ذلك؟"
+  },
+  "status": {
+    "promulgated": "تم إصداره في {day}",
+    "passed": "أُقرّ في Bundestag في {day}",
+    "outcome": "{outcome, select, rejected {رُفض في Bundestag} settled {أُعلن انتهاؤه} agreed {تمت الموافقة عليه في Bundestag} referredBack {أُعيد إلى اللجنة} other {تمت مناقشته في Bundestag}} في {day}",
+    "stage": "الحالة: {stage} في {day}",
+    "withNext": "{where} · الخطوة التالية: {next}"
+  },
+  "marker": {
+    "law": "قانون",
+    "amendment": "مقترح تعديل على القانون",
+    "regulation": "لائحة",
+    "stepOf": "الخطوة {index} من {total}: {step}"
+  },
+  "feedLink": {
+    "vote": "التصويت في Feed",
+    "debate": "المناقشة في Feed",
+    "passed": "تمت الموافقة",
+    "rejected": "مرفوض",
+    "yes": "نعم: {parties}",
+    "no": "لا: {parties}",
+    "abstain": "امتناع: {parties}"
+  },
+  "documentLink": "{kind, select, Drucksache {Drucksache {number}} Plenarprotokoll {Plenarprotokoll {number}} other {وثيقة {number}}}",
+  "section": {
+    "heading": "هكذا تقدمت الأمور في Bundestag",
+    "chooseStep": "اختر خطوة لمعرفة ما حدث فيها.",
+    "here": {
+      "debate": "هذه المناقشة",
+      "vote": "هذا التصويت",
+      "amendmentVote": "هذا التصويت: على مقترح تعديل"
+    },
+    "note": {
+      "latest": "الوضع الحالي",
+      "next": "الخطوة التالية",
+      "passed": "مُقَرّ"
+    },
+    "dateOpen": "مفتوح",
+    "dateRange": "{start}<until>حتى</until>{end}",
+    "aiSummary": "ملخص بالذكاء الاصطناعي لـ Drucksache",
+    "moreInChat": "المزيد عن هذا في الدردشة",
+    "debatedMotions": "{count, plural, zero {نُوقش: 0 مقترح} one {نُوقش: مقترح واحد} two {نُوقش: مقترحان} few {نُوقش: # مقترحات} many {نُوقش: # مقترحاً} other {نُوقش: # مقترح}}",
+    "moreResolutions": "{count, plural, zero {+ 0 مقترح قرار} one {+ مقترح قرار واحد} two {+ مقترحا قرار} few {+ # مقترحات قرارات} many {+ # مقترح قرار} other {+ # مقترح قرار}}",
+    "moreProcedures": "{count, plural, zero {+ 0 إجراء إضافي} one {+ إجراء إضافي واحد} two {+ إجرائان إضافيان} few {+ # إجراءات إضافية} many {+ # إجراءً إضافياً} other {+ # إجراء إضافي}}",
+    "dipLink": "الإجراءات في نظام توثيق Bundestag (DIP)"
+  },
+  "translatedTag": "مترجم",
+  "dip": {
+    "vorgangstyp": {
+      "gesetzgebung": "التشريع",
+      "rechtsverordnung": "لائحة تنفيذية",
+      "rechtsverordnung_aussenwirtschaftsrecht": "لائحة تنظيمية (قانون التجارة الخارجية)",
+      "allgemeine_verwaltungsvorschrift": "تعليمات إدارية عامة",
+      "verwaltungsvorschrift": "تعليمات إدارية",
+      "antrag": "مقترح",
+      "entschliessungsantrag_bt": "مقترح قرار (البوندستاغ)",
+      "selbstaendiger_antrag_von_laendern_auf_entschliessung": "مقترح قرار مستقل من الولايات",
+      "enquete_kommission": "لجنة تقصي حقائق",
+      "aktuelle_stunde": "ساعة النقاش الراهن",
+      "vereinbarte_debatte": "مناقشة متفق عليها",
+      "regierungserklaerung": "بيان حكومي",
+      "befragung_der_bundesregierung": "مساءلة الحكومة الاتحادية",
+      "grosse_anfrage": "طلب إحاطة كبير",
+      "kleine_anfrage": "طلب إحاطة صغير",
+      "muendliche_frage": "سؤال شفوي",
+      "schriftliche_frage": "سؤال كتابي",
+      "bericht_gutachten_programm": "تقرير، تقرير استشاري، برنامج",
+      "eu_vorlage": "وثيقة من الاتحاد الأوروبي",
+      "unterrichtung_durch_das_europaeische_parlament": "إحاطة من البرلمان الأوروبي",
+      "entlastung_der_bundesregierung": "إبراء ذمة الحكومة الاتحادية",
+      "entlastung_des_bundesrechnungshofes": "إبراء ذمة ديوان المحاسبة الاتحادي",
+      "ueber_und_ausserplanmaessige_haushaltsausgaben": "نفقات ميزانية إضافية وخارج الخطة",
+      "ansprache_erklaerung_mitteilung": "كلمة/بيان/إبلاغ",
+      "geschaeftsordnung": "النظام الداخلي"
+    },
+    "beratungsstand": {
+      "noch_nicht_beraten": "لم يُناقش بعد",
+      "ueberwiesen": "أُحيل إلى اللجنة",
+      "beschlussempfehlung_liegt_vor": "توصية القرار متوفرة",
+      "dem_bundesrat_zugeleitet_noch_nicht_beraten": "أُحيل إلى البوندسرات - لم يُناقش بعد",
+      "verabschiedet": "تم إقراره",
+      "angenommen": "تم قبوله",
+      "abgelehnt": "تم رفضه",
+      "zurueckgezogen": "تم سحبه",
+      "erledigt": "مُنجز",
+      "erledigt_durch_ablauf_der_wahlperiode": "انقضى بانتهاء الدورة التشريعية",
+      "fuer_erledigt_erklaert": "أُعلن انتهاؤه",
+      "verkuendet": "تم نشره رسمياً",
+      "zustimmung_erteilt": "تمت الموافقة",
+      "zustimmung_versagt": "رُفضت الموافقة",
+      "beantwortet": "تمت الإجابة عليه",
+      "abgeschlossen": "مُكتمل",
+      "abgeschlossen_ergebnis_siehe_vorgangsablauf": "مُكتمل - انظر مسار الإجراءات لمعرفة النتيجة",
+      "noch_nicht_abgeschlossen": "لم يُكتمل بعد",
+      "nicht_abgeschlossen_einzelheiten_siehe_vorgangsablauf": "غير مكتمل – للتفاصيل يُرجى الاطلاع على مسار الإجراءات",
+      "kenntnisnahme": "إحاطة علمًا"
+    },
+    "stage": {
+      "beratung": "مداولة",
+      "abschliessende_beratung": "المداولة الختامية",
+      "1_beratung_einzelplaene": "المداولة الأولى (الخطط المنفردة)",
+      "aktuelle_stunde": "ساعة الموضوعات الراهنة",
+      "vereinbarte_debatte": "نقاش متفق عليه",
+      "regierungserklaerung": "بيان حكومي",
+      "befragung": "مساءلة",
+      "befragung_der_bundesregierung": "مساءلة الحكومة الاتحادية",
+      "antrag_auf_entschliessung": "طلب اقتراح قرار",
+      "beschlussdrucksache": "مطبوعة القرار",
+      "empfehlungen_der_ausschuesse": "توصيات اللجان"
+    },
+    "initiative": {
+      "bundesregierung": "الحكومة الاتحادية",
+      "bundesrat": "المجلس الاتحادي",
+      "bundestag": "البوندستاغ"
+    }
+  }
+}

@@ -52,7 +52,7 @@ function GeneralChatFeedRow({ picks }: Props) {
                 onClick={() => setAnchor({ feed_item_id: pick.id })}
                 aria-pressed={current}
                 className={cn(
-                  'flex size-full flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'flex size-full flex-col gap-1.5 rounded-lg border p-1.5 text-start transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   current && 'border-foreground bg-muted',
                 )}
               >

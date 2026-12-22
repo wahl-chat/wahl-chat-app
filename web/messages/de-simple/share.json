@@ -1,0 +1,16 @@
+{
+  "dialog": {
+    "shareSession": "Chat teilen",
+    "shareApp": "wahl.chat teilen",
+    "sessionDescription": "Alle mit diesem Link können diesen Chat sehen.",
+    "appDescription": "Teile wahl.chat mit Freunden und Familie.",
+    "linkLabel": "Link",
+    "nativeShare": "Teilen"
+  },
+  "input": {
+    "error": "Es gab einen Fehler. Bitte versuche es noch einmal. Oder lade die Seite neu."
+  },
+  "page": {
+    "backToTopics": "Zurück zu allen Themen"
+  }
+}

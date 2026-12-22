@@ -1,0 +1,82 @@
+{
+  "loadingParties": "Ładowanie partii",
+  "changelogCard": {
+    "title": "Nowe partie i zapisywanie historii czatów 🚀🎉",
+    "body": "Możesz się teraz u nas zalogować, aby zapisywać historię swoich czatów. Ponadto możesz teraz czatować także z <bold>ÖDP</bold> i <bold>Tierschutzpartei</bold>."
+  },
+  "contactCard": {
+    "title": "Bądź na bieżąco",
+    "description": "Znajdź nas w mediach społecznościowych lub skontaktuj się z nami przez e-mail."
+  },
+  "contextIntro": {
+    "heading": "{name} – porównaj stanowiska partii na czacie",
+    "introWithDate": "{date} w {location} odbędą się wybory. Na wahl.chat możesz zadawać partiom własne pytania – o czynsze, edukację, klimat, gospodarkę lub dowolny inny temat, który cię interesuje. Zamiast przedzierać się przez setki stron programów wyborczych, otrzymujesz odpowiedź dokładnie na zadane pytanie.",
+    "introWithoutDate": "W {location} zbliżają się decyzje polityczne. Na wahl.chat możesz zadawać partiom własne pytania – o czynsze, edukację, klimat, gospodarkę lub dowolny inny temat, który cię interesuje. Zamiast przedzierać się przez setki stron programów wyborczych, otrzymujesz odpowiedź dokładnie na zadane pytanie.",
+    "parties": "W ramach {name} możesz czatować z {parties}. Możesz także wybrać kilka partii jednocześnie i porównać ich stanowiska na ten sam temat bezpośrednio obok siebie.",
+    "sources": "Każda odpowiedź jest poparta źródłami: wahl.chat cytuje fragmenty programów wyborczych i partyjnych, na których opiera się odpowiedź, a jednym kliknięciem możesz przeczytać je w oryginale. Jakie dokumenty za tym stoją, znajdziesz na <link>stronie ze źródłami</link>.",
+    "wahlOMat": "Inaczej niż w Wahl-O-Mat, nie odpowiadasz na z góry ustalone tezy. To ty decydujesz, o czym rozmawiacie, i możesz dopytać, jeśli odpowiedź jest zbyt nieprecyzyjna. Jak to dokładnie działa, wyjaśnia <link>instrukcja</link>.",
+    "disclaimer": "Odpowiedzi są generowane przez sztuczną inteligencję i nie stanowią oficjalnych wypowiedzi partii. Twoje wiadomości są zapisywane, aby generować odpowiedzi i wyświetlać twoją historię czatu – szczegóły na ten temat znajdują się w <link>polityce prywatności</link>."
+  },
+  "electionPartySelector": {
+    "groupLabel": "Wybory i wybór partii",
+    "currentElection": "Aktualne wybory",
+    "heading": "Wybierz partię, aby rozpocząć z nią czat",
+    "compareLabel": "Wybierz kilka partii do porównania",
+    "compareButton": "Wybierz kilka partii, aby je porównać",
+    "pastElection": "Minione wybory"
+  },
+  "electionSelect": {
+    "currentLabel": "Aktualne wybory: {name}",
+    "triggerLabel": "Wybierz wybory. Aktualnie wybrano: {name}",
+    "availableElections": "Dostępne wybory",
+    "pastElections": "Minione wybory",
+    "selectedOption": "{details} (wybrano)",
+    "pastLabel": "Minione wybory: {name}"
+  },
+  "githubCard": {
+    "title": "Kod stojący za <underline>wahl.chat</underline>",
+    "description": "Chcesz wiedzieć, jak działa <underline>wahl.chat</underline>, lub nawet współtworzyć projekt? Cały kod jest open source i jest dostępny na GitHubie."
+  },
+  "howToCard": {
+    "title": "Jak korzystać z <underline>wahl.chat</underline>?",
+    "description": "Dowiedz się, co możesz zrobić dzięki <underline>wahl.chat</underline> i jakie funkcje są dostępne.",
+    "button": "Instrukcja"
+  },
+  "keepUpToDateCard": {
+    "title": "Umowa koalicyjna!",
+    "subtitle": "Wkrótce na <bold>wahl.chat</bold>",
+    "description": "Podaj swój adres e-mail, aby otrzymać powiadomienie, gdy umowa koalicyjna będzie dostępna na wahl.chat.",
+    "emailPlaceholder": "E-mail",
+    "submit": "Powiadom mnie",
+    "toast": {
+      "loading": "Chwileczkę, dodajemy Twój adres e-mail...",
+      "success": "Dziękujemy! Powiadomimy Cię, gdy umowa koalicyjna będzie dostępna.",
+      "error": "Wystąpił błąd. Spróbuj ponownie później."
+    }
+  },
+  "knownFrom": {
+    "label": "Znane z",
+    "navLabel": "Doniesienia prasowe o wahl.chat",
+    "linkLabel": "Materiał o wahl.chat w {outlet}"
+  },
+  "openCallCard": {
+    "title": "Prace magisterskie z impaktem",
+    "description": "Badaj przejrzystość polityczną i fact-checking razem z Open Parliament TV oraz University of Cambridge. Aplikuj teraz!",
+    "button": "Open Call"
+  },
+  "supportUsCard": {
+    "title": "Edukacja polityczna na nowo",
+    "description": "Pomóż nam pokryć bieżące koszty AI!",
+    "donate": "Wesprzyj nas",
+    "aboutUs": "O nas"
+  },
+  "swiperTeaserCard": {
+    "description": "Znajdź teraz odpowiednią partię.",
+    "button": "Wahl Swiper"
+  },
+  "tvTeaserCard": {
+    "imageAlt": "Osoby kandydujące",
+    "description": "Nie było Cię na Quadrellu? <br></br> Porównaj tematy u nas.",
+    "button": "Aktualne tematy"
+  }
+}

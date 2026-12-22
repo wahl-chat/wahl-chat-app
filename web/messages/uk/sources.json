@@ -1,0 +1,43 @@
+{
+  "dialog": {
+    "button": "Джерела",
+    "title": "Джерела",
+    "viewerDescription": "Переглянути джерело у вікні.",
+    "description": "Переглядати джерела безпосередньо тут – промови як відео, документи як PDF.",
+    "referenced": "Згадується в тексті",
+    "notReferenced": "Додатково проаналізовано",
+    "external": "Зовнішні джерела"
+  },
+  "viewer": {
+    "back": "Назад",
+    "newTab": "Нова вкладка",
+    "loadFailed": "Не вдалося завантажити це джерело тут.",
+    "openInNewTab": "Відкрити у новій вкладці",
+    "loading": "Завантаження джерела …"
+  },
+  "row": {
+    "pageBadge": "С. {page}",
+    "publishedOn": "Опубліковано: <bold>{date}</bold>",
+    "watchVideoFrom": "Дивитися відео з {time}",
+    "watchVideo": "Дивитися відео",
+    "viewTranscript": "Переглянути PDF-стенограму"
+  },
+  "pdf": {
+    "previousPage": "Попередня сторінка",
+    "nextPage": "Наступна сторінка",
+    "zoomOut": "Зменшити",
+    "zoomIn": "Збільшити",
+    "page": "Сторінка {page}",
+    "pageOf": "Сторінка {page} / {total}",
+    "pageLabel": "{title} – Сторінка {page}",
+    "unavailableTitle": "Джерело недоступне",
+    "unavailable": "Не вдалося завантажити це джерело тут.",
+    "openInNewTab": "Відкрити у новій вкладці"
+  },
+  "page": {
+    "metaTitle": "Джерела",
+    "title": "Джерела <u>wahl.chat</u>",
+    "titleForContext": "Джерела <u>wahl.chat</u> для",
+    "intro": "Ці джерела використовує наш ШІ для загальних відповідей. Для класифікації позицій ми використовуємо Perplexity.ai, який спирається на актуальну інформацію з інтернету."
+  }
+}

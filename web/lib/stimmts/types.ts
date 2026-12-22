@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/locales';
+
 /** How a party voted, or how a player guesses it did. */
 export type VoteAnswer = 'yes' | 'no' | 'abstain';
 
@@ -132,7 +134,7 @@ export type Puzzle = {
    * The prose in other languages. A translation whose `sourceHash` no longer
    * matches the German texts is ignored, so an edit never shows stale text.
    */
-  translations?: Partial<Record<'en', PuzzleTranslation>>;
+  translations?: Partial<Record<Exclude<Locale, 'de'>, PuzzleTranslation>>;
 };
 
 /** A player's answers so far, by party slug. */

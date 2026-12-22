@@ -156,7 +156,9 @@ jobs = {
       REVALIDATE_SECRET = "revalidate-secret"
     }
     # Not the runner's --batch-size/--time-budget defaults: its own CLI.
-    args            = ["--revalidate"]
+    # --time-budget stops new procedure translations with time left for the
+    # feed-item links that follow them; the rest wait for the next run.
+    args            = ["--revalidate", "--time-budget", "2700"]
     timeout_seconds = 3600
     schedule        = "15 5 * * *"
   }

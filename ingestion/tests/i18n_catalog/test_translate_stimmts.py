@@ -10,6 +10,7 @@ from typing import Any, Callable, Optional
 from ingestion.feed.builder import FeedBuilder
 from ingestion.feed.prompts import TranslatedSegment, TranslationBatch
 from ingestion.i18n_catalog.translate_stimmts import (
+    LOCALES,
     needs_translation,
     puzzle_source_hash,
     run,
@@ -73,12 +74,27 @@ def _file(tmp_path: Path, *puzzles: dict) -> Path:
     return path
 
 
-def _run(path: Path, model: FakeModel, **kwargs: Any) -> Any:
+def _run(path: Path, model: Any, locales: tuple[str, ...] = ("en",)) -> Any:
     builder = FeedBuilder(model)
     try:
-        return run(path, builder=builder, **kwargs)
+        return run(path, builder=builder, locales=locales)
     finally:
         builder.close()
+
+
+class TaggingModel:
+    """Answers each segment with ``<tag> <German>`` and records what it got."""
+
+    def __init__(self, tag: str) -> None:
+        self.tag, self.sent = tag, []
+
+    async def __call__(self, messages: list, schema: type) -> tuple[Any, str]:
+        found = _SEGMENT_RE.findall(messages[0].content)
+        self.sent += [de for _, de in found]
+        segments = [
+            TranslatedSegment(ref=ref, text=f"{self.tag} {de}") for ref, de in found
+        ]
+        return TranslationBatch(segments=segments), "fake"
 
 
 def test_the_hash_matches_the_web() -> None:
@@ -146,5 +162,26 @@ def test_a_lost_number_or_a_german_article_is_not_written(tmp_path: Path) -> Non
 def test_a_dry_run_lists_and_calls_nothing(tmp_path: Path) -> None:
     path = _file(tmp_path, PUZZLE)
     report = run(path, builder=None, dry_run=True)
-    assert report.pending == ["tankrabatt (en)"]
+    assert report.pending == [f"tankrabatt ({locale})" for locale in LOCALES]
     assert "translations" not in json.loads(path.read_text())[0]
+
+
+def test_other_languages_get_the_meaning_without_the_lead_in(tmp_path: Path) -> None:
+    # The screens strip only the German and English lead-in, and say it
+    # themselves.
+    path = _file(tmp_path, PUZZLE)
+    model = TaggingModel("PL")
+    report = _run(path, model, ("pl",))
+    assert report.translated == ["tankrabatt (pl)"]
+    assert "dem Gesetzentwurf zustimmen." in model.sent
+    assert not any("Ja bedeutet" in de for de in model.sent)
+    polish = json.loads(path.read_text())[0]["translations"]["pl"]
+    assert polish["yesMeans"] == "PL dem Gesetzentwurf zustimmen."
+    assert polish["sourceHash"] == puzzle_source_hash(PUZZLE)
+
+
+def test_einfache_sprache_keeps_the_lead_in(tmp_path: Path) -> None:
+    path = _file(tmp_path, PUZZLE)
+    model = TaggingModel("Einfach:")
+    _run(path, model, ("de-simple",))
+    assert "Ja bedeutet: dem Gesetzentwurf zustimmen." in model.sent

@@ -380,7 +380,7 @@ def _detected(
         # A clear question wins over the page, German and English included.
         (Language("de", "German", "message"), "en", "German", "Deutsch"),
         (Language("en", "English", "message"), "de", "English", "Englisch"),
-        (Language("tr", "Turkish", "history"), "de", "Turkish", "Turkish"),
+        (Language("tr", "Turkish", "history"), "de", "Turkish", "Türkisch"),
         # Nothing clear: the page's language.
         (None, "en", "English", "Englisch"),
     ],

@@ -1,0 +1,15 @@
+{
+  "openWebsite": "إلى wahl.chat",
+  "feedbackDialog": {
+    "title": "ملاحظات؟ رغبات؟ اقتراحات؟",
+    "description": "مراسلتنا بما يمكن تحسينه أو بما يُرغب برؤيته على wahl.chat.",
+    "email": "إرسال بريد إلكتروني إلينا"
+  },
+  "prolific": {
+    "thanks": "شكرًا للمشاركة!",
+    "instructions": "يُرجى نسخ الرمز التالي لمتابعة الدراسة على Prolific",
+    "codeUnavailable": "تعذّر تحميل رمز الإكمال.",
+    "copyCode": "نسخ الرمز",
+    "copied": "تم نسخ الرمز إلى الحافظة!"
+  }
+}

@@ -1,8 +1,20 @@
-import { DEFAULT_LOCALE, LOCALES, type Locale, isLocale } from '@/i18n/locales';
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_INFO,
+  type Locale,
+  isLocale,
+} from '@/i18n/locales';
+import { wordmarkPreviewPath } from '@/lib/daily/hallo-politik';
 import type { Context } from '@/lib/firebase/firebase.types';
 import { IS_EMBEDDED, formatDate } from '@/lib/utils';
+import arMessages from '@/messages/ar';
 import deMessages from '@/messages/de';
+import deSimpleMessages from '@/messages/de-simple';
 import enMessages from '@/messages/en';
+import plMessages from '@/messages/pl';
+import trMessages from '@/messages/tr';
+import ukMessages from '@/messages/uk';
 import type { Metadata } from 'next';
 import { createTranslator } from 'next-intl';
 
@@ -37,11 +49,17 @@ export function resolveLocale(value: string | undefined): Locale {
 
 /** `/chat` in `en` → `/en/chat`. German keeps its unprefixed URLs. */
 export function localizedPath(path: string, locale: Locale): string {
-  if (locale === DEFAULT_LOCALE) {
+  const { prefix } = LOCALE_INFO[locale];
+  if (!prefix) {
     return path;
   }
-  return path === '/' ? `/${locale}` : `/${locale}${path}`;
+  return path === '/' ? prefix : `${prefix}${path}`;
 }
+
+/** The locales search engines get an hreflang for; see `LOCALE_INFO`. */
+export const HREFLANG_LOCALES = LOCALES.filter(
+  (locale) => LOCALE_INFO[locale].hreflang !== null,
+);
 
 /** Absolute URL of `path` in `locale`; the German home page stays the bare
  * origin, as it has always been advertised. */
@@ -51,19 +69,28 @@ export function localizedUrl(path: string, locale: Locale): string {
 }
 
 /**
- * Canonical plus hreflang for an indexable page that exists in every
- * language. The canonical points at the page's own language, so an English
- * page is not folded into its German twin, and `x-default` sends readers of
- * any other language to German, the site's primary audience.
+ * Canonical plus hreflang for an indexable page. The canonical points at the
+ * page's own language, so an English page is not folded into its German
+ * twin, and `x-default` sends readers of any other language to German, the
+ * site's primary audience. A page that exists only in `available` names only
+ * those, and one opened in another language (showing German there) points
+ * its canonical at the German page.
  */
 export function localeAlternates(
   path: string,
   locale: Locale = DEFAULT_LOCALE,
+  available: readonly Locale[] = LOCALES,
 ): NonNullable<Metadata['alternates']> {
+  const own = available.includes(locale) ? locale : DEFAULT_LOCALE;
   return {
-    canonical: localizedPath(path, locale),
+    canonical: localizedPath(path, own),
     languages: {
-      ...Object.fromEntries(LOCALES.map((l) => [l, localizedPath(path, l)])),
+      ...Object.fromEntries(
+        HREFLANG_LOCALES.filter((l) => available.includes(l)).map((l) => [
+          LOCALE_INFO[l].hreflang,
+          localizedPath(path, l),
+        ]),
+      ),
       'x-default': localizedPath(path, DEFAULT_LOCALE),
     },
   };
@@ -72,7 +99,17 @@ export function localeAlternates(
 // Synchronous on purpose: these helpers are spread into metadata objects by
 // callers that do not await them, so they read the catalogs directly instead
 // of going through the request-scoped getTranslations().
-const CATALOGS = { de: deMessages, en: enMessages } as const;
+// Typed as German's shape: the catalogs test holds every locale to it, and a
+// union of seven catalog types is too deep for the translator's key types.
+const CATALOGS: Record<Locale, typeof deMessages> = {
+  de: deMessages,
+  'de-simple': deSimpleMessages,
+  en: enMessages,
+  pl: plMessages,
+  tr: trMessages,
+  uk: ukMessages,
+  ar: arMessages,
+};
 
 function metaTranslator(locale: Locale) {
   return createTranslator({
@@ -94,7 +131,7 @@ export function feedSiteName(locale: Locale): string {
 
 /** The feed's link-preview image: the Hallo Politik wordmark, 1200×630. */
 export function feedImageUrl(locale: Locale): string {
-  return `${BASE_URL}/images/hallo-politik/og_${locale}.png`;
+  return `${BASE_URL}${wordmarkPreviewPath(locale)}`;
 }
 
 /** The address the general chat is linked and indexed under. */

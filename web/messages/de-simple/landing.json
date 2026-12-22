@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "Mit wahl.chat verstehst du Politik. Das ist dein KI-Chat vor der Wahl.",
+    "description": "Die Ergänzung zum Wahl-O-Mat mit künstlicher Intelligenz: Verstehe die Parteien besser. Lies Mitschriften aus dem Parlament, Abstimmungen und Wahlprogramme. Geh gut informiert wählen!"
+  },
+  "jsonLd": {
+    "electionListName": "Wahlen auf wahl.chat"
+  },
+  "hero": {
+    "askQuestions": "Stell deine Fragen.",
+    "understandPolitics": "Verstehe Politik.",
+    "voteInformed": "Wähle gut informiert.",
+    "subhead": "Welche Partei passt zu dir? Vergleiche die Parteien miteinander. Die Informationen kommen aus Mitschriften aus dem Parlament, Abstimmungen mit Namen und Wahlprogrammen."
+  },
+  "heroElection": {
+    "yourElection": "Deine Wahl"
+  },
+  "heroCta": {
+    "label": "Informiere dich jetzt",
+    "ariaLabel": "Informiere dich jetzt zur {name}"
+  },
+  "scrollCue": "Erfahre mehr",
+  "sections": {
+    "otherElections": "Weitere Wahlen auf wahl.chat",
+    "exampleQuestions": "Beispielfragen an die Parteien"
+  },
+  "electionLinks": {
+    "navLabel": "Alle Wahlen",
+    "upcomingOn": "Wahl am {date}",
+    "concludedOn": "Wahl vom {date}",
+    "showPast": "Frühere Wahlen anzeigen"
+  },
+  "stats": {
+    "heading": "Zahlen und Fakten",
+    "atLeast": "{value}+",
+    "users": "Nutzerinnen und Nutzer",
+    "answeredQuestions": "Beantwortete Fragen",
+    "supportedElections": "Wahlen auf wahl.chat"
+  },
+  "dataSources": {
+    "sourcesPage": "Woher unsere Informationen kommen, erfährst du auf der <link>Quellenseite</link>."
+  },
+  "footer": {
+    "product": "Produkt",
+    "about": "Über wahl.chat",
+    "legal": "Rechtliches"
+  }
+}

@@ -343,7 +343,15 @@ def with_language(question: str, language_name: str) -> str:
 
 
 # The quick-reply prompt is German, so it names the site's languages in German.
-_GERMAN_NAMES = {"de": "Deutsch", "en": "Englisch"}
+_GERMAN_NAMES = {
+    "de": "Deutsch",
+    "de-simple": "Deutsch in Einfacher Sprache",
+    "en": "Englisch",
+    "pl": "Polnisch",
+    "tr": "Türkisch",
+    "uk": "Ukrainisch",
+    "ar": "Arabisch",
+}
 
 
 def reply_language(language: Language) -> str:

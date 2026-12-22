@@ -34,6 +34,8 @@ type Props = {
   /** Off in embedded deployments: they have no menu to withdraw consent from,
    * so they must not ask for it. */
   opinionsEnabled?: boolean;
+  /** Set while `item` is its card's part only; see `ItemDetail`. */
+  pending?: { failed: boolean; onRetry: () => void };
 };
 
 /** On phones the media viewer and the speaker sheet are vaul Drawers, which
@@ -56,6 +58,7 @@ export function DailyDetailDialog({
   onClose,
   backToItem = false,
   opinionsEnabled = true,
+  pending,
 }: Props) {
   const t = useTranslations('feed');
   const overlays = useItemOverlays(item);
@@ -177,6 +180,7 @@ export function DailyDetailDialog({
                   Title={DialogPrimitive.Title}
                   overlays={overlays}
                   opinionsEnabled={opinionsEnabled}
+                  pending={pending}
                 />
               </div>
               {FEED_CHAT_ENABLED && (

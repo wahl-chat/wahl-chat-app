@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "فهم السياسة مع wahl.chat – محادثة الذكاء الاصطناعي قبل الانتخابات",
+    "description": "المكمل المعتمد على الذكاء الاصطناعي لـ Wahl-O-Mat: التعرّف على الأحزاب استناداً إلى محاضر الجلسات العامة وعمليات التصويت والبرامج الانتخابية. التصويت بوعي الآن!"
+  },
+  "jsonLd": {
+    "electionListName": "الانتخابات على wahl.chat"
+  },
+  "hero": {
+    "askQuestions": "طرح الأسئلة.",
+    "understandPolitics": "فهم السياسة.",
+    "voteInformed": "التصويت بوعي.",
+    "subhead": "أي حزب يناسبك؟ مقارنة الأحزاب، مدعومةً بمحاضر الجلسات العامة وعمليات التصويت الاسمي والبرامج الانتخابية."
+  },
+  "heroElection": {
+    "yourElection": "انتخاباتك"
+  },
+  "heroCta": {
+    "label": "الاطلاع الآن",
+    "ariaLabel": "الاطلاع الآن على {name}"
+  },
+  "scrollCue": "معرفة المزيد",
+  "sections": {
+    "otherElections": "انتخابات أخرى على wahl.chat",
+    "exampleQuestions": "نماذج أسئلة للأحزاب"
+  },
+  "electionLinks": {
+    "navLabel": "جميع الانتخابات",
+    "upcomingOn": "الانتخابات في {date}",
+    "concludedOn": "الانتخابات بتاريخ {date}",
+    "showPast": "عرض الانتخابات السابقة"
+  },
+  "stats": {
+    "heading": "أرقام وحقائق",
+    "atLeast": "{value}+",
+    "users": "مستخدمون",
+    "answeredQuestions": "أسئلة تمت الإجابة عنها",
+    "supportedElections": "انتخابات مدعومة"
+  },
+  "dataSources": {
+    "sourcesPage": "يمكن الاطلاع على الوثائق المستند إليها في <link>صفحة المصادر</link>."
+  },
+  "footer": {
+    "product": "المنتج",
+    "about": "عن wahl.chat",
+    "legal": "معلومات قانونية"
+  }
+}

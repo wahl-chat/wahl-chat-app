@@ -1,0 +1,30 @@
+{
+  "dialog": {
+    "title": "Bağış yap",
+    "description": "wahl.chat'i bağışınla yaşat!"
+  },
+  "form": {
+    "title": "<link>wahl.chat</link>'i bağışınla yaşat!",
+    "description": "Şu anda <link>wahl.chat</link>'i hâlâ tamamen kendi cebimizden finanse ediyoruz. Bağışın, bu projeyi sürdürmemize ve sunucu ile yapay zeka masraflarını karşılamamıza yardımcı olur.",
+    "amount": "<amount></amount> <currency>€</currency>",
+    "oneTime": "Tek seferlik bağış",
+    "peopleInformed": "Bilgilendirilen kişi",
+    "other": "Diğer",
+    "submit": "Şimdi bağış yap"
+  },
+  "result": {
+    "successTitle": "Bağışın başarıyla gerçekleşti!",
+    "successDescription": "Desteğin için çok teşekkürler! Bağışını tarafsız ve bağımsız bilgi sağlamak için kullanacağız.",
+    "backHome": "Ana sayfaya dön",
+    "failedTitle": "Bağışın maalesef gerçekleşmedi.",
+    "failedDescription": "Lütfen tekrar dene.",
+    "backToDonate": "Bağış sayfasına dön"
+  },
+  "budgetSpent": {
+    "title": "Bütçe tükendi",
+    "explanation": "Yalnızca bağışlarla finanse edildiğimiz için bütçemiz tükenebilir.",
+    "invitation": "Bizi desteklemek istersen bağış yapabilirsin.",
+    "supportUs": "Bizi destekle"
+  },
+  "productName": "wahl.chat bağışı"
+}

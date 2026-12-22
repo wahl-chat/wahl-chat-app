@@ -8,7 +8,7 @@ import {
 import { TopicDot } from '@/components/daily/topic-chip';
 import { yesMeaning } from '@/lib/stimmts/labels';
 import { briefingFront, startMeta } from '@/lib/stimmts/start-view';
-import { puzzleProseLocale } from '@/lib/stimmts/translation';
+import { puzzleProseLang } from '@/lib/stimmts/translation';
 import type { Puzzle } from '@/lib/stimmts/types';
 import { cn } from '@/lib/utils';
 import { ArrowRight, ChevronDown } from 'lucide-react';
@@ -45,7 +45,7 @@ function BriefingCard({
   const front = briefingFront(puzzle);
   const meta = startMeta(puzzle, locale);
   // The prose is German until the puzzle has a current translation.
-  const proseLang = puzzleProseLocale(puzzle);
+  const proseLang = puzzleProseLang(puzzle);
   const Title = inline ? 'h3' : 'h2';
 
   // Focus follows the content: into the details when they open, and back to

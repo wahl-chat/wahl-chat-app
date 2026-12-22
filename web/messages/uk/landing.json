@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "Розуміти політику з wahl.chat — твій ШІ-чат перед виборами",
+    "description": "Доповнення до Wahl-O-Mat на основі ШІ: розумій партії за допомогою стенограм пленарних засідань, голосувань та виборчих програм. Голосуй поінформовано вже зараз!"
+  },
+  "jsonLd": {
+    "electionListName": "Вибори на wahl.chat"
+  },
+  "hero": {
+    "askQuestions": "Став запитання.",
+    "understandPolitics": "Розумій політику.",
+    "voteInformed": "Голосуй поінформовано.",
+    "subhead": "Яка партія підходить тобі? Порівнюй партії на основі стенограм пленарних засідань, поіменних голосувань та виборчих програм."
+  },
+  "heroElection": {
+    "yourElection": "Твій вибір"
+  },
+  "heroCta": {
+    "label": "Дізнатися більше зараз",
+    "ariaLabel": "Дізнатися більше про {name} зараз"
+  },
+  "scrollCue": "Дізнатися більше",
+  "sections": {
+    "otherElections": "Інші вибори на wahl.chat",
+    "exampleQuestions": "Приклади запитань до партій"
+  },
+  "electionLinks": {
+    "navLabel": "Усі вибори",
+    "upcomingOn": "Вибори {date}",
+    "concludedOn": "Вибори від {date}",
+    "showPast": "Показати минулі вибори"
+  },
+  "stats": {
+    "heading": "Цифри та факти",
+    "atLeast": "{value}+",
+    "users": "Користувачі",
+    "answeredQuestions": "відповідей на запитання",
+    "supportedElections": "підтриманих виборів"
+  },
+  "dataSources": {
+    "sourcesPage": "Які документи за цим стоять, ти знайдеш на <link>сторінці джерел</link>."
+  },
+  "footer": {
+    "product": "Продукт",
+    "about": "Про wahl.chat",
+    "legal": "Правова інформація"
+  }
+}

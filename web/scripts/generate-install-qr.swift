@@ -8,7 +8,12 @@ import Foundation
 
 let links = [
   "de": "https://wahl.chat/?app=1",
+  "de-simple": "https://wahl.chat/einfach?app=1",
   "en": "https://wahl.chat/en?app=1",
+  "pl": "https://wahl.chat/pl?app=1",
+  "tr": "https://wahl.chat/tr?app=1",
+  "uk": "https://wahl.chat/uk?app=1",
+  "ar": "https://wahl.chat/ar?app=1",
 ]
 let folder = URL(fileURLWithPath: #filePath)
   .deletingLastPathComponent().deletingLastPathComponent()

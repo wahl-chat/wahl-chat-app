@@ -29,7 +29,7 @@ function ChatFeedPicker({ open, onOpenChange }: Props) {
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="md:max-w-lg">
-        <ResponsiveDialogHeader className="text-left">
+        <ResponsiveDialogHeader className="text-start">
           <ResponsiveDialogTitle>{t('title')}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
             {t('description')}
@@ -113,7 +113,7 @@ function FeedPickList({ onPicked }: { onPicked: () => void }) {
                     onClick={() => handlePick(pick)}
                     aria-current={current || undefined}
                     className={cn(
-                      'flex w-full items-center gap-3 rounded-md p-1.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'flex w-full items-center gap-3 rounded-md p-1.5 text-start transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       current && 'bg-muted',
                     )}
                   >

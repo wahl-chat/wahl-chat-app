@@ -85,7 +85,7 @@ function RevealList({ puzzle, guesses, revealed, open, onSelect }: Props) {
               {...(shown && { 'aria-expanded': isOpen })}
               {...(isOpen && { 'aria-controls': panelId })}
               className={cn(
-                'grid min-h-14 w-full items-center gap-3 px-1 py-2 text-left transition-colors hover:bg-[var(--daily-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--daily-ink)]',
+                'grid min-h-14 w-full items-center gap-3 px-1 py-2 text-start transition-colors hover:bg-[var(--daily-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--daily-ink)]',
                 played
                   ? 'grid-cols-[auto_minmax(0,1fr)_16px_minmax(0,1fr)_24px_16px]'
                   : 'grid-cols-[auto_minmax(0,1fr)_16px]',
@@ -148,7 +148,7 @@ function RevealList({ puzzle, guesses, revealed, open, onSelect }: Props) {
             {isOpen && (
               <div
                 id={panelId}
-                className="pb-4 pl-14 pr-1 duration-200 animate-in fade-in slide-in-from-top-1 motion-reduce:animate-none"
+                className="pb-4 pe-1 ps-14 duration-200 animate-in fade-in slide-in-from-top-1 motion-reduce:animate-none"
               >
                 <Counts party={party} />
               </div>

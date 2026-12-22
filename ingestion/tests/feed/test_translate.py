@@ -8,13 +8,13 @@ from typing import Any, Callable, Optional
 
 from ingestion.feed.builder import FeedBuilder
 from ingestion.feed.items import translation_source_hash
-from ingestion.feed.models import FeedItem, TranslatedText
+from ingestion.feed.models import TRANSLATED_LOCALES, FeedItem, Locale, TranslatedText
 from ingestion.feed.prompts import (
     TRANSLATION_PROMPT_VERSION,
     TranslatedSegment,
     TranslationBatch,
 )
-from ingestion.feed.translate import needs_translation, translate_items
+from ingestion.feed.translate import needs_translation, text_problems, translate_items
 from tests.feed.samples import sample_items
 
 NOW = datetime(2026, 10, 24, tzinfo=timezone.utc)
@@ -35,10 +35,12 @@ class FakeTranslator:
         self.edit = edit
         self.fail = fail
         self.calls = 0
+        self.prompts: list[str] = []
 
     async def __call__(self, messages: list, schema: type) -> tuple[Any, str]:
         assert schema is TranslationBatch
         self.calls += 1
+        self.prompts.append(messages[0].content)
         if self.fail:
             raise RuntimeError("quota")
         segments = []
@@ -56,11 +58,15 @@ def _english(german: str) -> str:
     return f"EN {german}"
 
 
-def _run(items: list[FeedItem], **kwargs: Any) -> Any:
+def _run(
+    items: list[FeedItem], locales: tuple[Locale, ...] = ("en",), **kwargs: Any
+) -> Any:
+    """English unless ``locales`` says otherwise: the checks are the same in
+    every language."""
     fake = FakeTranslator(**kwargs)
     builder = FeedBuilder(fake)
     try:
-        return translate_items(items, builder, now=NOW), fake
+        return translate_items(items, builder, locales, now=NOW), fake
     finally:
         builder.close()
 
@@ -235,3 +241,37 @@ def test_an_office_that_loses_its_number_keeps_the_item_german() -> None:
 
     _run(items, edit=drop_year)
     assert "en" not in item.content
+
+
+# --- every language ---------------------------------------------------------------
+
+
+def test_every_language_is_translated_in_one_run() -> None:
+    items = _items()
+    report, fake = _run(items, TRANSLATED_LOCALES)
+    assert report.translated == len(items) * len(TRANSLATED_LOCALES)
+    for item in items:
+        assert all(not needs_translation(item, loc) for loc in TRANSLATED_LOCALES)
+    # One prompt per language for this one batch, each naming its language.
+    assert fake.calls == len(TRANSLATED_LOCALES)
+    assert sum("ins Polnische" in p for p in fake.prompts) == 1
+    assert sum("in Einfache Sprache um" in p for p in fake.prompts) == 1
+
+
+def test_einfache_sprache_leaves_quotes_and_offices_as_they_are() -> None:
+    items = _items()
+    item = _debate_with_role(items)
+    assert item.debate is not None and item.debate.opening_quote is not None
+    quote = item.debate.opening_quote.text
+    report, fake = _run(items, ("de-simple",))
+    assert report.failed == 0
+    [prompt] = fake.prompts
+    assert _ROLE not in prompt and _flat(quote) not in prompt
+    simple = item.content["de-simple"]
+    assert simple.quote_translation is None and simple.speaker_roles == []
+
+
+def test_einfache_sprache_may_run_longer_than_a_translation() -> None:
+    german, longer = "a" * 100, "b" * 300
+    assert text_problems("teaser", german, longer, "en") == ["runaway text in teaser"]
+    assert text_problems("teaser", german, longer, "de-simple") == []

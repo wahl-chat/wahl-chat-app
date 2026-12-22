@@ -156,8 +156,8 @@ export function SourceMediaViewer({
 
   return (
     <div className="flex min-h-0 grow flex-col">
-      {/* pr-10 keeps the header clear of the dialog's absolute close (X) on desktop */}
-      <div className="flex items-center gap-2 border-b p-2 pr-10">
+      {/* pe-10 keeps the header clear of the dialog's absolute close (X) on desktop */}
+      <div className="flex items-center gap-2 border-b p-2 pe-10">
         <Button
           ref={backRef}
           type="button"
@@ -196,7 +196,7 @@ export function SourceMediaViewer({
             <p className="text-sm text-foreground">{t('loadFailed')}</p>
             <Button asChild type="button" variant="default" size="sm">
               <a href={externalHref} target="_blank" rel="noopener noreferrer">
-                <ExternalLinkIcon className="mr-1 size-4" />
+                <ExternalLinkIcon className="me-1 size-4" />
                 {t('openInNewTab')}
               </a>
             </Button>
@@ -303,7 +303,7 @@ export function SourceRow({
         </p>
       </div>
       {source.document_publish_date && (
-        <span className="text-left text-xs text-muted-foreground">
+        <span className="text-start text-xs text-muted-foreground">
           {t.rich('publishedOn', {
             date: formatDate(source.document_publish_date, locale) ?? '',
             bold: (chunks) => <span className="font-bold">{chunks}</span>,

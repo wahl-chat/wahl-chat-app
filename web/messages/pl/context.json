@@ -1,0 +1,9 @@
+{
+  "switcher": {
+    "title": "Zmienić wybory?",
+    "descriptionWithTarget": "Przechodzisz do <name>{election}</name>. {area, select, swiper {W ten sposób opuścisz bieżący Wahl-Swiper i nastąpi przekierowanie do Wahl-Swipera.} other {W ten sposób opuścisz bieżący czat i nastąpi przekierowanie na stronę główną.}}",
+    "description": "{area, select, swiper {W ten sposób opuścisz bieżący Wahl-Swiper i nastąpi przekierowanie do Wahl-Swipera.} other {W ten sposób opuścisz bieżący czat i nastąpi przekierowanie na stronę główną.}}",
+    "cancel": "Anuluj",
+    "confirm": "Zmień wybory"
+  }
+}

@@ -28,19 +28,19 @@ function ChatVoteChartsHeader({ votes }: Props) {
 
       <div className="mt-4 flex flex-row flex-wrap items-center justify-center gap-4 p-4 text-sm text-muted-foreground">
         <p>
-          <span className="mr-2 inline-block size-2 rounded-full bg-[hsl(var(--chart-yes))]" />
+          <span className="me-2 inline-block size-2 rounded-full bg-[hsl(var(--chart-yes))]" />
           {t('yes')}
         </p>
         <p>
-          <span className="mr-2 inline-block size-2 rounded-full bg-[hsl(var(--chart-no))]" />
+          <span className="me-2 inline-block size-2 rounded-full bg-[hsl(var(--chart-no))]" />
           {t('no')}
         </p>
         <p>
-          <span className="mr-2 inline-block size-2 rounded-full bg-[hsl(var(--chart-abstain))]" />
+          <span className="me-2 inline-block size-2 rounded-full bg-[hsl(var(--chart-abstain))]" />
           {t('abstain')}
         </p>
         <p>
-          <span className="mr-2 inline-block size-2 rounded-full bg-[hsl(var(--chart-not-voted))]" />
+          <span className="me-2 inline-block size-2 rounded-full bg-[hsl(var(--chart-not-voted))]" />
           {t('notVoted')}
         </p>
       </div>

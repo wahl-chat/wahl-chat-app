@@ -1,8 +1,6 @@
-import type {
-  FeedLocale,
-  GlossaryEntry,
-  TermRef,
-} from '@/lib/firebase/firebase.types';
+import type { Locale } from '@/i18n/locales';
+import type { GlossaryEntry, TermRef } from '@/lib/firebase/firebase.types';
+import { feedLocale } from './feed-locale';
 
 export type GlossaryIndex = Record<string, GlossaryEntry>;
 
@@ -14,13 +12,14 @@ export type GlossaryIndex = Record<string, GlossaryEntry>;
  */
 export function glossaryIndex(
   entries: readonly GlossaryEntry[],
-  locale: FeedLocale,
+  locale: Locale,
 ): GlossaryIndex {
+  const stored = feedLocale(locale);
   const localized = entries.flatMap((entry): GlossaryEntry[] => {
-    if (locale === 'de') {
+    if (stored === 'de') {
       return [entry];
     }
-    const translation = entry.translations?.[locale];
+    const translation = entry.translations?.[stored];
     return translation
       ? [{ ...entry, ...translation, forms: [translation.term] }]
       : [];

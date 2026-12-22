@@ -84,7 +84,7 @@ const AgentStreamingIndicator = memo(
         {isStreaming && (
           <p className="text-center text-sm text-muted-foreground">
             {progressMessage ?? t('thinking')}
-            <span className="ml-0.5 inline-flex gap-0.5 align-baseline">
+            <span className="ms-0.5 inline-flex gap-0.5 align-baseline">
               <span
                 className="inline-block size-1 animate-typing-dot rounded-full bg-muted-foreground"
                 style={{ animationDelay: '0ms' }}

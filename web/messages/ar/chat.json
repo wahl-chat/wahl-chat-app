@@ -1,0 +1,230 @@
+{
+  "dislikeFeedback": {
+    "title": "إرسال ملاحظات",
+    "description": "ما الذي لم يعجبك في هذه الإجابة؟",
+    "placeholder": "يُرجى إدخال الملاحظات هنا. (اختياري)",
+    "submit": "إرسال الملاحظات"
+  },
+  "header": {
+    "openMenu": "فتح القائمة"
+  },
+  "emptyView": {
+    "party": "يمكنك طرح الأسئلة على وثائق حزب <bold>{party}</bold> ومقارنة إجاباته مع إجابات الأحزاب الأخرى.",
+    "general": "يمكنك طرح أسئلة حول جميع الموضوعات المتعلقة بـ <bold>{election}</bold> أو سؤال الأحزاب مباشرة عن مواقفها في برنامجها الانتخابي.",
+    "groupIntro": "يمكنك بدء محادثة المقارنة مع الأحزاب التالية"
+  },
+  "partySelect": {
+    "title": "اختيار الأحزاب",
+    "descriptionChange": "تعديل الأحزاب المختارة.",
+    "descriptionStart": "يمكنك اختيار ما يصل إلى سبعة أحزاب لبدء المحادثة معها.",
+    "maxReached": "يمكنك اختيار {max} أحزاب كحد أقصى فقط",
+    "submitChange": "تغيير الأحزاب",
+    "submitStart": "بدء محادثة المقارنة"
+  },
+  "rateLimit": {
+    "title": "الخادم مشغول حاليًا!",
+    "description": "يمكنك مواصلة المحادثة بالأسئلة المقترحة أو <bold>تسجيل الدخول</bold> لطرح أسئلتك الخاصة.",
+    "login": "تسجيل الدخول"
+  },
+  "input": {
+    "placeholder": "كتابة رسالة...",
+    "label": "رسالة"
+  },
+  "markdown": {
+    "referenceTooltip": "{source} - الصفحة: {page}",
+    "referenceFallback": "المرجع {number}",
+    "videoReference": "فيديو {name}",
+    "summary": "باختصار",
+    "backToSummary": "العودة إلى باختصار"
+  },
+  "messageIcon": {
+    "noParty": "لم يتم اختيار أي حزب"
+  },
+  "pledgeTracker": {
+    "dialogDescription": "الجداول الزمنية للأهداف السياسية، تم إنشاؤها بواسطة PledgeTracker.",
+    "matchCount": "{count, plural, zero {# هدف مناسب} one {# هدف مناسب} two {# هدفان مناسبان} few {# أهداف مناسبة} many {# هدفًا مناسبًا} other {# هدف مناسب}} لهذه المحادثة",
+    "pledgeTab": "الهدف {number}",
+    "pledgeDate": "الهدف بتاريخ {date}",
+    "status": "الحالة: <value>{status}</value>",
+    "showMoreEvents": "عرض {count} أحداث إضافية",
+    "newestEvent": "أحدث حدث",
+    "more": "المزيد",
+    "less": "أقل",
+    "source": "المصدر",
+    "tagline": "PledgeTracker هو مشروع للمجموعة البحثية لـ Prof. Andreas Vlachos في University of Cambridge.",
+    "detail": "يُنشئ جداول زمنية للأهداف السياسية من مصادر علنية. لا تزال هذه الميزة قيد التطوير وقد تكون النتائج غير مكتملة.",
+    "evidenceCount": "{count, plural, zero {# مصدر} one {# مصدر} two {# مصدران} few {# مصادر} many {# مصدراً} other {# مصدر}}",
+    "latest": "آخر تحديث {date}",
+    "otherPledges": "{count, plural, zero {+# هدف آخر} one {+# هدف آخر} two {+# هدفان آخران} few {+# أهداف أخرى} many {+# هدفاً آخر} other {+# هدف آخر}}",
+    "buttonSubtitle": "مسار الأهداف",
+    "quotedClaim": "«{claim}»",
+    "fallbackTitle": "أهداف الحزب المتوافقة",
+    "cta": "عرض التنفيذ"
+  },
+  "proCon": {
+    "buttonTooltip": "تصنيف الموقف إلى مؤيد أو معارض",
+    "button": "تصنيف الموقف",
+    "loading": {
+      "understand": "فهم الموضوع...",
+      "feasibility": "تحليل الجدوى...",
+      "shortTerm": "تحديد الآثار قصيرة المدى...",
+      "longTerm": "تحديد الآثار طويلة المدى...",
+      "finish": "إنهاء التحليل..."
+    },
+    "collapsedHint": "تحتوي هذه الرسالة على <bold>موقف مُصنَّف</bold>.",
+    "poweredBy": "بدعم من Perplexity",
+    "hide": "إخفاء",
+    "show": "إظهار"
+  },
+  "userMessage": {
+    "reloadToResend": "يُرجى إعادة تحميل الصفحة لإعادة إرسال الرسالة.",
+    "resend": "إعادة الإرسال",
+    "focus": "التركيز: {parties}"
+  },
+  "view": {
+    "loading": "جاري تحميل المحادثة …",
+    "answerLanguageNote": "تُقدَّم الإجابات حالياً باللغة الألمانية."
+  },
+  "votes": {
+    "yes": "نعم",
+    "no": "لا",
+    "abstain": "امتناع",
+    "notVoted": "لم يصوّت",
+    "votesLabel": "التصويتات",
+    "noValidVotes": "لم تُقدَّم أي أصوات صالحة",
+    "noResults": "تعذّر تحديد النتائج",
+    "outcome": "تم <bold>{outcome, select, accepted {قبول الطلب.} rejected {رفض الطلب.} other {التعادل.}}</bold>",
+    "outcomePercentage": "{outcome, select, tie {انتهى التصويت على الطلب بالتعادل بنسبة {percentage}% من الأصوات لكل طرف.} accepted {تمت الموافقة على الطلب بنسبة {percentage}% من الأصوات.} other {تم رفض الطلب بنسبة {percentage}% من الأصوات.}}",
+    "nonAttached": "مستقلون",
+    "selectParty": "اختيار حزب",
+    "members": "الأعضاء"
+  },
+  "votingBehavior": {
+    "showVotes": "عرض التصويتات",
+    "detailTitle": "السلوك التصويتي",
+    "detailDescription": "تحتوي هذه الرسالة على معلومات إضافية حول السلوك التصويتي للحزب.",
+    "description": "الوصف",
+    "toSource": "إلى المصدر",
+    "furtherLinks": "روابط إضافية",
+    "loading": {
+      "motions": "البحث في مقترحات Bundestag...",
+      "protocols": "البحث في محاضر التصويت...",
+      "submitters": "تحليل معلومات مقدمي الطلبات...",
+      "compare": "مقارنة المعلومات...",
+      "summarize": "تلخيص النتائج..."
+    },
+    "referenceName": "تصويت {id}",
+    "collapsedHint": "تحتوي هذه الرسالة على معلومات إضافية حول <bold>سلوك التصويت</bold> للحزب.",
+    "hide": "إخفاء",
+    "show": "إظهار",
+    "submittingParties": "{count, plural, zero {أحزاب مقدمة} one {حزب مقدم} two {حزبان مقدمان} few {أحزاب مقدمة} many {حزبًا مقدمًا} other {أحزاب مقدمة}}",
+    "buttonTooltip": "تحليل سلوك التصويت للحزب",
+    "button": "سلوك التصويت"
+  },
+  "copy": {
+    "copied": "تم نسخ النص إلى الحافظة",
+    "label": "نسخ"
+  },
+  "newChat": {
+    "tooltip": "إنشاء محادثة جديدة",
+    "title": "محادثة جديدة",
+    "description": "إنشاء محادثة جديدة."
+  },
+  "partyDetails": {
+    "candidate": "المرشح الرئيسي: <bold>{name}</bold>",
+    "website": "معرفة المزيد عن الحزب على <link>{url}</link>",
+    "manifesto": "أو قراءة <link>البرنامج الانتخابي</link>"
+  },
+  "theme": {
+    "toggle": "تغيير نظام الألوان",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام"
+  },
+  "thinking": {
+    "findSources": "تحديد المصادر ذات الصلة...",
+    "analyseSources": "تحليل المصادر...",
+    "processData": "معالجة البيانات...",
+    "generateResults": "إنشاء النتائج...",
+    "finish": "إنهاء..."
+  },
+  "survey": {
+    "title": "👆🏼 المساعدة في تحسين wahl.chat!",
+    "description": "يسعدنا كثيراً مشاركة رأيك حول هذه المحادثة ومنصتنا.",
+    "close": "إغلاق",
+    "start": "بدء الاستطلاع"
+  },
+  "sidebar": {
+    "mobileDescription": "بدء محادثة جديدة أو اختيار محادثة سابقة.",
+    "home": "الصفحة الرئيسية",
+    "newChat": "محادثة جديدة",
+    "support": "دعم wahl.chat",
+    "login": "تسجيل الدخول",
+    "account": "الحساب",
+    "donate": "التبرع",
+    "feedback": "ملاحظات",
+    "loadingHistory": "جارٍ تحميل السجل...",
+    "information": "معلومات",
+    "about": "حول wahl.chat",
+    "howTo": "كيف يعمل wahl.chat؟",
+    "sources": "المصادر",
+    "imprint": "بيانات النشر",
+    "privacy": "حماية البيانات",
+    "history": "السجل",
+    "compareParties": "مقارنة الأحزاب",
+    "swiperTeaser": {
+      "description": "العثور الآن على الحزب المناسب.",
+      "cta": "Wahl Swiper"
+    },
+    "tvTeaser": {
+      "missed": "هل فاتك الـ Quadrell؟",
+      "compare": "مقارنة الموضوعات لدينا.",
+      "cta": "موضوعات حالية"
+    }
+  },
+  "iframe": {
+    "title": "يلزم إذن للتضمين",
+    "description": "لاستخدام wahl.chat في إطار iFrame، يُرجى التواصل معنا عبر البريد الإلكتروني <email>info@wahl.chat</email>.",
+    "close": "إغلاق",
+    "contact": "التواصل معنا"
+  },
+  "stickyInput": {
+    "placeholder": "طرح سؤال على الأحزاب...",
+    "submit": "إرسال السؤال"
+  },
+  "partyCards": {
+    "selected": "{name} (تم الاختيار)",
+    "startChatWith": "بدء محادثة مع {name}",
+    "selectable": "أحزاب للاختيار",
+    "available": "الأحزاب المتاحة",
+    "showFewer": "عرض أحزاب أقل",
+    "showMore": "عرض المزيد من الأحزاب",
+    "fewerParties": "أحزاب أقل",
+    "moreParties": "المزيد من الأحزاب",
+    "furtherParties": "أحزاب أخرى"
+  },
+  "metadata": {
+    "partyTitle": "محادثة مع {party} – {election}",
+    "title": "محادثة – {election}",
+    "partyDescription": "سؤال {party} عن مواقف وموضوعات {election}. إجابات مدعومة بالمصادر على wahl.chat.",
+    "description": "مقارنة مواقف الأحزاب بشأن {election} في المحادثة. إجابات مدعومة بالمصادر على wahl.chat."
+  },
+  "error": {
+    "oops": "عفوًا!",
+    "title": "حدث خطأ ما.",
+    "retry": "إعادة المحاولة"
+  },
+  "store": {
+    "proConFailed": "خطأ في تحميل منظور المؤيد/المعارض.",
+    "waitForAnswer": "يُرجى الانتظار حتى اكتمال الإجابة الحالية.",
+    "sessionOutOfSync": "الدردشة غير متزامنة",
+    "chatNotReady": "الدردشة ليست جاهزة بعد. يُرجى إعادة تحميل الصفحة.",
+    "answerFailed": "تعذّر تحميل الإجابة. يُرجى المحاولة مرة أخرى.",
+    "timeout": "انتهت المهلة — تم إلغاء الإجابة.",
+    "streamFailed": "تعذّر تحميل الإجابة.",
+    "sessionLoading": "جاري تحميل الدردشة …",
+    "sessionLoaded": "تم تحميل الدردشة!",
+    "sessionLoadFailed": "تعذّر تحميل الدردشة",
+    "votingBehaviorFailed": "خطأ في تحميل سلوك التصويت."
+  }
+}

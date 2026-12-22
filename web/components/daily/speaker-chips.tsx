@@ -35,7 +35,7 @@ export function SpeakerChips({
         speaker.role ? (
           <div
             key={speaker.name}
-            className={cn('relative flex max-w-full flex-col pr-3', CHIP)}
+            className={cn('relative flex max-w-full flex-col pe-3', CHIP)}
           >
             <SpeakerButton
               speaker={speaker}
@@ -45,7 +45,7 @@ export function SpeakerChips({
             />
             <span
               className={cn(
-                'max-w-64 pb-0.5 pl-9 text-[11px] leading-snug',
+                'max-w-64 pb-0.5 ps-9 text-[11px] leading-snug',
                 MUTED_TEXT,
               )}
             >
@@ -58,7 +58,7 @@ export function SpeakerChips({
             speaker={speaker}
             photo={photoOf(speaker)}
             onOpen={onOpen}
-            className={cn(FOCUS_RING, 'min-h-9 pr-3', CHIP)}
+            className={cn(FOCUS_RING, 'min-h-9 pe-3', CHIP)}
           />
         ),
       )}
@@ -67,12 +67,12 @@ export function SpeakerChips({
 }
 
 const CHIP =
-  'rounded-[18px] bg-[var(--daily-surface)] py-1 pl-1 transition-colors hover:bg-[var(--daily-border)]';
+  'rounded-[18px] bg-[var(--daily-surface)] py-1 ps-1 transition-colors hover:bg-[var(--daily-border)]';
 
 /** The name row's button stretched over the whole chip, office included, so
  * a tap anywhere opens the record; the office's glossary terms sit above it. */
 const STRETCHED =
-  "text-left after:absolute after:inset-0 after:rounded-[18px] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--daily-ink)] focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-[var(--daily-canvas)]";
+  "text-start after:absolute after:inset-0 after:rounded-[18px] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--daily-ink)] focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-[var(--daily-canvas)]";
 
 function SpeakerButton({
   speaker,

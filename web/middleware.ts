@@ -1,7 +1,12 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { splitLocalePrefix } from './i18n/locale-path';
-import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from './i18n/locales';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  LOCALE_INFO,
+  isLocale,
+} from './i18n/locales';
 import { routing } from './i18n/routing';
 import {
   CONTEXT_ID_HEADER,
@@ -95,9 +100,11 @@ function buildRedirectUrl(
 }
 
 export async function middleware(request: NextRequest) {
-  const { prefix, path: pathname } = splitLocalePrefix(
-    request.nextUrl.pathname,
-  );
+  const {
+    locale,
+    prefix,
+    path: pathname,
+  } = splitLocalePrefix(request.nextUrl.pathname);
 
   // A reader who chose a language keeps it on prefix-less links. Crawlers
   // carry no cookie, so / stays the same page for them.
@@ -106,7 +113,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(
       buildRedirectUrl(
         request,
-        `/${chosen}${pathname === '/' ? '' : pathname}`,
+        `${LOCALE_INFO[chosen].prefix}${pathname === '/' ? '' : pathname}`,
       ),
     );
   }
@@ -141,7 +148,6 @@ export async function middleware(request: NextRequest) {
   // /chat is the general chat: served from its context's session page under
   // its own URL, query (q, feed_item, procedure, poll_id) included.
   if (pathname === '/chat') {
-    const locale = prefix ? prefix.slice(1) : DEFAULT_LOCALE;
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/${GENERAL_CONTEXT_ID}/session`;
     requestHeaders.set(CONTEXT_ID_HEADER, GENERAL_CONTEXT_ID);

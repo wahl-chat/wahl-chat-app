@@ -34,7 +34,7 @@ from src.config.llms import (
     get_structured_output_from_llms,
 )
 from src.core.utils import unframed
-from src.generic_chat.schemas import Language
+from src.generic_chat.schemas import Language, LanguageSource
 from src.models.chat import Role
 from wahlchat_common.answer_rules import LANGUAGE_NAMES, AnswerLanguage
 
@@ -127,7 +127,12 @@ def choose(labels: Sequence[_Label], count: int, page: AnswerLanguage) -> Langua
         found = by_message.get(n, [])
         clear = _clear_language(found[0]) if len(found) == 1 else None
         if clear is not None:
-            return Language(clear[0], clear[1], "message" if n == 0 else "history")
+            source: LanguageSource = "message" if n == 0 else "history"
+            # Einfache Sprache is German written plainly: a German question
+            # on its pages is answered in it.
+            if clear[0] == "de" and page == "de-simple":
+                return Language(page, LANGUAGE_NAMES[page], source)
+            return Language(clear[0], clear[1], source)
     return Language.of_page(page)
 
 

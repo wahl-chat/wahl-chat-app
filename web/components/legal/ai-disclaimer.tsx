@@ -51,7 +51,7 @@ function AiDisclaimerContent({ variant }: { variant: Variant }) {
       <ul className="flex list-inside flex-col gap-4 py-4 *:flex *:items-center *:gap-2">
         {points.map(({ key, Icon }) => (
           <li key={key}>
-            <Icon className="mr-2 size-6 shrink-0" />
+            <Icon className="me-2 size-6 shrink-0" />
             <span className="inline-block">
               {t.rich(key, { b: bold, link: privacyLink })}
             </span>

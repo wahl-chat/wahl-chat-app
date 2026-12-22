@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "title": "Doğru mu?",
+    "description": "wahl.chat'in günlük bilgi yarışması: Bundestag'daki partiler nasıl oy kullandı?",
+    "imageAlt": "Doğru mu?, wahl.chat'in günlük bilgi yarışması",
+    "deckTitle": "Oy kartların · Doğru mu?"
+  },
+  "question": "Bundestag'daki partiler nasıl oy kullandı?",
+  "answers": {
+    "yes": "Evet",
+    "no": "Hayır",
+    "abstain": "Çekimser",
+    "abstainShort": "Çek.",
+    "absent": "Katılmadı"
+  },
+  "outcome": {
+    "accepted": "kabul edildi",
+    "rejected": "reddedildi"
+  },
+  "dates": {
+    "shortDay": "{weekday} {day}.{month}.",
+    "pastResult": "{date} tarihli sonuç"
+  },
+  "topics": {
+    "energy": "Enerji",
+    "environment": "Çevre",
+    "migration": "Göç",
+    "asylum": "İltica",
+    "transport": "Ulaşım",
+    "health": "Sağlık",
+    "taxes": "Vergi",
+    "budget": "Bütçe",
+    "consumerProtection": "Tüketiciyi Koruma",
+    "housing": "Konut",
+    "pensions": "Emeklilik",
+    "social": "Sosyal İşler",
+    "labour": "Çalışma",
+    "law": "Hukuk",
+    "internalSecurity": "İç Güvenlik",
+    "education": "Eğitim",
+    "foreignPolicy": "Dış Politika",
+    "defence": "Savunma",
+    "sport": "Spor"
+  },
+  "status": {
+    "loading": "Yükleniyor …",
+    "unreachableTitle": "Şu anda ulaşılamıyor",
+    "unreachableReload": "Stimmt’s? şu anda yüklenemiyor. Birazdan tekrar dene.",
+    "unreachableCheck": "Stimmt’s? şu anda yüklenemiyor. Bağlantını kontrol et ve tekrar dene.",
+    "retry": "Tekrar dene",
+    "comingSoonTitle": "Yakında geliyor",
+    "comingSoonText": "wahl.chat'in günlük testi: Bundestag'da partiler nasıl oy kullandı? Yakında tekrar uğra.",
+    "runOverTitle": "Yasama dönemi sona erdi",
+    "runOverText": "{count, plural, one {Bu turun tek testi tamamlandı. Yeni testler hazırlanıyor. Takipte kal!} other {Bu turun tüm # testi tamamlandı. Yeni testler hazırlanıyor. Takipte kal!}}",
+    "beforeLaunchTitle": "Yakında başlıyor",
+    "beforeLaunchText": "Stimmt’s? {date} tarihinde başlıyor. O günden itibaren her gün yeni bir test: Bundestag'da partiler nasıl oy kullandı?",
+    "startsIn": "Stimmt’s? başlamasına kalan süre",
+    "nextIn": "Sonraki teste kalan süre"
+  },
+  "preview": {
+    "bar": "Önizleme modu · Gün {day} · ?day=N ile başka bir gün aç",
+    "resetPuzzle": "Bu testi sıfırla",
+    "resetAll": "Her şeyi sıfırla"
+  },
+  "newDay": {
+    "leftOpen": "<b>Yeni gün, yeni test.</b> Dünkü test gece yarısı sona erdi, ne yazık ki başladığın tahminler sayılmıyor.",
+    "ended": "<b>Yeni gün, yeni test.</b> Dünkü test gece yarısı sona erdi.",
+    "close": "Bildirimi kapat"
+  },
+  "howTo": {
+    "title": "Nasıl çalışır?",
+    "step1": "Her gün mevcut Bundestag'ın gerçek bir isimli oylaması (2025'ten beri). Birkaç ay öncesine de ait olabilir.",
+    "step2": "Her meclis grubu için tahmin et: Üyelerin çoğunluğunun nasıl oy kullandığını düşünüyorsan Evet, Hayır veya Çekimser.",
+    "step3": "Ardından gerçekten nasıl oy kullanıldığını ve tahminlerinden kaçının doğru olduğunu göreceksin.",
+    "step4": "Gece yarısı bir sonraki test geliyor.",
+    "ok": "Anlaşıldı"
+  },
+  "start": {
+    "task": "5 meclis grubunun nasıl oy kullandığını tahmin et.",
+    "parties": "Beş meclis grubu, henüz tahmin yapılmadı",
+    "daily": "Günün testi",
+    "yesIs": "anlamı: {meaning}",
+    "more": "Daha fazla bilgi",
+    "less": "Daha az göster",
+    "go": "Başlayalım"
+  },
+  "moreInfo": {
+    "back": "Puanlara geri dön",
+    "documentHeading": "{date} tarihli Drucksache {number}",
+    "voteHeading": "{date} tarihli isimli oylama",
+    "document": "Belge",
+    "kind": "Tür",
+    "documentKind": "{type} {submitter}, {period}. seçim dönemi",
+    "submitterFraktion": "{fraktion} meclis grubunun",
+    "officialTitle": "Resmi başlık",
+    "voted": "Oylandı",
+    "votedOn": "{date}, isimli",
+    "votedOnIn": "{date}, isimli, {label} sürümünde",
+    "pdf": "Drucksache {number} (PDF)",
+    "votedInPdf": "{number} (PDF)",
+    "summaryBy": "wahl.chat özeti"
+  },
+  "keyPoints": {
+    "label": "Kilit noktalar",
+    "source": "{document} · s. {page}",
+    "sourceContext": "Kaynak: Drucksache {document}, sayfa {page}"
+  },
+  "yesMeans": {
+    "means": "şu anlama gelir: {meaning}",
+    "full": "Evet şu anlama gelir: {meaning}"
+  },
+  "screens": {
+    "heading": "Doğru mu? No. {number}: {screen}",
+    "result": "Sonucun",
+    "answering": "Tahmin yap",
+    "review": "Tahminlerin",
+    "votes": "Böyle oy kullanıldı",
+    "reveal": "Çözüm"
+  },
+  "guess": {
+    "announce": "Parti {current} / {total}: {party}",
+    "progress": "Parti {current} / {total} · {seats} sandalye",
+    "question": "Parti nasıl oy kullandı?",
+    "edit": "{party}: {answer}. Değiştir",
+    "about": "Konu nedir?"
+  },
+  "review": {
+    "title": "Tahminlerin",
+    "hint": "Tahminini değiştirmek için bir partiye dokun.",
+    "reveal": "Açıkla"
+  },
+  "reveal": {
+    "outcome": "{outcome, select, accepted {Bundestag kabul etti.} other {Bundestag reddetti.}}",
+    "tips": "Tahminlerin",
+    "votes": "Böyle oy kullanıldı",
+    "revealAll": "Açıkla",
+    "orTap": "Veya bir partiye dokun.",
+    "backToResult": "Sonuca geri dön",
+    "correct": "Doğru",
+    "wrong": "Yanlış",
+    "rowHidden": "{party}, göster",
+    "rowHiddenTip": "{party}, tahminin {tip}, göster",
+    "rowShown": "{party}, oy: {vote}",
+    "rowRight": "{party}, oy: {vote}, doğru",
+    "rowWrong": "{party}, oy: {vote}, yanlış",
+    "rowTipRight": "{party}, tahminin {tip}, oy: {vote}, doğru",
+    "rowTipWrong": "{party}, tahminin {tip}, oy: {vote}, yanlış"
+  },
+  "legend": {
+    "tipYes": "Tahmin Evet",
+    "tipNo": "Tahmin Hayır",
+    "tipAbstain": "Tahmin Çekimser",
+    "unaffiliated": "bağımsız"
+  },
+  "chamber": {
+    "summary": "Bundestag sandalye dağılımı, {total} sandalye.",
+    "party": "{party}: {state}",
+    "revealed": "{yes} Evet, {no} Hayır, {abstain} Çekimser, {absent} Katılmadı",
+    "guessed": "tahminin: {answer}",
+    "active": "şu an soruluyor",
+    "pending": "henüz açık",
+    "unaffiliated": "Sağ tarafta {count} bağımsız milletvekili.",
+    "seats": "Sandalye",
+    "parties": "Partiler",
+    "yesNo": "Evet : Hayır"
+  },
+  "voteCard": {
+    "kind": "{topic} · İsimli oylama",
+    "votes": "Oylar",
+    "yes": "{count} Evet",
+    "no": "{count} Hayır",
+    "abstain": "{count} Çekimser",
+    "noShow": "{count} Katılmadı",
+    "source": "Kaynak",
+    "sourceLabel": "Kaynak: {label}"
+  },
+  "result": {
+    "region": "Sonucun",
+    "regionPeriod": "Yasama dönemin",
+    "score": "{correct} / {total} <label>doğru</label>",
+    "tipsPerParty": "Parti bazında tahminlerin",
+    "cardsCast": "<num>{count}/{total}</num> oy kartı kullanıldı",
+    "day": "Gün {day}",
+    "ofDays": "/ {total}",
+    "castHint": "Oy kartını at",
+    "castHintDrag": "Oy kartını sandığa sürükle",
+    "castDone": "Oy kartı sandıkta",
+    "backToNews": "Haberlere geri dön",
+    "backToDeck": "Kartlara geri dön"
+  },
+  "closing": {
+    "summary": "<num>{played}/{days}</num> gün oynandı · <num>{correct}/{possible}</num> doğru"
+  },
+  "card": {
+    "label": "{date} tarihli oy kartı",
+    "labelScore": "{date} tarihli oy kartı, {score} / {max} doğru",
+    "labelMissed": "{date} tarihli oy kartı, kaçırıldı",
+    "cast": "{label}. Sandığa at",
+    "stamp": "{score}/{max} doğru",
+    "missed": "Kaçırıldı"
+  },
+  "deck": {
+    "heading": "Oy kartların",
+    "empty": "Oy kartların burada toplanır",
+    "open": "{date} tarihli oy kartı, {score} / {max} doğru. Sonucu gör",
+    "unfold": "{date} tarihli oy kartı, {score} / {max} doğru. Genişlet",
+    "viewResult": "Sonucu gör"
+  },
+  "period": {
+    "played": "No. {number}, {score} / {max} doğru",
+    "missed": "No. {number}, kaçırıldı",
+    "future": "Henüz oynanmadı",
+    "open": "{label}. Quiz'i gör"
+  },
+  "share": {
+    "button": "Sonucu paylaş",
+    "copied": "Kopyalandı ✓",
+    "copiedStatus": "Sonuç kopyalandı",
+    "copyFailed": "Kopyalama başarısız oldu. Metni seç ve kendin kopyala",
+    "invitationPerfect": "Sen de yapabilir misin?",
+    "invitationMore": "Daha fazlasını yapabilir misin?",
+    "resultText": "{title}: Meclis grupları nasıl oy kullandı? {total} üzerinden {correct} yaptım. {invitation}",
+    "closingLine": "Doğru mu? · {days} günün {played} günü oynandı · {correct}/{possible} doğru",
+    "closingText": "wahl.chat bilgi yarışması: Bundestag'daki partiler nasıl oy kullandı?",
+    "challengePerfect": "Sen de {score}/{max} yapabilir misin?",
+    "challengeMore": "{score}/{max} skorundan daha fazlasını yapabilir misin?"
+  },
+  "shareImage": {
+    "card": "OY KARTI",
+    "number": "No. {number} · {day}",
+    "score": "{max} üzerinden {score}",
+    "right": "doğru tahmin",
+    "stamp": "Oy kullanıldı",
+    "everyDay": "Her gün yeni bir bilgi yarışması.",
+    "period": "{total} günün {day}. günü"
+  },
+  "chat": {
+    "heading": "Bu oylama hakkında daha fazla bilgi edin",
+    "expanded": "Yanıt açık · daralt",
+    "collapsed": "Yanıt kapalı · göster",
+    "continue": "Sohbette devam et",
+    "suggestions": "Önerilen sorular",
+    "inputLabel": "Bu oylamayla ilgili soru",
+    "placeholder": "Bu oylamayla ilgili soru …",
+    "send": "Soruyu gönder",
+    "failed": "Bu işlem başarısız oldu.",
+    "askInChat": "Sohbette sormaya devam et →",
+    "reasons": "Oylama için hangi gerekçeler gösterildi?"
+  },
+  "style": {
+    "change": "Stili değiştir",
+    "changeFresh": "Stili değiştir. Yeni stilin kilidi açıldı",
+    "close": "Kapat",
+    "description": "Sonucun ve paylaşım görselin için stili seç.",
+    "daysPlayed": "{count, plural, one {<b>#</b> gün oynandı} other {<b>#</b> gün oynandı}}",
+    "group": "Sonuç ve paylaşım görseli stili",
+    "use": "{style} stilini kullan",
+    "new": "Yeni",
+    "newLower": "yeni",
+    "always": "her zaman",
+    "fromDays": "{days} günden itibaren",
+    "days": "{days} gün",
+    "bar": "{total} günün {days} günü. Stiller {milestones} ve {last} günde",
+    "names": {
+      "standard": "Standart",
+      "papier": "Kağıt",
+      "kuppel": "Kubbe",
+      "nacht": "Gece",
+      "festlich": "Şenlikli",
+      "gold": "Altın"
+    }
+  },
+  "feedCard": {
+    "staticLabel": "Doğru mu?: Her gün yeni bir quiz. Haydi başlayalım",
+    "label": "Doğru mu?: Bugün: {name}. Her gün yeni bir quiz. Kalan: {remaining}. Haydi başlayalım",
+    "today": "Bugün: {name}",
+    "everyDay": "Her gün yeni bir quiz",
+    "go": "Haydi başlayalım",
+    "playedLabel": "Doğru mu? bugün oynandı: {total} üzerinden {correct} doğru. Sonucu gör",
+    "played": "· Bugün oynandı",
+    "lessThanMinute": "1 dakikadan az",
+    "hours": "{count, plural, one {# saat} other {# saat}}",
+    "minutes": "{count, plural, one {# dakika} other {# dakika}}"
+  },
+  "feedback": {
+    "label": "Doğru mu? hakkında kısa bir soru",
+    "thanks": "Teşekkürler!",
+    "question": "<b>Doğru mu? yeni.</b> Daha fazla küçük oyun yapalım mı?",
+    "yes": "Evet, lütfen",
+    "no": "Pek değil",
+    "close": "Kapat"
+  }
+}

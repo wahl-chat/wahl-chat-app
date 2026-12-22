@@ -89,14 +89,14 @@ function InstallCard({ onInstalled }: { onInstalled: () => void }) {
 }
 
 const CARD_ROW =
-  'flex min-h-12 w-full items-center gap-2 rounded-lg text-left text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]';
+  'flex min-h-12 w-full items-center gap-2 rounded-lg text-start text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]';
 
 function PhoneFirst({ onInstallHere }: { onInstallHere: () => void }) {
   const t = useTranslations('pwa.phone');
   const locale = useLocale();
   return (
     <>
-      <ResponsiveDialogHeader className="text-left">
+      <ResponsiveDialogHeader className="text-start">
         <ResponsiveDialogTitle className="flex items-center gap-2 text-[17px] font-bold">
           <span aria-hidden>
             <Logo variant="small" className="size-5 text-[var(--daily-ink)]" />
@@ -118,7 +118,7 @@ function PhoneFirst({ onInstallHere }: { onInstallHere: () => void }) {
             className="size-[168px] shrink-0 rounded-xl border border-[var(--daily-border)]"
           />
           <div className="flex flex-col gap-3 text-[15px] leading-snug">
-            <ol className="flex list-decimal flex-col gap-2 pl-5">
+            <ol className="flex list-decimal flex-col gap-2 ps-5">
               <li>{t('scan')}</li>
               <li>{t('open')}</li>
             </ol>
@@ -192,7 +192,7 @@ function InstallGuide({
 
   return (
     <>
-      <ResponsiveDialogHeader className="text-left">
+      <ResponsiveDialogHeader className="text-start">
         <ResponsiveDialogTitle className="flex items-center gap-2 text-[17px] font-bold">
           <span aria-hidden>
             <Logo variant="small" className="size-5 text-[var(--daily-ink)]" />

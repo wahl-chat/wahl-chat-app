@@ -42,7 +42,7 @@ function AnswerSummary({ id, points, targets }: Props) {
                 <button
                   type="button"
                   onClick={() => jumpState.jump(id, target)}
-                  className="flex min-h-11 w-full items-center gap-3 py-2 text-left transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-11 w-full items-center gap-3 py-2 text-start transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {text}
                   <ChevronRightIcon

@@ -76,7 +76,8 @@ async def test_an_unclear_question_takes_the_newest_clear_earlier_message(
         _clear(3, "en"),
     )
     got = await _detect(earlier=["ok", "كيف صوت الحزب؟", "How did they vote?"])
-    assert got == Language("ar", "Arabic", "history")
+    # The site's own languages keep the names its prompts use.
+    assert got == Language("ar", "Modern Standard Arabic", "history")
 
 
 async def test_nothing_clear_leaves_the_page_language(
@@ -85,6 +86,30 @@ async def test_nothing_clear_leaves_the_page_language(
     _Roster(monkeypatch, _unclear(0), _unclear(1))
     got = await _detect(earlier=["Merz"], page="de")
     assert got == Language("de", "German", "page")
+
+
+async def test_nothing_clear_on_a_polish_page_is_answered_in_polish(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _Roster(monkeypatch, _unclear(0))
+    got = await _detect(page="pl")
+    assert got == Language("pl", "Polish", "page")
+
+
+async def test_a_german_question_on_the_einfache_sprache_site_gets_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _Roster(monkeypatch, _clear(0, "de"))
+    got = await _detect(page="de-simple")
+    assert got == Language("de-simple", "plain German (Einfache Sprache)", "message")
+
+
+async def test_another_language_on_the_einfache_sprache_site_is_answered_in_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _Roster(monkeypatch, _clear(0, "en"))
+    got = await _detect(page="de-simple")
+    assert got == Language("en", "English", "message")
 
 
 @pytest.mark.parametrize(

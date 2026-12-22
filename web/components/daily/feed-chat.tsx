@@ -278,7 +278,7 @@ function ChatRow({ chat, onPick }: { chat: SavedChat; onPick?: () => void }) {
           onPick?.();
           ask(resume(chat, t('yourChat')));
         }}
-        className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-start transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <MessageCircleIcon
           className="size-4 shrink-0 text-muted-foreground"
@@ -471,8 +471,8 @@ export function FeedAskField({
             // 2px when open: a 1px line looks thinner on the round ends than on the
             // straight edges. The padding gives up that pixel, so nothing moves.
             open
-              ? 'items-start border-2 border-[var(--daily-ink)] bg-[var(--daily-canvas)] py-1.5 pl-[15px] pr-[5px] shadow-lg'
-              : 'h-12 items-center overflow-hidden border border-[var(--daily-muted)] bg-[var(--daily-canvas)] pl-4 pr-1.5 hover:bg-[var(--daily-surface)]/60',
+              ? 'items-start border-2 border-[var(--daily-ink)] bg-[var(--daily-canvas)] py-1.5 ps-[15px] pe-[5px] shadow-lg'
+              : 'h-12 items-center overflow-hidden border border-[var(--daily-muted)] bg-[var(--daily-canvas)] ps-4 pe-1.5 hover:bg-[var(--daily-surface)]/60',
           )}
         >
           <MessageCircleIcon
@@ -577,7 +577,7 @@ export function ChatButtons({
             ? t('yourChatAboutNamed', { title: chat.title })
             : t('yourChatAbout')
         }
-        className={cn(segment, 'min-w-0 pl-3.5 pr-3')}
+        className={cn(segment, 'min-w-0 ps-3.5 pe-3')}
       >
         <MessageCircleIcon className="size-4 shrink-0" aria-hidden />
         <span className="truncate">

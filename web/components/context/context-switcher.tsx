@@ -106,7 +106,7 @@ function ContextSwitcher({ buildHref, area, filter }: ContextSwitcherProps) {
           >
             <ContextIcon context={currentContext} className="size-5 shrink-0" />
             <div className="flex min-w-0 grow flex-col items-start gap-1">
-              <span className="w-full truncate text-left text-xs font-medium leading-none">
+              <span className="w-full truncate text-start text-xs font-medium leading-none">
                 {currentContext.name}
               </span>
               {formattedDate && (

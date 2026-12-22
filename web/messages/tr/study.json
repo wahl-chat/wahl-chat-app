@@ -1,0 +1,37 @@
+{
+  "prolific": {
+    "completedTitle": "Araştırma tamamlandı!",
+    "completedCta": "Tamamlama kodunu almak için buraya tıkla.",
+    "welcomeTitle": "Araştırmaya hoş geldin",
+    "welcomeDescription": "Önemli bilgiler",
+    "welcomeBody": "Araştırmamıza katıldığın için çok teşekkürler! Araştırmayı tamamlamak için sohbet robotuna en az <strong>{count} mesaj</strong> göndermen gerekiyor.",
+    "keepTabOpen": "Tamamlama kodunu almadan önce lütfen bu tarayıcı sekmesini kapatma.",
+    "codeExplanation": "Yeterli sayıda mesaj gönderdiğinde kod sana gösterilecektir ve araştırmayı tamamlamak için gereklidir.",
+    "start": "Anlaşıldı, haydi başlayalım!",
+    "requirementMet": "Araştırma koşulu sağlandı!",
+    "progress": "{total} mesajdan {count} tanesi"
+  },
+  "consent": {
+    "askTitle": "wahl.chat'i birlikte şekillendirebilirsin",
+    "askDescription": "Sohbetinden önce kısa bir soru",
+    "askBody": "Bilimsel bir araştırma kapsamında yeni özellikleri test ediyoruz ve sonrasında görüşlerini kısaca almak istiyoruz (maks. 2 dk.). Katılıyor musun?",
+    "no": "Hayır",
+    "yes": "Evet",
+    "consentTitle": "Onay formu",
+    "consentDescription": "Bir araştırma çalışmasına katılım",
+    "consentInvitation": "Siyasal eğitimde yapay zeka kullanımını inceleyen bir araştırma çalışmasına davetlisin. Bu çalışma, Cambridge Üniversitesi'nden Prof. Andreas Vlachos ve ekibi, Sheffield Üniversitesi'nden Prof. Tom Stafford ve wahl.chat CEO'su ve Hamburg Üniversitesi araştırmacısı Robin Frasch'ın ortaklığında yürütülmektedir.",
+    "consentVersions": "Sana wahl.chat sohbet robotunun farklı sürümleri gösterilecek. Bu sayede, siyasal eğitim platformlarında devlet süreçleri hakkında bilgilendirme yapmanın farklı yollarını araştırıyoruz.",
+    "consentWithdraw": "Deneyi istediğin zaman sonlandırabilirsin; bu durumda katılımına dair hiçbir veri kaydedilmez.",
+    "consentGdpr": "Araştırma DSGVO ile uyumludur, çünkü seni tanımlayan hiçbir kişisel veri toplanmaz. Yalnızca yaş grubu, cinsiyet ve siyasi eğilim toplanır.",
+    "consentContact": "Soruların olursa Andreas (<andreas>av308@cam.ac.uk</andreas>), Tom (<tom>t.stafford@sheffield.ac.uk</tom>) veya Robin (<robin>robin@wahl.chat</robin>) ile iletişime geçebilirsin.",
+    "consentQuestion": "Kabul ediyor musun?",
+    "accept": "Evet, kabul ediyorum"
+  },
+  "questionnaire": {
+    "title": "Geri bildirimin önemli",
+    "description": "Araştırma hakkında kısa anket",
+    "body": "Araştırmamıza katıldığın için teşekkürler! Bugünkü ziyaretinle ilgili sana birkaç kısa soru sormak istiyoruz, en fazla 2 dakika sürer.",
+    "later": "Daha sonra",
+    "open": "Ankete git"
+  }
+}

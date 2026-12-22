@@ -42,12 +42,14 @@ import {
 import { landingDay } from '@/lib/daily/share';
 import { TOPICS_PARAM } from '@/lib/daily/topics';
 import {
-  getLinkedFeedDay,
+  getFeedItemIn,
+  getLinkedFeedDayIn,
   getOlderParliamentFeed,
 } from '@/lib/firebase/firebase-server';
 import type {
   DailyDigest,
   DigestParliamentId,
+  FeedItem,
   FeedPage,
   GlossaryEntry,
   ParliamentFeed,
@@ -72,10 +74,10 @@ import {
   useSittingStatus,
 } from './daily-filters';
 import DaySkeleton from './day-skeleton';
-import { EnglishHint } from './english-hint';
 import { FeedAskBar, FeedAskField, FeedChatProvider } from './feed-chat';
 import { OpenFeedItemContext } from './feed-nav';
 import { GlossaryProvider } from './glossary-text';
+import { LanguageHint } from './language-hint';
 import StimmtsFeedCard from './stimmts-feed-card';
 import StimmtsFeedbackCard from './stimmts-feedback-card';
 
@@ -202,7 +204,7 @@ function DailyFeed({
   stimmtsStatus = { enabled: false },
   stimmtsContent = null,
 }: Props) {
-  // Both languages are loaded with the feed; the page's locale picks one.
+  // The items come in the page's language; a switch renders the page again.
   const locale = useLocale();
   const t = useTranslations('feed');
   const parliamentName = useParliamentName();
@@ -234,17 +236,20 @@ function DailyFeed({
   // One request per older slice, started as soon as the slice before it has
   // landed, so scrolling down usually finds it ready.
   const requests = useRef(new Map<string, Promise<FeedPage>>());
-  const fetchOlder = useCallback((cursor: OlderCursor): Promise<FeedPage> => {
-    const key = cursorKey(cursor);
-    let request = requests.current.get(key);
-    if (!request) {
-      request = getOlderParliamentFeed(...cursor);
-      requests.current.set(key, request);
-      // A failed request is not kept, so a retry asks again.
-      request.catch(() => requests.current.delete(key));
-    }
-    return request;
-  }, []);
+  const fetchOlder = useCallback(
+    (cursor: OlderCursor): Promise<FeedPage> => {
+      const key = cursorKey(cursor);
+      let request = requests.current.get(key);
+      if (!request) {
+        request = getOlderParliamentFeed(...cursor, locale);
+        requests.current.set(key, request);
+        // A failed request is not kept, so a retry asks again.
+        request.catch(() => requests.current.delete(key));
+      }
+      return request;
+    },
+    [locale],
+  );
 
   // A link's land param wins; otherwise restore this device's last choice.
   useEffect(() => {
@@ -375,7 +380,7 @@ function DailyFeed({
   useEffect(() => {
     if (!missing || !openKey) return;
     let live = true;
-    getLinkedFeedDay(openKey)
+    getLinkedFeedDayIn(openKey, locale)
       .then((day) => {
         if (live && day) setRestoredDay(day);
       })
@@ -384,7 +389,65 @@ function DailyFeed({
     return () => {
       live = false;
     };
-  }, [missing, openKey]);
+  }, [missing, openKey, locale]);
+  // The list holds each item cut to its card (`forList`); the detail reads
+  // the whole item in the page's language when it opens.
+  const [wholeItems, setWholeItems] = useState<Record<string, FeedItem>>({});
+  const [wholeFailed, setWholeFailed] = useState(false);
+  const [wholeAttempt, setWholeAttempt] = useState(0);
+  const wholeKey = openKey && `${locale}:${openKey}`;
+  const whole = wholeKey ? wholeItems[wholeKey] : undefined;
+  const openStored = useMemo(
+    () =>
+      openKey
+        ? [
+            ...Object.values(pages).flatMap((list) =>
+              list.flatMap((page) => page.items),
+            ),
+            ...(linkedDay?.items ?? []),
+            ...(restoredDay?.items ?? []),
+          ].find((stored) => stored.id === openKey)
+        : undefined,
+    [openKey, pages, linkedDay, restoredDay],
+  );
+  const needsWhole = Boolean(openStored?.detail_omitted) && !whole;
+  useEffect(() => {
+    if (!needsWhole || !openKey || !wholeKey || !openStored) return;
+    let live = true;
+    setWholeFailed(false);
+    getFeedItemIn(openKey, locale)
+      .then((found) => {
+        if (!live) return;
+        // Gone since the list was read: the card's part is all there is.
+        const item = found ?? { ...openStored, detail_omitted: undefined };
+        setWholeItems((current) => ({ ...current, [wholeKey]: item }));
+      })
+      .catch(() => {
+        if (live) setWholeFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+    // `wholeAttempt` asks again after a failure.
+  }, [needsWhole, openKey, wholeKey, openStored, locale, wholeAttempt]);
+  const detailItem = useMemo(() => {
+    if (!whole || !openKey) return openItem;
+    const edition = [
+      ...Object.values(pages).flatMap((list) =>
+        list.flatMap((page) => page.editions),
+      ),
+      ...(linkedDay?.editions ?? []),
+      ...(restoredDay?.editions ?? []),
+    ].find((e) => e.id === whole.edition_id);
+    if (!edition) return openItem;
+    return (
+      findItem(
+        feedToDigests({ editions: [edition], items: [whole] }, locale),
+        openKey,
+      ) ?? openItem
+    );
+  }, [whole, openKey, openItem, pages, linkedDay, restoredDay, locale]);
+
   // A linked item may lie outside the loaded days; its heat is then ranked
   // within its own day.
   const openHeat = [
@@ -544,7 +607,7 @@ function DailyFeed({
               />
               <AiDisclaimer
                 variant="feed"
-                className={cn(META_TEXT, 'my-1.5 text-left')}
+                className={cn(META_TEXT, 'my-1.5 text-start')}
               />
             </div>
             {!isDefaultFilter(filter) && (
@@ -567,7 +630,7 @@ function DailyFeed({
                 </button>
               </p>
             )}
-            {languageHintEnabled && <EnglishHint />}
+            {languageHintEnabled && <LanguageHint />}
 
             {stimmtsContent && (
               <StimmtsFeedCard
@@ -622,11 +685,19 @@ function DailyFeed({
             )}
 
             <DailyDetailDialog
-              item={openItem}
+              item={detailItem}
               heat={openHeat}
               onClose={close}
               backToItem={depth > 0}
               opinionsEnabled={opinionsEnabled}
+              pending={
+                needsWhole
+                  ? {
+                      failed: wholeFailed,
+                      onRetry: () => setWholeAttempt((n) => n + 1),
+                    }
+                  : undefined
+              }
             />
           </div>
         </OpenFeedItemContext.Provider>

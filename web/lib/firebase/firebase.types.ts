@@ -374,7 +374,7 @@ export type DailyDigest = {
 // by the feed builder (`ingestion/src/ingestion/feed/models.py`). One item per
 // agenda item of a sitting (debate) or per poll (vote).
 
-export type FeedLocale = 'de' | 'en';
+export type FeedLocale = 'de' | 'de-simple' | 'en' | 'pl' | 'tr' | 'uk' | 'ar';
 
 export type LocalizedPosition = { party_id: string; text: string };
 
@@ -508,6 +508,9 @@ export type FeedItem = {
    * no procedures run has reached yet. */
   procedure_ids?: string[];
   procedures?: ProcedureSummary[];
+  /** Set on an item cut to its card for the feed's list (`forList`): its
+   * detail view reads the whole item when it opens. Never stored. */
+  detail_omitted?: true;
 };
 
 /** Where a procedure stands, as feed items carry it
@@ -596,6 +599,9 @@ export type FeedEdition = {
   date: string;
   protocols: { protocol_id: string; pdf_url: string | null }[];
   item_ids: string[];
+  /** The languages each item is published in, by item id; written with
+   * every item. Missing on editions no run has written since. */
+  item_locales?: Record<string, string[]>;
 };
 
 export type PoliticianMembershipLevel =

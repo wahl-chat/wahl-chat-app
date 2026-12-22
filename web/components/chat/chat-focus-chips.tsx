@@ -29,7 +29,7 @@ function ChatFocusChips({ disabled }: Props) {
         return (
           <span
             key={id}
-            className="flex items-center gap-1 rounded-full border border-input bg-muted py-0.5 pl-2.5 pr-1 text-xs"
+            className="flex items-center gap-1 rounded-full border border-input bg-muted py-0.5 pe-1 ps-2.5 text-xs"
           >
             {name}
             <button

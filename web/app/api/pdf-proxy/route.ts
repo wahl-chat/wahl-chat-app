@@ -1,4 +1,9 @@
-import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from '@/i18n/locales';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  LOCALE_INFO,
+  isLocale,
+} from '@/i18n/locales';
 import { PROXYABLE_PDF_HOSTS } from '@/lib/utils';
 import { getTranslations } from 'next-intl/server';
 import { type NextRequest, NextResponse } from 'next/server';
@@ -51,7 +56,7 @@ async function framedError(
   const t = await getTranslations({ locale, namespace: 'sources.pdf' });
   const safeHref = href.replaceAll('"', '%22');
   const html = `<!doctype html>
-<html lang="${locale}">
+<html lang="${LOCALE_INFO[locale].lang}" dir="${LOCALE_INFO[locale].dir}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t('unavailableTitle')}</title>
 <style>
   html,body{height:100%;margin:0}

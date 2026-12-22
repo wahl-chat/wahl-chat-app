@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, isLocale } from '@/i18n/locales';
 import { chatPresetFromParam, sanitizeChatAnchor } from '@/lib/chat-anchor';
 import { type NextRequest, NextResponse } from 'next/server';
 
@@ -92,7 +93,8 @@ export async function POST(request: NextRequest) {
     preset: chatPresetFromParam(
       typeof payload.preset === 'string' ? payload.preset : undefined,
     ),
-    language: payload.language === 'en' ? 'en' : 'de',
+    // The page's language: the answer's when no message shows a clear one.
+    language: isLocale(payload.language) ? payload.language : DEFAULT_LOCALE,
   };
 
   // Forward the caller's Firebase ID token when present. Absent when signed out.

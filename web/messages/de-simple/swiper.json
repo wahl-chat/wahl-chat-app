@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "fallbackTitle": "Wahl-Swiper",
+    "title": "Wahl-Swiper – {context}",
+    "description": "Wahl-Swiper für {context} – Finde heraus, welche Partei zu dir passt."
+  },
+  "header": {
+    "home": "Zur Startseite"
+  },
+  "teaserTag": "Wahl Swiper",
+  "cards": {
+    "no": "Nein",
+    "skip": "Überspringen",
+    "yes": "Ja"
+  },
+  "skipPopover": {
+    "title": "Willst du mehr über die Aussage erfahren?",
+    "body": "Nutze unseren <b>Chat</b>. So erfährst du mehr über die Aussage. Dann kannst du dich <b>besser entscheiden</b>.",
+    "startChat": "Chat starten"
+  },
+  "experimentalDisclaimer": {
+    "title": "⚠️ Wichtiger Hinweis",
+    "description": "Neue Funktion zum Ausprobieren",
+    "intro": "Viele Menschen haben sich eine Art Wahl-O-Mat gewünscht. Hier ist ein erster Versuch, die Rückmeldungen umzusetzen.",
+    "notice": "Das ist nur ein erster Entwurf. Wir geben dir keine Empfehlung für die Wahl.",
+    "feedback": "Deine Rückmeldung hilft uns. Bis zur nächsten Wahl wollen wir eine fertige Version entwickeln. Sie soll alle bisherigen Probleme lösen.",
+    "thanks": "Vielen Dank für dein Verständnis! 🙏 Wir freuen uns auf deine Rückmeldung! 🤗",
+    "start": "Los geht's!"
+  },
+  "prolificDisclaimer": {
+    "title": "Willkommen zur Studie",
+    "description": "Wichtige Informationen",
+    "requirement": "Du musst mindestens <b>1</b> Frage mit <b>Ja</b> oder <b>Nein</b> beantworten. Dann bekommst du den Abschluss-Code.",
+    "keepTabOpen": "Bitte schließe diese Seite nicht, bevor du den Abschluss-Code bekommen hast.",
+    "codeAtEnd": "Du siehst den Code am Ende vom Swiper. Du brauchst den Code, um die Studie abzuschließen.",
+    "start": "Verstanden, los geht's!"
+  },
+  "input": {
+    "openChat": "Chat öffnen",
+    "closeChat": "Chat schließen",
+    "placeholder": "Frage wahl.chat...",
+    "defaultQuickReplies": {
+      "currentSituation": "Wie ist die Lage im Moment?",
+      "prosAndCons": "Was sind die Vorteile und Nachteile davon?",
+      "alternatives": "Welche anderen Lösungen gibt es?"
+    }
+  },
+  "chat": {
+    "empty": "Starte ein Gespräch zu dieser Aussage. So erfährst du mehr darüber.",
+    "dialogDescription": "Chatte mit dem Wahl-Swiper"
+  },
+  "swiper": {
+    "calculating": "Wir berechnen deine Ergebnisse...",
+    "resultsError": "Fehler beim Berechnen von deinen Ergebnissen. Bitte lade die Seite neu."
+  },
+  "result": {
+    "title": "Ergebnisse vom Swiper",
+    "disclaimer": "Dieses Ergebnis hilft dir zur ersten Orientierung. Prüfe es kritisch und lies selbst in den Wahl-Programmen nach. Unser Vergleichs-Chat kann dir helfen: <chat>Vergleichs-Chat</chat>",
+    "noResults": "Keine Ergebnisse da. Beantworte mindestens eine Frage mit Ja oder Nein. Dann siehst du die Übereinstimmungen mit den Parteien.",
+    "tryAgain": "Versuche es noch einmal"
+  },
+  "partyCard": {
+    "consensusHeading": "Gleiche Meinung von {party} und dir",
+    "consensusSummary": "{party} hat in <b>{consensus} von {total}</b> Fragen die gleiche Meinung wie du.",
+    "clickHint": "Klicke auf eine Frage. Dann siehst du mehr Informationen.",
+    "question": "Frage",
+    "agree": "Stimme zu",
+    "consensus": "Gleiche Meinung",
+    "noConsensus": "Keine gleiche Meinung",
+    "toChat": "Zum Chat"
+  },
+  "share": {
+    "button": "Teilen",
+    "title": "Ergebnis vom Swiper teilen",
+    "description": "Alle Menschen mit diesem Link können dieses Ergebnis sehen.",
+    "shareTitle": "Ergebnis vom Wahl-Swiper",
+    "linkLabel": "Link"
+  },
+  "survey": {
+    "title": "⭐️ Bitte gib uns deine Rückmeldung",
+    "intro": "Wir freuen uns sehr, wenn du uns deine Rückmeldung zu unserem Wahl-Swiper gibst.",
+    "signUpHint": "Möchtest du auch nach der Wahl Nachrichten von uns bekommen? Wir informieren dich, wenn deine Meinungen umgesetzt werden. Hier kannst du dich anmelden.",
+    "signIn": "Anmelden",
+    "feedback": "Rückmeldung"
+  }
+}

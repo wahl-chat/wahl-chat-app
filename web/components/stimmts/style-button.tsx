@@ -36,7 +36,7 @@ function StyleButton() {
         {hasFresh && (
           <span
             aria-hidden
-            className="absolute -right-1 -top-1 size-[9px] rounded-full bg-brand-red"
+            className="absolute -end-1 -top-1 size-[9px] rounded-full bg-brand-red"
           />
         )}
       </PillButton>

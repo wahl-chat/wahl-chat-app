@@ -1,5 +1,6 @@
 import { LOCALE_INFO, type Locale } from '@/i18n/locales';
 import { localized } from '@/lib/daily/editions';
+import { feedLocale } from '@/lib/daily/feed-locale';
 import { newsItemPath } from '@/lib/daily/news-path';
 import { plainStageName } from '@/lib/daily/procedures';
 import type {
@@ -133,12 +134,13 @@ export function anchorCard(
     const stage = procedure.latest_stage
       ? plainStageName(procedure.latest_stage, locale)
       : null;
+    const stored = feedLocale(locale);
     return {
       kind: 'procedure',
       title:
-        (locale === 'de'
+        (stored === 'de'
           ? undefined
-          : procedure.translations?.[locale]?.titel) ?? procedure.titel,
+          : procedure.translations?.[stored]?.titel) ?? procedure.titel,
       pollId: null,
       // The day dates the step; without a step there is nothing to date.
       date:

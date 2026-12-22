@@ -1,0 +1,146 @@
+{
+  "button": "كتطبيق",
+  "title": "تثبيت wahl.chat",
+  "description": "هكذا يُضاف wahl.chat إلى شاشتك الرئيسية.",
+  "detected": "تم التعرف على",
+  "change": "تغيير الجهاز أو المتصفح",
+  "showSteps": "عرض الخطوات",
+  "select": {
+    "device": "الجهاز",
+    "browser": "المتصفح",
+    "iosVersion": "إصدار iOS · ماذا يعرض Safari لديك؟"
+  },
+  "device": {
+    "apple": "iPhone / iPad",
+    "android": "Android",
+    "computer": "كمبيوتر"
+  },
+  "deviceName": {
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "android": "Android",
+    "windows": "Windows",
+    "macos": "Mac",
+    "linux": "Linux",
+    "chromeos": "Chromebook",
+    "computer": "كمبيوتر"
+  },
+  "browser": {
+    "safari": "Safari",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
+    "edge": "Edge",
+    "samsung": "Samsung Internet",
+    "inApp": "في Instagram وWhatsApp…",
+    "other": "متصفح آخر"
+  },
+  "browserShort": {
+    "inApp": "متصفح داخل التطبيق"
+  },
+  "iosVersion": {
+    "26": {
+      "name": "iOS 26",
+      "hint": "••• على يمين شريط العناوين"
+    },
+    "27": {
+      "name": "iOS 27",
+      "hint": "القائمة على يسار شريط العناوين"
+    }
+  },
+  "oneTap": {
+    "button": "تثبيت الآن",
+    "manual": "أو عبر القائمة",
+    "failed": "لم ينجح ذلك. يمكن اتباع الخطوات أدناه."
+  },
+  "openInBrowser": "لا يمكن ذلك هنا. يُرجى فتح wahl.chat في {browser}",
+  "switchTo": "المتابعة باستخدام {browser}",
+  "unsupported": "لا يمكن لهذا المتصفح تثبيت التطبيقات. فتح wahl.chat في Chrome أو Edge أو Safari.",
+  "copyLink": "نسخ الرابط",
+  "linkCopied": "تم نسخ الرابط",
+  "storageNote": "محادثاتك من المتصفح غير متوفرة في التطبيق.",
+  "step": "الخطوة {number}",
+  "steps": {
+    "tap": "الضغط على <b>{label}</b>.",
+    "click": "النقر على <b>{label}</b>.",
+    "tapMoreNextToAddressBar": "الضغط على <b>•••</b> بجانب شريط العناوين.",
+    "tapMenuLeft": "الضغط على <b>القائمة</b> على يسار شريط العناوين.",
+    "keepWebAppAndAdd": "إبقاء <b>{openAsWebApp}</b> قيد التشغيل والضغط على <b>{label}</b>.",
+    "tabsShareInstead": "علامات التبويب في الأسفل أو في الأعلى: الضغط على <b>{label}</b> بدلاً من الخطوتين 1–2.",
+    "tapShareInAddressBar": "الضغط على <b>{label}</b> في شريط العناوين.",
+    "tapAddToHomeScreenOrMore": "الضغط على <b>{label}</b> (غير ظاهر؟ <b>{viewMore}</b> أولاً).",
+    "copyLink": "نسخ الرابط.",
+    "pasteInSafari": "فتح Safari ولصقه في شريط العناوين.",
+    "tapMoreTopRight": "الضغط على <b>•••</b> في أعلى اليمين.",
+    "tapMenuTopRight": "الضغط على <b>⋮</b> في أعلى اليمين.",
+    "chooseInstallThenInstall": "اختيار <b>{label}</b>، ثم <b>{label}</b> مرة أخرى.",
+    "tapInstallIcon": "الضغط على أيقونة التثبيت في شريط العناوين.",
+    "tapMenuBottomBar": "الضغط على <b>⋮</b> في الشريط السفلي.",
+    "tapMoreBottomBar": "الضغط على <b>•••</b> في الشريط السفلي.",
+    "openBrowserMenu": "فتح قائمة المتصفح.",
+    "chooseAddOrInstall": "اختيار <b>{addToHomeScreenAndroid}</b> أو <b>{install}</b>.",
+    "clickInstallIcon": "النقر على أيقونة التثبيت في شريط العناوين.",
+    "clickInAddressBar": "النقر على <b>{label}</b> في شريط العناوين.",
+    "chooseFileAddToDock": "اختيار <b>{file} › {addToDockMenu}</b>.",
+    "clickWebAppsIcon": "النقر على أيقونة تطبيقات الويب في شريط العناوين.",
+    "clickYesToPin": "النقر على <b>{label}</b> لتثبيت wahl.chat في شريط المهام."
+  },
+  "hints": {
+    "ios27ShrunkBar": "إذا كان شريط العناوين مُصغَّراً، يُضغط عليه أولاً.",
+    "addressBarBottom": "إذا كان شريط العناوين في الأسفل، تقع أيقونة المشاركة في أقصى اليمين هناك.",
+    "chromeAndroidLabel": "إذا كان اسم عنصر القائمة مختلفاً، فالبحث عن <b>{install}</b>.",
+    "firefoxAndroidOpens": "تفتح هذه الأيقونة wahl.chat في Firefox.",
+    "chromeMenu": "لا توجد أيقونة؟ <b>⋮ › البث والحفظ والمشاركة › تثبيت الصفحة كتطبيق…</b>",
+    "safariShareToDock": "يمكن ذلك أيضاً عبر <b>{share} › {addToDockMenu}</b>.",
+    "firefoxWindowsOnly": "يعمل فقط على Windows، بدءاً من Firefox 143."
+  },
+  "ui": {
+    "share": "مشاركة",
+    "addToBookmarks": "إضافة إشارة مرجعية",
+    "addToFavorites": "إلى المفضلة",
+    "copy": "نسخ",
+    "markup": "توصيف",
+    "viewMore": "عرض المزيد",
+    "findOnPage": "البحث في الصفحة",
+    "addToHomeScreen": "إلى الشاشة الرئيسية",
+    "add": "إضافة",
+    "openAsWebApp": "فتح كتطبيق ويب",
+    "openInExternalBrowser": "فتح في متصفح خارجي",
+    "copyLink": "نسخ الرابط",
+    "install": "تثبيت",
+    "cancel": "إلغاء",
+    "bookmarks": "الإشارات المرجعية",
+    "addToHomeScreenAndroid": "إضافة إلى الشاشة الرئيسية",
+    "desktopSite": "إصدار سطح المكتب",
+    "settings": "الإعدادات",
+    "createShortcut": "إنشاء اختصار",
+    "findInPage": "بحث في الصفحة",
+    "extensions": "الإضافات",
+    "more": "المزيد",
+    "addToShortcuts": "إضافة إلى الاختصارات",
+    "saveToCollection": "حفظ في مجموعة",
+    "addAutomatically": "إضافة تلقائياً",
+    "addToPhone": "إضافة إلى الهاتف",
+    "installApp": "تثبيت التطبيق",
+    "installWahlChat": "تثبيت wahl.chat",
+    "appAvailable": "التطبيق متاح",
+    "pinToStart": "تثبيت في «ابدأ»",
+    "pinToTaskbar": "تثبيت في شريط المهام؟",
+    "yes": "نعم",
+    "no": "لا",
+    "file": "ملف",
+    "edit": "تعديل",
+    "newWindow": "نافذة جديدة",
+    "closeTab": "إغلاق علامة التبويب",
+    "addToDockMenu": "إضافة إلى Dock…",
+    "addToDock": "إضافة إلى Dock"
+  },
+  "phone": {
+    "title": "تنزيل التطبيق على الهاتف",
+    "qrAlt": "رمز QR: فتح wahl.chat على الهاتف",
+    "scan": "مسح الرمز باستخدام كاميرا الهاتف.",
+    "open": "فتح الرابط. وهناك سنعرض لك الخطوات المناسبة.",
+    "manual": "بدون كاميرا: فتح wahl.chat على الهاتف والضغط على „كتطبيق“.",
+    "here": "التثبيت على هذا الكمبيوتر بدلاً من ذلك",
+    "back": "العودة إلى رمز QR"
+  }
+}

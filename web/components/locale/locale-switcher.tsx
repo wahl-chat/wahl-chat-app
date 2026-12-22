@@ -8,15 +8,15 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LOCALES, LOCALE_INFO } from '@/i18n/locales';
 import { cn } from '@/lib/utils';
-import { CheckIcon, ChevronDownIcon } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon, LanguagesIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Flag } from './flags';
 import { useSwitchLocale } from './use-switch-locale';
 
 /**
- * "🇩🇪 ▾": switches the page to another language at the same path, keeping
- * the query, and remembers the choice for prefix-less links. The flag alone
- * names the language; the open menu writes each one out.
+ * "文A ▾": switches the page to another language at the same path, keeping
+ * the query, and remembers the choice for prefix-less links. The menu names
+ * each language in itself, not by a flag: Arabic is no one country's, and
+ * Einfache Sprache no country's at all.
  */
 export function LocaleSwitcher({
   className,
@@ -40,8 +40,8 @@ export function LocaleSwitcher({
           className,
         )}
       >
-        <Flag locale={locale} />
-        {/* On phones the header is tight; the bordered flag reads as a
+        <LanguagesIcon className="size-5" aria-hidden />
+        {/* On phones the header is tight; the bordered icon reads as a
             control without it. */}
         <ChevronDownIcon className="hidden size-3.5 sm:block" aria-hidden />
       </DropdownMenuTrigger>
@@ -49,12 +49,12 @@ export function LocaleSwitcher({
         {LOCALES.map((option) => (
           <DropdownMenuItem
             key={option}
-            lang={option}
             onSelect={() => choose(option)}
             className="flex items-center gap-2.5"
           >
-            <Flag locale={option} />
-            <span className="flex-1">{LOCALE_INFO[option].endonym}</span>
+            <span lang={LOCALE_INFO[option].lang} className="flex-1">
+              {LOCALE_INFO[option].endonym}
+            </span>
             {option === locale && <CheckIcon className="size-4" aria-hidden />}
           </DropdownMenuItem>
         ))}

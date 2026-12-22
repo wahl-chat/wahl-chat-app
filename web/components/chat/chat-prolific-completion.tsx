@@ -34,7 +34,7 @@ function ChatProlificCompletion({ minInteractions }: Props) {
       <button
         type="button"
         onClick={() => setModalOpen(true)}
-        className="mb-3 flex w-full cursor-pointer items-center gap-2 rounded-lg border-2 border-green-500 bg-green-50 p-3 text-left transition-colors hover:bg-green-100 dark:bg-green-950 dark:hover:bg-green-900"
+        className="mb-3 flex w-full cursor-pointer items-center gap-2 rounded-lg border-2 border-green-500 bg-green-50 p-3 text-start transition-colors hover:bg-green-100 dark:bg-green-950 dark:hover:bg-green-900"
       >
         <Gift className="size-5 shrink-0 text-green-600 dark:text-green-400" />
         <div className="flex-1">

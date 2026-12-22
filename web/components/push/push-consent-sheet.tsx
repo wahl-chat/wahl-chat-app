@@ -168,7 +168,7 @@ export function PushConsentSheet({
       <ResponsiveDialogContent
         className={cn(DAILY_THEME_CLASSES, SHEET_SURFACE)}
       >
-        <ResponsiveDialogHeader className="text-left">
+        <ResponsiveDialogHeader className="text-start">
           <ResponsiveDialogTitle className="text-[22px] font-extrabold tracking-[-0.01em]">
             {title}
           </ResponsiveDialogTitle>
@@ -305,7 +305,7 @@ function TopicRow({
           aria-hidden
           className={cn(
             'absolute top-[3px] size-5 rounded-full bg-[var(--daily-canvas)] shadow-sm transition-[left] motion-reduce:transition-none',
-            on ? 'left-[21px]' : 'left-[3px]',
+            on ? 'start-[21px]' : 'start-[3px]',
           )}
         />
       </button>

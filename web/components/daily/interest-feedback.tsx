@@ -26,7 +26,7 @@ function InterestQuestion() {
     <InfoTooltip
       content={t('interestWhy')}
       className={cn(
-        'self-start rounded text-left text-[13px] underline decoration-dotted underline-offset-2',
+        'self-start rounded text-start text-[13px] underline decoration-dotted underline-offset-2',
         MUTED_TEXT,
       )}
     >
@@ -69,7 +69,7 @@ function InterestFeedback({
       <legend className="sr-only">{t('interesting')}</legend>
       <InterestQuestion />
       {/* Pulled left so the first icon lines up with the label above. */}
-      <div className="-ml-2.5 flex items-center">
+      <div className="-ms-2.5 flex items-center">
         {OPTIONS.map(({ value, label, Icon }, i) => {
           const pressed = answer === value;
           return (

@@ -74,7 +74,7 @@ function HowToPlay({ autoOpen }: Props) {
           aria-label={t('howTo.title')}
           className={cn(
             FOCUS_RING,
-            '-my-3 -mr-3 ml-auto inline-flex size-11 flex-none items-center justify-center rounded-full text-[var(--daily-muted)] transition-colors hover:text-[var(--daily-ink)]',
+            '-my-3 -me-3 ms-auto inline-flex size-11 flex-none items-center justify-center rounded-full text-[var(--daily-muted)] transition-colors hover:text-[var(--daily-ink)]',
           )}
         >
           <Info aria-hidden strokeWidth={2} className="size-[18px]" />

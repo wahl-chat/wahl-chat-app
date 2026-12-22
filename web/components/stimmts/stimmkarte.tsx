@@ -51,7 +51,7 @@ function Stimmkarte(props: Props) {
         : t('label', { date });
   const card = cn(
     INK_CARD,
-    'relative flex w-full flex-col gap-2.5 px-4 py-3.5 text-left',
+    'relative flex w-full flex-col gap-2.5 px-4 py-3.5 text-start',
   );
 
   if (onCast) {
@@ -119,7 +119,7 @@ function CardFace({
         {stamp && (
           <span
             className={cn(
-              'mr-1 mt-1 flex-none -rotate-6 whitespace-nowrap rounded-sm border-[2.5px] border-brand-red px-2 py-px font-display text-[17px] font-extrabold leading-[22px] tabular-nums text-brand-red',
+              'me-1 mt-1 flex-none -rotate-6 whitespace-nowrap rounded-sm border-[2.5px] border-brand-red px-2 py-px font-display text-[17px] font-extrabold leading-[22px] tabular-nums text-brand-red',
               stamping && 'animate-stimmts-stamp motion-reduce:animate-none',
             )}
           >

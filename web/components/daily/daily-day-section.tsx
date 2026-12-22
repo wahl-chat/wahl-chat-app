@@ -61,7 +61,7 @@ function ShareDayButton({ digest }: { digest: DailyDigest }) {
       onClick={() => shareDay(digest, t('dayTitle', { date }), t('linkCopied'))}
       className={cn(
         FOCUS_RING,
-        '-my-1.5 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--daily-surface)] hover:text-[var(--daily-ink)]',
+        '-my-1.5 -me-2 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--daily-surface)] hover:text-[var(--daily-ink)]',
         MUTED_TEXT,
       )}
     >

@@ -1,0 +1,21 @@
+{
+  "teamImageAlt": "Zespół wahl.chat",
+  "founders": "Założyciele <link>wahl.chat</link>",
+  "foundersCaption": "(na zdjęciu od lewej do prawej)",
+  "story": "Założyciele wahl.chat pochodzą z Monachium i początkowo spotkali się w Cambridge w Wielkiej Brytanii, aby wspólnie prowadzić badania nad sztuczną inteligencją. Obecnie jesteśmy rozproszeni w kilku krajach, ale wciąż łączy nas wspólny cel: poprzez wahl.chat chcemy wspierać demokrację, ułatwiając dostęp do polityki. W oparciu o programy wyborcze, protokoły posiedzeń plenarnych i wyniki głosowań partii zapewniamy prosty, oparty na źródłach dostęp do informacji, z którym na nowo podchodzimy do edukacji politycznej.",
+  "studentTeam": "W dalszym rozwoju technicznym wahl.chat aktywnie wspiera nas obecnie również zespół studentów ze stowarzyszenia <link>TUM Social AI</link>",
+  "lastName": "oraz {name}",
+  "thanks": "Dziękujemy również za wsparcie",
+  "joinTeam": "Jeśli chcesz nam pomóc, możesz dołączyć do zespołu <link>wahl.chat</link>. Po prostu napisz na adres: <email>info@wahl.chat</email>",
+  "thesis": "Istnieje również możliwość napisania u nas pracy licencjackiej lub magisterskiej. Najlepiej zgłoś się z propozycją tematu bezpośrednio na adres <email>robin@wahl.chat</email>",
+  "supportTitle": "Wesprzyj nas",
+  "supportDescription": "Pomóż nam pokryć bieżące koszty sztucznej inteligencji!",
+  "donate": "Przekaż datek",
+  "sections": {
+    "about": "Czym jest wahl.chat?",
+    "reception": "Odbiór",
+    "data": "Jakie dane są wykorzystywane?",
+    "faq": "Często zadawane pytania",
+    "support": "Wesprzyj wahl.chat"
+  }
+}

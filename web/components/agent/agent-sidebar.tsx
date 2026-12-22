@@ -43,7 +43,7 @@ export default function AgentSidebar() {
       mobileVisuallyHiddenTitle={t('title')}
       mobileVisuallyHiddenDescription={t('description')}
     >
-      <SidebarHeader className="flex h-[65px] flex-row items-center justify-between border-b border-b-muted pl-4 pr-2">
+      <SidebarHeader className="flex h-[65px] flex-row items-center justify-between border-b border-b-muted pe-2 ps-4">
         <Link href="/" className="flex items-center gap-4">
           <Logo variant="small" className="size-6" />
         </Link>
@@ -69,7 +69,7 @@ export default function AgentSidebar() {
               <span>{t('conversationId')}</span>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Info className="size-3 text-muted-foreground cursor-help" />
+                  <Info className="size-3 cursor-help text-muted-foreground" />
                 </TooltipTrigger>
                 <TooltipContent side="right" className="max-w-[200px] text-xs">
                   {t('conversationIdHint')}

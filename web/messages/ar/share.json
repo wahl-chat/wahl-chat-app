@@ -1,0 +1,16 @@
+{
+  "dialog": {
+    "shareSession": "مشاركة جلسة المحادثة",
+    "shareApp": "مشاركة wahl.chat",
+    "sessionDescription": "يمكن لأي شخص لديه هذا الرابط رؤية جلسة المحادثة هذه.",
+    "appDescription": "مشاركة wahl.chat مع الأصدقاء والعائلة.",
+    "linkLabel": "الرابط",
+    "nativeShare": "مشاركة"
+  },
+  "input": {
+    "error": "حدث خطأ. يُرجى المحاولة مرة أخرى أو إعادة تحميل الصفحة."
+  },
+  "page": {
+    "backToTopics": "العودة إلى نظرة عامة على المواضيع"
+  }
+}

@@ -21,7 +21,7 @@ function SampleEmail() {
     // the phone sheet has none.
     <div
       aria-hidden
-      className="overflow-hidden rounded-lg border border-border bg-background text-left md:mt-7"
+      className="overflow-hidden rounded-lg border border-border bg-background text-start md:mt-7"
     >
       <div className="flex items-center gap-2 border-b border-border bg-muted px-3 py-2">
         <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-zinc-900">
@@ -44,12 +44,12 @@ function SampleEmail() {
       </div>
       <div className="px-3.5 py-2.5 text-xs leading-snug">
         <p className="mb-1.5">{t('greeting')}</p>
-        <ol className="flex list-decimal flex-col gap-0.5 pl-[18px] font-semibold">
+        <ol className="flex list-decimal flex-col gap-0.5 ps-[18px] font-semibold">
           <li>{t('item1')}</li>
           <li>{t('item2')}</li>
           <li>{t('item3')}</li>
         </ol>
-        <div className="mt-2 rounded-r-md border-l-[3px] border-[#ED3833] bg-red-500/10 px-2.5 py-2">
+        <div className="mt-2 rounded-e-md border-s-[3px] border-[#ED3833] bg-red-500/10 px-2.5 py-2">
           <div className="mb-0.5 text-[11px] font-bold text-red-700 dark:text-red-400">
             {t('changesHeading')}
           </div>
@@ -88,10 +88,10 @@ function WeeklySignup({
     <div className="flex flex-col gap-4 p-4 md:p-0">
       <SampleEmail />
       <div className="flex flex-col gap-2">
-        <ResponsiveDialogTitle className="text-left text-2xl font-extrabold leading-tight tracking-tight">
+        <ResponsiveDialogTitle className="text-start text-2xl font-extrabold leading-tight tracking-tight">
           {t('title')}
         </ResponsiveDialogTitle>
-        <ResponsiveDialogDescription className="text-left text-[15px] text-muted-foreground">
+        <ResponsiveDialogDescription className="text-start text-[15px] text-muted-foreground">
           {t('pitch')}
           <br />
           {t('soon')}

@@ -10,10 +10,10 @@ import { useLocale } from 'next-intl';
 // Fewer icons than steps: the last step has never had one. Kept as-is rather
 // than invented, so this stays a move and not a redesign.
 const PROCESS_STEP_ICONS = [
-  <MessageCircleQuestionIcon key="icon1" className="absolute left-0 top-0" />,
-  <TextSearchIcon key="icon2" className="absolute left-0 top-0" />,
-  <MessageCircleReplyIcon key="icon3" className="absolute left-0 top-0" />,
-  <WaypointsIcon key="icon4" className="absolute left-0 top-0" />,
+  <MessageCircleQuestionIcon key="icon1" className="absolute start-0 top-0" />,
+  <TextSearchIcon key="icon2" className="absolute start-0 top-0" />,
+  <MessageCircleReplyIcon key="icon3" className="absolute start-0 top-0" />,
+  <WaypointsIcon key="icon4" className="absolute start-0 top-0" />,
 ];
 
 /**
@@ -41,7 +41,7 @@ function HowToIntro() {
 
       <ul className="[&_li]:mt-4 [&_li]:text-sm">
         {processSteps.map((step, index) => (
-          <li key={step} className="relative pl-10">
+          <li key={step} className="relative ps-10">
             {PROCESS_STEP_ICONS[index]}
             {step}
           </li>

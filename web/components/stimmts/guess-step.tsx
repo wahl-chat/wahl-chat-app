@@ -187,7 +187,7 @@ function GuessStep({
           onClick={() => setAboutOpen(!aboutOpen)}
           className={cn(
             FOCUS_RING,
-            'flex min-h-11 items-center justify-between gap-2 rounded-sm text-left text-[15px] font-semibold text-[var(--daily-ink)]',
+            'flex min-h-11 items-center justify-between gap-2 rounded-sm text-start text-[15px] font-semibold text-[var(--daily-ink)]',
           )}
         >
           {t('guess.about')}

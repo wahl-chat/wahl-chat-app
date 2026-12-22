@@ -33,7 +33,17 @@ def test_a_fixed_language_is_stated_as_a_fact() -> None:
 
 
 def test_language_names_cover_every_language() -> None:
-    assert set(LANGUAGE_NAMES) == {"de", "en"}
+    assert set(LANGUAGE_NAMES) == {"de", "de-simple", "en", "pl", "tr", "uk", "ar"}
+
+
+def test_einfache_sprache_explains_terms_instead_of_keeping_them_bare() -> None:
+    for rule in (
+        language_rule("de-simple"),
+        fixed_language_rule(LANGUAGE_NAMES["de-simple"]),
+    ):
+        assert "Einfache Sprache" in rule
+        assert "Explain each institutional term" in rule
+        assert "A German answer explains no such terms" not in rule
 
 
 @pytest.mark.parametrize("domains", [PREFERRED_OUTLETS, CIVIC_DOMAINS])

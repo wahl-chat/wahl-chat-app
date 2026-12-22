@@ -119,7 +119,12 @@ def test_reply_language_names_the_sites_languages_in_german() -> None:
     from src.generic_chat.schemas import Language
 
     assert reply_language(Language.of_page("en")) == "Englisch"
-    assert reply_language(Language("tr", "Turkish", "message")) == "Turkish"
+    assert reply_language(Language("tr", "Turkish", "message")) == "Türkisch"
+    assert reply_language(Language.of_page("de-simple")) == (
+        "Deutsch in Einfacher Sprache"
+    )
+    # Any other language keeps its English name.
+    assert reply_language(Language("fr", "French", "message")) == "French"
 
 
 def test_the_federal_parties_carry_government_or_opposition() -> None:

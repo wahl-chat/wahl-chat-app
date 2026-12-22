@@ -174,7 +174,7 @@ function MobileNavbar({
           <span
             role="status"
             className={cn(
-              'pointer-events-none absolute right-0 top-full z-40 flex flex-col items-end transition-opacity motion-reduce:transition-none',
+              'pointer-events-none absolute end-0 top-full z-40 flex flex-col items-end transition-opacity motion-reduce:transition-none',
               hint === 'fading' ? 'opacity-0' : 'opacity-100',
             )}
             style={{ transitionDuration: `${HINT_FADE_MS}ms` }}
@@ -183,7 +183,7 @@ function MobileNavbar({
               <>
                 <span
                   aria-hidden
-                  className="mr-[13px] size-0 border-x-[7px] border-b-[7px] border-x-transparent border-b-[var(--daily-ink)]"
+                  className="me-[13px] size-0 border-x-[7px] border-b-[7px] border-x-transparent border-b-[var(--daily-ink)]"
                 />
                 <span className="whitespace-nowrap rounded-lg bg-[var(--daily-ink)] px-2.5 py-[7px] text-[13px] font-semibold text-[var(--daily-canvas)]">
                   {t('stimmtsHint')}

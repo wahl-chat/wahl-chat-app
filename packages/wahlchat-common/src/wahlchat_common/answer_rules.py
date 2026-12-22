@@ -14,9 +14,27 @@ from __future__ import annotations
 
 from typing import Literal
 
-AnswerLanguage = Literal["de", "en"]
+# The site's locales (web/i18n/locales.ts). "de-simple" is German in
+# Einfache Sprache: a style of German, not a language a question is written in.
+AnswerLanguage = Literal["de", "de-simple", "en", "pl", "tr", "uk", "ar"]
 
-LANGUAGE_NAMES: dict[AnswerLanguage, str] = {"de": "German", "en": "English"}
+LANGUAGE_NAMES: dict[AnswerLanguage, str] = {
+    "de": "German",
+    "de-simple": "plain German (Einfache Sprache)",
+    "en": "English",
+    "pl": "Polish",
+    "tr": "Turkish",
+    "uk": "Ukrainian",
+    "ar": "Modern Standard Arabic",
+}
+
+# Einfache Sprache keeps German's sources and terms, but explains them.
+_SIMPLE_GERMAN_RULE = (
+    " Write in Einfache Sprache: short sentences with one idea each, everyday"
+    " words, active voice, no abbreviations, numbers as digits. Explain each"
+    " institutional term (e.g. Drucksache, Fraktion, Ausschuss) in a few plain"
+    " words the first time."
+)
 
 PREFERRED_OUTLETS: tuple[str, ...] = (
     "tagesschau.de",
@@ -94,7 +112,7 @@ def language_rule(language: AnswerLanguage) -> str:
     itself, with ``language`` as the fallback."""
     return (
         "Answer in the language of the user's last message; if it is unclear,"
-        f" answer in {LANGUAGE_NAMES[language]}.{_NOT_GERMAN}"
+        f" answer in {LANGUAGE_NAMES[language]}.{_style(LANGUAGE_NAMES[language])}"
     )
 
 
@@ -105,5 +123,13 @@ def fixed_language_rule(name: str) -> str:
     return (
         f"Write the whole answer in {name}, every bullet and every paragraph,"
         " although the sources, the examples and this chat's starting point"
-        f" are German.{_NOT_GERMAN}"
+        f" are German.{_style(name)}"
     )
+
+
+def _style(name: str) -> str:
+    # Einfache Sprache is German that explains its terms, where any other
+    # German answer explains none.
+    if name == LANGUAGE_NAMES["de-simple"]:
+        return _SIMPLE_GERMAN_RULE
+    return _NOT_GERMAN

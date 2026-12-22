@@ -70,7 +70,7 @@ const CHECKBOX =
 const CHECKBOX_SAVED =
   'data-[state=checked]:bg-transparent data-[state=checked]:text-[var(--daily-ink)]';
 
-const ROW = 'flex min-h-11 w-full items-center gap-3 text-left text-[15px]';
+const ROW = 'flex min-h-11 w-full items-center gap-3 text-start text-[15px]';
 
 type ParliamentCode = keyof Messages['feed']['parliaments'];
 
@@ -521,7 +521,7 @@ export function FeedSettings({
           aria-expanded={open}
           className={cn(
             FOCUS_RING,
-            'relative flex min-h-12 w-full min-w-0 items-center justify-between gap-3 rounded-lg text-left md:z-[25] md:w-auto md:shrink-0 md:rounded-full md:bg-[var(--daily-canvas)]',
+            'relative flex min-h-12 w-full min-w-0 items-center justify-between gap-3 rounded-lg text-start md:z-[25] md:w-auto md:shrink-0 md:rounded-full md:bg-[var(--daily-canvas)]',
             // 2px when open: a 1px line looks thinner on the round ends than on the
             // straight edges. The padding gives up that pixel, so nothing moves.
             open

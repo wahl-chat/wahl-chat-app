@@ -75,10 +75,10 @@ function VideoThumb({ pick }: { pick: FeedPick }) {
         />
       )}
       <span className="relative flex size-7 items-center justify-center rounded-full bg-black/60 text-white">
-        <PlayIcon className="ml-0.5 size-3.5 fill-current" />
+        <PlayIcon className="ms-0.5 size-3.5 fill-current" />
       </span>
       {pick.minutes != null && (
-        <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[10px] font-medium tabular-nums leading-4 text-white">
+        <span className="absolute bottom-1 end-1 rounded bg-black/70 px-1 text-[10px] font-medium tabular-nums leading-4 text-white">
           {t('minutes', { minutes: Math.round(pick.minutes) })}
         </span>
       )}

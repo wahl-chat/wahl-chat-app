@@ -1,0 +1,50 @@
+{
+  "economy_finance": {
+    "title": "Wirtschaft und Geld",
+    "short": "Wirtschaft"
+  },
+  "social_labor": {
+    "title": "Soziales und Arbeit",
+    "short": "Soziales"
+  },
+  "education_research": {
+    "title": "Bildung und Forschung",
+    "short": "Bildung"
+  },
+  "climate_environment": {
+    "title": "Klimaschutz und Umwelt",
+    "short": "Klima"
+  },
+  "health_care": {
+    "title": "Gesundheit und Pflege",
+    "short": "Gesundheit"
+  },
+  "digitalization_tech": {
+    "title": "Digitales und Technik",
+    "short": "Digitales"
+  },
+  "migration_integration": {
+    "title": "Einwanderung und Zusammenleben",
+    "short": "Einwanderung"
+  },
+  "security_justice": {
+    "title": "Sicherheit im Land und Gerichte",
+    "short": "Sicherheit"
+  },
+  "foreign_policy_europe": {
+    "title": "Politik mit anderen Ländern und Europa",
+    "short": "Politik mit anderen Ländern"
+  },
+  "transport_infrastructure": {
+    "title": "Verkehr und Straßen",
+    "short": "Verkehr"
+  },
+  "housing_rent": {
+    "title": "Wohnen und Mieten",
+    "short": "Wohnen"
+  },
+  "other": {
+    "title": "Weitere Themen",
+    "short": "Weitere"
+  }
+}

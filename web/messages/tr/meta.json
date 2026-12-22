@@ -1,0 +1,42 @@
+{
+  "title": "wahl.chat - Siyaseti etkileşimli olarak anla",
+  "description": "Bundestag'da ne olup bittiğini anla ve Bundestag, Landtag ve yerel seçimlerde partilerin tutumlarını karşılaştır. wahl.chat'te tartışmaları ve oylamaları kaynaklarıyla birlikte özet olarak okur, partilerin programlarıyla sohbet edersin.",
+  "keywords": "Hallo Politik, Bundestag, güncel Bundestag, bugün Bundestag, Bundestag tartışmaları, genel kurul oturumu, genel kurul tutanağı, Bundestag'daki oylamalar, isimli oylama, oy verme davranışı, oturum haftası, parlamento, siyaset haberleri, seçim sohbeti, seçim, sohbet, yapay zekâ seçim sohbeti, yapay zekâ seçim programı, yapay zekâ sohbeti, yapay zekâ seçim programı, seçim programı, partiler, siyaset, siyaseti anlamak, Bundestag seçimi, 2025 Bundestag seçimi, Landtag seçimi, yerel seçim, 2026 Landtag seçimi, 2026 yerel seçimi, AI, yapay zekâ, yapay zekâ, chatbot, Almanya, Almanya siyaseti, yapay zekâ seçim yardımı, yapay zekâ seçim, seçim yapay zekâsı, seçim kararı yardımı, seçim hakkında bilgilenmek, Wahlcheck, Wahl-o-Mat, Wahl-o-Mat alternatifi",
+  "organizationDescription": "Siyasi bilgi platformu – Bundestag'ı özetle anla ve parti pozisyonlarını etkileşimli olarak karşılaştır.",
+  "websiteDescription": "Bundestag'da neler olup bittiğini ve partilerin Bundestag, Landtag ve yerel seçimlerdeki pozisyonlarını anla.",
+  "feed": {
+    "title": "Hallo Politik: senin haberlerin, güncel ve anlaşılır",
+    "description": "Bundestag'da neler olup bittiğini anla: Tartışmalar ve oylamalar günbegün özetlenir, konulara göre filtrelenir ve kaynaklarla belgelenir.",
+    "keywords": "Hallo Politik, Bundestag, Genel Kurul Oturumu, Tartışmalar, Oylamalar, Genel Kurul Tutanağı, Parti Pozisyonları"
+  },
+  "news": {
+    "title": "{headline} | Hallo Politik"
+  },
+  "generalChat": {
+    "title": "Bundestag Sohbeti: Tartışmalar, oylamalar ve yasalar açıklanıyor",
+    "description": "Bundestag'da olup bitenler hakkında sorular sor: Tartışmalar, oylamalar, yasalar ve meclis gruplarının pozisyonları. Yanıtlar, her ifadeyi genel kurul tutanakları, meclis belgeleri ve oylama sonuçlarıyla belgeler."
+  },
+  "context": {
+    "title": "{name} – Parti pozisyonlarını sohbette karşılaştır",
+    "pageTitle": "{page} – {name}",
+    "descriptionWithDate": "{date} tarihindeki {name} için partilerin pozisyonlarını karşılaştır. Sorular sor ve kaynaklara dayalı yanıtlar al.",
+    "descriptionWithoutDate": "{location} genelindeki partilerin pozisyonlarını karşılaştır. Siyasi konular hakkında sorular sor ve kaynaklara dayalı yanıtlar al.",
+    "jsonLdDescriptionWithDate": "{location} genelinde {date} tarihindeki {name} için parti pozisyonlarını karşılaştır.",
+    "jsonLdDescriptionWithoutDate": "{location} genelinde parti pozisyonlarını karşılaştır."
+  },
+  "login": {
+    "title": "Giriş"
+  },
+  "donate": {
+    "title": "Bağış yap",
+    "description": "wahl.chat'i bir bağışla destekle – yapay zekanın devam eden maliyetlerini karşılamamıza yardım et."
+  },
+  "budgetSpent": {
+    "title": "Bütçe tükendi",
+    "description": "wahl.chat'in bütçesi şu anda tükendi. Bizi bir bağışla destekle."
+  },
+  "aboutUs": {
+    "title": "Hakkımızda",
+    "description": "wahl.chat'in arkasındaki ekip – kimiz ve siyaseti neden etkileşimli olarak erişilebilir kılıyoruz."
+  }
+}

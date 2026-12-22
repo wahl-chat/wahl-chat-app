@@ -24,12 +24,12 @@ export function LanguageChoice({ className }: { className?: string }) {
         className,
       )}
     >
-      <LanguagesIcon className="mr-1 size-4 shrink-0" aria-hidden />
+      <LanguagesIcon className="me-1 size-4 shrink-0" aria-hidden />
       {LOCALES.map((option) => (
         <button
           key={option}
           type="button"
-          lang={option}
+          lang={LOCALE_INFO[option].lang}
           aria-pressed={option === locale}
           disabled={pending}
           onClick={() => switchTo(option)}

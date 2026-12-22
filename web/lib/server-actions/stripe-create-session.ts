@@ -5,10 +5,26 @@ import type { Stripe } from 'stripe';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 
+import type { Locale } from '@/i18n/locales';
 import { getPathname } from '@/i18n/navigation';
 import { getStripe } from '@/lib/stripe/stripe';
 import { CURRENCY } from '@/lib/stripe/stripe-config';
 import { formatAmountForStripe } from '@/lib/stripe/stripe-helpers';
+
+// Stripe's checkout has no Ukrainian or Arabic; `auto` follows the donor's
+// browser there, and Einfache Sprache gets ordinary German.
+const STRIPE_LOCALE: Record<
+  Locale,
+  Stripe.Checkout.SessionCreateParams.Locale
+> = {
+  de: 'de',
+  'de-simple': 'de',
+  en: 'en',
+  pl: 'pl',
+  tr: 'tr',
+  uk: 'auto',
+  ar: 'auto',
+};
 
 export async function createCheckoutSession(
   data: FormData,
@@ -50,7 +66,7 @@ export async function createCheckoutSession(
       ],
       success_url: `${origin}${resultPath}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${donatePath}`,
-      locale,
+      locale: STRIPE_LOCALE[locale],
       ui_mode: 'hosted',
     });
 

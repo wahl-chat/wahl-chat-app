@@ -49,7 +49,7 @@ const WeeklySignupButton = forwardRef<
       {/* Narrow phones keep the icon, so the header's links fit. */}
       <span className="max-[430px]:sr-only">{t('button')}</span>
       {isNew && (
-        <span className="absolute -right-1 -top-1 flex size-2.5">
+        <span className="absolute -end-1 -top-1 flex size-2.5">
           <span
             aria-hidden
             className="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-75 motion-reduce:animate-none"

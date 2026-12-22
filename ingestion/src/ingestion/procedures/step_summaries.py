@@ -78,13 +78,16 @@ Text (Vorblatt):
 
 
 class WrittenSummary(BaseModel):
-    summary: str = Field(description="Ein bis zwei Sätze, höchstens 45 Wörter, auf Deutsch.")
+    summary: str = Field(
+        description="Ein bis zwei Sätze, höchstens 45 Wörter, auf Deutsch."
+    )
 
 
 class SummaryCheck(BaseModel):
     # The objections first: the verdict then follows from them.
     problems: list[str] = Field(
-        default_factory=list, description="Jede unbelegte oder zugespitzte Aussage, kurz."
+        default_factory=list,
+        description="Jede unbelegte oder zugespitzte Aussage, kurz.",
     )
     supported: bool = Field(description="True nur, wenn jede Aussage belegt ist.")
 
@@ -119,30 +122,43 @@ def summarised_stages(record: ProcedureRecord) -> list[ProcedureStage]:
     if record.kind != "legislation":
         return []
     return [
-        s for s in record.stages
-        if s.chamber == "BT" and s.document_kind == "Drucksache" and s.document_number
+        s
+        for s in record.stages
+        if s.chamber == "BT"
+        and s.document_kind == "Drucksache"
+        and s.document_number
         and s.name.startswith(SUMMARISED_STAGES)
     ]
 
 
-def read_document(qdrant: QdrantClient, collection: str, number: str) -> Optional[Document]:
+def read_document(
+    qdrant: QdrantClient, collection: str, number: str
+) -> Optional[Document]:
     """The overview text of a stored Drucksache, in reading order."""
     points, _ = qdrant.scroll(
         collection_name=collection,
-        scroll_filter=models.Filter(must=[
-            models.FieldCondition(
-                key="source_parent_key",
-                match=models.MatchValue(value=f"{SourceType.DRUCKSACHE.value}:BT:{number}"),
-            ),
-            models.FieldCondition(key="doc_section", match=models.MatchValue(value="overview")),
-        ]),
+        scroll_filter=models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="source_parent_key",
+                    match=models.MatchValue(
+                        value=f"{SourceType.DRUCKSACHE.value}:BT:{number}"
+                    ),
+                ),
+                models.FieldCondition(
+                    key="doc_section", match=models.MatchValue(value="overview")
+                ),
+            ]
+        ),
         limit=200,
         with_payload=["text", "chunk_index", "meta"],
         with_vectors=False,
     )
     if not points:
         return None
-    payloads = sorted((p.payload or {} for p in points), key=lambda p: p.get("chunk_index", 0))
+    payloads = sorted(
+        (p.payload or {} for p in points), key=lambda p: p.get("chunk_index", 0)
+    )
     meta = payloads[0].get("meta") or {}
     return Document(
         number=number,
@@ -156,24 +172,31 @@ def read_document(qdrant: QdrantClient, collection: str, number: str) -> Optiona
 async def summarise(doc: Document, call: Call) -> Optional[tuple[str, str]]:
     """(summary, model) once the check confirms it; None when it never does."""
     fields = {
-        "doc_type": doc.doc_type, "title": doc.title,
-        "urheber": ", ".join(doc.urheber) or "unbekannt", "text": doc.text,
+        "doc_type": doc.doc_type,
+        "title": doc.title,
+        "urheber": ", ".join(doc.urheber) or "unbekannt",
+        "text": doc.text,
     }
     feedback = ""
     for _ in range(2):
         written, model = await call(
-            [HumanMessage(content=WRITE_PROMPT.format(feedback=feedback, **fields))], WrittenSummary
+            [HumanMessage(content=WRITE_PROMPT.format(feedback=feedback, **fields))],
+            WrittenSummary,
         )
         text = written.summary.strip()
         check, _ = await call(
-            [HumanMessage(content=CHECK_PROMPT.format(summary=text, **fields))], SummaryCheck
+            [HumanMessage(content=CHECK_PROMPT.format(summary=text, **fields))],
+            SummaryCheck,
         )
         if check.supported:
             return text, model
-        logger.info("Summary of %s not supported: %s", doc.number, "; ".join(check.problems))
+        logger.info(
+            "Summary of %s not supported: %s", doc.number, "; ".join(check.problems)
+        )
         feedback = (
             "\nEin früherer Entwurf wurde abgelehnt, weil: "
-            + "; ".join(check.problems) + "\nVermeide das.\n"
+            + "; ".join(check.problems)
+            + "\nVermeide das.\n"
         )
     return None
 
@@ -199,7 +222,9 @@ async def summarise_procedures(
             number = stage.document_number or ""
             try:
                 async with gate:
-                    doc = await asyncio.to_thread(read_document, qdrant, collection, number)
+                    doc = await asyncio.to_thread(
+                        read_document, qdrant, collection, number
+                    )
                     if doc is None or not doc.text.strip():
                         continue
                     stored = current.get(number)
@@ -217,8 +242,11 @@ async def summarise_procedures(
             else:
                 report.written.append(number)
             current[number] = StepSummary(
-                text=text, document_number=number, source_hash=doc.source_hash,
-                model=model, written_on=today,
+                text=text,
+                document_number=number,
+                source_hash=doc.source_hash,
+                model=model,
+                written_on=today,
             )
             changed = True
         if changed:

@@ -7,7 +7,9 @@ import type { ComponentType } from 'react';
 import { DatenschutzDe } from './content.de';
 import { DatenschutzEn } from './content.en';
 
-const DATENSCHUTZ: Record<Locale, ComponentType> = {
+// Only reviewed translations of a legal text are published; every other
+// language reads the binding German, and its notice says so.
+const DATENSCHUTZ: Partial<Record<Locale, ComponentType>> = {
   de: DatenschutzDe,
   en: DatenschutzEn,
 };
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function Datenschutz({ params }: Props) {
   const locale = await resolveLocale(params);
-  const Content = DATENSCHUTZ[locale];
+  const Content = DATENSCHUTZ[locale] ?? DatenschutzDe;
 
   return (
     <>

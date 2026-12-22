@@ -24,7 +24,7 @@ function ChatVoteDetailsHeader({ votes }: Props) {
   }, [vote.date, locale]);
 
   return (
-    <div className="border-b border-border pb-4 pt-6 text-center md:text-left">
+    <div className="border-b border-border pb-4 pt-6 text-center md:text-start">
       <AnimateTextOverflow>{vote.title}</AnimateTextOverflow>
       <p className="text-center text-xs text-muted-foreground">
         {formattedDate}

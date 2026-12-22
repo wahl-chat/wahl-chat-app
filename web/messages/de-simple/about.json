@@ -1,0 +1,21 @@
+{
+  "teamImageAlt": "Das Team von wahl.chat",
+  "founders": "Die Gründer von <link>wahl.chat</link>",
+  "foundersCaption": "(auf dem Bild von links nach rechts)",
+  "story": "Die Gründer von wahl.chat kommen aus München. Wir haben uns in Cambridge in Großbritannien kennengelernt. Dort haben wir zusammen an Künstlicher Intelligenz geforscht. Inzwischen leben wir in verschiedenen Ländern. Wir haben aber immer noch ein gemeinsames Ziel: Wir wollen Politik für alle Menschen verständlich machen. So wollen wir die Demokratie stärken. Dafür nutzen wir sichere Quellen: die Wahlprogramme von den Parteien, Berichte aus dem Parlament und wie die Parteien abgestimmt haben. So kannst du dich einfach und sicher informieren.",
+  "studentTeam": "Heute hilft uns auch ein Team von Studierenden aus dem Verein <link>TUM Social AI</link>. Sie entwickeln die Technik von wahl.chat weiter",
+  "lastName": "und {name}",
+  "thanks": "Wir bedanken uns auch bei",
+  "joinTeam": "Wenn du uns helfen möchtest, kannst du gerne im Team von <link>wahl.chat</link> mitmachen. Schreib uns einfach an: <email>info@wahl.chat</email>",
+  "thesis": "Du kannst bei uns auch deine Bachelor-Arbeit oder Master-Arbeit schreiben. Hast du eine Idee für ein Thema? Dann melde dich direkt bei <email>robin@wahl.chat</email>",
+  "supportTitle": "Unterstütze uns",
+  "supportDescription": "Hilf uns, die Kosten für die Künstliche Intelligenz zu bezahlen!",
+  "donate": "Spenden",
+  "sections": {
+    "about": "Was ist wahl.chat?",
+    "reception": "Das sagen andere über uns",
+    "data": "Welche Daten nutzen wir?",
+    "faq": "Häufige Fragen",
+    "support": "wahl.chat unterstützen"
+  }
+}

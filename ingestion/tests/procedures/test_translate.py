@@ -7,6 +7,7 @@ import re
 from datetime import date
 from typing import Any
 
+from ingestion.feed.models import TRANSLATED_LOCALES
 from ingestion.feed.prompts import (
     PROCEDURE_TRANSLATION_PROMPT_VERSION,
     TranslatedSegment,
@@ -143,8 +144,56 @@ def test_a_failed_call_writes_nothing_and_is_reported() -> None:
     assert written == {} and report.failed == ["338341"]
 
 
+def test_a_failed_call_drops_a_translation_of_older_german() -> None:
+    _, first = run(law(), Model())
+    changed = law(titel=TITLE + " (Neufassung)", translations=first["338341"])
+    report, written = run(changed, Model(fail=True))
+    # Better German than an English title of the previous draft.
+    assert written["338341"] == {} and report.failed == ["338341"]
+
+
+def test_a_failed_call_keeps_a_translation_of_the_same_german() -> None:
+    # Due again under a new prompt, but its German has not changed.
+    _, first = run(law(), Model())
+    english = first["338341"]["en"].model_copy(update={"prompt_version": "0"})
+    report, written = run(law(translations={"en": english}), Model(fail=True))
+    assert written == {} and report.failed == ["338341"]
+
+
 def test_the_summary_carries_the_translations_to_the_feed() -> None:
     _, written = run(law(), Model())
     shown = law(translations=written["338341"]).summary()
     assert shown.translations["en"].titel == ENGLISH[TITLE]
     assert shown.translations["en"].summaries["21/9161"] == ENGLISH[REPORT]
+
+
+def test_every_language_is_written_and_one_failure_keeps_the_others() -> None:
+    class OneLanguageDown(Model):
+        async def __call__(self, messages: list[Any], schema: type) -> tuple[Any, str]:
+            if "ins Türkische" in messages[0].content:
+                raise RuntimeError("model down")
+            return await super().__call__(messages, schema)
+
+    report, written = run(law(), OneLanguageDown())
+    assert set(written["338341"]) == set(TRANSLATED_LOCALES) - {"tr"}
+    assert report.translated == ["338341"] and report.failed == ["338341"]
+    # The next run asks only for what is missing.
+    stored = law(translations=written["338341"])
+    assert [loc for loc in TRANSLATED_LOCALES if needs_translation(stored, loc)] == [
+        "tr"
+    ]
+
+
+def test_out_of_time_no_procedure_starts_and_nothing_is_lost() -> None:
+    model = Model()
+    written: dict[str, dict[str, ProcedureTexts]] = {}
+    report = asyncio.run(
+        translate_procedures(
+            {"338341": law(), "338342": law(vorgang_id="338342")},
+            call=model,
+            write=lambda vid, t: written.__setitem__(vid, t),
+            out_of_time=lambda: True,
+        )
+    )
+    assert model.calls == 0 and written == {}
+    assert sorted(report.deferred) == ["338341", "338342"]

@@ -142,6 +142,8 @@
     "forward": "{label}: next"
   },
   "loadingOlderDays": "Loading earlier days",
+  "loadingDetail": "Loading details",
+  "detailFailed": "The details could not be loaded.",
   "glossary": {
     "explain": "{term}: show explanation",
     "source": "Source (German):"

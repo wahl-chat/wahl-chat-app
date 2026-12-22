@@ -34,10 +34,10 @@ function PasswordResetForm({ onChangeView }: Props) {
   return (
     <form className="flex flex-col p-4 md:p-0" onSubmit={handleSubmit}>
       <div className="mb-4">
-        <ResponsiveDialogTitle className="text-center text-2xl font-bold md:text-left">
+        <ResponsiveDialogTitle className="text-center text-2xl font-bold md:text-start">
           {t('forgotPassword')}
         </ResponsiveDialogTitle>
-        <ResponsiveDialogDescription className="text-center text-sm text-muted-foreground md:text-left">
+        <ResponsiveDialogDescription className="text-center text-sm text-muted-foreground md:text-start">
           {t('passwordReset.description')}
         </ResponsiveDialogDescription>
       </div>

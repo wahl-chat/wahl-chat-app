@@ -247,12 +247,12 @@ function AgentChatMarkdownComponent({ content, sources }: Props) {
       </span>
     ),
     ol: ({ children, ...props }) => (
-      <ol className="ml-4 list-outside list-decimal" {...cleanProps(props)}>
+      <ol className="ms-4 list-outside list-decimal" {...cleanProps(props)}>
         {children}
       </ol>
     ),
     ul: ({ children, ...props }) => (
-      <ul className="ml-4 list-outside list-disc" {...cleanProps(props)}>
+      <ul className="ms-4 list-outside list-disc" {...cleanProps(props)}>
         {children}
       </ul>
     ),
@@ -306,7 +306,7 @@ function AgentChatMarkdownComponent({ content, sources }: Props) {
     },
     blockquote: ({ children, ...props }) => (
       <blockquote
-        className="border-l-4 border-muted-foreground/30 pl-4 italic text-muted-foreground"
+        className="border-s-4 border-muted-foreground/30 ps-4 italic text-muted-foreground"
         {...cleanProps(props)}
       >
         {children}

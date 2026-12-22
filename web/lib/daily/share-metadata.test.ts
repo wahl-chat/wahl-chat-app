@@ -5,7 +5,11 @@ import type {
   DigestVote,
 } from '@/lib/firebase/firebase.types';
 import type { DetailItem } from './items';
-import { dayShareMetadata, itemShareMetadata } from './share-metadata';
+import {
+  dayShareMetadata,
+  itemShareMetadata,
+  voteImagePath,
+} from './share-metadata';
 
 const ORIGIN = 'https://dev.wahl.chat';
 const FALLBACK = 'Debatten und Abstimmungen.';
@@ -178,5 +182,18 @@ describe('site name', () => {
       siteName: 'Hello Politik',
       images: ['https://wahl.chat/images/hallo-politik/og_en.png'],
     });
+  });
+});
+
+describe('the chamber image', () => {
+  it("is labelled in the reader's language where it can draw it", () => {
+    expect(voteImagePath('v1', 'de')).toBe('/api/og/feed/v1');
+    expect(voteImagePath('v1', 'pl')).toBe('/api/og/feed/v1?locale=pl');
+    expect(voteImagePath('v1', 'tr')).toBe('/api/og/feed/v1?locale=tr');
+  });
+
+  it('falls back to English for scripts its face cannot draw', () => {
+    expect(voteImagePath('v1', 'uk')).toBe('/api/og/feed/v1?locale=en');
+    expect(voteImagePath('v1', 'ar')).toBe('/api/og/feed/v1?locale=en');
   });
 });

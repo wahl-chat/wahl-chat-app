@@ -9,10 +9,20 @@ const MAX_DESCRIPTION = 300;
 
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
 
+// next/og's own face draws Latin script only, and its renderer left to right.
+const NOT_DRAWN: ReadonlySet<Locale> = new Set(['uk', 'ar']);
+
+/** The language the chamber image is labelled in for a reader of `locale`:
+ * their own, or English where the image cannot draw it. */
+export function voteImageLocale(locale: Locale): Locale {
+  return NOT_DRAWN.has(locale) ? 'en' : locale;
+}
+
 /** The chamber image, labelled in the language the link was shared in. */
 export function voteImagePath(itemKey: string, locale: Locale): string {
   const path = `/api/og/feed/${encodeURIComponent(itemKey)}`;
-  return locale === DEFAULT_LOCALE ? path : `${path}?locale=${locale}`;
+  const drawn = voteImageLocale(locale);
+  return drawn === DEFAULT_LOCALE ? path : `${path}?locale=${drawn}`;
 }
 
 export function truncate(text: string, max: number): string {

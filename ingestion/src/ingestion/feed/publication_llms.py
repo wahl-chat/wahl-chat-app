@@ -43,26 +43,14 @@ _TIMEOUT_S = 120
 
 
 def _build_publication_llms() -> list[RosterLLM]:
-    """The chat's Gemini models, Vertex tier first, then the OpenAI fallback.
-    Within each tier Gemini 3.7 leads: it writes the stronger one-time texts.
+    """The chat's Gemini models, Vertex tier first, then AI Studio, then the
+    OpenAI fallback. Within each tier Gemini 3.7 leads: it writes the
+    stronger one-time texts.
 
     The AI Studio entries need ``GOOGLE_API_KEY`` and join only when it is
     set: the scheduled job runs on Vertex alone.
     """
-    roster = [
-        # The fallback behind Gemini: a newer, cheaper model, at minimal
-        # reasoning, where its first answer is already good enough.
-        RosterLLM(
-            "openai-gpt-6.1-terra-minimal",
-            openai(
-                "gpt-6.1-terra",
-                temperature=1.0,
-                reasoning_effort="minimal",
-                timeout=_TIMEOUT_S,
-            ),
-            90,
-        ),
-    ]
+    roster: list[RosterLLM] = []
     ai_studio = ai_studio_enabled()
     if ai_studio:
         roster += [
@@ -85,6 +73,20 @@ def _build_publication_llms() -> list[RosterLLM]:
                 80,
             ),
         ]
+    roster.append(
+        # The fallback behind every Gemini: a newer, cheaper model, at minimal
+        # reasoning, where its first answer is already good enough.
+        RosterLLM(
+            "openai-gpt-6.1-terra-minimal",
+            openai(
+                "gpt-6.1-terra",
+                temperature=1.0,
+                reasoning_effort="minimal",
+                timeout=_TIMEOUT_S,
+            ),
+            70,
+        )
+    )
     if not vertex_enabled():
         if ai_studio:
             logger.warning(

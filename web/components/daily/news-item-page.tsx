@@ -80,7 +80,7 @@ export function NewsItemPage({
           </header>
           <AiDisclaimer
             variant="feed"
-            className={cn(META_TEXT, 'my-0 px-4 py-2 text-left')}
+            className={cn(META_TEXT, 'my-0 px-4 py-2 text-start')}
           />
           <div className="pb-6">
             <ItemDetail

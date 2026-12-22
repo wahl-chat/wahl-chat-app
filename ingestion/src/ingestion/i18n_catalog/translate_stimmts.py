@@ -10,8 +10,8 @@ The puzzles live in the gitignored ``web/lib/stimmts/content/puzzles.json``
 it was made from, computed exactly as ``puzzleSourceHash`` in
 ``web/lib/stimmts/translation.ts``. A puzzle whose translation is missing or
 whose German changed goes to the model; the result is written back into the
-file only when it keeps every number of its German and the short name starts
-like an English one. The web's validator, which runs before every upload,
+file only when it keeps every number of its German and, in English, the short
+name starts like an English one. The web's validator, which runs before every upload,
 refuses a scheduled puzzle without a current translation.
 
 Usage:
@@ -40,6 +40,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,7 +49,7 @@ from typing import Any, Optional
 from ingestion.feed.builder import FeedBuilder, strip_refs
 from ingestion.feed.prompts import TranslationBatch
 from ingestion.feed.translate import segment_line, text_problems
-from ingestion.i18n_catalog.prompts import format_stimmts_prompt
+from ingestion.i18n_catalog.prompts import SIMPLE_GERMAN_LOCALE, format_stimmts_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -60,16 +61,22 @@ DEFAULT_PUZZLES_FILE = (
     / "content"
     / "puzzles.json"
 )
-LOCALES = ("en",)
+LOCALES = ("en", "pl", "tr", "uk", "ar", SIMPLE_GERMAN_LOCALE)
 # How a short name starts in each language, as the German one starts with its
 # article; the feed card puts it after "Today: ".
 SHORT_NAME_START = {"en": "The "}
+# The screens strip a leading „Ja bedeutet:“ or "Yes means:" and say it
+# themselves. Every other language gets the meaning alone, so nothing is
+# left for them to strip.
+_KEEPS_YES_LEAD = ("en", SIMPLE_GERMAN_LOCALE)
+_YES_LEAD = re.compile(r"^\s*Ja bedeutet:\s*")
 
 Puzzle = dict[str, Any]
 
 
-def german_texts(puzzle: Puzzle) -> dict[str, str]:
-    """The prose a reader sees, by field; key points as keyPoints.0 to .2."""
+def german_texts(puzzle: Puzzle, locale: str = "en") -> dict[str, str]:
+    """The prose a reader sees, by field; key points as keyPoints.0 to .2.
+    ``locale`` decides whether „Ja bedeutet:“ comes along."""
     texts = {
         "title": puzzle["title"],
         "shortName": puzzle["shortName"],
@@ -77,7 +84,10 @@ def german_texts(puzzle: Puzzle) -> dict[str, str]:
     }
     for n, point in enumerate(puzzle.get("keyPoints") or []):
         texts[f"keyPoints.{n}"] = point["text"]
-    texts["yesMeans"] = puzzle["yesMeans"]
+    yes_means = puzzle["yesMeans"]
+    texts["yesMeans"] = (
+        yes_means if locale in _KEEPS_YES_LEAD else _YES_LEAD.sub("", yes_means)
+    )
     return texts
 
 
@@ -105,7 +115,7 @@ def translation_problems(
 ) -> list[str]:
     problems: list[str] = []
     for name, text in german.items():
-        problems += text_problems(name, text, translated.get(name, ""))
+        problems += text_problems(name, text, translated.get(name, ""), locale)
     start = SHORT_NAME_START.get(locale)
     if start and not translated.get("shortName", "").startswith(start):
         problems.append(f"shortName does not start with {start!r}")
@@ -138,7 +148,7 @@ def translate_puzzle(
     builder: FeedBuilder, puzzle: Puzzle, locale: str
 ) -> tuple[Optional[dict[str, Any]], list[str]]:
     """The translation entry, or None and why."""
-    german = german_texts(puzzle)
+    german = german_texts(puzzle, locale)
     refs = {f"S{n}": name for n, name in enumerate(german, start=1)}
     prompt = format_stimmts_prompt(
         locale,
@@ -159,12 +169,16 @@ def translate_puzzle(
 
 
 def run(
-    puzzles_file: Path, *, builder: Optional[FeedBuilder], dry_run: bool = False
+    puzzles_file: Path,
+    *,
+    builder: Optional[FeedBuilder],
+    dry_run: bool = False,
+    locales: tuple[str, ...] = LOCALES,
 ) -> StimmtsReport:
     puzzles: list[Puzzle] = json.loads(puzzles_file.read_text())
     report = StimmtsReport()
     for puzzle in puzzles:
-        for locale in LOCALES:
+        for locale in locales:
             if not needs_translation(puzzle, locale):
                 continue
             report.pending.append(f"{puzzle['id']} ({locale})")

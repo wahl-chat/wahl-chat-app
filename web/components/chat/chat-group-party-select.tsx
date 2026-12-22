@@ -29,7 +29,7 @@ function ChatGroupPartySelect({
     <ResponsiveDialog>
       <ResponsiveDialogTrigger asChild>{children}</ResponsiveDialogTrigger>
       <ResponsiveDialogContent>
-        <ResponsiveDialogHeader className="text-left">
+        <ResponsiveDialogHeader className="text-start">
           <ResponsiveDialogTitle>{t('title')}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
             {addPartiesToChat ? t('descriptionChange') : t('descriptionStart')}

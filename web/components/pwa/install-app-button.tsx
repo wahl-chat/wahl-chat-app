@@ -46,7 +46,7 @@ export function InstallAppButton({ className }: { className?: string }) {
         onClick={() => openGuide('header')}
         className={cn(
           FOCUS_RING,
-          'flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--daily-ink)] pl-3 pr-4 text-[14px] font-semibold text-[var(--daily-canvas)] transition-opacity hover:opacity-90 sm:text-[15px] pwa-browser-only',
+          'flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--daily-ink)] ps-3 pe-4 text-[14px] font-semibold text-[var(--daily-canvas)] transition-opacity hover:opacity-90 sm:text-[15px] pwa-browser-only',
           className,
         )}
       >

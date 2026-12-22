@@ -1,0 +1,191 @@
+{
+  "stage": {
+    "introduced": "Внесено",
+    "firstReading": "1-ше читання",
+    "secondReading": "2-ге читання",
+    "thirdReading": "3-тє читання",
+    "secondThirdReading": "2-ге/3-тє читання",
+    "committeeRecommendation": "Комітет: рекомендація",
+    "bundesratOpinion": "Bundesrat: висновок",
+    "bundesratDecision": "Bundesrat: рішення",
+    "promulgated": "Оприлюднено",
+    "promulgation": "Оприлюднення"
+  },
+  "stepLabel": "{stage}{repeated, select, yes { (повторно)} other {}}{outcome, select, rejected {: відхилено} settled {: завершено} agreed {: схвалено} referredBack {: повернуто на доопрацювання} other {}}",
+  "facts": {
+    "introduced": {
+      "byBundesrat": "Bundesrat ухвалив проєкт і подав його до Bundestag.",
+      "anonymous": "Проєкт було {route, select, bundesratFirst {подано спочатку до Bundesrat, а потім до Bundestag} other {внесено до Bundestag}}.",
+      "government": "Федеральний уряд {route, select, bundesratFirst {подав проєкт спочатку до Bundesrat, а потім до Bundestag} other {вніс проєкт до Bundestag}}.",
+      "authors": "{authors} {count, plural, one {подав проєкт} few {подали проєкт} many {подали проєкт} other {подали проєкт}} {route, select, bundesratFirst {спочатку до Bundesrat, а потім до Bundestag} other {до Bundestag}}."
+    },
+    "firstReading": "Перші дебати в Bundestag.",
+    "firstReadingReferred": "Перші дебати в Bundestag. Після цього проєкт передали до комітетів.",
+    "bundesratNoObjections": "Bundesrat не висловив зауважень до проєкту.",
+    "bundesratOpinion": "Bundesrat висловив позицію щодо проєкту.",
+    "committee": "Профільний комітет провів обговорення та надав рекомендацію Bundestag щодо голосування.",
+    "bundesrat": {
+      "refused": "Bundesrat не схвалив закон.",
+      "mediation": "Bundesrat звернувся до Погоджувального комітету.",
+      "agreed": "Bundesrat схвалив закон.",
+      "passed": "Bundesrat не звертався до Погоджувального комітету. Таким чином, закон може бути оприлюднений.",
+      "deliberated": "Bundesrat обговорив ухвалений закон."
+    },
+    "promulgated": "Закон було оприлюднено у Bundesgesetzblatt.",
+    "regulation": {
+      "agreed": "Bundestag схвалив постанову.",
+      "referredBack": "Bundestag повернув постанову до комітету для подальшого обговорення.",
+      "rejected": "Bundestag відхилив постанову."
+    },
+    "vote": {
+      "settled": "Bundestag оголосив проєкт вичерпаним.",
+      "held": "Bundestag проголосував щодо закону.",
+      "inquorate": "Bundestag не мав кворуму, голосування відкладено.",
+      "passed": "Ухвалено{version, select, committee { у редакції комітету} other {}}{majority, select, twoThirds { більшістю у дві третини} absolute { абсолютною більшістю} other {}}{tally, select, none {} other {: {tally}}}.",
+      "rejected": "Відхилено{version, select, committee { у редакції комітету} other {}}{majority, select, twoThirds { більшістю у дві третини} absolute { абсолютною більшістю} other {}}{tally, select, none {} other {: {tally}}}.",
+      "tally": "{yes} За, {no} Проти, {abstain} Утрималися{rollCall, select, yes { (поіменне голосування)} other {}}",
+      "deliberated": "Bundestag провів остаточне обговорення закону.",
+      "majorityUnsettled": "Чи було досягнуто {majority, select, twoThirds {необхідну більшість у дві третини} other {необхідну абсолютну більшість}}, встановлено не було.",
+      "amendmentsRejected": "{count, plural, one {# поправку було відхилено.} few {# поправки було відхилено.} many {# поправок було відхилено.} other {# поправки було відхилено.}}",
+      "resolution": "Щодо цього було ухвалено резолюцію."
+    }
+  },
+  "next": {
+    "firstReading": "Далі Bundestag розгляне проєкт уперше.",
+    "committeeRecommendation": "Далі профільний комітет розгляне проєкт і надасть рекомендацію Bundestag.",
+    "secondThirdReading": "Далі Bundestag проголосує щодо закону.",
+    "bundesratDecision": "Далі Bundesrat розгляне ухвалений закон.",
+    "promulgation": "Далі Bundespräsident підпише закон, після чого його буде оприлюднено.",
+    "noDate": "Дата поки що не визначена."
+  },
+  "question": {
+    "introduced": "Що передбачає проєкт?",
+    "firstReading": "Що було сказано під час 1-го читання{day, select, none {} other { {day}}}?",
+    "bundesratOpinion": "Що Bundesrat сказав щодо проєкту?",
+    "committeeRecommendation": "Що комітет змінив у проєкті?",
+    "promulgated": "З якого моменту закон набирає чинності?",
+    "vote": "Як фракції проголосували {day}?",
+    "other": "Що сталося{day, select, none {} other { {day}}}?",
+    "next": "Що буде далі?",
+    "whatAbout": "Про що йдеться в проєкті?",
+    "whatChanged": "Що було змінено в проєкті?",
+    "howCameAbout": "Як виник закон?",
+    "bundesratNow": "Що зараз відбувається в Bundesrat?",
+    "howContinued": "Що було далі?"
+  },
+  "status": {
+    "promulgated": "Оприлюднено {day}",
+    "passed": "Прийнято в Bundestag {day}",
+    "outcome": "{outcome, select, rejected {Відхилено в Bundestag} settled {Оголошено вичерпаним} agreed {Підтримано в Bundestag} referredBack {Повернуто до комітету} other {Обговорено в Bundestag}} {day}",
+    "stage": "Стан: {stage} {day}",
+    "withNext": "{where} · далі: {next}"
+  },
+  "marker": {
+    "law": "Закон",
+    "amendment": "Поправка до закону",
+    "regulation": "Постанова",
+    "stepOf": "Крок {index} з {total}: {step}"
+  },
+  "feedLink": {
+    "vote": "Голосування у стрічці",
+    "debate": "Дебати у стрічці",
+    "passed": "Прийнято",
+    "rejected": "Відхилено",
+    "yes": "Так: {parties}",
+    "no": "Ні: {parties}",
+    "abstain": "Утрималися: {parties}"
+  },
+  "documentLink": "{kind, select, Drucksache {Drucksache {number}} Plenarprotokoll {Plenarprotokoll {number}} other {Документ {number}}}",
+  "section": {
+    "heading": "Перебіг розгляду в Bundestag",
+    "chooseStep": "Обери крок, щоб побачити, що там сталося.",
+    "here": {
+      "debate": "Ці дебати",
+      "vote": "Це голосування",
+      "amendmentVote": "Це голосування: щодо поправки"
+    },
+    "note": {
+      "latest": "Поточний стан",
+      "next": "Далі",
+      "passed": "Ухвалено"
+    },
+    "dateOpen": "відкрито",
+    "dateRange": "{start}<until>до</until>{end}",
+    "aiSummary": "ШІ-резюме Drucksache",
+    "moreInChat": "Більше про це в чаті",
+    "debatedMotions": "{count, plural, one {Обговорено: 1 пропозиція} few {Обговорено: # пропозиції} many {Обговорено: # пропозицій} other {Обговорено: # пропозиції}}",
+    "moreResolutions": "{count, plural, one {+ 1 проєкт резолюції} few {+ # проєкти резолюцій} many {+ # проєктів резолюцій} other {+ # проєкту резолюції}}",
+    "moreProcedures": "{count, plural, one {+ 1 інша процедура} few {+ # інші процедури} many {+ # інших процедур} other {+ # іншої процедури}}",
+    "dipLink": "Процедура в документаційній системі Bundestag (DIP)"
+  },
+  "translatedTag": "Перекладено",
+  "dip": {
+    "vorgangstyp": {
+      "gesetzgebung": "Законодавство",
+      "rechtsverordnung": "Нормативно-правовий акт",
+      "rechtsverordnung_aussenwirtschaftsrecht": "Нормативно-правовий акт (зовнішньоекономічне право)",
+      "allgemeine_verwaltungsvorschrift": "Загальний адміністративний припис",
+      "verwaltungsvorschrift": "Адміністративний припис",
+      "antrag": "Заява",
+      "entschliessungsantrag_bt": "Проєкт резолюції Бундестагу",
+      "selbstaendiger_antrag_von_laendern_auf_entschliessung": "Самостійна заява земель про прийняття резолюції",
+      "enquete_kommission": "Енкет-комісія",
+      "aktuelle_stunde": "Обговорення актуальних питань",
+      "vereinbarte_debatte": "Узгоджені дебати",
+      "regierungserklaerung": "Урядова заява",
+      "befragung_der_bundesregierung": "Опитування Федерального уряду",
+      "grosse_anfrage": "Великий запит",
+      "kleine_anfrage": "Малий запит",
+      "muendliche_frage": "Усне запитання",
+      "schriftliche_frage": "Письмове запитання",
+      "bericht_gutachten_programm": "Звіт, висновок, програма",
+      "eu_vorlage": "Документ ЄС",
+      "unterrichtung_durch_das_europaeische_parlament": "Інформування Європейським парламентом",
+      "entlastung_der_bundesregierung": "Затвердження звіту Федерального уряду",
+      "entlastung_des_bundesrechnungshofes": "Затвердження звіту Федеральної рахункової палати",
+      "ueber_und_ausserplanmaessige_haushaltsausgaben": "Понадпланові та позапланові бюджетні витрати",
+      "ansprache_erklaerung_mitteilung": "Звернення/заява/повідомлення",
+      "geschaeftsordnung": "Регламент"
+    },
+    "beratungsstand": {
+      "noch_nicht_beraten": "Ще не розглянуто",
+      "ueberwiesen": "Передано до комітету",
+      "beschlussempfehlung_liegt_vor": "Рекомендація щодо рішення наявна",
+      "dem_bundesrat_zugeleitet_noch_nicht_beraten": "Передано до Бундесрату — ще не розглянуто",
+      "verabschiedet": "Ухвалено",
+      "angenommen": "Прийнято",
+      "abgelehnt": "Відхилено",
+      "zurueckgezogen": "Відкликано",
+      "erledigt": "Вирішено",
+      "erledigt_durch_ablauf_der_wahlperiode": "Завершено у зв'язку із закінченням каденції",
+      "fuer_erledigt_erklaert": "Оголошено завершеним",
+      "verkuendet": "Оприлюднено",
+      "zustimmung_erteilt": "Згоду надано",
+      "zustimmung_versagt": "У згоді відмовлено",
+      "beantwortet": "Відповідь надано",
+      "abgeschlossen": "Завершено",
+      "abgeschlossen_ergebnis_siehe_vorgangsablauf": "Завершено — результат див. у перебігу справи",
+      "noch_nicht_abgeschlossen": "Ще не завершено",
+      "nicht_abgeschlossen_einzelheiten_siehe_vorgangsablauf": "Не завершено — деталі див. у перебігу процедури",
+      "kenntnisnahme": "Взяття до відома"
+    },
+    "stage": {
+      "beratung": "Обговорення",
+      "abschliessende_beratung": "Заключне обговорення",
+      "1_beratung_einzelplaene": "1-ше обговорення (окремі бюджети)",
+      "aktuelle_stunde": "Актуальна година",
+      "vereinbarte_debatte": "Узгоджені дебати",
+      "regierungserklaerung": "Урядова заява",
+      "befragung": "Опитування",
+      "befragung_der_bundesregierung": "Опитування Федерального уряду",
+      "antrag_auf_entschliessung": "Проєкт резолюції",
+      "beschlussdrucksache": "Документ рішення",
+      "empfehlungen_der_ausschuesse": "Рекомендації комітетів"
+    },
+    "initiative": {
+      "bundesregierung": "Федеральний уряд",
+      "bundesrat": "Бундесрат",
+      "bundestag": "Бундестаг"
+    }
+  }
+}

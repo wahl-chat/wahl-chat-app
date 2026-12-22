@@ -1,0 +1,15 @@
+{
+  "openWebsite": "wahl.chat'e git",
+  "feedbackDialog": {
+    "title": "Geri bildirim? İstekler? Öneriler?",
+    "description": "Neleri geliştirebileceğimizi veya wahl.chat'te neler görmek istediğini bize yaz.",
+    "email": "Bize bir e-posta yaz"
+  },
+  "prolific": {
+    "thanks": "Katılımın için teşekkürler!",
+    "instructions": "Prolific'teki çalışmaya devam etmek için lütfen aşağıdaki kodu kopyala",
+    "codeUnavailable": "Tamamlama kodu yüklenemedi.",
+    "copyCode": "Kodu kopyala",
+    "copied": "Kod panoya kopyalandı!"
+  }
+}
