@@ -12,6 +12,7 @@ rosters cannot drift apart on Vertex pinning or deprecated parameters.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from collections.abc import Callable
@@ -36,6 +37,15 @@ class RosterLLM(NamedTuple):
     model: BaseChatModel
     priority: int
     back_up_only: bool = False
+    # Further tries of this model after an error that can pass (rate limit,
+    # server error, deadline) before the roster moves on to the next one.
+    retries: int = 0
+
+
+# A short pause before retrying a rate limit or a server error. A deadline is
+# retried at once, with twice the time.
+RETRY_PAUSE_S = 5.0
+_DEADLINE_EXCEEDED = 504
 
 
 def api_key(name: str) -> Optional[SecretStr]:
@@ -100,6 +110,35 @@ def openai(model: str, **kwargs: Any) -> Any:
     )
 
 
+def _can_pass(exc: Exception) -> bool:
+    """Whether another try of the same model could succeed. LangChain marks
+    rate limits, server errors and timeouts ``is_retryable``; a refused
+    request or an answer that does not fit the schema would fail the same way
+    again."""
+    return bool(getattr(exc, "is_retryable", False))
+
+
+async def _invoke(llm: RosterLLM, messages: list[BaseMessage], schema: type) -> Any:
+    model: Any = llm.model
+    for attempt in range(llm.retries + 1):
+        try:
+            logger.debug("Invoking LLM %s...", llm.name)
+            return await model.with_structured_output(schema).ainvoke(messages)
+        except Exception as exc:
+            if attempt == llm.retries or not _can_pass(exc):
+                raise
+            logger.warning("Retrying LLM %s after: %s", llm.name, exc)
+            # The client sends its timeout as the server's deadline, so a 504
+            # means the answer took longer than we allowed, not an outage: the
+            # same deadline would most likely run out again.
+            timeout = getattr(model, "timeout", None)
+            if getattr(exc, "code", None) == _DEADLINE_EXCEEDED and timeout:
+                model = model.model_copy(update={"timeout": timeout * 2})
+            else:
+                await asyncio.sleep(RETRY_PAUSE_S)
+    raise AssertionError("unreachable")
+
+
 async def structured_output_with_failover(
     roster: list[RosterLLM],
     messages: list[BaseMessage],
@@ -110,6 +149,7 @@ async def structured_output_with_failover(
     """Run ``schema`` against ``roster``, highest priority first.
 
     Returns the parsed output and the name of the entry that produced it.
+    Each entry is tried ``1 + retries`` times on an error that can pass.
     ``on_primaries_exhausted`` runs once every primary model has failed,
     before the backup-only models are tried. Raises when nothing succeeded.
     """
@@ -118,9 +158,7 @@ async def structured_output_with_failover(
     primaries = [llm for llm in llms if not llm.back_up_only]
     for llm in primaries:
         try:
-            logger.debug("Invoking LLM %s...", llm.name)
-            prepared = llm.model.with_structured_output(schema)
-            return await prepared.ainvoke(messages), llm.name
+            return await _invoke(llm, messages, schema), llm.name
         except Exception as exc:
             logger.warning("Error invoking LLM %s: %s", llm.name, exc)
             continue
@@ -130,9 +168,7 @@ async def structured_output_with_failover(
 
     for llm in backups:
         try:
-            logger.debug("Invoking LLM %s...", llm.name)
-            prepared = llm.model.with_structured_output(schema)
-            return await prepared.ainvoke(messages), llm.name
+            return await _invoke(llm, messages, schema), llm.name
         except Exception as exc:
             logger.warning("Error invoking LLM %s: %s", llm.name, exc)
     raise Exception("All LLMs failed.")

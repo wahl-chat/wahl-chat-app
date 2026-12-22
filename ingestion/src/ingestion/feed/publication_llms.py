@@ -7,9 +7,10 @@
 Summaries, headlines, party positions and translations are generated once and
 then reused by every surface, so correctness on the first try outweighs
 latency and cost: the chat's strongest Gemini flash models with high
-reasoning, and an OpenAI model as the last fallback. No flash-lite here. The timeout fits one debate's prompt; a model that takes
-longer fails over to the next, and the builder's deadline cuts the failover
-once the job's time budget is spent.
+reasoning, and an OpenAI model as the last fallback. No flash-lite here. The
+timeout fits one debate's prompt; a Vertex model that takes longer is tried
+once more with twice the time, then the roster fails over to the next, and the
+builder's deadline cuts all of it once the job's time budget is spent.
 
 An exhausted roster does not touch ``system_status/llm_status``: that flag
 tells chat users the service is degraded, and a batch run running out of
@@ -40,6 +41,9 @@ logger = logging.getLogger(__name__)
 
 PUBLICATION_THINKING = "high"
 _TIMEOUT_S = 120
+# Vertex is where the texts should come from: a Vertex model gets one more
+# try, with twice the time after a deadline, before the roster moves on.
+_VERTEX_RETRIES = 1
 
 
 def _build_publication_llms() -> list[RosterLLM]:
@@ -116,6 +120,7 @@ def _build_publication_llms() -> list[RosterLLM]:
                 timeout=_TIMEOUT_S,
             ),
             200,
+            retries=_VERTEX_RETRIES,
         ),
         RosterLLM(
             "vertex-gemini-3.6-flash-high",
@@ -126,6 +131,7 @@ def _build_publication_llms() -> list[RosterLLM]:
                 timeout=_TIMEOUT_S,
             ),
             190,
+            retries=_VERTEX_RETRIES,
         ),
     ] + roster
 

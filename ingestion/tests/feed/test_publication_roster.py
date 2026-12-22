@@ -150,3 +150,93 @@ def test_gemini_3_7_leads_each_tier_and_openai_comes_last(
         "google-gemini-3.6-flash-high",
         "openai-gpt-6.1-terra-minimal",
     ]
+
+
+def _google_error(code: int, status: str) -> Exception:
+    from langchain_google_genai.chat_models import GoogleAPIError
+
+    return GoogleAPIError(
+        code=code,
+        response_json={"error": {"code": code, "message": "x", "status": status}},
+    )
+
+
+class _Flaky:
+    """Fails with ``errors`` in turn, then answers; records each try's timeout."""
+
+    def __init__(self, *errors: Exception, timeout: float = 120) -> None:
+        self.errors, self.timeout, self.tries = list(errors), timeout, []
+
+    def model_copy(self, update: dict) -> "_Flaky":
+        copy = _Flaky(timeout=update["timeout"])
+        copy.errors, copy.tries = self.errors, self.tries
+        return copy
+
+    def with_structured_output(self, schema: type) -> "_Flaky":
+        return self
+
+    async def ainvoke(self, messages: list) -> Any:
+        self.tries.append(self.timeout)
+        if self.errors:
+            raise self.errors.pop(0)
+        return Answer(text="ok")
+
+
+def _first(*entries: llm_clients.RosterLLM) -> str:
+    return asyncio.run(
+        llm_clients.structured_output_with_failover(list(entries), [], Answer)
+    )[1]
+
+
+def _entry(name: str, model: Any, priority: int, retries: int = 0) -> Any:
+    return llm_clients.RosterLLM(name, model, priority, retries=retries)
+
+
+def test_a_deadline_is_tried_again_with_twice_the_time() -> None:
+    vertex = _Flaky(_google_error(504, "DEADLINE_EXCEEDED"))
+    assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
+        "vertex"
+    )
+    assert vertex.tries == [120, 240]
+
+
+def test_a_server_error_is_tried_again_after_a_pause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pauses: list[float] = []
+
+    async def pause(seconds: float) -> None:
+        pauses.append(seconds)
+
+    monkeypatch.setattr(llm_clients.asyncio, "sleep", pause)
+    vertex = _Flaky(_google_error(503, "UNAVAILABLE"))
+    assert _first(_entry("vertex", vertex, 2, 1)) == "vertex"
+    assert vertex.tries == [120, 120] and pauses == [llm_clients.RETRY_PAUSE_S]
+
+
+def test_the_roster_moves_on_once_the_retries_are_spent() -> None:
+    errors = [_google_error(504, "DEADLINE_EXCEEDED") for _ in range(2)]
+    vertex = _Flaky(*errors)
+    assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
+        "next"
+    )
+    assert vertex.tries == [120, 240]
+
+
+def test_an_error_that_cannot_pass_is_not_tried_again() -> None:
+    vertex = _Flaky(ValueError("does not fit the schema"))
+    assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
+        "next"
+    )
+    assert vertex.tries == [120]
+
+
+def test_only_the_vertex_models_are_tried_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GOOGLE_API_KEY", "key")
+    monkeypatch.setattr(publication_llms, "vertex_enabled", lambda: True)
+    monkeypatch.setattr(publication_llms, "vertex_project", lambda: "project")
+    monkeypatch.setattr(publication_llms, "gemini", lambda *a, **k: object())
+    retried = {e.name for e in publication_llms._build_publication_llms() if e.retries}
+    assert retried == {"vertex-gemini-3.7-flash-high", "vertex-gemini-3.6-flash-high"}
