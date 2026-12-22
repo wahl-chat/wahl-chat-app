@@ -950,6 +950,19 @@ reuse the same item: the feed now, later briefings and social posts.
     `getOlderParliamentFeed` server action. It prefetches each next slice
     when the previous one arrives.
   - A failed read shows a retry button.
+  - The list gets each item cut to what its card draws, in the page's
+    language (`forList` in `web/lib/daily/feed-projection.ts`): two weeks of
+    whole items in every language run to megabytes, over the page cache's
+    2 MB. The cache holds one entry per sitting day and language. A
+    language switch renders the page again, so no client needs a second
+    language.
+  - The detail view reads its item whole, in its language, when it opens
+    (`getFeedItemIn`), with skeleton blocks where the key points and
+    positions go. Keep a field the card draws in `forList`;
+    `feed-projection.test.ts` compares every card with the whole item's.
+  - Each edition carries `item_locales`, the languages of its items, written
+    with every item: the sitemap and hreflang list a news page only in
+    those.
 - **After each deploy to dev or prod**, check these items:
   1. If Firestore rules or indexes changed, run
      `cd firebase && firebase deploy --only firestore:rules,firestore:indexes --project <dev|prod>`.
@@ -1407,17 +1420,39 @@ for Einfache Sprache), so links and search results stay language-specific.
    to `messages/catalogs.test.ts` and to the lookups that run outside React
    (`tsc` lists each `Record<Locale, …>` missing it; they import one
    namespace each, so a client bundle does not carry every catalog). Add the
-   language to the chat
-   (`AnswerLanguage` in `wahlchat_common.answer_rules`, the tool labels in
-   `generic_chat/stream.py`, `REPLY_LANGUAGE`, and detection in
-   `generic_chat/language.py` and `web/lib/chat-language.ts`).
+   language to the chat (`AnswerLanguage` and `LANGUAGE_NAMES` in
+   `wahlchat_common.answer_rules`, the tool labels in
+   `generic_chat/stream.py`, `_GERMAN_NAMES` in `generic_chat/prompt.py`).
+   Give it an `offer` line in `LOCALE_INFO`, which the feed shows a browser
+   in that language.
 4. Translate the per-locale prose modules (`*.de.ts` siblings) and decide on the
    legal pages.
 5. For the feed and the procedures, add the code to `TRANSLATED_LOCALES` in
    `ingestion/src/ingestion/feed/models.py` and its name to `_LANGUAGES` in
-   `feed/prompts.py`, to `FEED_LOCALES` and `FeedLocale` on the web, and run
-   `make build-feed ARGS="--translate-backfill"`; `make run-procedures
-   ARGS="--link-only"` translates the procedures.
+   `feed/prompts.py`, and to `FEED_LOCALES` and `FeedLocale` on the web.
+   **Deploy the jobs before translating anything.** The stored language
+   maps take any code, so code that does not know a language keeps it. But
+   keep the running jobs, both scheduled and manual, on one version. Then
+   backfill each environment once:
+   - The backfill runs as one-off Cloud Run executions with overridden args
+     and a long timeout. Start them outside 05:15–08:00 Berlin: the backfill
+     writes whole documents from what it read when it started.
+
+     ```bash
+     gcloud run jobs execute ingest-feed --project <project> --region <region> \
+       --args=--translate-backfill,--days,120[,--allow-remote] --task-timeout=21600s
+     gcloud run jobs execute ingest-procedures --project <project> --region <region> \
+       --args=--link-only,--no-link[,--allow-remote] --task-timeout=21600s
+     ```
+
+   - Each language is saved as it is done, so a rerun only does what is
+     missing. Clear the web cache tag `feed` afterwards.
+   - Before prod's backfill, `make copy-translations FROM=dev TO=prod`
+     copies what dev has where prod's German is identical: politician
+     records and procedures, mostly. It is a dry run until
+     `ARGS="--write --confirm-project wahl-chat"`.
+   - The scheduled procedures job stops new translations at its
+     `--time-budget`. The next run continues.
 6. For Stimmt's?, add the code to `LOCALES` (and its short-name start to
    `SHORT_NAME_START`) in `ingestion/src/ingestion/i18n_catalog/translate_stimmts.py`
    and to the puzzle types and validator in `web/lib/stimmts/`, then run
