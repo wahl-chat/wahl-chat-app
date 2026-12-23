@@ -1,5 +1,6 @@
 import Logo from '@/components/chat/logo';
 import { ThemeModeToggle } from '@/components/chat/theme-mode-toggle';
+import { CtecCredit } from '@/components/ctec-credit';
 import HomeSocialMediaIcon from '@/components/icons/home-social-media-icon';
 import { LocaleSwitcher } from '@/components/locale/locale-switcher';
 import { TranslationNotice } from '@/components/locale/translation-notice';
@@ -113,7 +114,7 @@ async function LandingFooter() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-2">
             <p className="text-xs text-muted-foreground">
-              © {new Date().getFullYear()} wahl.chat
+              © {new Date().getFullYear()} wahl.chat · <CtecCredit />
             </p>
             <TranslationNotice kind="site" />
           </div>

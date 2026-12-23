@@ -13,6 +13,9 @@ export type SiteLink = {
 
 export const GITHUB_LINK = 'https://github.com/wahl-chat';
 
+/** The non-profit that runs wahl.chat and Hallo Politik. */
+export const CTEC_LINK = 'https://www.c-tec.org';
+
 /**
  * Every site-wide link, named once.
  *
