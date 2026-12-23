@@ -28,7 +28,7 @@ function ChatFocusDialog({ open, onOpenChange }: Props) {
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent>
-        <ResponsiveDialogHeader className="text-left">
+        <ResponsiveDialogHeader className="text-start">
           <ResponsiveDialogTitle>{t('dialogTitle')}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
             {t('dialogDescription')}

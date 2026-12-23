@@ -41,16 +41,15 @@ const WeeklySignupButton = forwardRef<
       }}
       className={cn(
         FOCUS_RING,
-        'relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--daily-ink)] px-3 text-[14px] font-semibold text-[var(--daily-canvas)] sm:gap-2 sm:px-4 sm:text-[15px]',
+        'relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--daily-ink)] px-3 text-[14px] font-semibold text-[var(--daily-canvas)] sm:gap-2 sm:px-4 sm:text-[15px]',
         className,
       )}
     >
       <MailIcon className="size-4" aria-hidden />
       {/* Narrow phones keep the icon, so the header's links fit. */}
       <span className="max-[430px]:sr-only">{t('button')}</span>
-      {/* Hidden under the open header ask field. */}
       {isNew && (
-        <span className="absolute -right-1 -top-1 flex size-2.5 [body:has([data-ask-open])_&]:hidden">
+        <span className="absolute -end-1 -top-1 flex size-2.5">
           <span
             aria-hidden
             className="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-75 motion-reduce:animate-none"

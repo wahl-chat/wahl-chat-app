@@ -85,7 +85,7 @@ function ChatCard({ puzzle, chat }: Props) {
             aria-expanded={turn.open}
             onClick={() => chat.toggle(turn.id)}
             className={cn(
-              'flex min-h-11 w-full items-center gap-2.5 rounded-[10px] border border-[var(--daily-border)] px-3 py-1.5 text-left',
+              'flex min-h-11 w-full items-center gap-2.5 rounded-[10px] border border-[var(--daily-border)] px-3 py-1.5 text-start',
               FOCUS_RING,
             )}
           >
@@ -161,7 +161,7 @@ function ChatCard({ puzzle, chat }: Props) {
               aria-disabled={streaming}
               onClick={() => askChip(chip)}
               className={cn(
-                'inline-flex min-h-11 max-w-full items-center whitespace-normal rounded-[20px] bg-[var(--daily-surface)] px-4 py-2.5 text-left text-sm leading-5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+                'inline-flex min-h-11 max-w-full items-center whitespace-normal rounded-[20px] bg-[var(--daily-surface)] px-4 py-2.5 text-start text-sm leading-5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
                 FOCUS_RING,
               )}
             >
@@ -176,7 +176,7 @@ function ChatCard({ puzzle, chat }: Props) {
           44 px tap area around its 38 px circle without widening the row. */}
       <form
         onSubmit={submit}
-        className="flex items-center gap-2 rounded-full border border-[var(--daily-border)] bg-[var(--daily-canvas)] py-[5px] pl-3.5 pr-[5px] focus-within:ring-2 focus-within:ring-[var(--daily-ink)]"
+        className="flex items-center gap-2 rounded-full border border-[var(--daily-border)] bg-[var(--daily-canvas)] py-[5px] pe-[5px] ps-3.5 focus-within:ring-2 focus-within:ring-[var(--daily-ink)]"
       >
         <ChatMark />
         <label htmlFor={inputId} className="sr-only">
@@ -186,6 +186,7 @@ function ChatCard({ puzzle, chat }: Props) {
         <input
           id={inputId}
           type="text"
+          dir="auto"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder={t('placeholder')}

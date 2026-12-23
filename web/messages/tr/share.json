@@ -1,0 +1,16 @@
+{
+  "dialog": {
+    "shareSession": "Sohbet oturumunu paylaş",
+    "shareApp": "wahl.chat'i paylaş",
+    "sessionDescription": "Bu bağlantıya sahip olan herkes bu sohbet oturumunu görebilir.",
+    "appDescription": "wahl.chat'i arkadaşlarınla ve ailenle paylaş.",
+    "linkLabel": "Bağlantı",
+    "nativeShare": "Paylaş"
+  },
+  "input": {
+    "error": "Bir hata oluştu. Lütfen tekrar dene veya sayfayı yenile."
+  },
+  "page": {
+    "backToTopics": "Konu genel bakışına geri dön"
+  }
+}

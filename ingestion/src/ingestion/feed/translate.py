@@ -23,6 +23,7 @@ The segment machinery and the checks below also serve the glossary
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from dataclasses import dataclass
@@ -33,6 +34,8 @@ from ingestion.feed.builder import FeedBuilder, strip_refs
 from ingestion.feed.items import item_roles, translation_source_hash
 from ingestion.feed.models import (
     CANONICAL_LOCALE,
+    SIMPLE_GERMAN,
+    TRANSLATED_LOCALES,
     FeedItem,
     Locale,
     LocalizedContent,
@@ -57,6 +60,10 @@ _CITATION_RE = re.compile(r"\[\d+\]")
 # What a translation that ran on past its text looks like: a translation
 # tool's footer, or a run of empty lines.
 _RUNAWAY_RE = re.compile(r"deepl|translated with|\n\s*\n\s*\n", re.IGNORECASE)
+# How much longer than its German a text may run. Einfache Sprache splits
+# sentences and may explain a word, so it gets more room than a translation.
+_GROWTH = 2
+_SIMPLE_GROWTH = 3
 _QUOTE_MARKS = " \"'„“”‚‘’»«"
 
 SegmentField = Literal[
@@ -97,12 +104,20 @@ def needs_translation(item: FeedItem, locale: Locale) -> bool:
     )
 
 
-def _quote(item: FeedItem) -> Optional[str]:
+def _quote(item: FeedItem, locale: Optional[Locale] = None) -> Optional[str]:
+    # Einfache Sprache keeps the quote as it was said and the offices as they
+    # are named: neither is sent, and the web shows the German for both.
+    if locale == SIMPLE_GERMAN:
+        return None
     quote = item.debate.opening_quote if item.debate else None
     return quote.text if quote else None
 
 
-def item_segments(item: FeedItem) -> list[Segment]:
+def _roles(item: FeedItem, locale: Optional[Locale] = None) -> list[str]:
+    return [] if locale == SIMPLE_GERMAN else item_roles(item)
+
+
+def item_segments(item: FeedItem, locale: Optional[Locale] = None) -> list[Segment]:
     source = item.content[CANONICAL_LOCALE]
     segments = [Segment("headline", "", source.headline)]
     if source.teaser:
@@ -115,9 +130,9 @@ def item_segments(item: FeedItem) -> list[Segment]:
         for n, a in enumerate(source.suggested_answers)
         if a is not None
     ]
-    if quote := _quote(item):
+    if quote := _quote(item, locale):
         segments.append(Segment("quote", "", quote))
-    segments += [Segment("role", "", r) for r in item_roles(item)]
+    segments += [Segment("role", "", r) for r in _roles(item, locale)]
     return segments
 
 
@@ -131,14 +146,12 @@ def _segment_line(ref: str, segment: Segment) -> str:
     return segment_line(ref, segment.text, quoted=segment.field == "quote")
 
 
-def request_segments(
-    builder: FeedBuilder, prompt: str, what: str
-) -> tuple[dict[str, str], Optional[str]]:
-    """Ref -> translated text, and the model that wrote them. A call that
-    fails answers nothing, which every caller reads as "not translated yet",
-    never as a rejection."""
+Answer = tuple[dict[str, str], Optional[str]]
+
+
+async def _arequest_segments(builder: FeedBuilder, prompt: str, what: str) -> Answer:
     try:
-        result, model = builder.call(prompt, TranslationBatch)
+        result, model = await builder.acall(prompt, TranslationBatch)
     except Exception as exc:  # noqa: BLE001
         logger.warning("Translation failed for %s: %s", what, exc)
         return {}, None
@@ -148,12 +161,42 @@ def request_segments(
     }, model
 
 
-def text_problems(name: str, german: str, translated: str) -> list[str]:
+def request_all_segments(
+    builder: FeedBuilder, requests: Sequence[tuple[str, str]]
+) -> list[Answer]:
+    """Each (prompt, what) answered as ``request_segments`` answers it, in
+    order. The calls run side by side, up to the builder's concurrency: with
+    every language a run translates into, one after another would outlast
+    the job's time cap."""
+
+    async def run_all() -> list[Answer]:
+        gate = asyncio.Semaphore(builder.concurrency)
+
+        async def one(prompt: str, what: str) -> Answer:
+            async with gate:
+                return await _arequest_segments(builder, prompt, what)
+
+        return await asyncio.gather(*(one(p, w) for p, w in requests))
+
+    return builder.run(run_all()) if requests else []
+
+
+def request_segments(builder: FeedBuilder, prompt: str, what: str) -> Answer:
+    """Ref -> translated text, and the model that wrote them. A call that
+    fails answers nothing, which every caller reads as "not translated yet",
+    never as a rejection."""
+    return request_all_segments(builder, [(prompt, what)])[0]
+
+
+def text_problems(
+    name: str, german: str, translated: str, locale: Optional[str] = None
+) -> list[str]:
     """What makes one translated text unfit to publish next to its German."""
     if not translated.strip():
         return [f"empty {name}"]
     problems: list[str] = []
-    if _RUNAWAY_RE.search(translated) or len(translated) > 2 * len(german) + 80:
+    growth = _SIMPLE_GROWTH if locale == SIMPLE_GERMAN else _GROWTH
+    if _RUNAWAY_RE.search(translated) or len(translated) > growth * len(german) + 80:
         problems.append(f"runaway text in {name}")
     # Per text, so a number dropped from one text is not excused by the same
     # number appearing in another.
@@ -253,6 +296,7 @@ def translation_problems(
     source_quote: Optional[str],
     translated: LocalizedContent,
     source_roles: Sequence[str] = (),
+    locale: Optional[str] = None,
 ) -> list[str]:
     """What makes a translation unfit to publish; empty when it is fit."""
     problems: list[str] = []
@@ -279,7 +323,7 @@ def translation_problems(
     for name, de, en in _field_pairs(source, source_quote, translated):
         # An optional text both sides leave out is not a problem.
         if de or en:
-            problems += text_problems(name, de, en)
+            problems += text_problems(name, de, en, locale)
     return problems
 
 
@@ -291,7 +335,9 @@ def _aligned(
 
 
 def answer_problems(
-    source: LocalizedContent, translated: LocalizedContent
+    source: LocalizedContent,
+    translated: LocalizedContent,
+    locale: Optional[str] = None,
 ) -> dict[int, str]:
     """What makes each translated answer unfit to publish, by its index, by
     the same measures as the other texts. Its citations must survive as a
@@ -309,7 +355,7 @@ def answer_problems(
         if en is None:
             problems[n] = "missing"
             continue
-        issues = text_problems(f"suggested_answers[{n}]", de.text, en.text)
+        issues = text_problems(f"suggested_answers[{n}]", de.text, en.text, locale)
         if set(_CITATION_RE.findall(de.text)) != set(_CITATION_RE.findall(en.text)):
             issues.append(f"citations differ in suggested_answers[{n}]")
         if issues:
@@ -317,41 +363,47 @@ def answer_problems(
     return problems
 
 
-def _translate_batch(
-    builder: FeedBuilder,
-    parliament_name: str,
-    batch: list[FeedItem],
-    locale: Locale,
-    now: datetime,
-    report: TranslationReport,
-) -> None:
+@dataclass
+class _Request:
+    locale: Locale
+    items: list[FeedItem]
+    refs: dict[str, tuple[int, Segment]]
+    prompt: str
+
+
+def _request(parliament_name: str, items: list[FeedItem], locale: Locale) -> _Request:
     refs: dict[str, tuple[int, Segment]] = {}
     lines: list[str] = []
-    for n, item in enumerate(batch):
-        for segment in item_segments(item):
+    for n, item in enumerate(items):
+        for segment in item_segments(item, locale):
             ref = f"S{len(refs) + 1}"
             refs[ref] = (n, segment)
             lines.append(_segment_line(ref, segment))
-    answers, model = request_segments(
-        builder,
-        format_translation_prompt(parliament_name, "\n".join(lines)),
-        f"{len(batch)} items",
-    )
+    prompt = format_translation_prompt(parliament_name, "\n".join(lines), locale)
+    return _Request(locale, items, refs, prompt)
 
-    for n, item in enumerate(batch):
+
+def _apply_batch(
+    batch: _Request,
+    answers: dict[str, str],
+    model: Optional[str],
+    now: datetime,
+    report: TranslationReport,
+) -> None:
+    locale = batch.locale
+    for n, item in enumerate(batch.items):
         translated = [
             (segment, answers.get(ref))
-            for ref, (owner, segment) in refs.items()
+            for ref, (owner, segment) in batch.refs.items()
             if owner == n
         ]
         content = assemble(item, translated, generated_by=model, now=now)
+        source = item.content[CANONICAL_LOCALE]
         problems = translation_problems(
-            item.content[CANONICAL_LOCALE], _quote(item), content, item_roles(item)
+            source, _quote(item, locale), content, _roles(item, locale), locale
         )
         if not problems:
-            if answer_issues := answer_problems(
-                item.content[CANONICAL_LOCALE], content
-            ):
+            if answer_issues := answer_problems(source, content, locale):
                 logger.warning(
                     "Not publishing %s answers of %s: %s",
                     locale,
@@ -375,28 +427,36 @@ def _translate_batch(
             report.dropped_stale += 1
 
 
+def needs_any_translation(item: FeedItem) -> bool:
+    return any(needs_translation(item, locale) for locale in TRANSLATED_LOCALES)
+
+
 def translate_items(
     items: list[FeedItem],
     builder: FeedBuilder,
-    locale: Locale = "en",
+    locales: Sequence[Locale] = TRANSLATED_LOCALES,
     *,
     now: Optional[datetime] = None,
 ) -> TranslationReport:
-    """Translate, in place, every item whose ``locale`` is missing or stale."""
+    """Translate, in place, every item whose translation into one of
+    ``locales`` is missing or stale."""
     now = now or datetime.now(timezone.utc)
     report = TranslationReport()
-    pending: dict[str, list[FeedItem]] = {}
-    for item in items:
-        if item.status == "published" and needs_translation(item, locale):
-            pending.setdefault(item.parliament_name, []).append(item)
-    for parliament_name, todo in pending.items():
-        for start in range(0, len(todo), _BATCH):
-            _translate_batch(
-                builder,
-                parliament_name,
-                todo[start : start + _BATCH],
-                locale,
-                now,
-                report,
-            )
+    batches: list[_Request] = []
+    for locale in locales:
+        pending: dict[str, list[FeedItem]] = {}
+        for item in items:
+            if item.status == "published" and needs_translation(item, locale):
+                pending.setdefault(item.parliament_name, []).append(item)
+        for parliament_name, todo in pending.items():
+            for start in range(0, len(todo), _BATCH):
+                batches.append(
+                    _request(parliament_name, todo[start : start + _BATCH], locale)
+                )
+    answers = request_all_segments(
+        builder,
+        [(b.prompt, f"{len(b.items)} items ({b.locale})") for b in batches],
+    )
+    for batch, (found, model) in zip(batches, answers):
+        _apply_batch(batch, found, model, now, report)
     return report

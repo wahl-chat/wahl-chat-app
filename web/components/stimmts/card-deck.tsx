@@ -85,7 +85,7 @@ function Strip({ card, onOpen }: { card: DeckCard; onOpen: () => void }) {
       style={{ height: STRIP_HEIGHT }}
       className={cn(
         INK_CARD,
-        'flex w-full cursor-pointer items-center gap-3 px-3.5 text-left shadow-[0_8px_16px_rgba(0,0,0,0.35)] hover:border-[var(--daily-muted)]',
+        'flex w-full cursor-pointer items-center gap-3 px-3.5 text-start shadow-[0_8px_16px_rgba(0,0,0,0.35)] hover:border-[var(--daily-muted)]',
         FOCUS_RING,
       )}
     >

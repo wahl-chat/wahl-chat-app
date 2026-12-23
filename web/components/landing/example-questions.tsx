@@ -129,7 +129,7 @@ function PartyLogos({ parties }: { parties: PartyDetails[] }) {
     // A pill rather than round avatars: most party logos are wide wordmarks
     // (the CDU's is 4.5:1), and a circle crops them down to an illegible
     // sliver. Fixed height with auto width keeps each one proportional.
-    <span className="absolute -right-2 -top-2 flex items-center gap-1 rounded-full border border-border bg-background p-1 shadow-sm">
+    <span className="absolute -end-2 -top-2 flex items-center gap-1 rounded-full border border-border bg-background p-1 shadow-sm">
       {parties.map((party) => (
         <span
           key={party.party_id}

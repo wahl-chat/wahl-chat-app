@@ -1,0 +1,33 @@
+{
+  "consent": {
+    "title": "Deine Meinung speichern?",
+    "description": "Nur mit deiner Erlaubnis",
+    "opinion": "Wie du abstimmst und was du gut findest, zeigt deine politische Meinung. Das sind besonders geschützte Daten. Wir speichern sie nur, wenn du es erlaubst.",
+    "storage": "Wir speichern deine Bewertungen zusammen mit deinem Konto oder deiner anonymen Nummer. Das machen wir auf Servern in der EU. Deine persönlichen Angaben geben wir nicht weiter. Andere sehen nur die Gesamtsumme aller Bewertungen. Sie sehen das erst ab 10 Antworten. Diese Gesamtsummen zeigen auch, wie unsere Nutzerinnen und Nutzer Abstimmungen und Positionen insgesamt sehen.",
+    "withdraw": "Du kannst deine Erlaubnis jederzeit zurücknehmen: im Menü unter „Meine Bewertungen löschen“ oder in der Datenschutzerklärung. Bei einer anonymen ID löschen wir sie nach 6 Monaten ohne Besuch. Mehr Infos findest du in der <link>Datenschutzerklärung</link>.",
+    "no": "Nein",
+    "yes": "Ja, speichern"
+  },
+  "delete": {
+    "button": "Meine Bewertungen löschen",
+    "title": "Meine Bewertungen löschen?",
+    "description": "Wir löschen alle deine Bewertungen von Positionen und Abstimmungen. Wir nehmen sie auch aus den Gesamtergebnissen heraus. Deine Erlaubnis ist damit zurückgenommen.",
+    "cancel": "Abbrechen",
+    "confirm": "Löschen",
+    "done": "Wir haben deine Bewertungen gelöscht.",
+    "failed": "Das Löschen hat nicht geklappt. Bitte versuche es noch einmal."
+  },
+  "saveFailed": "Wir konnten deine Bewertung nicht speichern.",
+  "vote": {
+    "question": "Wie hättest du abgestimmt?",
+    "accept": "Annehmen",
+    "reject": "Ablehnen",
+    "tooFew": "Noch zu wenige Stimmen für ein Ergebnis"
+  },
+  "position": {
+    "rate": "Position von {party} bewerten",
+    "question": "Unterstützt du das?",
+    "agree": "Stimme zu",
+    "disagree": "Stimme nicht zu"
+  }
+}

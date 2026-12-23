@@ -5,7 +5,6 @@ import {
   AGENDA_URL,
   type CalendarFormat,
   type DayCell,
-  type SittingStatus,
   type StatusWords,
   berlinToday,
   calendarFormat,
@@ -36,61 +35,11 @@ export function useStatusWords(): StatusWords {
   const t = useTranslations('feed.calendar');
   return {
     sitsToday: t('sitsToday'),
-    sitsTodayThenNext: (when) => t('sitsTodayThenNext', { when }),
     inProgress: (dates) => t('inProgress', { dates }),
     nextDay: (date) => t('nextDay', { date }),
     nextWeek: (range) => t('nextWeek', { range }),
-    nextDayAlone: (date) => t('nextDayAlone', { date }),
-    nextWeekAlone: (range) => t('nextWeekAlone', { range }),
+    currentWeek: (range) => t('currentWeek', { range }),
   };
-}
-
-/** A quarter-drawn ring: work under way, not a loading spinner. */
-function ProgressRing() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      strokeWidth={3}
-      className="size-[11px] shrink-0"
-    >
-      <circle cx="12" cy="12" r="9" className="stroke-[var(--daily-border)]" />
-      <path
-        d="M21 12a9 9 0 0 0-9-9"
-        strokeLinecap="round"
-        className="stroke-[var(--daily-ink)]"
-      />
-    </svg>
-  );
-}
-
-/** The line under "Bundestag" in the parliament field: a red dot while it
- * sits today, a ring while past sittings are on their way into the feed. */
-export function SittingStatusLine({ status }: { status: SittingStatus }) {
-  return (
-    <span
-      className={cn(
-        'flex min-w-0 items-center gap-1.5 text-[12px]',
-        MUTED_TEXT,
-      )}
-    >
-      {status.waiting ? (
-        <ProgressRing />
-      ) : (
-        <span
-          aria-hidden
-          className={cn(
-            'size-1.5 shrink-0 rounded-full',
-            status.live ? LIVE_DOT : 'bg-[var(--daily-muted)]',
-          )}
-        />
-      )}
-      <span className="truncate" suppressHydrationWarning>
-        {status.text}
-      </span>
-    </span>
-  );
 }
 
 const CELL_STYLE: Record<DayCell['status'], string> = {

@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "Jak działa wahl.chat",
+    "description": "Dowiedz się, jak możesz korzystać z wahl.chat: czytać feed parlamentarny, dopytywać na czacie, porównywać partie i uzyskiwać odpowiedzi poparte źródłami."
+  },
+  "heading": "Jak działa <underline>wahl.chat</underline>",
+  "dialogDescription": "Wskazówki i porady, jak najlepiej korzystać z wahl.chat.",
+  "positionButton": {
+    "tooltip": "Przyporządkuj stanowisko jako „za” lub „przeciw”",
+    "label": "Przyporządkuj stanowisko"
+  },
+  "votingBehaviorButton": {
+    "tooltip": "Przeanalizuj sposób głosowania partii",
+    "label": "Sposób głosowania"
+  },
+  "exportPdf": {
+    "idle": "Eksportuj jako PDF",
+    "busy": "Generowanie pliku PDF..."
+  },
+  "aboutHeading": "O <underline>wahl.chat</underline>"
+}

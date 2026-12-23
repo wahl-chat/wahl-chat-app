@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "Zrozum politykę z wahl.chat – twój czat AI przed wyborami",
+    "description": "Oparte na AI uzupełnienie narzędzia Wahl-O-Mat: poznaj partie na podstawie protokołów plenarnych, głosowań i programów wyborczych. Głosuj świadomie już teraz!"
+  },
+  "jsonLd": {
+    "electionListName": "Wybory na wahl.chat"
+  },
+  "hero": {
+    "askQuestions": "Zadawaj pytania.",
+    "understandPolitics": "Zrozum politykę.",
+    "voteInformed": "Głosuj świadomie.",
+    "subhead": "Która partia pasuje do Ciebie? Porównuj partie na podstawie protokołów plenarnych, głosowań imiennych i programów wyborczych."
+  },
+  "heroElection": {
+    "yourElection": "Twój wybór"
+  },
+  "heroCta": {
+    "label": "Sprawdź informacje",
+    "ariaLabel": "Sprawdź informacje o {name}"
+  },
+  "scrollCue": "Dowiedz się więcej",
+  "sections": {
+    "otherElections": "Inne wybory na wahl.chat",
+    "exampleQuestions": "Przykładowe pytania do partii"
+  },
+  "electionLinks": {
+    "navLabel": "Wszystkie wybory",
+    "upcomingOn": "Wybory w dniu {date}",
+    "concludedOn": "Wybory z dnia {date}",
+    "showPast": "Pokaż poprzednie wybory"
+  },
+  "stats": {
+    "heading": "Liczby i fakty",
+    "atLeast": "{value}+",
+    "users": "Użytkownicy",
+    "answeredQuestions": "odpowiedzi na pytania",
+    "supportedElections": "obsługiwane wybory"
+  },
+  "dataSources": {
+    "sourcesPage": "Jakie dokumenty za tym stoją, dowiesz się na <link>stronie ze źródłami</link>."
+  },
+  "footer": {
+    "product": "Produkt",
+    "about": "O wahl.chat",
+    "legal": "Informacje prawne"
+  }
+}

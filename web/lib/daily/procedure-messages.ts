@@ -1,6 +1,11 @@
 import { LOCALE_INFO, type Locale } from '@/i18n/locales';
+import arProcedures from '@/messages/ar/procedures.json';
+import deSimpleProcedures from '@/messages/de-simple/procedures.json';
 import deProcedures from '@/messages/de/procedures.json';
 import enProcedures from '@/messages/en/procedures.json';
+import plProcedures from '@/messages/pl/procedures.json';
+import trProcedures from '@/messages/tr/procedures.json';
+import ukProcedures from '@/messages/uk/procedures.json';
 import { createTranslator } from 'next-intl';
 
 /**
@@ -11,7 +16,12 @@ import { createTranslator } from 'next-intl';
 
 const CATALOGS: Record<Locale, { procedures: typeof deProcedures }> = {
   de: { procedures: deProcedures },
+  'de-simple': { procedures: deSimpleProcedures },
   en: { procedures: enProcedures },
+  pl: { procedures: plProcedures },
+  tr: { procedures: trProcedures },
+  uk: { procedures: ukProcedures },
+  ar: { procedures: arProcedures },
 };
 
 function create(locale: Locale) {

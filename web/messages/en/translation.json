@@ -5,5 +5,7 @@
   "sources": "Translated from German with AI; quotes are in the original.",
   "glossary": "Explanation translated from German; the official pages it links to are in German.",
   "answers": "Answers follow the language you write in and draw on German sources; quotes and sources stay in German.",
+  "germanOnly": "This content is only available in German; quotes and sources are in the original.",
+  "legalGermanOnly": "This page is only available in German. Only the German version is legally binding.",
   "readGerman": "Read in German"
 }

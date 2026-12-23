@@ -11,8 +11,8 @@
         update-speeches speeches-stats export-prod-slice \
         build-feed setup-feed-collection backfill-feed eval-feed \
         run-procedures procedures-report eval-procedure-documents \
-        eval-procedure-chat eval-web-context eval-citation-check \
-        translate-messages translate-stimmts
+        eval-procedure-chat eval-web-context eval-citation-check eval-answer-language \
+        translate-messages translate-stimmts copy-translations
 
 # --- Install dependencies ---
 
@@ -395,6 +395,13 @@ eval-procedure-chat:
 eval-citation-check:
 	cd ai-backend && PYTHONPATH=.:../evals/src uv run python -m wahlchat_evals.citation_check $(ARGS)
 
+# Which language the general chat answers in, asked of a running backend
+# (full chat turns, so LLM calls). Paths are relative to evals/:
+#   make eval-answer-language ARGS="--url http://localhost:8080 --label before --out /tmp/before.json"
+#   make eval-answer-language ARGS="--compare /tmp/before.json /tmp/after.json"
+eval-answer-language:
+	cd evals && uv run python -m wahlchat_evals.answer_language $(ARGS)
+
 # The chat with and without press coverage, written out for blind judging:
 #   make eval-web-context ARGS="--out-dir /tmp/web-context"
 eval-web-context:
@@ -405,6 +412,15 @@ eval-web-context:
 # missing or changed messages go to the model; see AGENTS.md "Adding a language".
 #   make translate-messages LOCALE=fr ARGS="--dry-run"
 #   make translate-messages LOCALE=fr
+# Copies translations between environments where the German is identical
+# (politician records and procedures mostly; dev and prod write their own
+# feed texts). A dry run unless ARGS="--write"; writing prod also needs
+# ARGS="--write --confirm-project wahl-chat". Run after both deployments
+# carry the same languages.
+copy-translations:
+	@test -n "$(FROM)" -a -n "$(TO)" || (echo "ERROR: set FROM and TO, e.g. make copy-translations FROM=dev TO=prod" && exit 1)
+	cd ai-backend && env -u FIRESTORE_EMULATOR_HOST uv run python -m ingestion.i18n_catalog.copy_translations --from $(FROM) --to $(TO) $(ARGS)
+
 translate-messages:
 	@test -n "$(LOCALE)" || (echo "ERROR: set LOCALE, e.g. make translate-messages LOCALE=fr" && exit 1)
 	cd ingestion && uv run python -m ingestion.i18n_catalog.translate_messages --locale $(LOCALE) $(ARGS)

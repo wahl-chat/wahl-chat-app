@@ -217,6 +217,11 @@ The stream adds a `tool_status` event per tool call.
   citation to the source that supports its sentence, or drops the number; the
   text stays (`generic_chat/citation_check.py`). Fails open after 5 s.
   `GENERIC_CHAT_CITATION_CHECK=off` turns it off.
+- **Answer language.** One small-model call names the language of the
+  question and up to three earlier messages (`generic_chat/language.py`);
+  the answer is written in the first clear one, else the page's. Uses the
+  page's language after 2 s. `GENERIC_CHAT_LANGUAGE_DETECTION=off` turns it
+  off. Details under "Languages".
 - **Related feed items.** A turn without an anchor searches the feed index
   (`wahlchat_feed_{ENV}`, see `generic_chat/related.py`) alongside the answer
   and, when items clearly match, sends `related_items` (`items: [{id}]`, up to
@@ -253,7 +258,7 @@ The stream adds a `tool_status` event per tool call.
 | `ingestion/src/ingestion/feed/` | The parliament feed: builds feed items from the corpus, translates and indexes them (see "The parliament feed"). |
 | `ingestion/src/ingestion/procedures/` | Bundestag procedures: DIP sync, Drucksache text, links on votes/speeches/feed items, coverage report (`make run-procedures`, `make procedures-report`). |
 | `ingestion/tests/` | pytest suite for the corpus layer (runner, schema, connectors). |
-| `evals/` | Offline evaluations (uv workspace member `wahlchat-evals`): the feed eval (`make eval-feed`) and its gold set in `evals/data/feed_eval/`; the Drucksache retrieval comparison (`make eval-procedure-documents`); the generic chat on procedure and "why" questions (`make eval-procedure-chat`), with and without press coverage for blind judging (`make eval-web-context`), and its citation check (`make eval-citation-check`). Not part of any image. |
+| `evals/` | Offline evaluations (uv workspace member `wahlchat-evals`): the feed eval (`make eval-feed`) and its gold set in `evals/data/feed_eval/`; the Drucksache retrieval comparison (`make eval-procedure-documents`); the generic chat on procedure and "why" questions (`make eval-procedure-chat`), with and without press coverage for blind judging (`make eval-web-context`), and its citation check (`make eval-citation-check`); the language the general chat answers in, asked of a running backend before and after a change (`make eval-answer-language`). Not part of any image. |
 | `ingestion/data/` | Connector inputs: `manifesto_uploads/{env}.txt` manifests; MdB-Stammdaten XML (gitignored, fetched on demand). |
 | `ai-backend/src/models/` | Pydantic DTOs and domain models for the chat API. |
 | `ai-backend/tests/` | pytest suite for the chat service and retrieval (Qdrant/embeddings mocked in `conftest.py`). |
@@ -887,16 +892,17 @@ reuse the same item: the feed now, later briefings and social posts.
     web cache tag `feed`. Headlines stay plain: they are the card's link.
 - **Bundestag only.** abgeordnetenwatch publishes Landtag votes one to five
   months late. `Parliament.in_feed` keeps the Landtage out of the default
-  run. The web shows them as "kommt bald".
+  run. The web lets a reader save their Land for later, in the feed's
+  settings. The choice stays on the device and is not sent or counted.
 - **Code location.** `ingestion/src/ingestion/feed/`. The feed runs as a
   scheduled job and reads the corpus, so it is in the ingestion image. It
   does not import `ai-backend`. Like PledgeTracker, it is a bespoke runner,
   not a registry connector.
 - **Models and prompts.**
   - All texts use the publication roster (`feed/publication_llms.py`): Gemini
-    on Vertex with high reasoning first (3.7 Flash, then 3.6 Flash),
-    `gpt-6.1-terra` as a fallback. It
-    does not change the chat's rate-limit status.
+    on Vertex with high reasoning first (3.7 Flash, then 3.6 Flash), then
+    the same two on AI Studio when `GOOGLE_API_KEY` is set, `gpt-6.1-terra`
+    last. It does not change the chat's rate-limit status.
   - The prompts give the task and the shared rules (`feed/prompts.py`:
     neutrality, grounding, attribution, position fidelity). The schema field
     descriptions give the rules for each field. Edit the constants, not
@@ -929,6 +935,14 @@ reuse the same item: the feed now, later briefings and social posts.
     the stored copy stays.
   - The job refreshes the calendar once a day. No date in it comes from a
     model.
+- **Top of the page.** `FilterBar` (`web/components/daily/daily-filters.tsx`)
+  holds the feed's settings, one button for parliaments, topics, kinds and
+  the sitting calendar. On a computer the ask field sits beside it
+  (`FeedAskField`); on a phone it stays at the bottom.
+- **AI disclosure.** `AiDisclaimer` (`variant="feed"`) says once, before the
+  first generated text, that wahl.chat works with AI, and opens the full
+  explanation. It stands above the feed and on each item's own page, which
+  readers reach from search and shared links without passing the feed.
 - **Page loading.**
   - The first visit gets the latest 14 days, counted from the newest edition
     that has items.
@@ -936,6 +950,19 @@ reuse the same item: the feed now, later briefings and social posts.
     `getOlderParliamentFeed` server action. It prefetches each next slice
     when the previous one arrives.
   - A failed read shows a retry button.
+  - The list gets each item cut to what its card draws, in the page's
+    language (`forList` in `web/lib/daily/feed-projection.ts`): two weeks of
+    whole items in every language run to megabytes, over the page cache's
+    2 MB. The cache holds one entry per sitting day and language. A
+    language switch renders the page again, so no client needs a second
+    language.
+  - The detail view reads its item whole, in its language, when it opens
+    (`getFeedItemIn`), with skeleton blocks where the key points and
+    positions go. Keep a field the card draws in `forList`;
+    `feed-projection.test.ts` compares every card with the whole item's.
+  - Each edition carries `item_locales`, the languages of its items, written
+    with every item: the sitemap and hreflang list a news page only in
+    those.
 - **After each deploy to dev or prod**, check these items:
   1. If Firestore rules or indexes changed, run
      `cd firebase && firebase deploy --only firestore:rules,firestore:indexes --project <dev|prod>`.
@@ -969,7 +996,9 @@ The research behind the install paths is summarised in
   browsers treat the app as a new one.
 - **Install button.** `InstallAppButton` sits in the feed header. In the
   installed app CSS hides it, and "Meine Woche" takes its place from the
-  first paint. Outside the app, "Meine Woche" is in the menu.
+  first paint. Outside the app, "Meine Woche" is in the menu, next to a
+  second install entry. The button's logo moves once, on a browser's first
+  visit.
   - The classes `.pwa-browser-only` and `.pwa-app-only` in
     `web/app/globals.css` switch them.
   - They follow `display-mode: standalone`, or the `data-display-mode` mark
@@ -981,6 +1010,12 @@ The research behind the install paths is summarised in
   the home indicator. Everything anchored to the bottom adds
   `env(safe-area-inset-bottom)`. Phone sheets get it from `DrawerContent`,
   and the ask bars from `pb-[max(12px,env(safe-area-inset-bottom))]`.
+- **Phone first.** On a computer the install card opens with a QR code that
+  leads a phone to `/?app=1` (`web/lib/pwa/install-link.ts`), which opens the
+  card there and drops the parameter. Installing on the computer is one tap
+  further. The codes in `web/public/pwa/install-qr/` always point at
+  production; `swift web/scripts/generate-install-qr.swift` (macOS) renders
+  one per language.
 - **Install card.** `web/components/pwa/install-guide-dialog.tsx`. It
   names what it detected from the user agent (`web/lib/pwa/detect.ts`):
   „Erkannt: iPhone · Safari · iOS 26“. A tap on that line opens the pickers
@@ -1003,7 +1038,8 @@ The research behind the install paths is summarised in
 - **Offline.** The auth service worker (`web/public/service-worker.js`)
   precaches `web/public/offline.html` and serves it when a page cannot load.
   Nothing else is cached. Bump `OFFLINE_CACHE` when the page changes.
-- **Analytics.** `pwa_install_opened`, `pwa_selection_changed`,
+- **Analytics.** `pwa_install_opened` (`source`: `header`, `menu` or `qr`),
+  `pwa_selection_changed`,
   `pwa_install_prompted`, `pwa_install_result`, `pwa_installed`,
   `pwa_launch` (`display_mode`), categories only (`web/lib/pwa/analytics.ts`).
 - **Counting installs and app users.** Two layers, and no flag in the
@@ -1231,20 +1267,44 @@ The two stores are seeded by different mechanisms, on purpose:
 
 ## Languages
 
-The site speaks German and English. German is the default and keeps its URLs
-(`wahl.chat/…`); every other language sits under its prefix
-(`wahl.chat/en/…`), so links and search results stay language-specific.
+The site speaks German, Einfache Sprache, English, Polish, Turkish, Ukrainian
+and Arabic. German is the default and keeps its URLs (`wahl.chat/…`); every
+other language sits under its prefix (`wahl.chat/en/…`, `wahl.chat/einfach/…`
+for Einfache Sprache), so links and search results stay language-specific.
 
 - **Library and routing.** next-intl. Every page route lives under
   `web/app/[locale]/`; `web/i18n/routing.ts` sets `localePrefix: 'as-needed'`
   and no Accept-Language detection (many German readers run English browsers,
-  and `/` must serve crawlers and visitors alike). The selector (flag + code in
-  the headers) sets the `NEXT_LOCALE` cookie; `middleware.ts` sends prefix-less
-  visits to the chosen language, runs its own rules on the path without the
-  prefix and keeps the prefix in every redirect.
+  and `/` must serve crawlers and visitors alike). On the feed's pages the
+  selector sits in the menu and above the footer (`LanguageChoice`); elsewhere
+  it is a translation icon in the header. Both name each language in itself,
+  no flags: Arabic is no one country's. A browser that lists none of German's
+  but another of the site's languages is offered that one above the feed
+  (`LanguageHint`) until the reader dismisses it or picks a language; it is
+  never redirected. The selector sets the `NEXT_LOCALE` cookie;
+  `middleware.ts` sends prefix-less visits to the chosen language, runs its
+  own rules on the path without the prefix and keeps the prefix in every
+  redirect.
 - **One registry.** `web/i18n/locales.ts` lists the locales with endonym,
-  `Intl` tag (`en-GB`) and Open Graph locale. Routing, the selector, dates,
-  hreflang and the sitemap all read from it.
+  `Intl` tag (`en-GB`), Open Graph locale, page `lang`, writing direction, URL
+  prefix and hreflang. Routing, the selector, dates, hreflang and the sitemap
+  all read from it. A prefix need not be the code: `de-simple` is served at
+  `/einfach` (`localeFromSegment`, next-intl's `prefixes`).
+- **Einfache Sprache** (`de-simple`) is plain German written by the LLM from
+  the German catalogs, with its own prompt (`SIMPLE_GERMAN_PROMPT` in
+  `ingestion/src/ingestion/i18n_catalog/prompts.py`). No reader group
+  (Prüfgruppe) has checked it, so it is never called Leichte Sprache and
+  carries no Leichte Sprache logo. To screen readers it is German (`lang="de"`;
+  `<html data-locale>` tells the code which one), and it has no hreflang, which
+  would be a second `de`. The general chat answers German questions asked
+  there in Einfache Sprache (`language_rule` in `wahlchat_common.answer_rules`).
+- **Right to left.** Arabic sets `<html dir="rtl">` and Radix's
+  `DirectionProvider`. Use logical classes (`ms-`/`me-`, `ps-`/`pe-`,
+  `start-`/`end-`, `text-start`, `rounded-s`, `border-s`), never `ml-`/`left-`
+  and the like, unless the side is physical: centring with `left-1/2
+  -translate-x-1/2`, sheets that slide from a side, decorative art. Arrows
+  that mean forward or back are mirrored by one rule in `globals.css` (by
+  their `lucide-*` class); add an icon there when it means a direction.
 - **Where text goes.**
   - Short UI strings: `web/messages/{locale}/{namespace}.json`, one namespace
     per area, registered in `messages/{locale}/index.ts`. Components use
@@ -1252,7 +1312,12 @@ The site speaks German and English. German is the default and keeps its URLs
     `{count, plural, …}`, `t.rich` tags), never sentences glued from fragments.
   - Long structured prose (the how-to guide, topic example questions, legal
     pages): per-locale modules with one shared shape (`*.de.ts` / `*.en.ts`),
-    picked by locale.
+    picked by locale. The legal pages exist only in German and English; every
+    other language shows the binding German with a notice saying so. The
+    how-to PDF is offered only in the languages jsPDF's built-in font can
+    print (`canExportHowToPdf`), and the Stimmt's? share image is drawn in
+    English for Arabic, which its renderer cannot lay out
+    (`shareImageLocale`).
   - Links: `Link`, `useRouter`, `redirect` from `@/i18n/navigation`, so internal
     links keep the language. ESLint refuses `next/link` and the redirecting
     parts of `next/navigation` outside `web/i18n/`. Absolute URLs:
@@ -1263,7 +1328,22 @@ The site speaks German and English. German is the default and keeps its URLs
   `messages/catalogs.test.ts` checks that every locale has exactly the German
   keys and placeholders.
 - **Content the jobs translate.** Each job writes its own languages, so new
-  content reaches English readers without a manual step:
+  content reaches every reader without a manual step. The jobs write every
+  language the site speaks (`TRANSLATED_LOCALES`), the web reads them through
+  `feedLocale` (`web/lib/daily/feed-locale.ts`), and a text a job has not
+  reached yet shows in German. Adding a language to the jobs means adding it
+  to both lists:
+  - The prompts name the target language and keep English's own examples
+    (`_LANGUAGES` in `ingestion/src/ingestion/feed/prompts.py`). The English
+    wording is pinned by hash in `tests/feed/test_prompts.py`: change it only
+    with a bump of the matching `*_TRANSLATION_PROMPT_VERSION`. A run sends
+    every language's calls side by side, up to the builder's concurrency, to
+    stay inside the job's time cap.
+  - Einfache Sprache is German rewritten by the rules of Leichte Sprache, as
+    far as a model follows them, with prompts of its own (`SIMPLE_*` in the
+    same file). It keeps quotes, government offices and glossary terms word
+    for word, and speakers' records stay German (`POLITICIAN_LOCALES`):
+    offices and Gremien are names as the Bundestag publishes them.
   - The feed stores its texts per locale, including the suggested answers, the
     glossary, speakers' offices and politician records (see "The parliament
     feed").
@@ -1273,14 +1353,31 @@ The site speaks German and English. German is the default and keeps its URLs
     web labels DIP's fixed vocabulary (stage names, Vorgangstypen) from the
     `procedures` catalog; `lib/daily/procedure-messages.test.ts` fails on a
     value without a label.
-  - Stimmt's? puzzles carry `translations.en` (`docs/stimmts/CONTENT.md`).
+  - Stimmt's? puzzles carry `translations.{locale}` (`docs/stimmts/CONTENT.md`).
     `make seed-stimmts` runs `make translate-stimmts` first, and the validator
-    refuses a scheduled puzzle without a current translation.
-- **Chat answers.** The web sends the page's language. The general chat
-  answers in the language the question is written in, and in the page's when
-  it cannot tell (`generic_chat/language.py`); its preset cache key includes
-  the language. The election chat
-  answers in German, and English readers see a note saying so; before it
+    refuses a scheduled puzzle without a current English translation; the
+    other languages show German until theirs is there. Outside German,
+    English and Einfache Sprache the „Ja bedeutet:“ lead-in is left out, since
+    the screens strip only those. The web skips a puzzle language it does not
+    know, so puzzles can be uploaded before a deployment shows the language.
+- **Chat answers.** The general chat answers in the language of the
+  question, German and English included: a clear German question on the
+  English page is answered in German. One small model call
+  (`generic_chat/language.py`) labels the question and up to three earlier
+  messages, each clear or unclear. Unclear means only names, party
+  abbreviations, political terms or numbers, a word used alike in many
+  languages ("ok"), or a mix without a leading language; German names and law
+  titles never make a message German. The question's language wins when
+  clear, else the newest clear earlier message's, else the page's language,
+  which the web sends. A German question on an Einfache Sprache page is
+  answered in Einfache Sprache. A failed or slow call (over 2 s) counts as
+  unclear. A feed button's question skips the call and uses the page's
+  language. Status lines, feed headlines and the chat's labels on an answer
+  ("In short") follow the page. `GENERIC_CHAT_LANGUAGE_DETECTION=off` turns
+  the call off; `make eval-answer-language` measures it on a gold set. Its
+  preset cache key includes the language. The election chat
+  answers in German, and readers of every other language see a note saying
+  so; before it
   follows the language, the language must enter its answer cache key
   (`ai-backend/src/services/chat/answer_cache.py`).
 - **Stays German.** Firestore content (election and party names, proposed
@@ -1291,8 +1388,10 @@ The site speaks German and English. German is the default and keeps its URLs
   `TranslationNotice` (`web/components/locale/translation-notice.tsx`) renders
   nothing in German. Elsewhere it says that the text is translated and that
   German is the reliable version, with a "Read in German" switch. It appears
-  in the site's footers, on the legal pages, in the feed's AI notice (one
-  line: German sources, "Read in German", AI), next to a feed item's sources,
+  in the site's footers, on the legal pages, in the feed's AI
+  information (opened from the note above the feed and on an item's page, or
+  from the menu),
+  next to a feed item's sources,
   in glossary explanations, on Stimmt's? puzzles and under the general chat's
   input; translated procedure prose carries a
   "Translated" tag. A new surface that shows translated content needs it too.
@@ -1304,28 +1403,62 @@ The site speaks German and English. German is the default and keeps its URLs
   `translation` notices, reviewed.
 - **The legal pages** have English courtesy translations behind the `legal`
   notice saying only the German version is binding. Have changes to them
-  reviewed.
+  reviewed. The other languages show the German text (`legalGermanOnly`).
 
 ### Adding a language
 
 1. Add its code to `LOCALES` and an entry to `LOCALE_INFO` in
-   `web/i18n/locales.ts`, and its flag to `web/components/locale/flags.tsx`.
+   `web/i18n/locales.ts`. A right-to-left language also needs its own check
+   of the pages, the PDF export and the share image.
 2. `make translate-messages LOCALE=xx` fills `web/messages/xx/` from German
-   with the publication LLM roster. Only missing or changed messages are sent;
-   placeholders, plural branches and tags are checked, and anything that fails
+   with the publication LLM roster, four batches at a time (`ARGS="--workers
+   N"`), saving after each. Only missing or changed messages are sent;
+   placeholders, tags and plural branches are checked (a language may add the
+   CLDR plural forms it needs: `_PLURAL_CATEGORIES`), and anything that fails
    is reported instead of written. Review the result.
 3. Create `web/messages/xx/index.ts` like the German one, and add the catalog
-   to `messages/catalogs.test.ts`.
+   to `messages/catalogs.test.ts` and to the lookups that run outside React
+   (`tsc` lists each `Record<Locale, …>` missing it; they import one
+   namespace each, so a client bundle does not carry every catalog). Add the
+   language to the chat (`AnswerLanguage` and `LANGUAGE_NAMES` in
+   `wahlchat_common.answer_rules`, the tool labels in
+   `generic_chat/stream.py`, `_GERMAN_NAMES` in `generic_chat/prompt.py`).
+   Give it an `offer` line in `LOCALE_INFO`, which the feed shows a browser
+   in that language.
 4. Translate the per-locale prose modules (`*.de.ts` siblings) and decide on the
    legal pages.
 5. For the feed and the procedures, add the code to `TRANSLATED_LOCALES` in
-   `ingestion/src/ingestion/feed/models.py` and run `make build-feed` with
-   translation; the next `make run-procedures` translates the procedures.
+   `ingestion/src/ingestion/feed/models.py` and its name to `_LANGUAGES` in
+   `feed/prompts.py`, and to `FEED_LOCALES` and `FeedLocale` on the web.
+   **Deploy the jobs before translating anything.** The stored language
+   maps take any code, so code that does not know a language keeps it. But
+   keep the running jobs, both scheduled and manual, on one version. Then
+   backfill each environment once:
+   - The backfill runs as one-off Cloud Run executions with overridden args
+     and a long timeout. Start them outside 05:15–08:00 Berlin: the backfill
+     writes whole documents from what it read when it started.
+
+     ```bash
+     gcloud run jobs execute ingest-feed --project <project> --region <region> \
+       --args=--translate-backfill,--days,120[,--allow-remote] --task-timeout=21600s
+     gcloud run jobs execute ingest-procedures --project <project> --region <region> \
+       --args=--link-only,--no-link[,--allow-remote] --task-timeout=21600s
+     ```
+
+   - Each language is saved as it is done, so a rerun only does what is
+     missing. Clear the web cache tag `feed` afterwards.
+   - Before prod's backfill, `make copy-translations FROM=dev TO=prod`
+     copies what dev has where prod's German is identical: politician
+     records and procedures, mostly. It is a dry run until
+     `ARGS="--write --confirm-project wahl-chat"`.
+   - The scheduled procedures job stops new translations at its
+     `--time-budget`. The next run continues.
 6. For Stimmt's?, add the code to `LOCALES` (and its short-name start to
    `SHORT_NAME_START`) in `ingestion/src/ingestion/i18n_catalog/translate_stimmts.py`
    and to the puzzle types and validator in `web/lib/stimmts/`, then run
    `make translate-stimmts`.
-7. Check the `translation` notices read right in the new language.
+7. Add the language to `web/scripts/generate-install-qr.swift` and run it.
+8. Check the `translation` notices read right in the new language.
 
 Hand-written catalogs are recorded as current with
 `make translate-messages LOCALE=xx ARGS="--adopt"`, so later runs only touch

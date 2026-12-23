@@ -27,8 +27,36 @@ describe('localeAlternates', () => {
     expect(localeAlternates('/', 'en').languages).toEqual({
       de: '/',
       en: '/en',
+      pl: '/pl',
+      tr: '/tr',
+      uk: '/uk',
+      ar: '/ar',
       'x-default': '/',
     });
+  });
+
+  it('names only the languages a page has', () => {
+    const alternates = localeAlternates('/news/x', 'en', ['de', 'en']);
+    expect(alternates.canonical).toBe('/en/news/x');
+    expect(alternates.languages).toEqual({
+      de: '/news/x',
+      en: '/en/news/x',
+      'x-default': '/news/x',
+    });
+  });
+
+  it('points a page shown in German under another language at German', () => {
+    expect(localeAlternates('/news/x', 'pl', ['de', 'en']).canonical).toBe(
+      '/news/x',
+    );
+  });
+
+  it('gives Einfache Sprache its own canonical but no hreflang', () => {
+    const alternates = localeAlternates('/how-to', 'de-simple');
+    expect(alternates.canonical).toBe('/einfach/how-to');
+    expect(Object.values(alternates.languages ?? {})).not.toContain(
+      '/einfach/how-to',
+    );
   });
 });
 

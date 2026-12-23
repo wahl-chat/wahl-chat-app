@@ -1,7 +1,6 @@
 'use client';
 
 import { type FeedPick, feedPicks } from '@/lib/chat-feed';
-import { ANSWER_LABELS, type AnswerLanguage } from '@/lib/chat-language';
 import { getFeedItem } from '@/lib/firebase/firebase';
 import type { FeedItem } from '@/lib/firebase/firebase.types';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
@@ -56,15 +55,8 @@ const ARROW =
   'absolute top-[calc(50%-0.25rem)] z-10 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:fine)]:flex';
 
 /** Feed items matching a question, as a row under its answer. The answer
- * does not draw on them; they are a way into the feed. The heading follows
- * the answer's language, the cards and controls the page's. */
-function RelatedFeedItems({
-  ids,
-  language = 'de',
-}: {
-  ids?: string[];
-  language?: AnswerLanguage;
-}) {
+ * does not draw on them; they are a way into the feed. */
+function RelatedFeedItems({ ids }: { ids?: string[] }) {
   const t = useTranslations('generalChat.related');
   const locale = useLocale();
   const pickMeta = usePickMeta();
@@ -96,12 +88,9 @@ function RelatedFeedItems({
   if (related.length === 0) return null;
 
   return (
-    <section
-      aria-label={ANSWER_LABELS[language].related}
-      className="flex flex-col gap-2"
-    >
+    <section aria-label={t('heading')} className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold text-muted-foreground">
-        {ANSWER_LABELS[language].related}
+        {t('heading')}
       </h3>
       <div className="relative">
         {!row.ends.start && (
@@ -109,7 +98,7 @@ function RelatedFeedItems({
             type="button"
             aria-label={t('previous')}
             onClick={() => row.step(-1)}
-            className={`${ARROW} -left-3`}
+            className={`${ARROW} -start-3`}
           >
             <ChevronLeftIcon className="size-4" aria-hidden />
           </button>
@@ -123,7 +112,7 @@ function RelatedFeedItems({
               <button
                 type="button"
                 onClick={() => leave.openItem(item)}
-                className="flex size-full flex-col overflow-hidden rounded-xl border bg-background text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex size-full flex-col overflow-hidden rounded-xl border bg-background text-start transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <FeedPickThumb pick={pick} className="w-full rounded-none" />
                 <span className="flex flex-col gap-0.5 p-2.5">
@@ -143,7 +132,7 @@ function RelatedFeedItems({
             type="button"
             aria-label={t('next')}
             onClick={() => row.step(1)}
-            className={`${ARROW} -right-3`}
+            className={`${ARROW} -end-3`}
           >
             <ChevronRightIcon className="size-4" aria-hidden />
           </button>

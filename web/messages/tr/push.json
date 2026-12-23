@@ -1,0 +1,50 @@
+{
+  "notification": {
+    "stimmts": {
+      "title": "Doğru mu? Bilgini test et.",
+      "body": "Bugün: {name}",
+      "play": "Şimdi oyna"
+    },
+    "hotTopic": {
+      "title": "Gündemdeki Konu",
+      "read": "Oku",
+      "later": "Daha sonra"
+    }
+  },
+  "sheet": {
+    "welcome": {
+      "title": "Uygulamaya hoş geldin",
+      "description": "Sana hangi konularda bildirim gönderelim?"
+    },
+    "stimmts": {
+      "title": "Yarın yeni bir bulmaca var",
+      "description": "Saat 8'de sana hatırlatalım mı?"
+    },
+    "settings": {
+      "title": "Bildirimler",
+      "description": "Sana hangi konularda bildirim gönderelim?"
+    },
+    "topics": {
+      "stimmts": {
+        "name": "Doğru mu?",
+        "hint": "Günde bir kez yeni bir quiz"
+      },
+      "hot_topic": {
+        "name": "Gündemdeki Konular",
+        "hint": "En çok tartışılan konular."
+      }
+    },
+    "allow": "Bildirimlere izin ver",
+    "save": "Kaydet",
+    "turnOff": "Bildirimleri kapat",
+    "later": "Şimdi değil",
+    "footer": "Menüdeki \"Bildirimler\" başlığı altından istediğin zaman değiştirebilirsin. <link>Gizlilik Politikası</link>",
+    "denied": "wahl.chat için bildirimler engellendi. Cihazının veya tarayıcının ayarlarından bildirimlere izin verirsen burada açabilirsin.",
+    "failed": "Bu işlem gerçekleşmedi. Daha sonra tekrar dene."
+  },
+  "menu": "Bildirimler",
+  "installForReminder": {
+    "text": "Uygulamayı yükle, bir sonraki bulmacayı sana hatırlatalım.",
+    "button": "Uygulamayı yükle"
+  }
+}

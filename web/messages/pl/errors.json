@@ -1,0 +1,11 @@
+{
+  "generic": "Wystąpił błąd.",
+  "reloadPage": "Wystąpił błąd. Odśwież stronę.",
+  "reloadAndRetry": "Wystąpił błąd. Odśwież stronę i spróbuj ponownie.",
+  "answerLoadFailed": "Nie udało się załadować odpowiedzi. Spróbuj ponownie.",
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "description": "Ta strona nie istnieje lub już jej nie ma. Na stronie głównej znajdziesz to, co aktualnie dzieje się w Bundestagu, oraz drogę do czatu.",
+    "home": "Na stronę główną"
+  }
+}

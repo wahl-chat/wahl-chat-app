@@ -1,0 +1,82 @@
+{
+  "loadingParties": "Partiler yükleniyor",
+  "changelogCard": {
+    "title": "Yeni Partiler & Sohbet Geçmişlerini Kaydet 🚀🎉",
+    "body": "Sohbet geçmişlerini kaydetmek için artık kaydolabilirsin. Ayrıca artık <bold>ÖDP</bold> ve <bold>Tierschutzpartei</bold> ile de sohbet edebilirsin."
+  },
+  "contactCard": {
+    "title": "Güncel kal",
+    "description": "Bizi sosyal medyada bul veya bize e-posta ile ulaş."
+  },
+  "contextIntro": {
+    "heading": "{name} – Parti pozisyonlarını sohbette karşılaştır",
+    "introWithDate": "{date} tarihinde {location} genelinde seçim yapılacak. wahl.chat üzerinde partilere kendi sorularını sorabilirsin – kiralar, eğitim, iklim, ekonomi veya seni meşgul eden herhangi bir konu hakkında. Yüzlerce sayfalık seçim programını incelemek yerine, tam olarak sorduğun soruya bir yanıt alırsın.",
+    "introWithoutDate": "{location} genelinde siyasi kararlar gündemde. wahl.chat üzerinde partilere kendi sorularını sorabilirsin – kiralar, eğitim, iklim, ekonomi veya seni meşgul eden herhangi bir konu hakkında. Yüzlerce sayfalık seçim programını incelemek yerine, tam olarak sorduğun soruya bir yanıt alırsın.",
+    "parties": "{name} için {parties} ile sohbet edebilirsin. Ayrıca aynı anda birden fazla parti seçebilir ve aynı konudaki pozisyonlarını doğrudan yan yana karşılaştırabilirsin.",
+    "sources": "Her yanıt kaynaklarla desteklenir: wahl.chat, yanıtın dayandığı seçim ve parti programlarındaki bölümleri alıntılar ve tek bir tıkla orijinal metni okuyabilirsin. Bunun arkasında hangi belgelerin olduğunu <link>kaynaklar sayfasında</link> bulabilirsin.",
+    "wahlOMat": "Wahl-O-Mat'tan farklı olarak, önceden belirlenmiş önermeleri yanıtlamazsın. Neyin konuşulacağını kendin belirlersin ve bir yanıt sana fazla belirsiz gelirse tekrar sorabilirsin. Bunun tam olarak nasıl çalıştığını <link>rehber</link> açıklar.",
+    "disclaimer": "Yanıtlar bir yapay zekâ tarafından üretilir ve partilerin resmî açıklamaları değildir. Mesajların, yanıtları oluşturmak ve sana sohbet geçmişini göstermek için kaydedilir – ayrıntılar <link>gizlilik politikasında</link> yer alır."
+  },
+  "electionPartySelector": {
+    "groupLabel": "Seçim ve parti seçimi",
+    "currentElection": "Güncel seçim",
+    "heading": "Sohbeti başlatmak için bir parti seç",
+    "compareLabel": "Birden fazla partiyi karşılaştırmak için seç",
+    "compareButton": "Karşılaştırmak için birden fazla parti seç",
+    "pastElection": "Geçmiş seçim"
+  },
+  "electionSelect": {
+    "currentLabel": "Güncel seçim: {name}",
+    "triggerLabel": "Seçim seç. Şu anda seçili: {name}",
+    "availableElections": "Mevcut seçimler",
+    "pastElections": "Geçmiş seçimler",
+    "selectedOption": "{details} (seçili)",
+    "pastLabel": "Geçmiş seçim: {name}"
+  },
+  "githubCard": {
+    "title": "<underline>wahl.chat</underline>'in arkasındaki kod",
+    "description": "<underline>wahl.chat</underline>'in nasıl çalıştığını öğrenmek veya kendin de geliştirmeye katkıda bulunmak mı istiyorsun? Tüm kod açık kaynaklıdır ve GitHub'da mevcuttur."
+  },
+  "howToCard": {
+    "title": "<underline>wahl.chat</underline> nasıl kullanılır?",
+    "description": "<underline>wahl.chat</underline> ile neler yapabileceğini ve hangi özelliklerin olduğunu öğren.",
+    "button": "Kılavuz"
+  },
+  "keepUpToDateCard": {
+    "title": "Koalisyon sözleşmesi!",
+    "subtitle": "Yakında <bold>wahl.chat</bold>'te",
+    "description": "Koalisyon sözleşmesi wahl.chat'te erişilebilir olduğunda haberdar edilmek için e-postanı bizimle paylaş.",
+    "emailPlaceholder": "E-posta",
+    "submit": "Bana haber ver",
+    "toast": {
+      "loading": "Bir saniye, e-postanı ekliyoruz...",
+      "success": "Çok teşekkürler! Koalisyon sözleşmesi erişilebilir olduğunda sana haber vereceğiz.",
+      "error": "Bir hata oluştu. Lütfen daha sonra tekrar dene."
+    }
+  },
+  "knownFrom": {
+    "label": "Yer aldığı mecralar",
+    "navLabel": "wahl.chat hakkında basında çıkan haberler",
+    "linkLabel": "{outlet} mecrasında wahl.chat hakkında haber"
+  },
+  "openCallCard": {
+    "title": "Etki yaratan yüksek lisans tezleri",
+    "description": "Open Parliament TV ve University of Cambridge ile birlikte siyasi şeffaflığı ve doğruluk kontrolünü araştır. Hemen başvur!",
+    "button": "Açık Çağrı"
+  },
+  "supportUsCard": {
+    "title": "Siyasi eğitimi yeniden düşünmek",
+    "description": "Yapay zekanın işletim maliyetlerini karşılamamıza yardımcı ol!",
+    "donate": "Bağış yap",
+    "aboutUs": "Hakkımızda"
+  },
+  "swiperTeaserCard": {
+    "description": "Şimdi sana uygun partiyi bul.",
+    "button": "Wahl Swiper"
+  },
+  "tvTeaserCard": {
+    "imageAlt": "Adaylar",
+    "description": "Quadrell'i kaçırdın mı? <br></br> Konuları bizde karşılaştır.",
+    "button": "Güncel konular"
+  }
+}

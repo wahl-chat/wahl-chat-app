@@ -1,0 +1,37 @@
+{
+  "prolific": {
+    "completedTitle": "Du hast die Studie geschafft!",
+    "completedCta": "Klicke hier, um deinen Abschluss-Code zu bekommen.",
+    "welcomeTitle": "Willkommen zur Studie",
+    "welcomeDescription": "Wichtige Informationen",
+    "welcomeBody": "Vielen Dank, dass du bei unserer Studie mitmachst! Du musst mindestens <strong>{count} Nachrichten</strong> an den Chatbot schicken. Dann hast du die Studie geschafft.",
+    "keepTabOpen": "Bitte schließe diesen Browser-Tab noch nicht. Warte, bis du deinen Abschluss-Code bekommen hast.",
+    "codeExplanation": "Wir zeigen dir den Code, wenn du genug Nachrichten geschickt hast. Du brauchst den Code, um die Studie abzuschließen.",
+    "start": "Verstanden, los geht's!",
+    "requirementMet": "Du hast alle Aufgaben für die Studie geschafft!",
+    "progress": "{count} von {total} Nachrichten"
+  },
+  "consent": {
+    "askTitle": "Du kannst wahl.chat mitgestalten",
+    "askDescription": "Eine kurze Frage vor deinem Chat",
+    "askBody": "Wir testen neue Funktionen für eine wissenschaftliche Studie. Danach möchten wir gerne deine Meinung hören. Das dauert höchstens 2 Minuten. Machst du mit?",
+    "no": "Nein",
+    "yes": "Ja",
+    "consentTitle": "Einverständnis-Erklärung (Deine Zustimmung)",
+    "consentDescription": "Bei einer Forschungs-Studie mitmachen",
+    "consentInvitation": "Wir laden dich ein, bei einer Forschungs-Studie mitzumachen. Die Studie untersucht, wie Künstliche Intelligenz (KI) beim Lernen über Politik helfen kann. An der Studie arbeiten mehrere Forscher zusammen: Professor Andreas Vlachos und sein Team an der University of Cambridge, Professor Tom Stafford an der University of Sheffield sowie Robin Frasch. Er leitet wahl.chat und forscht an der Universität Hamburg.",
+    "consentVersions": "Du siehst verschiedene Versionen von dem Chatbot auf wahl.chat. Damit erforschen wir verschiedene Wege. Wir wollen herausfinden: Wie informiert man auf Internet-Seiten am besten über die Arbeit vom Staat?",
+    "consentWithdraw": "Du kannst das Experiment jederzeit abbrechen. Wir speichern dann keine Daten von dir.",
+    "consentGdpr": "Die Studie hält sich an alle Regeln zum Datenschutz. Wir sammeln keine Daten, mit denen man dich erkennen kann. Wir fragen nur nach deiner Altersgruppe, deinem Geschlecht und deiner politischen Meinung.",
+    "consentContact": "Hast du Fragen? Schreibe gerne an Andreas (<andreas>av308@cam.ac.uk</andreas>), Tom (<tom>t.stafford@sheffield.ac.uk</tom>) oder Robin (<robin>robin@wahl.chat</robin>).",
+    "consentQuestion": "Bist du einverstanden?",
+    "accept": "Ja, ich bin einverstanden"
+  },
+  "questionnaire": {
+    "title": "Deine Rückmeldung ist wichtig",
+    "description": "Kurzer Fragebogen zur Studie",
+    "body": "Danke, dass du bei unserer Studie mitmachst! Wir möchten dir ein paar kurze Fragen zu deinem Besuch stellen. Das dauert höchstens 2 Minuten.",
+    "later": "Später",
+    "open": "Zum Fragebogen"
+  }
+}

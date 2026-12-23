@@ -1,6 +1,11 @@
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales';
+import { QUESTIONS_AR } from './questions.ar';
 import { QUESTIONS_DE } from './questions.de';
+import { QUESTIONS_DE_SIMPLE } from './questions.de-simple';
 import { QUESTIONS_EN } from './questions.en';
+import { QUESTIONS_PL } from './questions.pl';
+import { QUESTIONS_TR } from './questions.tr';
+import { QUESTIONS_UK } from './questions.uk';
 import type { Topic } from './topics.data';
 
 /**
@@ -79,7 +84,12 @@ export type TopicQuestion = {
 
 const QUESTION_TEXTS: Record<Locale, TopicQuestionTexts> = {
   de: QUESTIONS_DE,
+  'de-simple': QUESTIONS_DE_SIMPLE,
   en: QUESTIONS_EN,
+  pl: QUESTIONS_PL,
+  tr: QUESTIONS_TR,
+  uk: QUESTIONS_UK,
+  ar: QUESTIONS_AR,
 };
 
 export function getTopicQuestions(locale: Locale): TopicQuestion[] {

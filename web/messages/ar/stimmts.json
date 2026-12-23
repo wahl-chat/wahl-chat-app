@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "title": "أهذا صحيح؟",
+    "description": "الاختبار اليومي من wahl.chat: كيف صوتت الأحزاب في Bundestag؟",
+    "imageAlt": "أهذا صحيح؟، الاختبار اليومي من wahl.chat",
+    "deckTitle": "بطاقات التصويت الخاصة بك · أهذا صحيح؟"
+  },
+  "question": "كيف صوتت الأحزاب في Bundestag؟",
+  "answers": {
+    "yes": "نعم",
+    "no": "لا",
+    "abstain": "امتناع عن التصويت",
+    "abstainShort": "امتناع",
+    "absent": "غائب"
+  },
+  "outcome": {
+    "accepted": "مقبول",
+    "rejected": "مرفوض"
+  },
+  "dates": {
+    "shortDay": "{weekday} {day}.{month}.",
+    "pastResult": "النتيجة بتاريخ {date}"
+  },
+  "topics": {
+    "energy": "الطاقة",
+    "environment": "البيئة",
+    "migration": "الهجرة",
+    "asylum": "اللجوء",
+    "transport": "النقل",
+    "health": "الصحة",
+    "taxes": "الضرائب",
+    "budget": "الميزانية",
+    "consumerProtection": "حماية المستهلك",
+    "housing": "الإسكان",
+    "pensions": "التقاعد",
+    "social": "الشؤون الاجتماعية",
+    "labour": "العمل",
+    "law": "القانون",
+    "internalSecurity": "الأمن الداخلي",
+    "education": "التعليم",
+    "foreignPolicy": "السياسة الخارجية",
+    "defence": "الدفاع",
+    "sport": "الرياضة"
+  },
+  "status": {
+    "loading": "جارٍ التحميل…",
+    "unreachableTitle": "غير متاح حالياً",
+    "unreachableReload": "تعذر تحميل Stimmt’s? في الوقت الحالي. يُرجى المحاولة مجدداً بعد قليل.",
+    "unreachableCheck": "تعذر تحميل Stimmt’s? في الوقت الحالي. يُرجى التحقق من الاتصال والمحاولة مجدداً.",
+    "retry": "إعادة المحاولة",
+    "comingSoonTitle": "قريباً",
+    "comingSoonText": "الاختبار اليومي من wahl.chat: كيف صوّتت الأحزاب في Bundestag؟ يُرجى زيارتنا مجدداً قريباً.",
+    "runOverTitle": "انتهت الفترة التشريعية",
+    "runOverText": "{count, plural, zero {لم يُجرَ أي اختبار في هذه الجولة. يجري إعداد المزيد من الاختبارات. يُرجى البقاء على اطّلاع!} one {انتهى الاختبار الوحيد في هذه الجولة. يجري إعداد المزيد من الاختبارات. يُرجى البقاء على اطّلاع!} two {انتهى كلا اختباري هذه الجولة. يجري إعداد المزيد من الاختبارات. يُرجى البقاء على اطّلاع!} few {انتهت جميع الاختبارات الـ # في هذه الجولة. يجري إعداد المزيد من الاختبارات. يُرجى البقاء على اطّلاع!} many {انتهت جميع الاختبارات الـ # في هذه الجولة. يجري إعداد المزيد من الاختبارات. يُرجى البقاء على اطّلاع!} other {انتهت جميع الاختبارات الـ # في هذه الجولة. يجري إعداد المزيد من الاختبارات. يُرجى البقاء على اطّلاع!}}",
+    "beforeLaunchTitle": "الانطلاق قريباً",
+    "beforeLaunchText": "ينطلق Stimmt’s? في {date}. ومن حينها، اختبار جديد كل يوم: كيف صوّتت الأحزاب في Bundestag؟",
+    "startsIn": "ينطلق Stimmt’s? خلال",
+    "nextIn": "الاختبار التالي خلال"
+  },
+  "preview": {
+    "bar": "وضع المعاينة · اليوم {day} · فتح يوم آخر باستخدام ?day=N",
+    "resetPuzzle": "إعادة ضبط هذا الاختبار",
+    "resetAll": "إعادة ضبط الكل"
+  },
+  "newDay": {
+    "leftOpen": "<b>يوم جديد، اختبار جديد.</b> انتهت مسابقة الأمس عند منتصف الليل، وللأسف لا تُحسب التوقعات غير المكتملة.",
+    "ended": "<b>يوم جديد، اختبار جديد.</b> انتهت مسابقة الأمس عند منتصف الليل.",
+    "close": "إغلاق الإشعار"
+  },
+  "howTo": {
+    "title": "طريقة العمل",
+    "step1": "كل يوم تصويت اسمي حقيقي من Bundestag الحالي (منذ عام 2025). قد يعود التصويت إلى بضعة أشهر مضت.",
+    "step2": "ضع توقعك لكل كتلة برلمانية: نعم، لا، أو امتناع، بحسب ما تعتقد أن أغلبية الأعضاء صوتت به.",
+    "step3": "بعد ذلك ستشاهد كيف كان التصويت في الواقع وعدد توقعاتك الصحيحة.",
+    "step4": "يبدأ الاختبار التالي عند منتصف الليل.",
+    "ok": "تم الفهم"
+  },
+  "start": {
+    "task": "خمن كيف صوتت الكتل البرلمانية الخمس.",
+    "parties": "خمس كتل برلمانية، لم يتم التوقع بعد",
+    "daily": "اختبار اليوم",
+    "yesIs": "يعني: {meaning}",
+    "more": "المزيد من المعلومات",
+    "less": "عرض أقل",
+    "go": "لنبدأ"
+  },
+  "moreInfo": {
+    "back": "العودة إلى النقاط",
+    "documentHeading": "Drucksache {number} بتاريخ {date}",
+    "voteHeading": "تصويت اسمي بتاريخ {date}",
+    "document": "الوثيقة",
+    "kind": "النوع",
+    "documentKind": "{type} {submitter}، الدورة التشريعية {period}",
+    "submitterFraktion": "للكتلة البرلمانية {fraktion}",
+    "officialTitle": "العنوان الرسمي",
+    "voted": "تم التصويت",
+    "votedOn": "{date}، اسمي",
+    "votedOnIn": "{date}، اسمي، وفق صيغة {label}",
+    "pdf": "Drucksache {number} (PDF)",
+    "votedInPdf": "{number} (PDF)",
+    "summaryBy": "ملخص من wahl.chat"
+  },
+  "keyPoints": {
+    "label": "النقاط الرئيسية",
+    "source": "{document} · ص. {page}",
+    "sourceContext": "، المصدر: Drucksache {document}، الصفحة {page}"
+  },
+  "yesMeans": {
+    "means": "يعني: {meaning}",
+    "full": "«نعم» تعني: {meaning}"
+  },
+  "screens": {
+    "heading": "أصحيح هذا؟ رقم {number}: {screen}",
+    "result": "نتيجتك",
+    "answering": "تقديم التوقعات",
+    "review": "توقعاتك",
+    "votes": "هكذا تم التصويت",
+    "reveal": "كشف النتيجة"
+  },
+  "guess": {
+    "announce": "الحزب {current} من {total}: {party}",
+    "progress": "الحزب {current} من {total} · {seats} مقعدًا",
+    "question": "كيف صوت الحزب؟",
+    "edit": "{party}: {answer}. تغيير",
+    "about": "ما الموضوع؟"
+  },
+  "review": {
+    "title": "توقعاتك",
+    "hint": "اضغط على حزب لتغيير التوقع.",
+    "reveal": "كشف النتيجة"
+  },
+  "reveal": {
+    "outcome": "{outcome, select, accepted {وافق Bundestag.} other {رفض Bundestag.}}",
+    "tips": "توقعاتك",
+    "votes": "هكذا تم التصويت",
+    "revealAll": "كشف النتيجة",
+    "orTap": "أو اضغط على حزب.",
+    "backToResult": "العودة إلى النتيجة",
+    "correct": "صحيح",
+    "wrong": "خطأ",
+    "rowHidden": "{party}، كشف",
+    "rowHiddenTip": "{party}، توقعك {tip}، كشف",
+    "rowShown": "{party}، صوت {vote}",
+    "rowRight": "{party}، صوت {vote}، صحيح",
+    "rowWrong": "{party}، صوت {vote}، خطأ",
+    "rowTipRight": "{party}، توقعك {tip}، صوت {vote}، صحيح",
+    "rowTipWrong": "{party}، توقعك {tip}، صوت {vote}، خطأ"
+  },
+  "legend": {
+    "tipYes": "توقع نعم",
+    "tipNo": "توقع لا",
+    "tipAbstain": "توقع امتناع",
+    "unaffiliated": "غير منتمٍ لكتلة"
+  },
+  "chamber": {
+    "summary": "توزيع المقاعد في Bundestag، {total} مقعدًا.",
+    "party": "{party}: {state}",
+    "revealed": "{yes} نعم، {no} لا، {abstain} امتناع، {absent} غائب",
+    "guessed": "توقعك: {answer}",
+    "active": "قيد السؤال الآن",
+    "pending": "ما زال مفتوحًا",
+    "unaffiliated": "{count} من النواب غير المنتمين لكتلة على الهامش الأيمن.",
+    "seats": "مقاعد",
+    "parties": "أحزاب",
+    "yesNo": "نعم : لا"
+  },
+  "voteCard": {
+    "kind": "{topic} · تصويت بالاسم",
+    "votes": "الأصوات",
+    "yes": "{count} نعم",
+    "no": "{count} لا",
+    "abstain": "{count} امتناع",
+    "noShow": "{count} غير مشارك",
+    "source": "المصدر",
+    "sourceLabel": "المصدر: {label}"
+  },
+  "result": {
+    "region": "نتيجتك",
+    "regionPeriod": "فترتك الانتخابية",
+    "score": "{correct} من {total} <label>صحيح</label>",
+    "tipsPerParty": "توقعاتك لكل حزب",
+    "cardsCast": "تم تقديم <num>{count}/{total}</num> بطاقة تصويت",
+    "day": "اليوم {day}",
+    "ofDays": "من {total}",
+    "castHint": "إسقاط بطاقة التصويت",
+    "castHintDrag": "سحب بطاقة التصويت إلى صندوق الاقتراع",
+    "castDone": "بطاقة التصويت في صندوق الاقتراع",
+    "backToNews": "العودة إلى الأخبار",
+    "backToDeck": "العودة إلى البطاقات"
+  },
+  "closing": {
+    "summary": "تم لعب <num>{played}/{days}</num> يوماً · <num>{correct}/{possible}</num> صحيح"
+  },
+  "card": {
+    "label": "بطاقة تصويت بتاريخ {date}",
+    "labelScore": "بطاقة تصويت بتاريخ {date}، {score} من {max} صحيح",
+    "labelMissed": "بطاقة تصويت بتاريخ {date}، فائتة",
+    "cast": "{label}. إسقاط في صندوق الاقتراع",
+    "stamp": "{score}/{max} صحيح",
+    "missed": "فائتة"
+  },
+  "deck": {
+    "heading": "بطاقات التصويت الخاصة بك",
+    "empty": "هنا تتجمع بطاقات التصويت الخاصة بك",
+    "open": "بطاقة تصويت بتاريخ {date}، {score} من {max} صحيح. عرض النتيجة",
+    "unfold": "بطاقة تصويت بتاريخ {date}، {score} من {max} صحيح. توسيع",
+    "viewResult": "عرض النتيجة"
+  },
+  "period": {
+    "played": "رقم {number}، {score} من {max} صحيح",
+    "missed": "رقم {number}، فائتة",
+    "future": "لم تُلعب بعد",
+    "open": "{label}. عرض الاختبار"
+  },
+  "share": {
+    "button": "مشاركة النتيجة",
+    "copied": "تم النسخ ✓",
+    "copiedStatus": "تم نسخ النتيجة",
+    "copyFailed": "لم تنجح عملية النسخ. يُرجى تحديد النص ونسخه بنفسك",
+    "invitationPerfect": "هل يمكنك تحقيق ذلك أيضاً؟",
+    "invitationMore": "هل يمكنك تحقيق المزيد؟",
+    "resultText": "{title}: كيف صوّتت الكتل البرلمانية؟ حصلتُ على {correct} من {total}. {invitation}",
+    "closingLine": "أهذا صحيح؟ · تم لعب {played} من {days} يوماً · {correct}/{possible} إجابة صحيحة",
+    "closingText": "اختبار wahl.chat: كيف صوّتت الأحزاب في Bundestag؟",
+    "challengePerfect": "هل يمكنك تحقيق {score}/{max} أيضاً؟",
+    "challengeMore": "هل يمكنك تحقيق أكثر من {score}/{max}؟"
+  },
+  "shareImage": {
+    "card": "بطاقة التصويت",
+    "number": "رقم {number} · {day}",
+    "score": "{score} من {max}",
+    "right": "تخمين صحيح",
+    "stamp": "تم التصويت",
+    "everyDay": "اختبار جديد كل يوم.",
+    "period": "اليوم {day} من {total}"
+  },
+  "chat": {
+    "heading": "معرفة المزيد عن هذا التصويت",
+    "expanded": "الإجابة معروضة · طي",
+    "collapsed": "الإجابة مطوية · عرض",
+    "continue": "المتابعة في الدردشة",
+    "suggestions": "أسئلة مقترحة",
+    "inputLabel": "سؤال حول هذا التصويت",
+    "placeholder": "سؤال حول هذا التصويت …",
+    "send": "إرسال السؤال",
+    "failed": "لم تنجح العملية.",
+    "askInChat": "متابعة طرح الأسئلة في الدردشة →",
+    "reasons": "ما الأسباب التي ذُكرت لهذا التصويت؟"
+  },
+  "style": {
+    "change": "تغيير النمط",
+    "changeFresh": "تغيير النمط. تم فتح نمط جديد",
+    "close": "إغلاق",
+    "description": "اختيار النمط لنتيجتك وصورة المشاركة.",
+    "daysPlayed": "{count, plural, zero {تم اللعب <b>#</b> يوم} one {تم اللعب <b>يومًا واحدًا</b>} two {تم اللعب <b>يومين</b>} few {تم اللعب <b>#</b> أيام} many {تم اللعب <b>#</b> يومًا} other {تم اللعب <b>#</b> يوم}}",
+    "group": "نمط النتيجة وصورة المشاركة",
+    "use": "استخدام {style}",
+    "new": "جديد",
+    "newLower": "جديد",
+    "always": "دائماً",
+    "fromDays": "بدءاً من {days} أيام",
+    "days": "{days} أيام",
+    "bar": "{days} من أصل {total} يوماً. تتوفر الأنماط عند {milestones} و{last} يوماً",
+    "names": {
+      "standard": "افتراضي",
+      "papier": "ورق",
+      "kuppel": "قبة",
+      "nacht": "ليل",
+      "festlich": "احتفالي",
+      "gold": "ذهبي"
+    }
+  },
+  "feedCard": {
+    "staticLabel": "أهذا صحيح؟: اختبار جديد كل يوم. لنبدأ",
+    "label": "أهذا صحيح؟: اليوم: {name}. اختبار جديد كل يوم. متبقٍ {remaining}. لنبدأ",
+    "today": "اليوم: {name}",
+    "everyDay": "اختبار جديد كل يوم",
+    "go": "لنبدأ",
+    "playedLabel": "أهذا صحيح؟ تم اللعب اليوم: {correct} من {total} صحيح. عرض النتيجة",
+    "played": "· تم اللعب اليوم",
+    "lessThanMinute": "أقل من دقيقة واحدة",
+    "hours": "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
+    "minutes": "{count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}"
+  },
+  "feedback": {
+    "label": "سؤال قصير حول \"أهذا صحيح؟\"",
+    "thanks": "شكراً لك!",
+    "question": "<b>\"أهذا صحيح؟\" لعبة جديدة.</b> هل ننشئ المزيد من الألعاب الصغيرة؟",
+    "yes": "نعم، بكل سرور",
+    "no": "لا، يفضل عدم ذلك",
+    "close": "إغلاق"
+  }
+}

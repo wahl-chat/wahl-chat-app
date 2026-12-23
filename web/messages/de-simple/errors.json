@@ -1,0 +1,11 @@
+{
+  "generic": "Es gibt einen Fehler.",
+  "reloadPage": "Es gibt einen Fehler. Bitte lade die Seite neu.",
+  "reloadAndRetry": "Es gibt einen Fehler. Bitte lade die Seite neu. Versuche es dann noch einmal.",
+  "answerLoadFailed": "Wir konnten die Antwort nicht laden. Bitte versuche es noch einmal.",
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Diese Seite gibt es nicht oder nicht mehr. Auf der Startseite siehst du, was gerade im Bundestag passiert. Von dort kommst du auch zum Chat.",
+    "home": "Zur Startseite"
+  }
+}

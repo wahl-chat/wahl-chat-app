@@ -1,0 +1,230 @@
+{
+  "dislikeFeedback": {
+    "title": "Rückmeldung geben",
+    "description": "Was gefällt dir nicht an dieser Antwort?",
+    "placeholder": "Bitte schreibe hier deine Rückmeldung. (Freiwillig)",
+    "submit": "Rückmeldung geben"
+  },
+  "header": {
+    "openMenu": "Menü öffnen"
+  },
+  "emptyView": {
+    "party": "Stelle deine Fragen an die Dokumente von der Partei <bold>{party}</bold>. Vergleiche die Antworten mit den Antworten von anderen Parteien.",
+    "general": "Stelle Fragen zu allen Themen rund um die <bold>{election}</bold>. Frage die Parteien direkt nach ihren Zielen im Wahlprogramm. In einem Wahlprogramm stehen die Pläne von einer Partei.",
+    "groupIntro": "Starte deinen Chat zum Vergleichen mit diesen Parteien"
+  },
+  "partySelect": {
+    "title": "Parteien auswählen",
+    "descriptionChange": "Ändere die ausgewählten Parteien.",
+    "descriptionStart": "Wähle bis zu 7 Parteien für den Chat aus.",
+    "maxReached": "Du kannst höchstens {max} Parteien auswählen.",
+    "submitChange": "Parteien ändern",
+    "submitStart": "Chat zum Vergleichen starten"
+  },
+  "rateLimit": {
+    "title": "Der Server hat gerade zu viel zu tun!",
+    "description": "Chatte mit den vorgeschlagenen Fragen weiter. Oder <bold>melde dich an</bold>. Dann kannst du eigene Fragen stellen.",
+    "login": "Anmelden"
+  },
+  "input": {
+    "placeholder": "Schreibe eine Nachricht...",
+    "label": "Nachricht"
+  },
+  "markdown": {
+    "referenceTooltip": "{source} - Seite: {page}",
+    "referenceFallback": "Quelle {number}",
+    "videoReference": "Video {name}",
+    "summary": "Kurz gesagt",
+    "backToSummary": "Zurück zu Kurz gesagt"
+  },
+  "messageIcon": {
+    "noParty": "Du hast keine Partei ausgewählt."
+  },
+  "pledgeTracker": {
+    "dialogDescription": "Zeitleisten zu politischen Zielen. PledgeTracker hat sie erstellt.",
+    "matchCount": "{count, plural, one {# passendes Ziel} other {# passende Ziele}} zu diesem Gespräch",
+    "pledgeTab": "Ziel {number}",
+    "pledgeDate": "Ziel vom {date}",
+    "status": "Stand: <value>{status}</value>",
+    "showMoreEvents": "{count} weitere Ereignisse anzeigen",
+    "newestEvent": "Neuestes Ereignis",
+    "more": "Mehr",
+    "less": "Weniger",
+    "source": "Quelle",
+    "tagline": "PledgeTracker ist ein Projekt von der Forschungsgruppe von Professor Andreas Vlachos. Die Forschungsgruppe arbeitet an der University of Cambridge.",
+    "detail": "wahl.chat zeigt politische Ziele auf einer Zeitleiste. Die Infos kommen aus öffentlichen Quellen. Wir arbeiten noch an dieser Funktion. Manche Ergebnisse fehlen vielleicht noch.",
+    "evidenceCount": "{count, plural, one {# Beleg} other {# Belege}}",
+    "latest": "zuletzt am {date}",
+    "otherPledges": "{count, plural, one {+# weiteres Ziel} other {+# weitere Ziele}}",
+    "buttonSubtitle": "Ziele im Verlauf",
+    "quotedClaim": "„{claim}“",
+    "fallbackTitle": "Passende Ziele von der Partei",
+    "cta": "Umsetzung ansehen"
+  },
+  "proCon": {
+    "buttonTooltip": "Ordne die Meinung ein: Dafür oder Dagegen",
+    "button": "Position einordnen",
+    "loading": {
+      "understand": "Thema verstehen...",
+      "feasibility": "Prüfen, ob es möglich ist...",
+      "shortTerm": "Schnelle Folgen suchen...",
+      "longTerm": "Spätere Folgen suchen...",
+      "finish": "Prüfung beenden..."
+    },
+    "collapsedHint": "Diese Nachricht enthält eine <bold>eingeordnete Position</bold>.",
+    "poweredBy": "Powered by Perplexity",
+    "hide": "Verbergen",
+    "show": "Anzeigen"
+  },
+  "userMessage": {
+    "reloadToResend": "Bitte lade die Seite neu. Dann kannst du die Nachricht noch einmal senden.",
+    "resend": "Noch einmal senden",
+    "focus": "Fokus: {parties}"
+  },
+  "view": {
+    "loading": "Der Chat lädt …",
+    "answerLanguageNote": "Die Antworten hier sind in Standard-Deutsch. Sie sind nicht in Einfacher Sprache."
+  },
+  "votes": {
+    "yes": "Ja",
+    "no": "Nein",
+    "abstain": "Enthaltung",
+    "notVoted": "Nicht abgestimmt",
+    "votesLabel": "Abstimmungen",
+    "noValidVotes": "Es gibt keine gültigen Stimmen",
+    "noResults": "Wir konnten keine Ergebnisse finden",
+    "outcome": "Der Antrag ist <bold>{outcome, select, accepted {angenommen.} rejected {abgelehnt.} other {unentschieden.}}</bold>",
+    "outcomePercentage": "{outcome, select, tie {Der Antrag war unentschieden mit jeweils {percentage}% der Stimmen.} accepted {Der Antrag wurde mit {percentage}% der Stimmen angenommen.} other {Der Antrag wurde mit {percentage}% der Stimmen abgelehnt.}}",
+    "nonAttached": "Abgeordnete ohne Partei",
+    "selectParty": "Wähle eine Partei",
+    "members": "Mitglieder"
+  },
+  "votingBehavior": {
+    "showVotes": "Abstimmungen anzeigen",
+    "detailTitle": "So wurde abgestimmt",
+    "detailDescription": "Diese Nachricht zeigt mehr Infos dazu, wie die Partei abgestimmt hat.",
+    "description": "Beschreibung",
+    "toSource": "Zur Quelle",
+    "furtherLinks": "Weitere Links",
+    "loading": {
+      "motions": "Suche in den Anträgen vom Bundestag...",
+      "protocols": "Suche in den Protokollen von Abstimmungen...",
+      "submitters": "Prüfe Infos zu den Antrag-Stellern...",
+      "compare": "Vergleiche Informationen...",
+      "summarize": "Fasse Ergebnisse zusammen..."
+    },
+    "referenceName": "Abstimmung {id}",
+    "collapsedHint": "Diese Nachricht enthält mehr Infos dazu, wie die Partei <bold>abgestimmt hat</bold>.",
+    "hide": "Verbergen",
+    "show": "Anzeigen",
+    "submittingParties": "{count, plural, one {Partei, die das einreicht} other {Parteien, die das einreichen}}",
+    "buttonTooltip": "Prüfe, wie die Partei abgestimmt hat",
+    "button": "Wie die Partei abgestimmt hat"
+  },
+  "copy": {
+    "copied": "Text wurde kopiert",
+    "label": "Kopieren"
+  },
+  "newChat": {
+    "tooltip": "Starte einen neuen Chat",
+    "title": "Neuer Chat",
+    "description": "Starte einen neuen Chat."
+  },
+  "partyDetails": {
+    "candidate": "Spitzenkandidat oder Spitzenkandidatin: <bold>{name}</bold>",
+    "website": "Erfahre mehr über die Partei auf <link>{url}</link>",
+    "manifesto": "Oder lies das <link>Wahlprogramm</link>"
+  },
+  "theme": {
+    "toggle": "Farben ändern",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "thinking": {
+    "findSources": "Suche wichtige Quellen...",
+    "analyseSources": "Prüfe Quellen...",
+    "processData": "Verarbeite Daten...",
+    "generateResults": "Erstelle Ergebnisse...",
+    "finish": "Schließe ab..."
+  },
+  "survey": {
+    "title": "👆🏼 Hilf uns, wahl.chat besser zu machen!",
+    "description": "Sag uns deine Meinung zu diesem Chat und wahl.chat. Wir freuen uns darauf!",
+    "close": "Schließen",
+    "start": "Umfrage starten"
+  },
+  "sidebar": {
+    "mobileDescription": "Starte einen neuen Chat. Oder wähle ein früheres Gespräch aus.",
+    "home": "Startseite",
+    "newChat": "Neuer Chat",
+    "support": "Unterstütze wahl.chat",
+    "login": "Anmelden",
+    "account": "Dein Konto",
+    "donate": "Spenden",
+    "feedback": "Rückmeldung",
+    "loadingHistory": "Lade Verlauf...",
+    "information": "Informationen",
+    "about": "Über wahl.chat",
+    "howTo": "Wie funktioniert wahl.chat?",
+    "sources": "Quellen",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "history": "Verlauf",
+    "compareParties": "Parteien vergleichen",
+    "swiperTeaser": {
+      "description": "Finde jetzt die passende Partei.",
+      "cta": "Wahl Swiper"
+    },
+    "tvTeaser": {
+      "missed": "Warst du beim Quadrell nicht dabei?",
+      "compare": "Vergleiche die Themen bei uns.",
+      "cta": "Aktuelle Themen"
+    }
+  },
+  "iframe": {
+    "title": "Du brauchst eine Erlaubnis zum Einbinden",
+    "description": "Du möchtest wahl.chat in einem iFrame nutzen? Schreib uns bitte eine E-Mail an <email>info@wahl.chat</email>.",
+    "close": "Schließen",
+    "contact": "Schreib uns"
+  },
+  "stickyInput": {
+    "placeholder": "Frage die Parteien...",
+    "submit": "Frage senden"
+  },
+  "partyCards": {
+    "selected": "{name} (ausgewählt)",
+    "startChatWith": "Chat mit {name} starten",
+    "selectable": "Parteien zur Auswahl",
+    "available": "Verfügbare Parteien",
+    "showFewer": "Weniger Parteien anzeigen",
+    "showMore": "Mehr Parteien anzeigen",
+    "fewerParties": "Weniger Parteien",
+    "moreParties": "Mehr Parteien",
+    "furtherParties": "Weitere Parteien"
+  },
+  "metadata": {
+    "partyTitle": "Chat mit {party} – {election}",
+    "title": "Chat – {election}",
+    "partyDescription": "Frage {party} nach Meinungen und Themen zur {election}. Bei wahl.chat bekommst du Antworten mit Quellen.",
+    "description": "Vergleiche im Chat, was die Parteien zur {election} sagen. Bei wahl.chat bekommst du Antworten mit Quellen."
+  },
+  "error": {
+    "oops": "Ups!",
+    "title": "Etwas hat nicht geklappt.",
+    "retry": "Versuche es noch einmal"
+  },
+  "store": {
+    "proConFailed": "Wir konnten die Meinungen dafür und dagegen nicht laden.",
+    "waitForAnswer": "Bitte warte, bis die aktuelle Antwort fertig ist.",
+    "sessionOutOfSync": "Der Chat ist nicht aktuell.",
+    "chatNotReady": "Der Chat ist noch nicht bereit. Bitte lade die Seite neu.",
+    "answerFailed": "Die Antwort konnte nicht geladen werden. Bitte versuche es noch einmal.",
+    "timeout": "Das hat zu lange gedauert. Die Antwort wurde abgebrochen.",
+    "streamFailed": "Die Antwort konnte nicht geladen werden.",
+    "sessionLoading": "Der Chat wird geladen …",
+    "sessionLoaded": "Chat geladen!",
+    "sessionLoadFailed": "Der Chat konnte nicht geladen werden",
+    "votingBehaviorFailed": "Fehler beim Laden vom Abstimmungs-Verhalten."
+  }
+}

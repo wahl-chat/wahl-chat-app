@@ -2,14 +2,18 @@
 #
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+import asyncio
 import json
 import re
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+import pytest
+
 from ingestion.feed.builder import FeedBuilder
 from ingestion.feed.prompts import TranslatedSegment, TranslationBatch
 from ingestion.i18n_catalog.translate_stimmts import (
+    LOCALES,
     needs_translation,
     puzzle_source_hash,
     run,
@@ -73,12 +77,29 @@ def _file(tmp_path: Path, *puzzles: dict) -> Path:
     return path
 
 
-def _run(path: Path, model: FakeModel, **kwargs: Any) -> Any:
-    builder = FeedBuilder(model)
+def _run(
+    path: Path, model: Any, locales: tuple[str, ...] = ("en",), concurrency: int = 4
+) -> Any:
+    builder = FeedBuilder(model, concurrency=concurrency)
     try:
-        return run(path, builder=builder, **kwargs)
+        return run(path, builder=builder, locales=locales)
     finally:
         builder.close()
+
+
+class TaggingModel:
+    """Answers each segment with ``<tag> <German>`` and records what it got."""
+
+    def __init__(self, tag: str) -> None:
+        self.tag, self.sent = tag, []
+
+    async def __call__(self, messages: list, schema: type) -> tuple[Any, str]:
+        found = _SEGMENT_RE.findall(messages[0].content)
+        self.sent += [de for _, de in found]
+        segments = [
+            TranslatedSegment(ref=ref, text=f"{self.tag} {de}") for ref, de in found
+        ]
+        return TranslationBatch(segments=segments), "fake"
 
 
 def test_the_hash_matches_the_web() -> None:
@@ -146,5 +167,61 @@ def test_a_lost_number_or_a_german_article_is_not_written(tmp_path: Path) -> Non
 def test_a_dry_run_lists_and_calls_nothing(tmp_path: Path) -> None:
     path = _file(tmp_path, PUZZLE)
     report = run(path, builder=None, dry_run=True)
-    assert report.pending == ["tankrabatt (en)"]
+    assert report.pending == [f"tankrabatt ({locale})" for locale in LOCALES]
     assert "translations" not in json.loads(path.read_text())[0]
+
+
+def test_other_languages_get_the_meaning_without_the_lead_in(tmp_path: Path) -> None:
+    # The screens strip only the German and English lead-in, and say it
+    # themselves.
+    path = _file(tmp_path, PUZZLE)
+    model = TaggingModel("PL")
+    report = _run(path, model, ("pl",))
+    assert report.translated == ["tankrabatt (pl)"]
+    assert "dem Gesetzentwurf zustimmen." in model.sent
+    assert not any("Ja bedeutet" in de for de in model.sent)
+    polish = json.loads(path.read_text())[0]["translations"]["pl"]
+    assert polish["yesMeans"] == "PL dem Gesetzentwurf zustimmen."
+    assert polish["sourceHash"] == puzzle_source_hash(PUZZLE)
+
+
+def test_einfache_sprache_keeps_the_lead_in(tmp_path: Path) -> None:
+    path = _file(tmp_path, PUZZLE)
+    model = TaggingModel("Einfach:")
+    _run(path, model, ("de-simple",))
+    assert "Ja bedeutet: dem Gesetzentwurf zustimmen." in model.sent
+
+
+class Stopped(BaseException):
+    """What a run stopped by hand raises: not an Exception, so no call
+    swallows it as a failed translation."""
+
+
+def test_a_stopped_run_keeps_what_it_finished(tmp_path: Path) -> None:
+    path = _file(tmp_path, PUZZLE)
+    english = FakeModel()
+
+    async def stop_after_english(messages: list, schema: type) -> tuple[Any, str]:
+        if english.calls:
+            raise Stopped
+        return await english(messages, schema)
+
+    with pytest.raises(Stopped):
+        _run(path, stop_after_english, ("en", "pl"), concurrency=1)
+    assert list(json.loads(path.read_text())[0]["translations"]) == ["en"]
+
+
+def test_translations_run_side_by_side(tmp_path: Path) -> None:
+    path = _file(tmp_path, PUZZLE)
+    running, most = 0, 0
+
+    async def slow(messages: list, schema: type) -> tuple[Any, str]:
+        nonlocal running, most
+        running += 1
+        most = max(most, running)
+        await asyncio.sleep(0.01)
+        running -= 1
+        return await TaggingModel("X")(messages, schema)
+
+    report = _run(path, slow, ("pl", "tr", "uk"), concurrency=2)
+    assert most == 2 and len(report.translated) == 3

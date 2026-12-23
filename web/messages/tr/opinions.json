@@ -1,0 +1,33 @@
+{
+  "consent": {
+    "title": "Görüşlerin kaydedilsin mi?",
+    "description": "Sadece senin onayınla",
+    "opinion": "Nasıl oy kullanacağın ve hangi pozisyonlara katıldığın siyasi görüşünü gösterir. Bunlar özel olarak korunan verilerdir. Bunları sadece onay verirsen kaydediyoruz.",
+    "storage": "Değerlendirmelerini hesabınla veya anonim kullanıcı kimliğinle, AB'deki sunucularda saklıyoruz. Kişisel bilgilerini başkalarıyla paylaşmıyoruz. Diğer kullanıcılar yalnızca tüm değerlendirmelerin anonim toplamını görür ve bu da ancak en az 10 yanıt olduğunda gösterilir. Bu toplamları, kullanıcılarımızın oylamaları ve pozisyonları genel olarak nasıl değerlendirdiğini göstermek için de kullanıyoruz.",
+    "withdraw": "Onayını dilediğin zaman geri çekebilirsin: menüdeki „Değerlendirmelerimi sil“ seçeneğinden veya gizlilik politikasından. Anonim bir kimlik altında kaydedilen verileri altı ay boyunca ziyaret etmediğinde siliyoruz. Daha fazla bilgi <link>Gizlilik Politikası</link>'nda.",
+    "no": "Hayır",
+    "yes": "Evet, kaydet"
+  },
+  "delete": {
+    "button": "Değerlendirmelerimi sil",
+    "title": "Değerlendirmelerim silinsin mi?",
+    "description": "Pozisyonlar ve oylamalara ilişkin tüm değerlendirmelerini siliyoruz ve genel sonuçlardan çıkarıyoruz. Böylece onayın geri çekilmiş olur.",
+    "cancel": "İptal",
+    "confirm": "Sil",
+    "done": "Değerlendirmelerin silindi.",
+    "failed": "Silme işlemi gerçekleşmedi. Lütfen tekrar dene."
+  },
+  "saveFailed": "Değerlendirmen kaydedilemedi.",
+  "vote": {
+    "question": "Sen nasıl oy kullanırdın?",
+    "accept": "Kabul et",
+    "reject": "Reddet",
+    "tooFew": "Bir sonuç için henüz yeterli oy yok"
+  },
+  "position": {
+    "rate": "{party} pozisyonunu değerlendir",
+    "question": "Bunu destekliyor musun?",
+    "agree": "Katılıyorum",
+    "disagree": "Katılmıyorum"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "notification": {
+    "stimmts": {
+      "title": "Stimmt das? Teste dein Wissen.",
+      "body": "Heute: {name}",
+      "play": "Jetzt spielen"
+    },
+    "hotTopic": {
+      "title": "Hot Topic",
+      "read": "Lesen",
+      "later": "Später"
+    }
+  },
+  "sheet": {
+    "welcome": {
+      "title": "Willkommen in der App",
+      "description": "Worüber dürfen wir dich informieren?"
+    },
+    "stimmts": {
+      "title": "Morgen gibt es ein neues Rätsel",
+      "description": "Sollen wir dich um 8 Uhr daran erinnern?"
+    },
+    "settings": {
+      "title": "Benachrichtigungen",
+      "description": "Worüber dürfen wir dich informieren?"
+    },
+    "topics": {
+      "stimmts": {
+        "name": "Stimmt das?",
+        "hint": "Jeden Tag ein neues Quiz"
+      },
+      "hot_topic": {
+        "name": "Hot Topics",
+        "hint": "Worüber es die meiste Diskussion gab."
+      }
+    },
+    "allow": "Benachrichtigungen erlauben",
+    "save": "Speichern",
+    "turnOff": "Benachrichtigungen ausschalten",
+    "later": "Nicht jetzt",
+    "footer": "Du kannst das jederzeit im Menü unter „Benachrichtigungen“ ändern. <link>Datenschutz</link>",
+    "denied": "Benachrichtigungen für wahl.chat sind gesperrt. Erlaube sie in den Einstellungen von deinem Gerät oder Browser. Dann kannst du sie hier einschalten.",
+    "failed": "Das hat nicht geklappt. Versuche es später noch einmal."
+  },
+  "menu": "Benachrichtigungen",
+  "installForReminder": {
+    "text": "Installiere die App. Dann erinnern wir dich an das nächste Rätsel.",
+    "button": "App installieren"
+  }
+}

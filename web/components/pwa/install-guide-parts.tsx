@@ -142,7 +142,7 @@ export function SelectionPickers({
                 onClick={() => onChange('iosVersion', version)}
                 className={cn(
                   FOCUS_RING,
-                  'flex min-w-0 flex-1 flex-col gap-1.5 rounded-xl border-2 p-1.5 text-left',
+                  'flex min-w-0 flex-1 flex-col gap-1.5 rounded-xl border-2 p-1.5 text-start',
                   selection.iosVersion === version
                     ? 'border-[var(--daily-ink)]'
                     : 'border-[var(--daily-border)]',

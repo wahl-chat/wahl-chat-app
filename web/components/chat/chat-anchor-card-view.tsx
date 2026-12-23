@@ -91,14 +91,14 @@ function AnchorCardView({
               onBack();
             }
           }}
-          className="-ml-1 flex shrink-0 items-center gap-0.5 self-start rounded-md p-1 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="-ms-1 flex shrink-0 items-center gap-0.5 self-start rounded-md p-1 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ChevronLeftIcon className="size-4" aria-hidden />
           {backLabel}
         </Link>
       )}
       <div className="flex flex-col rounded-xl border bg-muted/40">
-        <div className="flex items-center gap-3 p-2 pr-3">
+        <div className="flex items-center gap-3 p-2 pe-3">
           {pick ? (
             <FeedPickThumb pick={pick} className="w-20 md:w-24" />
           ) : (
@@ -163,7 +163,7 @@ function AnchorCardView({
           >
             {teaser && <p>{teaser}</p>}
             {details.keyPoints.length > 0 && (
-              <ul className="ml-4 list-disc space-y-1 text-muted-foreground">
+              <ul className="ms-4 list-disc space-y-1 text-muted-foreground">
                 {details.keyPoints.map((point) => (
                   <li key={point}>{point}</li>
                 ))}

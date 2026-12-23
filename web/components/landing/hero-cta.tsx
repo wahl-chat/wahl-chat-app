@@ -91,7 +91,7 @@ function HeroCta({ context }: { context: Context }) {
         // tree here would unmount and remount the link, dropping its DOM node
         // (and any focus on it) mid-scroll.
         <m.div
-          className={cn('z-50', isPinned ? 'fixed' : 'absolute left-0 top-0')}
+          className={cn('z-50', isPinned ? 'fixed' : 'absolute start-0 top-0')}
           style={
             isPinned
               ? { top: PINNED_TOP, right: PINNED_INSET, width, height }

@@ -206,6 +206,12 @@ def sanitize_references(text: str) -> str:
     return sanitized_text
 
 
+def unframed(text: str) -> str:
+    """Text to put inside a prompt's tag frame (``<source>``, ``<message>``):
+    no angle brackets, so it cannot close its frame, and on one line."""
+    return " ".join(text.replace("<", "‹").replace(">", "›").split())
+
+
 if __name__ == "__main__":
     text = """Die Grünen setzen sich für **gute Arbeit** und **faire Löhne** für Fabrikarbeiter ein. Sie wollen:
 

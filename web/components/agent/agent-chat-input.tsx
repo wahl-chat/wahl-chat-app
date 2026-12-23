@@ -79,10 +79,11 @@ export default function AgentChatInput({ onSubmit }: Props) {
     >
       <div className="relative">
         <TextareaAutosize
+          dir="auto"
           className={cn(
-            'block min-h-0 w-full resize-none border-0 bg-chat-input py-3 pl-4 text-[16px] leading-[1.5] shadow-none ring-0 focus-visible:ring-0 focus-visible:ring-offset-0',
+            'block min-h-0 w-full resize-none border-0 bg-chat-input py-3 ps-4 text-[16px] leading-[1.5] shadow-none ring-0 focus-visible:ring-0 focus-visible:ring-offset-0',
             'placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed',
-            'pr-12',
+            'pe-12',
           )}
           minRows={1}
           maxRows={MAX_ROWS}
@@ -95,7 +96,7 @@ export default function AgentChatInput({ onSubmit }: Props) {
           maxLength={3000}
         />
         {!isMultiLine && (
-          <div className="absolute bottom-2 right-2">{submitButton}</div>
+          <div className="absolute bottom-2 end-2">{submitButton}</div>
         )}
       </div>
 

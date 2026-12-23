@@ -1,0 +1,230 @@
+{
+  "dislikeFeedback": {
+    "title": "Prześlij opinię",
+    "description": "Co Ci się nie podoba w tej odpowiedzi?",
+    "placeholder": "Wpisz tutaj swoją opinię. (opcjonalnie)",
+    "submit": "Prześlij opinię"
+  },
+  "header": {
+    "openMenu": "Otwórz menu"
+  },
+  "emptyView": {
+    "party": "Zadaj pytania dokumentom partii <bold>{party}</bold> i porównaj jej odpowiedzi z odpowiedziami innych partii.",
+    "general": "Zadaj pytania na wszystkie tematy związane z <bold>{election}</bold> lub zapytaj partie bezpośrednio o ich stanowiska w programie wyborczym.",
+    "groupIntro": "Rozpocznij czat porównawczy z następującymi partiami"
+  },
+  "partySelect": {
+    "title": "Wybór partii",
+    "descriptionChange": "Zmień wybrane partie.",
+    "descriptionStart": "Wybierz do siedmiu partii, z którymi chcesz rozpocząć czat.",
+    "maxReached": "Możesz wybrać maksymalnie {max} partii",
+    "submitChange": "Zmień partie",
+    "submitStart": "Rozpocznij czat porównawczy"
+  },
+  "rateLimit": {
+    "title": "Serwer jest obecnie przeciążony!",
+    "description": "Kontynuuj czat, korzystając z sugerowanych pytań, lub <bold>zaloguj się</bold>, aby zadawać własne pytania.",
+    "login": "Zaloguj się"
+  },
+  "input": {
+    "placeholder": "Napisz wiadomość...",
+    "label": "Wiadomość"
+  },
+  "markdown": {
+    "referenceTooltip": "{source} - strona: {page}",
+    "referenceFallback": "Ref. {number}",
+    "videoReference": "Wideo {name}",
+    "summary": "W skrócie",
+    "backToSummary": "Wróć do: W skrócie"
+  },
+  "messageIcon": {
+    "noParty": "Nie wybrano żadnej partii"
+  },
+  "pledgeTracker": {
+    "dialogDescription": "Osie czasu celów politycznych, stworzone przez PledgeTracker.",
+    "matchCount": "{count, plural, one {# pasujący cel} few {# pasujące cele} many {# pasujących celów} other {# pasującego celu}} do tej rozmowy",
+    "pledgeTab": "Cel {number}",
+    "pledgeDate": "Cel z {date}",
+    "status": "Status: <value>{status}</value>",
+    "showMoreEvents": "Pokaż jeszcze {count} wydarzeń",
+    "newestEvent": "Najnowsze wydarzenie",
+    "more": "Więcej",
+    "less": "Mniej",
+    "source": "Źródło",
+    "tagline": "PledgeTracker to projekt grupy badawczej prof. Andreasa Vlachosa na University of Cambridge.",
+    "detail": "Tworzy osie czasu celów politycznych na podstawie publicznych źródeł. Funkcja jest jeszcze w fazie rozwoju, a wyniki mogą być niekompletne.",
+    "evidenceCount": "{count, plural, one {# źródło} few {# źródła} many {# źródeł} other {# źródła}}",
+    "latest": "ostatnio {date}",
+    "otherPledges": "{count, plural, one {+# kolejny cel} few {# kolejne cele} many {# kolejnych celów} other {# kolejnego celu}}",
+    "buttonSubtitle": "Cele na przestrzeni czasu",
+    "quotedClaim": "„{claim}”",
+    "fallbackTitle": "Pasujące cele partii",
+    "cta": "Zobacz realizację"
+  },
+  "proCon": {
+    "buttonTooltip": "Sklasyfikuj stanowisko jako „za” lub „przeciw”",
+    "button": "Sklasyfikuj stanowisko",
+    "loading": {
+      "understand": "Zrozumienie tematu...",
+      "feasibility": "Analiza wykonalności...",
+      "shortTerm": "Identyfikacja skutków krótkoterminowych...",
+      "longTerm": "Identyfikacja skutków długoterminowych...",
+      "finish": "Finalizacja analizy..."
+    },
+    "collapsedHint": "Ta wiadomość zawiera <bold>sklasyfikowane stanowisko</bold>.",
+    "poweredBy": "Powered by Perplexity",
+    "hide": "Ukryj",
+    "show": "Pokaż"
+  },
+  "userMessage": {
+    "reloadToResend": "Odśwież stronę, aby wysłać wiadomość ponownie.",
+    "resend": "Wyślij ponownie",
+    "focus": "Fokus: {parties}"
+  },
+  "view": {
+    "loading": "Ładowanie czatu…",
+    "answerLanguageNote": "Odpowiedzi są obecnie udzielane po niemiecku."
+  },
+  "votes": {
+    "yes": "Tak",
+    "no": "Nie",
+    "abstain": "Wstrzymanie się",
+    "notVoted": "Nie głosowano",
+    "votesLabel": "Głosowania",
+    "noValidVotes": "Nie oddano żadnych ważnych głosów",
+    "noResults": "Nie udało się ustalić wyników",
+    "outcome": "Wniosek został <bold>{outcome, select, accepted {przyjęty.} rejected {odrzucony.} other {nierozstrzygnięty.}}</bold>",
+    "outcomePercentage": "{outcome, select, tie {Wniosek nie został rozstrzygnięty – z wynikiem po {percentage}% głosów.} accepted {Wniosek został przyjęty z wynikiem {percentage}% głosów.} other {Wniosek został odrzucony z wynikiem {percentage}% głosów.}}",
+    "nonAttached": "Niezrzeszeni",
+    "selectParty": "Wybierz partię",
+    "members": "Członkowie"
+  },
+  "votingBehavior": {
+    "showVotes": "Pokaż głosowania",
+    "detailTitle": "Sposób głosowania",
+    "detailDescription": "Ta wiadomość zawiera dodatkowe informacje o sposobie głosowania partii.",
+    "description": "Opis",
+    "toSource": "Do źródła",
+    "furtherLinks": "Więcej linków",
+    "loading": {
+      "motions": "Przeszukiwanie wniosków Bundestagu...",
+      "protocols": "Przeszukiwanie protokołów głosowań...",
+      "submitters": "Analizowanie informacji o wnioskodawcach...",
+      "compare": "Porównywanie informacji...",
+      "summarize": "Podsumowywanie wyników..."
+    },
+    "referenceName": "Głos. {id}",
+    "collapsedHint": "Ta wiadomość zawiera dodatkowe informacje o <bold>sposobie głosowania</bold> partii.",
+    "hide": "Ukryj",
+    "show": "Pokaż",
+    "submittingParties": "{count, plural, one {Partia zgłaszająca} few {Partie zgłaszające} many {Partii zgłaszających} other {Partii zgłaszających}}",
+    "buttonTooltip": "Przeanalizuj sposób głosowania partii",
+    "button": "Sposób głosowania"
+  },
+  "copy": {
+    "copied": "Skopiowano tekst do schowka",
+    "label": "Kopiuj"
+  },
+  "newChat": {
+    "tooltip": "Utwórz nowy czat",
+    "title": "Nowy czat",
+    "description": "Utwórz nowy czat."
+  },
+  "partyDetails": {
+    "candidate": "Główny kandydat / kandydatka: <bold>{name}</bold>",
+    "website": "Dowiedz się więcej o partii na <link>{url}</link>",
+    "manifesto": "Albo przeczytaj <link>program wyborczy</link>"
+  },
+  "theme": {
+    "toggle": "Zmień schemat kolorów",
+    "light": "Jasny",
+    "dark": "Ciemny",
+    "system": "Systemowy"
+  },
+  "thinking": {
+    "findSources": "Wyszukiwanie istotnych źródeł...",
+    "analyseSources": "Analizowanie źródeł...",
+    "processData": "Przetwarzanie danych...",
+    "generateResults": "Generowanie wyników...",
+    "finish": "Finalizowanie..."
+  },
+  "survey": {
+    "title": "👆🏼 Pomóż nam ulepszyć wahl.chat!",
+    "description": "Będzie nam bardzo miło, jeśli podzielisz się z nami swoją opinią o tym czacie i naszej platformie.",
+    "close": "Zamknij",
+    "start": "Rozpocznij ankietę"
+  },
+  "sidebar": {
+    "mobileDescription": "Rozpocznij nowy czat lub wybierz poprzednią rozmowę.",
+    "home": "Strona główna",
+    "newChat": "Nowy czat",
+    "support": "Wesprzyj wahl.chat",
+    "login": "Zaloguj się",
+    "account": "Konto",
+    "donate": "Wesprzyj",
+    "feedback": "Opinia",
+    "loadingHistory": "Ładowanie historii...",
+    "information": "Informacje",
+    "about": "O wahl.chat",
+    "howTo": "Jak działa wahl.chat?",
+    "sources": "Źródła",
+    "imprint": "Nota prawna",
+    "privacy": "Ochrona danych",
+    "history": "Historia",
+    "compareParties": "Porównaj partie",
+    "swiperTeaser": {
+      "description": "Znajdź teraz odpowiednią partię.",
+      "cta": "Wahl Swiper"
+    },
+    "tvTeaser": {
+      "missed": "Ominął cię Quadrell?",
+      "compare": "Porównaj tematy u nas.",
+      "cta": "Aktualne tematy"
+    }
+  },
+  "iframe": {
+    "title": "Wymagana zgoda na osadzenie",
+    "description": "Aby korzystać z wahl.chat w ramce iFrame, skontaktuj się z nami pod adresem e-mail <email>info@wahl.chat</email>.",
+    "close": "Zamknij",
+    "contact": "Skontaktuj się z nami"
+  },
+  "stickyInput": {
+    "placeholder": "Zapytaj partie...",
+    "submit": "Wyślij pytanie"
+  },
+  "partyCards": {
+    "selected": "{name} (wybrano)",
+    "startChatWith": "Rozpocznij czat z {name}",
+    "selectable": "Partie do wyboru",
+    "available": "Dostępne partie",
+    "showFewer": "Pokaż mniej partii",
+    "showMore": "Pokaż więcej partii",
+    "fewerParties": "Mniej partii",
+    "moreParties": "Więcej partii",
+    "furtherParties": "Pozostałe partie"
+  },
+  "metadata": {
+    "partyTitle": "Czat z {party} – {election}",
+    "title": "Czat – {election}",
+    "partyDescription": "Zapytaj {party} o stanowiska i tematy dotyczące {election}. Odpowiedzi oparte na źródłach w wahl.chat.",
+    "description": "Porównaj stanowiska partii dotyczące {election} na czacie. Odpowiedzi oparte na źródłach w wahl.chat."
+  },
+  "error": {
+    "oops": "Ups!",
+    "title": "Coś poszło nie tak.",
+    "retry": "Spróbuj ponownie"
+  },
+  "store": {
+    "proConFailed": "Błąd podczas ładowania perspektywy za/przeciw.",
+    "waitForAnswer": "Poczekaj, aż bieżąca odpowiedź zostanie ukończona.",
+    "sessionOutOfSync": "Czat niezsynchronizowany",
+    "chatNotReady": "Czat nie jest jeszcze gotowy. Odśwież stronę.",
+    "answerFailed": "Nie udało się załadować odpowiedzi. Spróbuj ponownie.",
+    "timeout": "Przekroczono limit czasu — odpowiedź została przerwana.",
+    "streamFailed": "Nie udało się załadować odpowiedzi.",
+    "sessionLoading": "Ładowanie czatu …",
+    "sessionLoaded": "Czat załadowany!",
+    "sessionLoadFailed": "Nie udało się załadować czatu",
+    "votingBehaviorFailed": "Błąd podczas ładowania sposobu głosowania."
+  }
+}

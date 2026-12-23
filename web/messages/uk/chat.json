@@ -1,0 +1,230 @@
+{
+  "dislikeFeedback": {
+    "title": "Залишити відгук",
+    "description": "Що тобі не подобається в цій відповіді?",
+    "placeholder": "Будь ласка, введи свій відгук тут. (необов'язково)",
+    "submit": "Залишити відгук"
+  },
+  "header": {
+    "openMenu": "Відкрити меню"
+  },
+  "emptyView": {
+    "party": "Став свої запитання документам партії <bold>{party}</bold> та порівнюй її відповіді з відповідями інших партій.",
+    "general": "Став запитання на всі теми навколо <bold>{election}</bold> або питай партії напряму про їхні позиції у виборчій програмі.",
+    "groupIntro": "Почни свій порівняльний чат із такими партіями"
+  },
+  "partySelect": {
+    "title": "Вибір партій",
+    "descriptionChange": "Зміни обрані партії.",
+    "descriptionStart": "Обери до семи партій, з якими ти хочеш почати чат.",
+    "maxReached": "Ти можеш обрати максимум {max} партій",
+    "submitChange": "Змінити партії",
+    "submitStart": "Почати порівняльний чат"
+  },
+  "rateLimit": {
+    "title": "Сервер наразі перевантажений!",
+    "description": "Продовжуй спілкуватися за запропонованими запитаннями або <bold>увійди</bold>, щоб ставити власні запитання.",
+    "login": "Увійти"
+  },
+  "input": {
+    "placeholder": "Напиши повідомлення...",
+    "label": "Повідомлення"
+  },
+  "markdown": {
+    "referenceTooltip": "{source} - Сторінка: {page}",
+    "referenceFallback": "Посил. {number}",
+    "videoReference": "Відео {name}",
+    "summary": "Коротко",
+    "backToSummary": "Назад до «Коротко»"
+  },
+  "messageIcon": {
+    "noParty": "Жодної партії не обрано"
+  },
+  "pledgeTracker": {
+    "dialogDescription": "Хронологія політичних цілей, створена PledgeTracker.",
+    "matchCount": "{count, plural, one {# відповідна ціль} few {# відповідні цілі} many {# відповідних цілей} other {# відповідної цілі}} до цієї розмови",
+    "pledgeTab": "Ціль {number}",
+    "pledgeDate": "Ціль від {date}",
+    "status": "Статус: <value>{status}</value>",
+    "showMoreEvents": "Показати ще {count} подій",
+    "newestEvent": "Найновіша подія",
+    "more": "Більше",
+    "less": "Менше",
+    "source": "Джерело",
+    "tagline": "PledgeTracker — це проєкт дослідницької групи проф. Andreas Vlachos в University of Cambridge.",
+    "detail": "Він створює хронологію політичних цілей з відкритих джерел. Ця функція все ще перебуває в розробці, а результати можуть бути неповними.",
+    "evidenceCount": "{count, plural, one {# доказ} few {# докази} many {# доказів} other {# доказів}}",
+    "latest": "востаннє {date}",
+    "otherPledges": "{count, plural, one {+# додаткова ціль} few {+# додаткові цілі} many {+# додаткових цілей} other {+# додаткових цілей}}",
+    "buttonSubtitle": "Динаміка цілей",
+    "quotedClaim": "«{claim}»",
+    "fallbackTitle": "Відповідні цілі партії",
+    "cta": "Переглянути реалізацію"
+  },
+  "proCon": {
+    "buttonTooltip": "Класифікуй позицію як «за» чи «проти»",
+    "button": "Класифікувати позицію",
+    "loading": {
+      "understand": "Аналіз теми...",
+      "feasibility": "Аналіз здійсненності...",
+      "shortTerm": "Визначення короткострокових ефектів...",
+      "longTerm": "Визначення довгострокових ефектів...",
+      "finish": "Завершення аналізу..."
+    },
+    "collapsedHint": "Це повідомлення містить <bold>класифіковану позицію</bold>.",
+    "poweredBy": "Powered by Perplexity",
+    "hide": "Сховати",
+    "show": "Показати"
+  },
+  "userMessage": {
+    "reloadToResend": "Будь ласка, онови сторінку, щоб надіслати повідомлення знову.",
+    "resend": "Надіслати знову",
+    "focus": "Фокус: {parties}"
+  },
+  "view": {
+    "loading": "Чат завантажується…",
+    "answerLanguageNote": "Наразі відповіді надаються німецькою мовою."
+  },
+  "votes": {
+    "yes": "Так",
+    "no": "Ні",
+    "abstain": "Утрималися",
+    "notVoted": "Не голосували",
+    "votesLabel": "Голосування",
+    "noValidVotes": "Жодного дійсного голосу не подано",
+    "noResults": "Не вдалося отримати результати",
+    "outcome": "Пропозицію було <bold>{outcome, select, accepted {прийнято.} rejected {відхилено.} other {не визначено.}}</bold>",
+    "outcomePercentage": "{outcome, select, tie {Голосування щодо пропозиції завершилося внічию з {percentage}% голосів у кожної сторони.} accepted {Пропозицію було прийнято {percentage}% голосів.} other {Пропозицію було відхилено {percentage}% голосів.}}",
+    "nonAttached": "Позафракційні",
+    "selectParty": "Обери партію",
+    "members": "Члени"
+  },
+  "votingBehavior": {
+    "showVotes": "Показати голосування",
+    "detailTitle": "Характер голосування",
+    "detailDescription": "Це повідомлення містить додаткову інформацію про характер голосування партії.",
+    "description": "Опис",
+    "toSource": "До джерела",
+    "furtherLinks": "Додаткові посилання",
+    "loading": {
+      "motions": "Пошук у поданнях Bundestag...",
+      "protocols": "Пошук у протоколах голосування...",
+      "submitters": "Аналіз інформації про ініціаторів...",
+      "compare": "Порівняння інформації...",
+      "summarize": "Узагальнення результатів..."
+    },
+    "referenceName": "Голос. {id}",
+    "collapsedHint": "Це повідомлення містить додаткову інформацію про <bold>поведінку під час голосування</bold> партії.",
+    "hide": "Сховати",
+    "show": "Показати",
+    "submittingParties": "{count, plural, one {Партія, яка подала} few {Партії, які подали} many {Партій, які подали} other {Партії, які подали}}",
+    "buttonTooltip": "Аналізувати поведінку партії під час голосування",
+    "button": "Поведінка під час голосування"
+  },
+  "copy": {
+    "copied": "Текст скопійовано в буфер обміну",
+    "label": "Скопіювати"
+  },
+  "newChat": {
+    "tooltip": "Створити новий чат",
+    "title": "Новий чат",
+    "description": "Створити новий чат."
+  },
+  "partyDetails": {
+    "candidate": "Лідер(-ка) списку: <bold>{name}</bold>",
+    "website": "Дізнайся більше про партію на <link>{url}</link>",
+    "manifesto": "Або почитай <link>виборчу програму</link>"
+  },
+  "theme": {
+    "toggle": "Змінити колірну схему",
+    "light": "Світла",
+    "dark": "Темна",
+    "system": "Системна"
+  },
+  "thinking": {
+    "findSources": "Пошук відповідних джерел...",
+    "analyseSources": "Аналіз джерел...",
+    "processData": "Обробка даних...",
+    "generateResults": "Формування результатів...",
+    "finish": "Завершення..."
+  },
+  "survey": {
+    "title": "👆🏼 Допоможи нам покращити wahl.chat!",
+    "description": "Ми будемо дуже раді, якщо ти поділишся своїм відгуком про цей чат та нашу платформу.",
+    "close": "Закрити",
+    "start": "Розпочати опитування"
+  },
+  "sidebar": {
+    "mobileDescription": "Розпочни новий чат або вибери попередню розмову.",
+    "home": "Головна сторінка",
+    "newChat": "Новий чат",
+    "support": "Підтримай wahl.chat",
+    "login": "Увійти",
+    "account": "Акаунт",
+    "donate": "Підтримати",
+    "feedback": "Відгук",
+    "loadingHistory": "Завантаження історії...",
+    "information": "Інформація",
+    "about": "Про wahl.chat",
+    "howTo": "Як працює wahl.chat?",
+    "sources": "Джерела",
+    "imprint": "Вихідні дані",
+    "privacy": "Захист даних",
+    "history": "Історія",
+    "compareParties": "Порівняти партії",
+    "swiperTeaser": {
+      "description": "Знайди відповідну партію зараз.",
+      "cta": "Wahl Swiper"
+    },
+    "tvTeaser": {
+      "missed": "Не вдалося подивитися Quadrell?",
+      "compare": "Порівняй теми у нас.",
+      "cta": "Актуальні теми"
+    }
+  },
+  "iframe": {
+    "title": "Потрібен дозвіл на вбудовування",
+    "description": "Щоб використовувати wahl.chat в iFrame, будь ласка, зв’яжися з нами за електронною адресою <email>info@wahl.chat</email>.",
+    "close": "Закрити",
+    "contact": "Зв’яжися з нами"
+  },
+  "stickyInput": {
+    "placeholder": "Запитай у партій...",
+    "submit": "Надіслати запитання"
+  },
+  "partyCards": {
+    "selected": "{name} (обрано)",
+    "startChatWith": "Розпочати чат з {name}",
+    "selectable": "Партії на вибір",
+    "available": "Доступні партії",
+    "showFewer": "Показати менше партій",
+    "showMore": "Показати більше партій",
+    "fewerParties": "Менше партій",
+    "moreParties": "Більше партій",
+    "furtherParties": "Інші партії"
+  },
+  "metadata": {
+    "partyTitle": "Чат з {party} – {election}",
+    "title": "Чат – {election}",
+    "partyDescription": "Запитай {party} про позиції та теми {election}. Відповіді на основі джерел на wahl.chat.",
+    "description": "Порівняй позиції партій щодо {election} у чаті. Відповіді на основі джерел на wahl.chat."
+  },
+  "error": {
+    "oops": "Упс!",
+    "title": "Щось пішло не так.",
+    "retry": "Спробуй ще раз"
+  },
+  "store": {
+    "proConFailed": "Помилка під час завантаження перспективи «за» / «проти».",
+    "waitForAnswer": "Будь ласка, зачекай, поки завершиться поточна відповідь.",
+    "sessionOutOfSync": "Чат не синхронізовано",
+    "chatNotReady": "Чат ще не готовий. Будь ласка, онови сторінку.",
+    "answerFailed": "Не вдалося завантажити відповідь. Будь ласка, спробуй ще раз.",
+    "timeout": "Час очікування минув — відповідь перервано.",
+    "streamFailed": "Не вдалося завантажити відповідь.",
+    "sessionLoading": "Чат завантажується …",
+    "sessionLoaded": "Чат завантажено!",
+    "sessionLoadFailed": "Не вдалося завантажити чат",
+    "votingBehaviorFailed": "Помилка під час завантаження результатів голосування."
+  }
+}

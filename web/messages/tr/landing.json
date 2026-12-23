@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "wahl.chat ile siyaseti anla – seçim öncesi yapay zekâ sohbetin",
+    "description": "Wahl-O-Mat'a yapay zekâ destekli tamamlayıcı: Partileri genel kurul tutanakları, oylamalar ve seçim programları üzerinden anla. Şimdi bilinçli oy kullan!"
+  },
+  "jsonLd": {
+    "electionListName": "wahl.chat'teki seçimler"
+  },
+  "hero": {
+    "askQuestions": "Soru sor.",
+    "understandPolitics": "Siyaseti anla.",
+    "voteInformed": "Bilinçli oy kullan.",
+    "subhead": "Hangi parti sana uygun? Partileri genel kurul tutanakları, isimli oylamalar ve seçim programlarına dayalı olarak karşılaştır."
+  },
+  "heroElection": {
+    "yourElection": "Seçimin"
+  },
+  "heroCta": {
+    "label": "Şimdi bilgi edin",
+    "ariaLabel": "{name} hakkında şimdi bilgi edin"
+  },
+  "scrollCue": "Daha fazlasını öğren",
+  "sections": {
+    "otherElections": "wahl.chat'teki diğer seçimler",
+    "exampleQuestions": "Partilere örnek sorular"
+  },
+  "electionLinks": {
+    "navLabel": "Tüm seçimler",
+    "upcomingOn": "{date} tarihindeki seçim",
+    "concludedOn": "{date} tarihli seçim",
+    "showPast": "Geçmiş seçimleri göster"
+  },
+  "stats": {
+    "heading": "Rakamlar ve gerçekler",
+    "atLeast": "{value}+",
+    "users": "Kullanıcı",
+    "answeredQuestions": "yanıtlanan soru",
+    "supportedElections": "desteklenen seçim"
+  },
+  "dataSources": {
+    "sourcesPage": "Bunun arkasında hangi belgelerin bulunduğunu <link>kaynaklar sayfasında</link> bulabilirsin."
+  },
+  "footer": {
+    "product": "Ürün",
+    "about": "wahl.chat hakkında",
+    "legal": "Yasal bilgiler"
+  }
+}

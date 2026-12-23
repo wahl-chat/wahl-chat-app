@@ -4,6 +4,9 @@
 
 import hashlib
 
+import pytest
+
+from ingestion.feed.models import SIMPLE_GERMAN, TRANSLATED_LOCALES, Locale
 from ingestion.feed.prompts import (
     _ATTRIBUTION_RULE,
     _GROUNDING_RULE,
@@ -15,7 +18,11 @@ from ingestion.feed.prompts import (
     PositionCheck,
     VoteEnrichment,
     format_debate_prompt,
+    format_glossary_translation_prompt,
+    format_politician_translation_prompt,
     format_positions_prompt,
+    format_procedure_translation_prompt,
+    format_term_mapping_prompt,
     format_translation_prompt,
     format_verify_prompt,
     format_vote_prompt,
@@ -93,8 +100,24 @@ def test_the_check_gives_its_reason_before_its_verdict() -> None:
     assert list(PositionCheck.model_fields) == ["ref", "reason", "supported"]
 
 
-def test_translation_is_held_to_the_same_editorial_rules() -> None:
-    prompt = format_translation_prompt("Bundestag", "[I1]\nheadline: Test")
+def test_english_translation_prompts_change_only_on_purpose() -> None:
+    # A change here re-words what the stored English was translated with:
+    # bump the matching *_TRANSLATION_PROMPT_VERSION so it is redone.
+    segments = "[S1] Test"
+    expected = {
+        format_translation_prompt: "31aaf2006a4932c544f75e6509a051f93005810dcc10894f6d06bf29a5f88a62",
+        format_glossary_translation_prompt: "0a8765328656379ab233d4dc69cc63e747eaa6e4435cccf168fcde0c9f175ee9",
+        format_politician_translation_prompt: "2dd8d120bc29f38fe2d4e9dc4a9218e74c1d5e280e7644bac0de452f987d1f67",
+        format_procedure_translation_prompt: "5f796701ed2205094a61ddab0ffa66b53f51205aa29be4c8a8fc2aed198af8a4",
+        format_term_mapping_prompt: "d5d7e91da0940c2bcb9ba4efaf288f6358722480a2dd053fca5f7f73c27d4334",
+    }
+    for format_prompt, sha in expected.items():
+        assert _sha(format_prompt("Bundestag", segments, "en")) == sha, format_prompt
+
+
+@pytest.mark.parametrize("locale", TRANSLATED_LOCALES)
+def test_translation_is_held_to_the_same_editorial_rules(locale: Locale) -> None:
+    prompt = format_translation_prompt("Bundestag", "[I1]\nheadline: Test", locale)
     for rule in (
         _NEUTRALITY_RULE,
         _GROUNDING_RULE,
@@ -104,6 +127,31 @@ def test_translation_is_held_to_the_same_editorial_rules() -> None:
         assert rule in prompt
     assert "neutrale Übersicht" in prompt
     assert prompt.endswith("[I1]\nheadline: Test\n")
+
+
+@pytest.mark.parametrize("locale", TRANSLATED_LOCALES)
+def test_every_translation_prompt_names_its_own_language(locale: Locale) -> None:
+    prompts = [
+        format_translation_prompt("Bundestag", "", locale),
+        format_glossary_translation_prompt("Bundestag", "", locale),
+        format_procedure_translation_prompt("Bundestag", "", locale),
+        format_term_mapping_prompt("Bundestag", "", locale),
+    ]
+    if locale != SIMPLE_GERMAN:
+        prompts.append(format_politician_translation_prompt("Bundestag", "", locale))
+    for prompt in prompts:
+        # The English examples belong to the English prompts only.
+        if locale != "en":
+            assert "Federal" not in prompt
+        if locale == SIMPLE_GERMAN:
+            assert "Einfache" in prompt and "Leichte Sprache" not in prompt
+        else:
+            assert "Einfache" not in prompt
+
+
+def test_arabic_keeps_western_digits() -> None:
+    assert "westlichen Ziffern" in format_translation_prompt("Bundestag", "", "ar")
+    assert "westlichen Ziffern" not in format_translation_prompt("Bundestag", "", "tr")
 
 
 def test_votes_and_debates_are_tagged_alike() -> None:

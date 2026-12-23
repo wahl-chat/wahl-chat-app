@@ -260,7 +260,7 @@ function PlayedCard({ result }: { result: TodaysResult }) {
         total: result.total,
       })}
       className={cn(
-        'stimmts-feed-card flex items-center gap-3 pb-3 pl-3.5 pr-2.5 pt-2.5 text-[var(--daily-ink)] no-underline',
+        'stimmts-feed-card flex items-center gap-3 pb-3 ps-3.5 pe-2.5 pt-2.5 text-[var(--daily-ink)] no-underline',
         CARD_SURFACE,
         FOCUS_RING,
       )}
@@ -281,7 +281,7 @@ function PlayedCard({ result }: { result: TodaysResult }) {
           <span className="text-xl font-extrabold leading-6">
             {result.correct}/{result.total}
           </span>
-          <span aria-hidden className="ml-1 inline-flex flex-none gap-0.5">
+          <span aria-hidden className="ms-1 inline-flex flex-none gap-0.5">
             {result.verdicts.map((right, index) => (
               <span
                 // Seating order never changes within a result.
@@ -367,7 +367,7 @@ export function StimmtsInviteCard({
         {/* translate="no": a browser that auto-translates the page rewrites
             the text in place, which leaves the old time next to the new
             one. */}
-        <span translate="no" className="ml-auto flex-none tabular-nums">
+        <span translate="no" className="ms-auto flex-none tabular-nums">
           {remaining === null ? null : formatCountdown(remaining)}
         </span>
       </span>

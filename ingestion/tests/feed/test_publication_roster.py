@@ -134,7 +134,9 @@ def test_without_vertex_or_a_key_the_roster_is_openai_alone(
     assert _roster_names(monkeypatch, vertex=False) == {"openai-gpt-6.1-terra-minimal"}
 
 
-def test_gemini_3_7_leads_each_tier(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_gemini_3_7_leads_each_tier_and_openai_comes_last(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "key")
     monkeypatch.setattr(publication_llms, "vertex_enabled", lambda: True)
     monkeypatch.setattr(publication_llms, "vertex_project", lambda: "project")
@@ -145,6 +147,97 @@ def test_gemini_3_7_leads_each_tier(monkeypatch: pytest.MonkeyPatch) -> None:
         "vertex-gemini-3.7-flash-high",
         "vertex-gemini-3.6-flash-high",
         "google-gemini-3.7-flash-high",
-        "openai-gpt-6.1-terra-minimal",
         "google-gemini-3.6-flash-high",
+        "openai-gpt-6.1-terra-minimal",
     ]
+
+
+def _google_error(code: int, status: str) -> Exception:
+    from langchain_google_genai.chat_models import GoogleAPIError
+
+    return GoogleAPIError(
+        code=code,
+        response_json={"error": {"code": code, "message": "x", "status": status}},
+    )
+
+
+class _Flaky:
+    """Fails with ``errors`` in turn, then answers; counts its tries."""
+
+    def __init__(self, *errors: Exception) -> None:
+        self.errors, self.tries = list(errors), 0
+
+    def with_structured_output(self, schema: type) -> "_Flaky":
+        return self
+
+    async def ainvoke(self, messages: list) -> Any:
+        self.tries += 1
+        if self.errors:
+            raise self.errors.pop(0)
+        return Answer(text="ok")
+
+
+def _first(*entries: llm_clients.RosterLLM) -> str:
+    return asyncio.run(
+        llm_clients.structured_output_with_failover(list(entries), [], Answer)
+    )[1]
+
+
+def _entry(name: str, model: Any, priority: int, retries: int = 0) -> Any:
+    return llm_clients.RosterLLM(name, model, priority, retries=retries)
+
+
+@pytest.fixture
+def pauses(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    taken: list[float] = []
+
+    async def pause(seconds: float) -> None:
+        taken.append(seconds)
+
+    monkeypatch.setattr(llm_clients.asyncio, "sleep", pause)
+    return taken
+
+
+@pytest.mark.parametrize("code, status", [(503, "UNAVAILABLE"), (500, "INTERNAL")])
+def test_a_server_error_is_tried_again_after_a_pause(
+    pauses: list[float], code: int, status: str
+) -> None:
+    vertex = _Flaky(_google_error(code, status))
+    assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
+        "vertex"
+    )
+    assert vertex.tries == 2 and pauses == [llm_clients.RETRY_PAUSE_S]
+
+
+def test_the_roster_moves_on_once_the_retries_are_spent(pauses: list[float]) -> None:
+    vertex = _Flaky(*(_google_error(503, "UNAVAILABLE") for _ in range(2)))
+    assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
+        "next"
+    )
+    assert vertex.tries == 2
+
+
+@pytest.mark.parametrize(
+    "error",
+    [_google_error(504, "DEADLINE_EXCEEDED"), ValueError("does not fit the schema")],
+    ids=["deadline", "schema"],
+)
+def test_an_error_that_would_repeat_is_not_tried_again(
+    pauses: list[float], error: Exception
+) -> None:
+    vertex = _Flaky(error)
+    assert _first(_entry("vertex", vertex, 2, 1), _entry("next", _Flaky(), 1)) == (
+        "next"
+    )
+    assert vertex.tries == 1 and pauses == []
+
+
+def test_only_the_vertex_models_are_tried_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GOOGLE_API_KEY", "key")
+    monkeypatch.setattr(publication_llms, "vertex_enabled", lambda: True)
+    monkeypatch.setattr(publication_llms, "vertex_project", lambda: "project")
+    monkeypatch.setattr(publication_llms, "gemini", lambda *a, **k: object())
+    retried = {e.name for e in publication_llms._build_publication_llms() if e.retries}
+    assert retried == {"vertex-gemini-3.7-flash-high", "vertex-gemini-3.6-flash-high"}

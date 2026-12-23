@@ -137,12 +137,12 @@ function HeroLogo() {
     <>
       {/* Invisible, out of flow: only here so the morph can read width/left
           from CSS. Height is PINNED_HEIGHT so the C and the pinned pill stay
-          the same size. left-5 matches the page gutter (px-5), which is also
-          PINNED_INSET — absolute left-0 would sit on the padding edge and
+          the same size. start-5 matches the page gutter (px-5), which is also
+          PINNED_INSET — absolute start-0 would sit on the padding edge and
           measure 20px too far left. */}
       <div
         ref={placeholderRef}
-        className="pointer-events-none invisible absolute left-5 top-0 aspect-[880/114]"
+        className="pointer-events-none invisible absolute start-5 top-0 aspect-[880/114]"
         style={{ height: PINNED_HEIGHT }}
         aria-hidden="true"
       />

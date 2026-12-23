@@ -2,7 +2,7 @@ import { FOCUS_RING, META_TEXT } from '@/components/daily/card-styles';
 import { TranslationNotice } from '@/components/locale/translation-notice';
 import { DEFAULT_LOCALE } from '@/i18n/locales';
 import { feedDate, formatDate } from '@/lib/stimmts/labels';
-import { puzzleProseLocale } from '@/lib/stimmts/translation';
+import { puzzleProseLang, puzzleProseLocale } from '@/lib/stimmts/translation';
 import type { BillDocument, Puzzle } from '@/lib/stimmts/types';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, ArrowUpRight, ChevronUp } from 'lucide-react';
@@ -101,7 +101,7 @@ function MoreInfo({
       {/* Below md the front stays open above, so a front that already shows
           the briefing must not show it twice; from md up the front is gone. */}
       <p
-        lang={puzzleProseLocale(puzzle)}
+        lang={puzzleProseLang(puzzle)}
         className={cn(
           'hyphens-auto text-[15px] leading-[22px] text-[var(--daily-body)]',
           briefingOnFront && 'hidden md:block',

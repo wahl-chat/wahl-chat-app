@@ -1,0 +1,82 @@
+{
+  "loadingParties": "Wir laden die Parteien",
+  "changelogCard": {
+    "title": "Neue Parteien und Chats speichern 🚀🎉",
+    "body": "Du kannst dich jetzt bei uns anmelden. Dann speichern wir deine Chats. Du kannst jetzt auch mit der <bold>ÖDP</bold> und der <bold>Tierschutzpartei</bold> chatten."
+  },
+  "contactCard": {
+    "title": "Bleib auf dem Laufenden",
+    "description": "Finde uns auf Social Media oder schreibe uns eine E-Mail."
+  },
+  "contextIntro": {
+    "heading": "{name} – Meinungen von Parteien im Chat vergleichen",
+    "introWithDate": "Am {date} ist die Wahl in {location}. Auf wahl.chat kannst du den Parteien deine eigenen Fragen stellen. Zum Beispiel zu Mieten, Bildung, Klima oder Wirtschaft. Du kannst auch nach jedem anderen Thema fragen. Du musst keine 100 Seiten Wahlprogramm lesen. Du bekommst direkt eine Antwort auf deine Frage.",
+    "introWithoutDate": "In {location} wird bald gewählt. Auf wahl.chat kannst du den Parteien deine eigenen Fragen stellen. Zum Beispiel zu Mieten, Bildung, Klima oder Wirtschaft. Du kannst auch nach jedem anderen Thema fragen. Du musst keine 100 Seiten Wahlprogramm lesen. Du bekommst direkt eine Antwort auf deine Frage.",
+    "parties": "Für die {name} kannst du mit {parties} chatten. Du kannst auch mehrere Parteien gleichzeitig auswählen. So vergleichst du ihre Antworten zum selben Thema direkt nebeneinander.",
+    "sources": "Jede Antwort hat Quellen. wahl.chat zeigt die Stellen aus den Wahlprogrammen von den Parteien. Du kannst die Stellen mit 1 Klick im Original nachlesen. Welche Dokumente genutzt werden, findest du auf der <link>Quellenseite</link>.",
+    "wahlOMat": "Beim Wahl-O-Mat gibt es vorgegebene Sätze. Bei wahl.chat ist das anders: Du bestimmst selbst das Thema. Du kannst auch nachfragen, wenn dir eine Antwort nicht reicht. Wie das funktioniert, erklärt die <link>Anleitung</link>.",
+    "disclaimer": "Eine künstliche Intelligenz erstellt die Antworten. Die Antworten sind keine offiziellen Aussagen von den Parteien. Wir speichern deine Nachrichten. So erstellen wir die Antworten und zeigen dir deinen Chat. Mehr Informationen dazu stehen in der <link>Datenschutzerklärung</link>."
+  },
+  "electionPartySelector": {
+    "groupLabel": "Wahl und Parteien auswählen",
+    "currentElection": "Aktuelle Wahl",
+    "heading": "Wähle eine Partei. Dann startet der Chat mit ihr.",
+    "compareLabel": "Wähle mehrere Parteien zum Vergleichen aus",
+    "compareButton": "Wähle mehrere Parteien zum Vergleichen",
+    "pastElection": "Vergangene Wahl"
+  },
+  "electionSelect": {
+    "currentLabel": "Aktuelle Wahl: {name}",
+    "triggerLabel": "Wähle eine Wahl aus. Gerade ausgewählt: {name}",
+    "availableElections": "Wahlen zur Auswahl",
+    "pastElections": "Frühere Wahlen",
+    "selectedOption": "{details} (ausgewählt)",
+    "pastLabel": "Frühere Wahl: {name}"
+  },
+  "githubCard": {
+    "title": "Der Code von <underline>wahl.chat</underline>",
+    "description": "Du willst wissen, wie <underline>wahl.chat</underline> funktioniert? Oder willst du selbst mitarbeiten? Der gesamte Code ist öffentlich für alle. Du findest ihn auf GitHub."
+  },
+  "howToCard": {
+    "title": "Wie benutzt du <underline>wahl.chat</underline>?",
+    "description": "Hier erfährst du, was du mit <underline>wahl.chat</underline> alles machen kannst. Und welche Funktionen es gibt.",
+    "button": "Anleitung"
+  },
+  "keepUpToDateCard": {
+    "title": "Der Koalitionsvertrag!",
+    "subtitle": "Bald auf <bold>wahl.chat</bold>",
+    "description": "Gib deine E-Mail-Adresse ein. Wir sagen dir Bescheid, sobald der Koalitionsvertrag auf wahl.chat da ist.",
+    "emailPlaceholder": "E-Mail",
+    "submit": "Sag mir Bescheid",
+    "toast": {
+      "loading": "Einen Moment bitte. Wir tragen deine E-Mail-Adresse ein...",
+      "success": "Vielen Dank! Wir sagen dir Bescheid, sobald der Koalitionsvertrag da ist.",
+      "error": "Etwas hat nicht geklappt. Bitte versuche es später noch einmal."
+    }
+  },
+  "knownFrom": {
+    "label": "Bekannt aus",
+    "navLabel": "Berichte über wahl.chat",
+    "linkLabel": "Bericht über wahl.chat bei {outlet}"
+  },
+  "openCallCard": {
+    "title": "Masterarbeiten, die etwas verändern",
+    "description": "Forsche dazu, wie Politik offen bleibt und wie man Fakten prüft. Arbeite mit Open Parliament TV und der University of Cambridge zusammen. Bewirb dich jetzt!",
+    "button": "Offener Aufruf"
+  },
+  "supportUsCard": {
+    "title": "Politik neu lernen",
+    "description": "Hilf uns, die Kosten für die KI zu bezahlen!",
+    "donate": "Spenden",
+    "aboutUs": "Über uns"
+  },
+  "swiperTeaserCard": {
+    "description": "Finde jetzt die passende Partei.",
+    "button": "Wahl Swiper"
+  },
+  "tvTeaserCard": {
+    "imageAlt": "Wer zur Wahl steht",
+    "description": "Du hast das Quadrell nicht gesehen? <br></br> Vergleiche die Themen bei uns.",
+    "button": "Aktuelle Themen"
+  }
+}

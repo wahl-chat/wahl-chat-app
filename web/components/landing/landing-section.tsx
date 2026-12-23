@@ -38,7 +38,7 @@ function LandingSection({
             differ in how wide their content is, and a left-aligned heading
             then starts at a different x in each one. */}
         {title && (
-          <h2 className="mb-8 text-balance text-left text-2xl font-bold tracking-tight text-foreground md:text-center md:text-3xl">
+          <h2 className="mb-8 text-balance text-start text-2xl font-bold tracking-tight text-foreground md:text-center md:text-3xl">
             {title}
           </h2>
         )}

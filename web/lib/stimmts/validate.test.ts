@@ -497,6 +497,14 @@ describe('translations', () => {
     ).toThrow('"translations.en.keyPoints[0]" is missing the number(s) 2026');
   });
 
+  it('skips a language this build does not know', () => {
+    // Puzzles are uploaded with a new language before every deployment
+    // shows it; refusing it would break the game on the older build.
+    const raw = structuredClone(fixturesJson[0]) as Record<string, unknown>;
+    raw.translations = { fr: { title: 'x' } };
+    expect(validatePuzzle(raw).translations).toEqual({});
+  });
+
   it('requires as many key points as the German', () => {
     const withoutPoints = { ...english, keyPoints: undefined };
     const puzzle: Puzzle = {
@@ -510,8 +518,6 @@ describe('translations', () => {
 
   it('checks the shape when a puzzle is loaded', () => {
     const raw = structuredClone(fixturesJson[0]) as Record<string, unknown>;
-    raw.translations = { fr: {} };
-    expect(() => validatePuzzle(raw)).toThrow('unknown language "fr"');
     raw.translations = { en: { title: 'x' } };
     expect(() => validatePuzzle(raw)).toThrow(
       '"translations.en.shortName" must be a non-empty string',

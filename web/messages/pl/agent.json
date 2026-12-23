@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Wahl Agent",
+    "description": "Twój osobisty przewodnik w kształtowaniu opinii politycznej. Dyskutuj na tematy polityczne z Wahl Agentem."
+  },
+  "header": {
+    "openMenu": "Otwórz menu",
+    "title": "Wahl Agent"
+  },
+  "sidebar": {
+    "title": "Wahl Agent",
+    "description": "Ustawienia i informacje o Wahl Agencie.",
+    "home": "Strona główna",
+    "conversationId": "ID rozmowy",
+    "conversationIdHint": "Zapisz to ID, aby kontynuować rozmowę na innym urządzeniu lub w późniejszym czasie.",
+    "copied": "Skopiowano!",
+    "copyId": "Kopiuj ID",
+    "information": "Informacje",
+    "about": "O wahl.chat",
+    "imprint": "Impressum",
+    "privacy": "Ochrona danych"
+  },
+  "progress": {
+    "label": "Postęp",
+    "stageStatus": "{stage} - {status}",
+    "statusCompleted": "zakończony",
+    "statusCurrent": "aktualny",
+    "statusUpcoming": "nadchodzący",
+    "stages": {
+      "start": "Start",
+      "activeListening": "Aktywne słuchanie",
+      "partyPositioning": "Pozycjonowanie partii",
+      "perspectiveTaking": "Zmiana perspektywy",
+      "deliberation": "Deliberacja",
+      "partyMatching": "Dopasowanie partii",
+      "end": "Zakończenie"
+    }
+  },
+  "consent": {
+    "title": "Witaj w Wahl Agent",
+    "subtitle": "Twój osobisty przewodnik w kształtowaniu opinii politycznej",
+    "infoTitle": "Ważne informacje przed rozpoczęciem",
+    "contribution": "Biorąc udział w tym badaniu naukowym, wnosisz swój wkład w zdrową demokrację w Niemczech. <strong>Bardzo za to dziękujemy!</strong>",
+    "purpose": "Polityka to złożony i często emocjonalny temat. Właśnie dlatego tak ważne jest wyrobienie sobie ugruntowanej opinii. Wahl Agent pomoże ci podczas nadchodzącej rozmowy opisać twoje obawy i sformułować własne idealne rozwiązanie, aby znaleźć partię, która najlepiej do ciebie pasuje.",
+    "privacyTitle": "Ochrona danych i anonimizacja",
+    "privacyAnonymised": "Wszystkie odpowiedzi są anonimizowane",
+    "privacyResearchOnly": "Twoje informacje będą wykorzystywane wyłącznie do celów badań naukowych",
+    "privacyConfidential": "Rozmowa jest poufna i nie zostanie przekazana osobom trzecim",
+    "notice": "Klikając „Zgadzam się”, potwierdzasz, że zgadzasz się na udział w tym badaniu naukowym.",
+    "agree": "Zgadzam się"
+  },
+  "choice": {
+    "title": "Jak chcesz kontynuować?",
+    "newTitle": "Rozpocznij nową rozmowę",
+    "newDescription": "Poznaj Wahl Agent",
+    "resumeTitle": "Kontynuuj rozmowę",
+    "resumeDescription": "Kontynuuj istniejącą rozmowę za pomocą Conversation ID",
+    "back": "Wstecz",
+    "resumeSubtitle": "Wpisz swój Conversation ID, aby kontynuować.",
+    "conversationIdLabel": "Conversation ID",
+    "conversationIdPlaceholder": "np. abc123-def456-...",
+    "notFound": "Nie udało się znaleźć rozmowy. Sprawdź ID.",
+    "loading": "Ładowanie...",
+    "resume": "Kontynuuj",
+    "whereToFindId": "Swoje Conversation ID znajdziesz na pasku bocznym podczas aktywnej rozmowy."
+  },
+  "resumePrompt": {
+    "title": "Masz trwającą rozmowę",
+    "subtitle": "Czy chcesz ją kontynuować, czy rozpocząć nową?",
+    "continueTitle": "Kontynuuj",
+    "continueDescription": "Kontynuuj dotychczasową rozmowę",
+    "newTitle": "Rozpocznij nową rozmowę",
+    "newDescription": "Rozpocznij nową rozmowę z Wahl Agent"
+  },
+  "topicSelection": {
+    "title": "Wybór obszaru",
+    "subtitle": "Wybierz, o czym chcesz porozmawiać z Wahl-Agent",
+    "info": "Na potrzeby tego badania przygotowaliśmy kilka obszarów, które szczególnie często pojawiają się w dyskursie politycznym.",
+    "listLabel": "Wybierz swój obszar",
+    "selected": "Wybrany obszar: <strong>{topic}</strong>",
+    "pleaseSelect": "Wybierz obszar, aby kontynuować.",
+    "continue": "Przejdź do dyskusji",
+    "topics": {
+      "migration": {
+        "label": "Migracja",
+        "description": "Polityka azylowa, integracja, imigracja i spójność społeczna"
+      },
+      "economy": {
+        "label": "Gospodarka",
+        "description": "Podatki, rynek pracy, wspieranie przedsiębiorczości i stabilność gospodarcza"
+      },
+      "environment": {
+        "label": "Środowisko i klimat",
+        "description": "Ochrona klimatu, odnawialne źródła energii, zrównoważony rozwój i polityka środowiskowa"
+      }
+    }
+  },
+  "chat": {
+    "firstMessageLoading": "Asystent formułuje pierwszą wiadomość...",
+    "thinking": "Wahl Agent myśli",
+    "complete": "Zakończ rozmowę",
+    "streamError": "Przepraszamy, wystąpił błąd. Spróbuj ponownie.",
+    "startError": "Przepraszamy, nie udało się rozpocząć rozmowy. Odśwież stronę.",
+    "inputPlaceholder": "Wpisz tutaj swoją wiadomość...",
+    "sources": "Źródła",
+    "referenceTooltip": "{source} - strona: {page}",
+    "loadingConversation": "Ładowanie rozmowy...",
+    "redirecting": "Przekierowywanie..."
+  },
+  "completion": {
+    "title": "Dziękujemy za Twój udział!",
+    "thanks": "Dziękujemy za poświęcenie czasu na udział w tym dialogu!",
+    "research": "Twoje wypowiedzi są cenne dla naszych badań nad zrozumieniem dyskusji politycznych i kształtowania opinii.",
+    "confidential": "Wszystkie Twoje odpowiedzi są traktowane poufnie i wykorzystywane wyłącznie do celów naukowych.",
+    "closeWindow": "Możesz teraz zamknąć to okno.",
+    "appreciation": "Twój wkład ma znaczenie dla demokracji"
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "title": "Stimmt’s?",
+    "description": "Щоденна вікторина від wahl.chat: Як голосували партії в Bundestag?",
+    "imageAlt": "Stimmt’s?, щоденна вікторина від wahl.chat",
+    "deckTitle": "Твої картки для голосування · Stimmt’s?"
+  },
+  "question": "Як голосували партії в Bundestag?",
+  "answers": {
+    "yes": "Так",
+    "no": "Ні",
+    "abstain": "Утрималися",
+    "abstainShort": "Утрим.",
+    "absent": "Відсутні"
+  },
+  "outcome": {
+    "accepted": "прийнято",
+    "rejected": "відхилено"
+  },
+  "dates": {
+    "shortDay": "{weekday} {day}.{month}.",
+    "pastResult": "Результат за {date}"
+  },
+  "topics": {
+    "energy": "Енергетика",
+    "environment": "Довкілля",
+    "migration": "Міграція",
+    "asylum": "Притулок",
+    "transport": "Транспорт",
+    "health": "Охорона здоров'я",
+    "taxes": "Податки",
+    "budget": "Бюджет",
+    "consumerProtection": "Захист прав споживачів",
+    "housing": "Житло",
+    "pensions": "Пенсії",
+    "social": "Соціальна політика",
+    "labour": "Праця",
+    "law": "Право",
+    "internalSecurity": "Внутрішня безпека",
+    "education": "Освіта",
+    "foreignPolicy": "Зовнішня політика",
+    "defence": "Оборона",
+    "sport": "Спорт"
+  },
+  "status": {
+    "loading": "Завантаження …",
+    "unreachableTitle": "Зараз недоступно",
+    "unreachableReload": "Stimmt’s? зараз не вдається завантажити. Спробуй ще раз за мить.",
+    "unreachableCheck": "Stimmt’s? зараз не вдається завантажити. Перевір з'єднання та спробуй ще раз.",
+    "retry": "Спробувати знову",
+    "comingSoonTitle": "Незабаром",
+    "comingSoonText": "Щоденна вікторина від wahl.chat: як голосували партії в Бундестазі? Завітай знову незабаром.",
+    "runOverTitle": "Каденція завершилася",
+    "runOverText": "{count, plural, one {Єдина вікторина цього раунду вже завершилася. Нові вікторини вже готуються. Стеж за оновленнями!} few {Усі # вікторини цього раунду вже завершилися. Нові вікторини вже готуються. Стеж за оновленнями!} many {Усі # вікторин цього раунду вже завершилися. Нові вікторини вже готуються. Стеж за оновленнями!} other {Усі # вікторини цього раунду вже завершилися. Нові вікторини вже готуються. Стеж за оновленнями!}}",
+    "beforeLaunchTitle": "Скоро розпочнеться",
+    "beforeLaunchText": "Stimmt’s? стартує {date}. Відтоді щодня нова вікторина: як голосували партії в Бундестазі?",
+    "startsIn": "Stimmt’s? стартує через",
+    "nextIn": "Наступна вікторина через"
+  },
+  "preview": {
+    "bar": "Режим перегляду · День {day} · відкрити інший день за допомогою ?day=N",
+    "resetPuzzle": "Скинути цей квіз",
+    "resetAll": "Скинути все"
+  },
+  "newDay": {
+    "leftOpen": "<b>Новий день, новий квіз.</b> Учорашній квіз закінчився о півночі, твої розпочаті прогнози, на жаль, не враховуються.",
+    "ended": "<b>Новий день, новий квіз.</b> Учорашній квіз завершився о півночі.",
+    "close": "Закрити примітку"
+  },
+  "howTo": {
+    "title": "Як це працює",
+    "step1": "Щодня справжнє іменне голосування поточного Bundestag (з 2025 року). Воно могло відбутися й кілька місяців тому.",
+    "step2": "Зроби прогноз для кожної фракції: Так, Ні чи Утрималися, як, на твою думку, проголосувала більшість її членів.",
+    "step3": "Потім ти побачиш, як було проголосовано насправді і скільки твоїх прогнозів виявилися правильними.",
+    "step4": "О півночі з'явиться наступний квіз.",
+    "ok": "Зрозуміло"
+  },
+  "start": {
+    "task": "Вгадай, як проголосували 5 фракцій.",
+    "parties": "П'ять фракцій, прогноз ще не зроблено",
+    "daily": "Щоденний квіз",
+    "yesIs": "означає: {meaning}",
+    "more": "Більше інформації",
+    "less": "Показувати менше",
+    "go": "Почнімо"
+  },
+  "moreInfo": {
+    "back": "Назад до балів",
+    "documentHeading": "Drucksache {number} від {date}",
+    "voteHeading": "Іменне голосування від {date}",
+    "document": "Документ",
+    "kind": "Тип",
+    "documentKind": "{type} {submitter}, {period}-й виборчий період",
+    "submitterFraktion": "фракції {fraktion}",
+    "officialTitle": "Офіційна назва",
+    "voted": "Проголосовано",
+    "votedOn": "{date}, іменне",
+    "votedOnIn": "{date}, іменне, у редакції {label}",
+    "pdf": "Drucksache {number} (PDF)",
+    "votedInPdf": "{number} (PDF)",
+    "summaryBy": "Резюме від wahl.chat"
+  },
+  "keyPoints": {
+    "label": "Основні тези",
+    "source": "{document} · стор. {page}",
+    "sourceContext": "джерело: Drucksache {document}, сторінка {page}"
+  },
+  "yesMeans": {
+    "means": "означає: {meaning}",
+    "full": "«Так» означає: {meaning}"
+  },
+  "screens": {
+    "heading": "Чи це так? № {number}: {screen}",
+    "result": "Твій результат",
+    "answering": "Зробити припущення",
+    "review": "Твої припущення",
+    "votes": "Як проголосували",
+    "reveal": "Розкриття"
+  },
+  "guess": {
+    "announce": "Партія {current} з {total}: {party}",
+    "progress": "Партія {current} з {total} · {seats} місць",
+    "question": "Як проголосувала партія?",
+    "edit": "{party}: {answer}. Змінити",
+    "about": "Про що йдеться?"
+  },
+  "review": {
+    "title": "Твої припущення",
+    "hint": "Натисни на партію, щоб змінити припущення.",
+    "reveal": "Розкрити"
+  },
+  "reveal": {
+    "outcome": "{outcome, select, accepted {Bundestag прийняв.} other {Bundestag відхилив.}}",
+    "tips": "Твої припущення",
+    "votes": "Як проголосували",
+    "revealAll": "Розкрити",
+    "orTap": "Або натисни на партію.",
+    "backToResult": "Назад до результату",
+    "correct": "Правильно",
+    "wrong": "Неправильно",
+    "rowHidden": "{party}, розкрити",
+    "rowHiddenTip": "{party}, твоє припущення {tip}, розкрити",
+    "rowShown": "{party}, проголосувала {vote}",
+    "rowRight": "{party}, проголосувала {vote}, правильно",
+    "rowWrong": "{party}, проголосувала {vote}, неправильно",
+    "rowTipRight": "{party}, твоє припущення {tip}, проголосувала {vote}, правильно",
+    "rowTipWrong": "{party}, твоє припущення {tip}, проголосувала {vote}, неправильно"
+  },
+  "legend": {
+    "tipYes": "Припущення «За»",
+    "tipNo": "Припущення «Проти»",
+    "tipAbstain": "Припущення «Утрималися»",
+    "unaffiliated": "позафракційні"
+  },
+  "chamber": {
+    "summary": "Розподіл місць у Bundestag, {total} місць.",
+    "party": "{party}: {state}",
+    "revealed": "{yes} За, {no} Проти, {abstain} Утрималися, {absent} відсутні",
+    "guessed": "твоє припущення: {answer}",
+    "active": "зараз розглядається",
+    "pending": "ще відкрито",
+    "unaffiliated": "{count} позафракційних депутатів на правому фланзі.",
+    "seats": "Місця",
+    "parties": "Партії",
+    "yesNo": "Так : Ні"
+  },
+  "voteCard": {
+    "kind": "{topic} · Поіменне голосування",
+    "votes": "Голоси",
+    "yes": "{count} Так",
+    "no": "{count} Ні",
+    "abstain": "{count} Утрималися",
+    "noShow": "{count} Не брали участі",
+    "source": "Джерело",
+    "sourceLabel": "Джерело: {label}"
+  },
+  "result": {
+    "region": "Твій результат",
+    "regionPeriod": "Твоя каденція",
+    "score": "{correct} з {total} <label>правильно</label>",
+    "tipsPerParty": "Твої прогнози за партіями",
+    "cardsCast": "<num>{count}/{total}</num> карток для голосування подано",
+    "day": "День {day}",
+    "ofDays": "з {total}",
+    "castHint": "Вкинути картку для голосування",
+    "castHintDrag": "Перетягнути картку для голосування в урну",
+    "castDone": "Картка для голосування в урні",
+    "backToNews": "Назад до новин",
+    "backToDeck": "Назад до карток"
+  },
+  "closing": {
+    "summary": "<num>{played}/{days}</num> днів зіграно · <num>{correct}/{possible}</num> правильно"
+  },
+  "card": {
+    "label": "Картка для голосування від {date}",
+    "labelScore": "Картка для голосування від {date}, {score} з {max} правильно",
+    "labelMissed": "Картка для голосування від {date}, пропущено",
+    "cast": "{label}. Вкинути в урну",
+    "stamp": "{score}/{max} правильно",
+    "missed": "Пропущено"
+  },
+  "deck": {
+    "heading": "Твої картки для голосування",
+    "empty": "Тут збираються твої картки для голосування",
+    "open": "Картка для голосування від {date}, {score} з {max} правильно. Переглянути результат",
+    "unfold": "Картка для голосування від {date}, {score} з {max} правильно. Розгорнути",
+    "viewResult": "Переглянути результат"
+  },
+  "period": {
+    "played": "№ {number}, {score} з {max} правильно",
+    "missed": "№ {number}, пропущено",
+    "future": "Ще не зіграно",
+    "open": "{label}. Переглянути вікторину"
+  },
+  "share": {
+    "button": "Поділитися результатом",
+    "copied": "Скопійовано ✓",
+    "copiedStatus": "Результат скопійовано",
+    "copyFailed": "Не вдалося скопіювати. Виділи текст і скопіюй його самостійно",
+    "invitationPerfect": "Зможеш так само?",
+    "invitationMore": "Зможеш більше?",
+    "resultText": "{title}: як голосували фракції? У мене {correct} з {total}. {invitation}",
+    "closingLine": "Чи правда? · {played} з {days} днів зіграно · {correct}/{possible} правильно",
+    "closingText": "Вікторина від wahl.chat: як голосували партії в Bundestag?",
+    "challengePerfect": "Зможеш теж {score}/{max}?",
+    "challengeMore": "Зможеш більше, ніж {score}/{max}?"
+  },
+  "shareImage": {
+    "card": "КАРТКА ГОЛОСУВАННЯ",
+    "number": "№ {number} · {day}",
+    "score": "{score} з {max}",
+    "right": "правильно вгадано",
+    "stamp": "Проголосовано",
+    "everyDay": "Щодня нова вікторина.",
+    "period": "День {day} з {total}"
+  },
+  "chat": {
+    "heading": "Дізнатися більше про це голосування",
+    "expanded": "Відповідь розгорнуто · згорнути",
+    "collapsed": "Відповідь згорнуто · показати",
+    "continue": "Продовжити в чаті",
+    "suggestions": "Запропоновані запитання",
+    "inputLabel": "Запитання про це голосування",
+    "placeholder": "Запитання про це голосування …",
+    "send": "Надіслати запитання",
+    "failed": "Не вдалося.",
+    "askInChat": "Запитати далі в чаті →",
+    "reasons": "Які причини голосування було названо?"
+  },
+  "style": {
+    "change": "Змінити стиль",
+    "changeFresh": "Змінити стиль. Розблоковано новий стиль",
+    "close": "Закрити",
+    "description": "Обери стиль для свого результату та зображення для поширення.",
+    "daysPlayed": "{count, plural, one {<b>#</b> день зіграно} few {<b>#</b> дні зіграно} many {<b>#</b> днів зіграно} other {<b>#</b> днів зіграно}}",
+    "group": "Стиль для результату та зображення для поширення",
+    "use": "Використати {style}",
+    "new": "Новий",
+    "newLower": "новий",
+    "always": "завжди",
+    "fromDays": "від {days} днів",
+    "days": "{days} днів",
+    "bar": "{days} з {total} днів. Стилі за {milestones} та {last} днів",
+    "names": {
+      "standard": "Стандартний",
+      "papier": "Папір",
+      "kuppel": "Купол",
+      "nacht": "Ніч",
+      "festlich": "Святковий",
+      "gold": "Золото"
+    }
+  },
+  "feedCard": {
+    "staticLabel": "Stimmt’s?: Щодня новий квіз. Уперед!",
+    "label": "Stimmt’s?: Сьогодні: {name}. Щодня новий квіз. Ще {remaining}. Уперед!",
+    "today": "Сьогодні: {name}",
+    "everyDay": "Щодня новий квіз",
+    "go": "Уперед!",
+    "playedLabel": "Stimmt’s? зіграно сьогодні: {correct} з {total} правильно. Переглянути результат",
+    "played": "· Зіграно сьогодні",
+    "lessThanMinute": "менше 1 хвилини",
+    "hours": "{count, plural, one {# година} few {# години} many {# годин} other {# годин}}",
+    "minutes": "{count, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилин}}"
+  },
+  "feedback": {
+    "label": "Коротке запитання про Stimmt’s?",
+    "thanks": "Дякуємо тобі!",
+    "question": "<b>Stimmt’s? — це щось нове.</b> Зробити більше маленьких ігор?",
+    "yes": "Так, із задоволенням",
+    "no": "Скоріше ні",
+    "close": "Закрити"
+  }
+}

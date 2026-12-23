@@ -156,79 +156,46 @@ function waitingDates(
 /** The status line's sentences in the reader's language; each takes the
  * dates already written out. */
 export type StatusWords = {
-  /** "Tagt heute" */
+  /** "Tagt heute · Beiträge folgen in Kürze" */
   sitsToday: string;
-  /** "Tagt heute · nächste Sitzung …" */
-  sitsTodayThenNext: (when: string) => string;
-  /** "4.–5. Nov. in Arbeit" */
+  /** "Beiträge vom 4.–5. Nov. folgen in Kürze" */
   inProgress: (dates: string) => string;
-  /** "nächste Sitzung …", after the days in progress. */
+  /** "Nächste Sitzung …" */
   nextDay: (date: string) => string;
-  /** "nächste Sitzungswoche …", after the days in progress. */
+  /** "Nächste Sitzungswoche …" */
   nextWeek: (range: string) => string;
-  /** "Nächste Sitzung …", on its own. */
-  nextDayAlone: (date: string) => string;
-  /** "Nächste Sitzungswoche …", on its own. */
-  nextWeekAlone: (range: string) => string;
+  /** "Sitzungswoche …", once it has begun and its days are not known. */
+  currentWeek: (range: string) => string;
 };
 
-export type SittingStatus = {
-  live: boolean;
-  /** Past sitting days are still on their way into the feed. */
-  waiting: boolean;
-  text: string;
-};
-
-/** The line under "Bundestag" in the parliament field. Today's sitting
- * outranks days still in the works. */
+/**
+ * The line that says when the Bundestag's next news comes. One thing at a
+ * time: today's sitting, else the past days still on their way into the feed,
+ * else the next sitting.
+ */
 export function sittingStatus(
   calendar: SittingCalendar | null,
   today: string,
   waiting: readonly WaitingDay[],
   words: StatusWords,
   format: CalendarFormat,
-): SittingStatus | null {
+): string | null {
   const slots = upcomingSlots(calendar, today);
-  const range = (slot: { start: string; end: string }) =>
-    format.shortRange(slot.start, slot.end);
   if (sitsToday(slots, today)) {
-    const after = slots[1];
-    return {
-      live: true,
-      waiting: false,
-      text: after
-        ? words.sitsTodayThenNext(
-            after.kind === 'day' ? format.shortDay(after.date) : range(after),
-          )
-        : words.sitsToday,
-    };
+    return words.sitsToday;
+  }
+  if (waiting.length > 0) {
+    return words.inProgress(waitingDates(waiting, format));
   }
   const [next] = slots;
-  if (waiting.length > 0) {
-    const upcoming =
-      next &&
-      (next.kind === 'day'
-        ? words.nextDay(format.shortDate(next.date))
-        : words.nextWeek(range(next)));
-    return {
-      live: false,
-      waiting: true,
-      text: [words.inProgress(waitingDates(waiting, format)), upcoming]
-        .filter(Boolean)
-        .join(' · '),
-    };
-  }
   if (!next) {
     return null;
   }
-  return {
-    live: false,
-    waiting: false,
-    text:
-      next.kind === 'day'
-        ? words.nextDayAlone(format.shortDay(next.date))
-        : words.nextWeekAlone(range(next)),
-  };
+  if (next.kind === 'day') {
+    return words.nextDay(format.shortDay(next.date));
+  }
+  const range = format.shortRange(next.start, next.end);
+  return next.start <= today ? words.currentWeek(range) : words.nextWeek(range);
 }
 
 /** `YYYY-MM` of a day. */

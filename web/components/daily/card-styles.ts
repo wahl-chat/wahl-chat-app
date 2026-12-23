@@ -44,7 +44,7 @@ export const HEADLINE_POP =
  * ABOVE_CARD_LINK.
  */
 export const CARD_LINK =
-  "text-left after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--daily-ink)]";
+  "text-start after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--daily-ink)]";
 
 export const ABOVE_CARD_LINK = 'relative z-10';
 

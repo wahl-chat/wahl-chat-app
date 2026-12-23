@@ -5,10 +5,14 @@
 from types import SimpleNamespace
 from typing import Any
 
-from ingestion.feed.models import CardVideo, FeedItem, LocalizedContent
+import pytest
+
+from ingestion.feed.models import CardVideo, FeedItem, Locale, LocalizedContent
 from ingestion.feed.prompts import TRANSLATION_PROMPT_VERSION
+from ingestion.feed import store
 from ingestion.feed.store import (
     carry_over_translations,
+    commit_writes,
     read_edition_item_ids,
     read_items,
     vanished_item_ids,
@@ -18,15 +22,16 @@ from ingestion.feed.store import (
 from tests.feed.samples import sample_items
 
 
-def _with_english(item: FeedItem) -> FeedItem:
+def _with_english(item: FeedItem, locales: tuple[Locale, ...] = ("en",)) -> FeedItem:
     de = item.content["de"]
-    item.content["en"] = LocalizedContent(
-        headline="EN",
-        origin="translated",
-        source_hash=de.source_hash,
-        prompt_version=TRANSLATION_PROMPT_VERSION,
-        generated_at=de.generated_at,
-    )
+    for locale in locales:
+        item.content[locale] = LocalizedContent(
+            headline=locale.upper(),
+            origin="translated",
+            source_hash=de.source_hash,
+            prompt_version=TRANSLATION_PROMPT_VERSION,
+            generated_at=de.generated_at,
+        )
     return item
 
 
@@ -107,3 +112,59 @@ def test_unchanged_texts_keep_their_translation_across_a_rebuild() -> None:
     assert kept == len(items) - 1
     assert "en" not in items[0].content
     assert all("en" in i.content for i in items[1:])
+
+
+def test_large_writes_are_split_into_batches_firestore_accepts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(store, "_BATCH_BYTES", 1000)
+    commits: list[int] = []
+
+    class CountingDb(FakeDb):
+        def batch(self) -> Any:
+            writes: list[str] = []
+            return SimpleNamespace(
+                set=lambda ref, data: writes.append(ref.id),
+                commit=lambda: commits.append(len(writes)),
+            )
+
+    db = CountingDb({})
+    docs = [(FakeDoc({}, f"d{i}"), {"text": "ü" * 300}) for i in range(5)]
+    commit_writes(db, docs)
+    # 600 bytes each: one per batch, and none is dropped.
+    assert commits == [1, 1, 1, 1, 1]
+
+
+def test_a_language_this_code_does_not_know_is_kept() -> None:
+    # Written by a newer deployment: it must neither read as an older shape
+    # (and so be rebuilt without it) nor be dropped by a rebuild.
+    [item, *_] = sample_items()
+    stored = _with_english(item)
+    doc = stored.model_dump(mode="json")
+    doc["content"]["xx"] = doc["content"]["en"]
+    db = FakeDb({item.id: doc})
+    [read] = read_items(db, [item.id]).values()
+    assert "xx" in read.content
+    [rebuilt, *_] = sample_items()
+    carry_over_translations([rebuilt], {read.id: read})
+    assert "xx" in rebuilt.content
+
+
+def test_each_item_s_languages_are_merged_onto_its_edition() -> None:
+    sets: list[tuple[str, dict, bool]] = []
+
+    class RecordingDb(FakeDb):
+        def batch(self) -> Any:
+            return SimpleNamespace(
+                set=lambda ref, data, merge=False: sets.append((ref.id, data, merge)),
+                update=lambda ref, data: None,
+                commit=lambda: None,
+            )
+
+    [item, *_] = sample_items()
+    write_feed(RecordingDb({}), [], [_with_english(item, ("en", "pl"))])
+    assert (
+        item.edition_id,
+        {"item_locales": {item.id: ["de", "en", "pl"]}},
+        True,
+    ) in sets

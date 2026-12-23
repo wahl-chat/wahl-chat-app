@@ -1,6 +1,7 @@
 'use client';
 
 import { DEFAULT_LOCALE } from '@/i18n/locales';
+import { feedLocale } from '@/lib/daily/feed-locale';
 import { cn } from '@/lib/utils';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSwitchLocale } from './use-switch-locale';
@@ -15,6 +16,10 @@ import { useSwitchLocale } from './use-switch-locale';
  * - `glossary`: an explanation, whose official pages are German.
  * - `answers`: chat answers, written in the question's language from German
  *   sources rather than translated.
+ *
+ * Where a language has no translation to show, the reader sees the German
+ * original and is told so instead: the legal pages exist only in German and
+ * English, and the jobs translate into the languages `feedLocale` knows.
  */
 export type TranslationNoticeKind =
   | 'legal'
@@ -52,7 +57,7 @@ export function TranslationNotice({
   if (locale === DEFAULT_LOCALE) {
     return null;
   }
-  const text = t(kind);
+  const text = t(noticeKey(kind, locale));
   const link = WITH_GERMAN_LINK.has(kind) ? <ReadInGerman /> : null;
 
   if (display === 'banner') {
@@ -73,15 +78,27 @@ export function TranslationNotice({
   );
 }
 
+/** Languages with a courtesy translation of the legal pages. */
+const LEGAL_LOCALES: ReadonlySet<string> = new Set(['en']);
+
+function noticeKey(
+  kind: TranslationNoticeKind,
+  locale: string,
+): TranslationNoticeKind | 'germanOnly' | 'legalGermanOnly' {
+  if (kind === 'legal') {
+    return LEGAL_LOCALES.has(locale) ? 'legal' : 'legalGermanOnly';
+  }
+  if (
+    (kind === 'content' || kind === 'sources' || kind === 'glossary') &&
+    feedLocale(locale as Parameters<typeof feedLocale>[0]) === DEFAULT_LOCALE
+  ) {
+    return 'germanOnly';
+  }
+  return kind;
+}
+
 /** Opens this page in German and remembers it, so the reader stays there. */
-export function ReadInGerman({
-  className,
-  children,
-}: {
-  className?: string;
-  /** The link's text, where a sentence names it; "Read in German" else. */
-  children?: React.ReactNode;
-}) {
+function ReadInGerman() {
   const t = useTranslations('translation');
   const { switchTo, pending } = useSwitchLocale();
   return (
@@ -89,9 +106,9 @@ export function ReadInGerman({
       type="button"
       onClick={() => switchTo(DEFAULT_LOCALE)}
       disabled={pending}
-      className={cn('underline underline-offset-2', className)}
+      className="underline underline-offset-2"
     >
-      {children ?? t('readGerman')}
+      {t('readGerman')}
     </button>
   );
 }

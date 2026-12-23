@@ -18,9 +18,12 @@ import {
 } from '@/lib/pwa/analytics';
 import { detectCurrentPlatform } from '@/lib/pwa/detect';
 import { type Selection, getGuide, normalizeSelection } from '@/lib/pwa/guides';
+import { installQrSrc } from '@/lib/pwa/install-link';
 import { install } from '@/lib/pwa/install-store';
 import { cn } from '@/lib/utils';
-import { useTranslations } from 'next-intl';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import {
   DetectedToggle,
@@ -45,7 +48,10 @@ function sameSelection(a: Selection, b: Selection) {
 }
 
 /**
- * How to install wahl.chat here. The card names what it detected; a tap on
+ * How to install wahl.chat. On a computer it leads with the phone, where the
+ * app is used day to day, and offers this computer second.
+ *
+ * The steps for this device: the card names what it detected; a tap on
  * that line opens the pickers to correct it. Where the browser can install
  * from a click, a one-tap button comes before the steps.
  */
@@ -59,9 +65,76 @@ export function InstallGuideDialog({ open, onOpenChange }: Props) {
           'flex max-h-[95dvh] flex-col',
         )}
       >
-        <InstallGuide onInstalled={() => onOpenChange(false)} />
+        <InstallCard onInstalled={() => onOpenChange(false)} />
       </ResponsiveDialogContent>
     </ResponsiveDialog>
+  );
+}
+
+/** Mounts on every open, so a computer starts at the phone's code again. */
+function InstallCard({ onInstalled }: { onInstalled: () => void }) {
+  const [onComputer] = useState(
+    () => detectCurrentPlatform().device === 'computer',
+  );
+  const [here, setHere] = useState(false);
+  if (onComputer && !here) {
+    return <PhoneFirst onInstallHere={() => setHere(true)} />;
+  }
+  return (
+    <InstallGuide
+      onInstalled={onInstalled}
+      onBack={onComputer ? () => setHere(false) : undefined}
+    />
+  );
+}
+
+const CARD_ROW =
+  'flex min-h-12 w-full items-center gap-2 rounded-lg text-start text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--daily-ink)]';
+
+function PhoneFirst({ onInstallHere }: { onInstallHere: () => void }) {
+  const t = useTranslations('pwa.phone');
+  const locale = useLocale();
+  return (
+    <>
+      <ResponsiveDialogHeader className="text-start">
+        <ResponsiveDialogTitle className="flex items-center gap-2 text-[17px] font-bold">
+          <span aria-hidden>
+            <Logo variant="small" className="size-5 text-[var(--daily-ink)]" />
+          </span>
+          {t('title')}
+        </ResponsiveDialogTitle>
+        <ResponsiveDialogDescription className="sr-only">
+          {t('scan')}
+        </ResponsiveDialogDescription>
+      </ResponsiveDialogHeader>
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-4 md:px-0 md:pb-0">
+        <div className="flex flex-col items-center gap-5 sm:flex-row">
+          <Image
+            src={installQrSrc(locale)}
+            alt={t('qrAlt')}
+            width={168}
+            height={168}
+            unoptimized
+            className="size-[168px] shrink-0 rounded-xl border border-[var(--daily-border)]"
+          />
+          <div className="flex flex-col gap-3 text-[15px] leading-snug">
+            <ol className="flex list-decimal flex-col gap-2 ps-5">
+              <li>{t('scan')}</li>
+              <li>{t('open')}</li>
+            </ol>
+            <p className="text-[13px] text-[var(--daily-muted)]">
+              {t('manual')}
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-[var(--daily-border)] pt-2">
+          <button type="button" onClick={onInstallHere} className={CARD_ROW}>
+            <span className="flex-1">{t('here')}</span>
+            <ChevronRightIcon className="size-4" aria-hidden />
+          </button>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -69,7 +142,14 @@ export function InstallGuideDialog({ open, onOpenChange }: Props) {
  * The card's content. It mounts on every open, so the platform is detected
  * afresh each time: a correction made last time may no longer hold.
  */
-function InstallGuide({ onInstalled }: { onInstalled: () => void }) {
+function InstallGuide({
+  onInstalled,
+  onBack,
+}: {
+  onInstalled: () => void;
+  /** Back to the phone's code, on a computer. */
+  onBack?: () => void;
+}) {
   const t = useTranslations('pwa');
   const { canOneTap, installs } = useInstallState();
   const [detected] = useState(detectCurrentPlatform);
@@ -112,7 +192,7 @@ function InstallGuide({ onInstalled }: { onInstalled: () => void }) {
 
   return (
     <>
-      <ResponsiveDialogHeader className="text-left">
+      <ResponsiveDialogHeader className="text-start">
         <ResponsiveDialogTitle className="flex items-center gap-2 text-[17px] font-bold">
           <span aria-hidden>
             <Logo variant="small" className="size-5 text-[var(--daily-ink)]" />
@@ -180,6 +260,12 @@ function InstallGuide({ onInstalled }: { onInstalled: () => void }) {
               onSwitch={(browser) => change('browser', browser)}
             />
           </>
+        )}
+        {onBack && (
+          <button type="button" onClick={onBack} className={CARD_ROW}>
+            <ChevronLeftIcon className="size-4" aria-hidden />
+            {t('phone.back')}
+          </button>
         )}
       </div>
     </>

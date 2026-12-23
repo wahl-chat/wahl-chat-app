@@ -1,0 +1,146 @@
+{
+  "button": "Uygulama olarak",
+  "title": "wahl.chat'i yükle",
+  "description": "wahl.chat ana ekranına böyle eklenir.",
+  "detected": "Algılanan",
+  "change": "Cihazı veya tarayıcıyı değiştir",
+  "showSteps": "Adımları göster",
+  "select": {
+    "device": "Cihaz",
+    "browser": "Tarayıcı",
+    "iosVersion": "iOS sürümü · Safari'nde ne görünüyor?"
+  },
+  "device": {
+    "apple": "iPhone / iPad",
+    "android": "Android",
+    "computer": "Bilgisayar"
+  },
+  "deviceName": {
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "android": "Android",
+    "windows": "Windows",
+    "macos": "Mac",
+    "linux": "Linux",
+    "chromeos": "Chromebook",
+    "computer": "Bilgisayar"
+  },
+  "browser": {
+    "safari": "Safari",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
+    "edge": "Edge",
+    "samsung": "Samsung Internet",
+    "inApp": "Instagram, WhatsApp içinde…",
+    "other": "Diğer"
+  },
+  "browserShort": {
+    "inApp": "Uygulama içi tarayıcı"
+  },
+  "iosVersion": {
+    "26": {
+      "name": "iOS 26",
+      "hint": "Adres çubuğunun sağındaki •••"
+    },
+    "27": {
+      "name": "iOS 27",
+      "hint": "Adres çubuğunun solundaki menü"
+    }
+  },
+  "oneTap": {
+    "button": "Şimdi yükle",
+    "manual": "Veya menüden",
+    "failed": "Bu işe yaramadı. Aşağıdaki adımları izle."
+  },
+  "openInBrowser": "Burada çalışmıyor. wahl.chat'i {browser} içinde aç",
+  "switchTo": "{browser} ile devam et",
+  "unsupported": "Bu tarayıcı uygulama yükleyemez. wahl.chat'i Chrome, Edge veya Safari'de aç.",
+  "copyLink": "Bağlantıyı kopyala",
+  "linkCopied": "Bağlantı kopyalandı",
+  "storageNote": "Tarayıcıdaki sohbetlerin uygulamada yer almaz.",
+  "step": "Adım {number}",
+  "steps": {
+    "tap": "<b>{label}</b> öğesine dokun.",
+    "click": "<b>{label}</b> öğesine tıkla.",
+    "tapMoreNextToAddressBar": "Adres çubuğunun yanındaki <b>•••</b> simgesine dokun.",
+    "tapMenuLeft": "Adres çubuğunun solundaki <b>Menü</b> simgesine dokun.",
+    "keepWebAppAndAdd": "<b>{openAsWebApp}</b> seçeneğini açık bırak ve <b>{label}</b> öğesine dokun.",
+    "tabsShareInstead": "Sekmeler altta veya üstte: 1–2. adımlar yerine <b>{label}</b> öğesine dokun.",
+    "tapShareInAddressBar": "Adres çubuğundaki <b>{label}</b> öğesine dokun.",
+    "tapAddToHomeScreenOrMore": "<b>{label}</b> öğesine dokun (yok mu? Önce <b>{viewMore}</b>).",
+    "copyLink": "Bağlantıyı kopyala.",
+    "pasteInSafari": "Safari'yi aç ve bağlantıyı adres çubuğuna yapıştır.",
+    "tapMoreTopRight": "Sağ üstteki <b>•••</b> simgesine dokun.",
+    "tapMenuTopRight": "Sağ üstteki <b>⋮</b> simgesine dokun.",
+    "chooseInstallThenInstall": "<b>{label}</b> seçeneğini, ardından tekrar <b>{label}</b> seçeneğini seç.",
+    "tapInstallIcon": "Adres çubuğundaki yükleme simgesine dokun.",
+    "tapMenuBottomBar": "Alttaki çubukta <b>⋮</b> simgesine dokun.",
+    "tapMoreBottomBar": "Alttaki çubukta <b>•••</b> simgesine dokun.",
+    "openBrowserMenu": "Tarayıcı menüsünü aç.",
+    "chooseAddOrInstall": "<b>{addToHomeScreenAndroid}</b> veya <b>{install}</b> seçeneğini seç.",
+    "clickInstallIcon": "Adres çubuğundaki yükleme simgesine tıkla.",
+    "clickInAddressBar": "Adres çubuğundaki <b>{label}</b> öğesine tıkla.",
+    "chooseFileAddToDock": "<b>{file} › {addToDockMenu}</b> seçeneğini seç.",
+    "clickWebAppsIcon": "Adres çubuğundaki web uygulamaları simgesine tıkla.",
+    "clickYesToPin": "wahl.chat'i görev çubuğuna sabitlemek için <b>{label}</b> öğesine tıkla."
+  },
+  "hints": {
+    "ios27ShrunkBar": "Adres çubuğu küçültülmüşse önce üzerine dokun.",
+    "addressBarBottom": "Adres çubuğu alttaysa paylaş simgesi en sağda yer alır.",
+    "chromeAndroidLabel": "Menü seçeneğinin adı farklıysa <b>{install}</b> ifadesini ara.",
+    "firefoxAndroidOpens": "Bu simge wahl.chat'i Firefox'ta açar.",
+    "chromeMenu": "Simge yok mu? <b>⋮ › Yayınla, kaydet ve paylaş › Sayfayı uygulama olarak yükle…</b>",
+    "safariShareToDock": "<b>{share} › {addToDockMenu}</b> üzerinden de yapılabilir.",
+    "firefoxWindowsOnly": "Yalnızca Windows'ta, Firefox 143 ve sonraki sürümlerde çalışır."
+  },
+  "ui": {
+    "share": "Paylaş",
+    "addToBookmarks": "Yer işareti ekle",
+    "addToFavorites": "Favorilere ekle",
+    "copy": "Kopyala",
+    "markup": "İşaretleme",
+    "viewMore": "Daha fazla göster",
+    "findOnPage": "Sayfada bul",
+    "addToHomeScreen": "Ana ekrana",
+    "add": "Ekle",
+    "openAsWebApp": "Web uygulaması olarak aç",
+    "openInExternalBrowser": "Harici tarayıcıda aç",
+    "copyLink": "Bağlantıyı kopyala",
+    "install": "Yükle",
+    "cancel": "İptal",
+    "bookmarks": "Yer imleri",
+    "addToHomeScreenAndroid": "Ana ekrana ekle",
+    "desktopSite": "Masaüstü sürümü",
+    "settings": "Ayarlar",
+    "createShortcut": "Kısayol oluştur",
+    "findInPage": "Sayfada ara",
+    "extensions": "Uzantılar",
+    "more": "Daha fazla",
+    "addToShortcuts": "Kısayollara ekle",
+    "saveToCollection": "Koleksiyona kaydet",
+    "addAutomatically": "Otomatik olarak ekle",
+    "addToPhone": "Telefona ekle",
+    "installApp": "Uygulamayı yükle",
+    "installWahlChat": "wahl.chat'i yükle",
+    "appAvailable": "Uygulama mevcut",
+    "pinToStart": "Başlangıç'a sabitle",
+    "pinToTaskbar": "Görev çubuğuna sabitlensin mi?",
+    "yes": "Evet",
+    "no": "Hayır",
+    "file": "Dosya",
+    "edit": "Düzenle",
+    "newWindow": "Yeni pencere",
+    "closeTab": "Sekmeyi kapat",
+    "addToDockMenu": "Dock'a ekle…",
+    "addToDock": "Dock'a ekle"
+  },
+  "phone": {
+    "title": "Uygulamayı telefonuna yükle",
+    "qrAlt": "QR kodu: wahl.chat'i telefonda aç",
+    "scan": "Kodu telefonunun kamerasıyla tara.",
+    "open": "Bağlantıyı aç. Orada sana gereken adımları göstereceğiz.",
+    "manual": "Kamera olmadan: Telefonda wahl.chat'i aç ve „Uygulama olarak“ üzerine dokun.",
+    "here": "Bunun yerine bu bilgisayara yükle",
+    "back": "QR koduna geri dön"
+  }
+}

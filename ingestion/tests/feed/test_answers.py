@@ -251,7 +251,7 @@ def test_answered_items_need_a_new_translation() -> None:
 def _translate(items: list[FeedItem], **kwargs: Any) -> None:
     builder = FeedBuilder(FakeTranslator(**kwargs))
     try:
-        translate_items(items, builder, now=NOW)
+        translate_items(items, builder, ("en",), now=NOW)
     finally:
         builder.close()
 
@@ -324,9 +324,14 @@ def _unanswered(stored: dict[str, FeedItem], **update: Any) -> dict[str, FeedIte
     for item_id, item in stored.items():
         de = item.content["de"].model_copy(update={"suggested_answers": []})
         de.source_hash = content_hash(de)
-        en = item.content["en"].model_copy(update={"source_hash": de.source_hash})
+        translations = {
+            locale: content.model_copy(update={"source_hash": de.source_hash})
+            for locale, content in item.content.items()
+            if locale != "de"
+        }
         out[item_id] = item.model_copy(
-            update={"content": {"de": de, "en": en}, "answer_attempts": 0} | update
+            update={"content": {"de": de, **translations}, "answer_attempts": 0}
+            | update
         )
     return out
 

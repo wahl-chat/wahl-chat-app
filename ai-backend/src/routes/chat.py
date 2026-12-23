@@ -19,7 +19,7 @@ Limitation: true concurrent multiplexed streaming is deferred.
 
 import logging
 
-from typing import Any, Literal, Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, ValidationError, field_validator
@@ -28,6 +28,7 @@ from sse_starlette.sse import EventSourceResponse
 from src.generic_chat.schemas import Anchor, Preset
 from src.services.chat.service import generate_chat_stream
 from src.models.chat import Role
+from wahlchat_common.answer_rules import AnswerLanguage
 
 logger = logging.getLogger(__name__)
 
@@ -82,11 +83,11 @@ class ChatRequestDto(BaseModel):
         default_factory=list, max_length=_MAX_HISTORY_MESSAGES
     )
     # Generic chat only: the feed item or poll the conversation is about, and
-    # the website's language (the answer follows the user's own language).
+    # the website's language (the answer's when no message shows a clear one).
     anchor: Optional[Anchor] = None
     # The question came from a feed button, not typed (see generic_chat.presets).
     preset: Optional[Preset] = None
-    language: Literal["de", "en"] = "de"
+    language: AnswerLanguage = "de"
 
     @field_validator("anchor", mode="before")
     @classmethod

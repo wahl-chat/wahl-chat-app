@@ -13,7 +13,9 @@ works on a doc stored in an older shape that no longer validates.
 
 from __future__ import annotations
 
+import json
 import logging
+from collections.abc import Iterator
 from datetime import date
 from typing import Any, Iterable
 
@@ -22,7 +24,7 @@ from pydantic import ValidationError
 
 from ingestion.feed.items import translation_source_hash
 from ingestion.feed.models import (
-    TRANSLATED_LOCALES,
+    CANONICAL_LOCALE,
     CardVideo,
     FeedEdition,
     FeedItem,
@@ -34,8 +36,10 @@ logger = logging.getLogger(__name__)
 EDITION_COLLECTION = "feed_editions"
 ITEM_COLLECTION = "feed_items"
 CALENDAR_COLLECTION = "feed_calendar"
-# Firestore caps a write batch at 500 operations.
+# Firestore caps a write batch at 500 operations and 10 MiB. The JSON size
+# only estimates what a document takes in Firestore, hence the margin.
 _BATCH_OPS = 450
+_BATCH_BYTES = 5_000_000
 
 
 def _valid_item(snapshot: Any) -> FeedItem | None:
@@ -96,9 +100,12 @@ def carry_over_translations(
         if old is None:
             continue
         source_hash = translation_source_hash(item)
-        for locale in TRANSLATED_LOCALES:
-            translation = old.content.get(locale)
-            if translation and translation.source_hash == source_hash:
+        # Every stored language, not only those this code translates: one a
+        # newer deployment added is still current while its German is.
+        for locale, translation in old.content.items():
+            if locale == CANONICAL_LOCALE or locale in item.content:
+                continue
+            if translation.source_hash == source_hash:
                 item.content[locale] = translation
                 kept += 1
     return kept
@@ -116,11 +123,25 @@ def commit_writes(db: Any, writes: list[tuple[Any, dict]]) -> None:
 
 
 def _commit(db: Any, writes: list[tuple[Any, dict]]) -> None:
-    for start in range(0, len(writes), _BATCH_OPS):
+    for chunk in _batches(writes):
         batch = db.batch()
-        for ref, data in writes[start : start + _BATCH_OPS]:
+        for ref, data in chunk:
             batch.set(ref, data)
         batch.commit()
+
+
+def _batches(writes: list[tuple[Any, dict]]) -> Iterator[list[tuple[Any, dict]]]:
+    chunk: list[tuple[Any, dict]] = []
+    size = 0
+    for ref, data in writes:
+        doc_size = len(json.dumps(data, ensure_ascii=False, default=str).encode())
+        if chunk and (len(chunk) >= _BATCH_OPS or size + doc_size > _BATCH_BYTES):
+            yield chunk
+            chunk, size = [], 0
+        chunk.append((ref, data))
+        size += doc_size
+    if chunk:
+        yield chunk
 
 
 def write_feed(
@@ -160,6 +181,28 @@ def write_feed(
             for edition in editions
         ],
     )
+    # After the editions, whose full write would remove it.
+    _write_item_locales(db, items)
+
+
+def _write_item_locales(db: Any, items: list[FeedItem]) -> None:
+    """Each item's languages on its edition, merged in: the web lists an
+    item's page only in the languages it has, and reads the small editions
+    for that, not every item. A translation run writes items alone, so this
+    is written with every item, not only with an edition."""
+    by_edition: dict[str, dict[str, list[str]]] = {}
+    for item in items:
+        by_edition.setdefault(item.edition_id, {})[item.id] = sorted(item.content)
+    updates = list(by_edition.items())
+    for start in range(0, len(updates), _BATCH_OPS):
+        batch = db.batch()
+        for edition_id, locales in updates[start : start + _BATCH_OPS]:
+            batch.set(
+                db.collection(EDITION_COLLECTION).document(edition_id),
+                {"item_locales": locales},
+                merge=True,
+            )
+        batch.commit()
 
 
 def write_card_videos(db: Any, card_videos: dict[str, CardVideo]) -> None:

@@ -35,6 +35,7 @@ import asyncio
 import logging
 import os
 import sys
+import time
 from collections.abc import Callable
 from datetime import date, timedelta
 from functools import partial
@@ -94,6 +95,7 @@ def run(
     dry_run: bool = False,
     pdfs: Optional[PdfSource] = None,
     revalidate: Optional[Callable[[], None]] = None,
+    out_of_time: Callable[[], bool] = lambda: False,
 ) -> int:
     """One job run; returns the process exit code (1 when anything failed).
 
@@ -267,14 +269,20 @@ def run(
         # After the summaries, which they translate; read back for them.
         translations = asyncio.run(
             translate_procedures(
-                store.get(shown), call=summary_call, write=store.set_translations
+                store.get(shown),
+                call=summary_call,
+                write=store.set_translations,
+                out_of_time=out_of_time,
             )
         )
         print(
             f"procedure translations: written={len(translations.translated)} "
-            f"rejected={len(translations.rejected)} failed={len(translations.failed)}"
+            f"rejected={len(translations.rejected)} failed={len(translations.failed)} "
+            f"deferred={len(translations.deferred)}"
         )
-        failed |= bool(translations.failed)
+        # A failed or deferred translation does not fail the run: the next
+        # run retries it by its hash, and a failed exit would make the job
+        # retry the whole sync for it.
         # Every summarised law, not only this run's: a run that stopped
         # before the feed refresh leaves items behind their procedure.
         summarised = (
@@ -405,7 +413,22 @@ def main(argv: Optional[list[str]] = None) -> int:
         action="store_true",
         help="clear the web's feed cache after feed items changed (needs REVALIDATE_SECRET)",
     )
+    parser.add_argument(
+        "--time-budget",
+        type=float,
+        default=None,
+        metavar="SECONDS",
+        help="wall-clock budget; no procedure translation starts once it is spent",
+    )
     args = parser.parse_args(argv)
+    started = time.monotonic()
+
+    def out_of_time() -> bool:
+        return (
+            args.time_budget is not None
+            and time.monotonic() - started >= args.time_budget
+        )
+
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
@@ -458,6 +481,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         # disk is its memory.
         pdfs=PdfSource(),
         revalidate=revalidate,
+        out_of_time=out_of_time,
     )
 
 

@@ -1,0 +1,42 @@
+{
+  "title": "wahl.chat – interaktywne rozumienie polityki",
+  "description": "Zrozum, co dzieje się w Bundestagu, i porównuj stanowiska partii w wyborach do Bundestagu, Landtagu i samorządowych. Na wahl.chat czytasz debaty i wyniki głosowań w zwięzłej formie z podaniem źródeł oraz rozmawiasz z programami partii.",
+  "keywords": "Hallo Politik, Bundestag, Bundestag aktualności, Bundestag dzisiaj, debata w Bundestagu, posiedzenie plenarne, protokół plenarny, głosowania w Bundestagu, głosowanie imienne, sposób głosowania, tydzień posiedzeń, parlament, wiadomości polityczne, czat wyborczy, wybory, czat, czat wyborczy AI, program wyborczy AI, czat KI, program wyborczy KI, program wyborczy, partie, polityka, zrozumieć politykę, Bundestagswahl, Bundestagswahl 2025, Landtagswahl, wybory samorządowe, Landtagswahl 2026, wybory samorządowe 2026, AI, KI, sztuczna inteligencja, chatbot, Niemcy, polityka Niemiec, pomoc wyborcza AI, wybory AI, AI wybory, pomoc w podjęciu decyzji wyborczej, informacja o wyborach, weryfikacja wyborcza, Wahl-O-Mat, alternatywa dla Wahl-O-Mat",
+  "organizationDescription": "Platforma informacji politycznej – zrozum Bundestag w zwięzłej formie i porównuj stanowiska partii interaktywnie.",
+  "websiteDescription": "Zrozum, co dzieje się w Bundestagu, oraz stanowiska partii w wyborach do Bundestagu, Landtagu i wyborach samorządowych.",
+  "feed": {
+    "title": "Hallo Politik: Twoje wiadomości, nowoczesne i zrozumiałe",
+    "description": "Zrozum, co dzieje się w Bundestagu: debaty i głosowania podsumowane dzień po dniu w zwięzłej formie, filtrowane według tematów i poparte źródłami.",
+    "keywords": "Hallo Politik, Bundestag, posiedzenie plenarne, debaty, głosowania, protokół plenarny, stanowiska partii"
+  },
+  "news": {
+    "title": "{headline} | Hallo Politik"
+  },
+  "generalChat": {
+    "title": "Czat o Bundestagu: debaty, głosowania i ustawy wyjaśnione",
+    "description": "Zadawaj pytania o to, co dzieje się w Bundestagu: debaty, głosowania, ustawy i stanowiska frakcji. Odpowiedzi popierają każde stwierdzenie protokołami plenarnymi, drukami parlamentarnymi i wynikami głosowań."
+  },
+  "context": {
+    "title": "{name} – porównaj stanowiska partii na czacie",
+    "pageTitle": "{page} – {name}",
+    "descriptionWithDate": "Porównaj stanowiska partii dotyczące {name} w dniu {date}. Zadawaj pytania i otrzymuj odpowiedzi oparte na źródłach.",
+    "descriptionWithoutDate": "Porównaj stanowiska partii w {location}. Zadawaj pytania na tematy polityczne i otrzymuj odpowiedzi oparte na źródłach.",
+    "jsonLdDescriptionWithDate": "Porównanie stanowisk partii dotyczących {name} w {location} w dniu {date}.",
+    "jsonLdDescriptionWithoutDate": "Porównanie stanowisk partii w {location}."
+  },
+  "login": {
+    "title": "Logowanie"
+  },
+  "donate": {
+    "title": "Darowizny",
+    "description": "Wesprzyj wahl.chat darowizną – pomóż nam pokryć bieżące koszty sztucznej inteligencji."
+  },
+  "budgetSpent": {
+    "title": "Budżet wyczerpany",
+    "description": "Budżet wahl.chat jest obecnie wyczerpany. Wesprzyj nas darowizną."
+  },
+  "aboutUs": {
+    "title": "O nas",
+    "description": "Zespół stojący za wahl.chat – kim jesteśmy i dlaczego sprawiamy, że polityka jest dostępna w sposób interaktywny."
+  }
+}

@@ -346,10 +346,10 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
         </Button>
       )}
       <div className="mb-4">
-        <ResponsiveDialogTitle className="text-center text-2xl font-bold md:text-left">
+        <ResponsiveDialogTitle className="text-center text-2xl font-bold md:text-start">
           {isRegister ? t('register') : t('login')}
         </ResponsiveDialogTitle>
-        <ResponsiveDialogDescription className="text-center text-sm text-muted-foreground md:text-left">
+        <ResponsiveDialogDescription className="text-center text-sm text-muted-foreground md:text-start">
           {t(
             `loginForm.${DESCRIPTION_KEYS[purpose][isRegister ? 'register' : 'login']}`,
           )}
@@ -383,7 +383,7 @@ function LoginForm({ onSuccess, purpose = 'chat-history' }: Props) {
             <Label htmlFor="password">{t('passwordLabel')}</Label>
             <Button
               variant="link"
-              className="ml-auto inline-block h-fit p-0 text-sm underline-offset-4 hover:underline"
+              className="ms-auto inline-block h-fit p-0 text-sm underline-offset-4 hover:underline"
               onClick={handleResetPassword}
               size="sm"
               type="button"

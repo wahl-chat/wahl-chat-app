@@ -1,13 +1,14 @@
 import LoginButton from '@/components/auth/login-button';
 import UserAvatar from '@/components/auth/user-avatar';
 import { ThemeModeToggle } from '@/components/chat/theme-mode-toggle';
-import { LocaleSwitcher } from '@/components/locale/locale-switcher';
+import { LanguageChoice } from '@/components/locale/language-choice';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SITE_LINKS } from '@/lib/site-links';
 import { type UserDetails, cn } from '@/lib/utils';
 import {
   BellIcon,
+  DownloadIcon,
   HeartHandshakeIcon,
   HelpCircleIcon,
   type LucideIcon,
@@ -15,6 +16,7 @@ import {
   MessageCircleIcon,
   MessageSquareIcon,
   NewspaperIcon,
+  SparklesIcon,
   Trash2Icon,
   UsersRoundIcon,
 } from 'lucide-react';
@@ -33,16 +35,21 @@ function MenuAction({
   icon: Icon,
   label,
   onClick,
+  className,
 }: {
   icon: LucideIcon;
   label: string;
   onClick: () => void;
+  className?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70"
+      className={cn(
+        'relative flex items-center gap-1.5 rounded-md p-2 text-sm text-primary/50 hover:text-primary/70',
+        className,
+      )}
     >
       <Icon className={ICON} aria-hidden />
       {label}
@@ -54,6 +61,9 @@ type Props = {
   userDetails?: UserDetails;
   mobileClose?: () => void;
   onFeedback: () => void;
+  /** The install guide; its entry is hidden in the installed app. */
+  onInstall: () => void;
+  onAiInfo: () => void;
   /** The weekly digest sign-up; left out for readers with an account. */
   onWeeklySignup?: () => void;
   /** Push settings; left out where this browser cannot get pushes. */
@@ -61,19 +71,18 @@ type Props = {
   /** Shown only to readers who consented to storing their opinions. */
   onDeleteOpinions?: () => void;
   stimmtsServerEnabled?: boolean;
-  /** Off where the header shows the language switcher itself. */
-  showLocaleSwitcher?: boolean;
 };
 
 function MobileNavbarItems({
   userDetails,
   mobileClose,
   onFeedback,
+  onInstall,
+  onAiInfo,
   onWeeklySignup,
   onNotifications,
   onDeleteOpinions,
   stimmtsServerEnabled,
-  showLocaleSwitcher = true,
 }: Props) {
   const t = useTranslations('nav');
   const tWeekly = useTranslations('feed.weekly');
@@ -114,11 +123,25 @@ function MobileNavbarItems({
   ] satisfies NavbarItemDetails[];
 
   return (
-    <nav className={cn('flex flex-col items-center justify-center gap-2')}>
+    <nav
+      className={cn(
+        // Auto margins centre it and, unlike justify-center, let a menu taller
+        // than the screen scroll from its first entry.
+        'my-auto flex flex-col items-center gap-2 py-4',
+      )}
+    >
+      {/* First, so a reader who cannot read the rest finds it. */}
+      <LanguageChoice className="mb-2 justify-center" />
       <NavbarItem details={news} mobileClose={mobileClose} />
       <StimmtsMenuEntry
         serverEnabled={stimmtsServerEnabled}
         mobileClose={mobileClose}
+      />
+      <MenuAction
+        icon={DownloadIcon}
+        label={t('installApp')}
+        onClick={onInstall}
+        className="pwa-browser-only"
       />
       {onWeeklySignup && (
         <MenuAction
@@ -142,6 +165,7 @@ function MobileNavbarItems({
         label={t('feedback')}
         onClick={onFeedback}
       />
+      <MenuAction icon={SparklesIcon} label={t('aiInfo')} onClick={onAiInfo} />
       {onDeleteOpinions && (
         <MenuAction
           icon={Trash2Icon}
@@ -150,7 +174,7 @@ function MobileNavbarItems({
         />
       )}
 
-      <Separator orientation="horizontal" className="my-4 w-1/2" />
+      <Separator orientation="horizontal" className="my-2 w-1/2" />
       <LoginButton
         userDetails={userDetails}
         noUserChildren={
@@ -158,19 +182,16 @@ function MobileNavbarItems({
             {t('login')}
           </Button>
         }
-        userChildren={<UserAvatar details={userDetails} />}
+        userChildren={
+          <span className="flex items-center gap-2 text-sm font-medium">
+            <UserAvatar details={userDetails} />
+            {t('account')}
+          </span>
+        }
       />
       {/* The feed shows this menu on desktop too, where the toggle would
           otherwise align its dropdown to the start. */}
       <ThemeModeToggle align="center" />
-      {/* Sized like the theme toggle above, so the two read as a pair. */}
-      {showLocaleSwitcher && (
-        <LocaleSwitcher
-          align="center"
-          chevron={false}
-          className="size-8 justify-center border-0 px-0 hover:bg-muted"
-        />
-      )}
     </nav>
   );
 }

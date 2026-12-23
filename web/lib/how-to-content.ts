@@ -1,6 +1,11 @@
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales';
+import { HOW_TO_AR } from '@/lib/how-to-content.ar';
 import { HOW_TO_DE } from '@/lib/how-to-content.de';
+import { HOW_TO_DE_SIMPLE } from '@/lib/how-to-content.de-simple';
 import { HOW_TO_EN } from '@/lib/how-to-content.en';
+import { HOW_TO_PL } from '@/lib/how-to-content.pl';
+import { HOW_TO_TR } from '@/lib/how-to-content.tr';
+import { HOW_TO_UK } from '@/lib/how-to-content.uk';
 
 /**
  * Every string the how-to content is made of, one module per language.
@@ -93,7 +98,12 @@ export interface HowToContent {
 
 const HOW_TO_CONTENT: Record<Locale, HowToContent> = {
   de: HOW_TO_DE,
+  'de-simple': HOW_TO_DE_SIMPLE,
   en: HOW_TO_EN,
+  pl: HOW_TO_PL,
+  tr: HOW_TO_TR,
+  uk: HOW_TO_UK,
+  ar: HOW_TO_AR,
 };
 
 export function getHowToContent(locale: Locale): HowToContent {

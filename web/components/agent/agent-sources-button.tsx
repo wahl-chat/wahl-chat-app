@@ -95,7 +95,7 @@ function AgentSourcesButton({ sources, messageContent }: Props) {
       badgeClassName="bg-zinc-300 dark:bg-zinc-600"
       trigger={
         <Button variant="outline" className="h-8 px-2 text-xs">
-          <BookMarkedIcon className="mr-1 size-4" />
+          <BookMarkedIcon className="me-1 size-4" />
           {t('sources')}
         </Button>
       }

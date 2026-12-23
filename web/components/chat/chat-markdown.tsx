@@ -2,7 +2,6 @@
 
 import { Markdown } from '@/components/markdown';
 import { useMediaViewer } from '@/components/providers/media-viewer-provider';
-import { answerLanguage } from '@/lib/chat-language';
 import { opensWithLabel, splitSummary } from '@/lib/chat-summary';
 import type { Source } from '@/lib/stores/chat-store.types';
 import { getSourceMediaLinks } from '@/lib/utils';
@@ -101,12 +100,7 @@ function ChatMarkdown({ message }: Props) {
   return (
     <>
       {summary && summary.length > 0 && (
-        <AnswerSummary
-          id={anchorPrefix}
-          points={summary}
-          targets={targets}
-          language={answerLanguage(message.content ?? '')}
-        />
+        <AnswerSummary id={anchorPrefix} points={summary} targets={targets} />
       )}
       <Markdown
         onReferenceClick={onReferenceClick}

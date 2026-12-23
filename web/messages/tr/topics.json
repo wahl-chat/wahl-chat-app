@@ -1,0 +1,50 @@
+{
+  "economy_finance": {
+    "title": "Ekonomi ve Finans",
+    "short": "Ekonomi"
+  },
+  "social_labor": {
+    "title": "Sosyal İşler ve Çalışma",
+    "short": "Sosyal İşler"
+  },
+  "education_research": {
+    "title": "Eğitim ve Araştırma",
+    "short": "Eğitim"
+  },
+  "climate_environment": {
+    "title": "İklim Koruma ve Çevre",
+    "short": "İklim"
+  },
+  "health_care": {
+    "title": "Sağlık ve Bakım",
+    "short": "Sağlık"
+  },
+  "digitalization_tech": {
+    "title": "Dijitalleşme ve Teknoloji",
+    "short": "Dijital"
+  },
+  "migration_integration": {
+    "title": "Göç ve Entegrasyon",
+    "short": "Göç"
+  },
+  "security_justice": {
+    "title": "İç Güvenlik ve Adalet",
+    "short": "Güvenlik"
+  },
+  "foreign_policy_europe": {
+    "title": "Dış Politika ve Avrupa",
+    "short": "Dış Politika"
+  },
+  "transport_infrastructure": {
+    "title": "Ulaşım ve Altyapı",
+    "short": "Ulaşım"
+  },
+  "housing_rent": {
+    "title": "Konut Yapımı ve Kiralar",
+    "short": "Konut"
+  },
+  "other": {
+    "title": "Diğer Konular",
+    "short": "Diğer"
+  }
+}

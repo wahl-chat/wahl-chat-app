@@ -6,6 +6,32 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Arrows that mean forward or back point along the reading direction.
+   `scale` composes with an icon's rotate-* utility, so an open chevron still
+   points down. Arrows to an outside page (arrow-up-right) keep their
+   direction, as they mean "elsewhere", not "next". */
+[dir="rtl"]
+  :is(
+    .lucide-chevron-right,
+    .lucide-chevron-left,
+    .lucide-chevrons-right,
+    .lucide-chevrons-left,
+    .lucide-arrow-right,
+    .lucide-arrow-left,
+    .lucide-send,
+    .lucide-forward,
+    .lucide-log-out
+  ) {
+  scale: -1 1;
+}
+
+/* Drawings and charts are laid out in physical coordinates (a hemicycle
+   keeps the left on the left), so their text anchors must not follow an RTL
+   page; Arabic labels inside still read right to left. */
+[dir="rtl"] svg {
+  direction: ltr;
+}
+
 /* Radix's scroll lock adds the gap between innerWidth and clientWidth as a
    right margin, to make room for the scrollbar it hides. Touch browsers have
    no scrollbar to replace, but a page zoomed out to fit anything wider than
@@ -374,6 +400,24 @@ html[data-display-mode="standalone"] .pwa-browser-only {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The install button's logo, once on a browser's first visit. */
+  .install-nudge {
+    display: inline-block;
+    animation: install-nudge 700ms ease-in-out 900ms 1 both;
+  }
+
+  @keyframes install-nudge {
+    0%,
+    100% {
+      transform: none;
+    }
+    25% {
+      transform: rotate(-14deg) scale(1.15);
+    }
+    60% {
+      transform: rotate(10deg) scale(1.15);
+    }
+  }
   .stimmts-shine {
     position: relative;
     overflow: hidden;

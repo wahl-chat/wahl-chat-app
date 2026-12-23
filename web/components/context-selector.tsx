@@ -65,7 +65,7 @@ export function ContextSelector({ className }: ContextSelectorProps) {
             <ContextIcon context={ctx} className="size-5" />
             <span>{ctx.name}</span>
             {ctx.context_id === currentContext.context_id && (
-              <span className="ml-auto text-xs text-muted-foreground">✓</span>
+              <span className="ms-auto text-xs text-muted-foreground">✓</span>
             )}
           </DropdownMenuItem>
         ))}

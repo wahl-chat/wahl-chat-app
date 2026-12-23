@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "Wahl Agent",
+    "description": "الرفيق الشخصي لتكوين الرأي السياسي. يمكن مناقشة الموضوعات السياسية مع Wahl Agent."
+  },
+  "header": {
+    "openMenu": "فتح القائمة",
+    "title": "Wahl Agent"
+  },
+  "sidebar": {
+    "title": "Wahl Agent",
+    "description": "إعدادات ومعلومات حول Wahl Agent.",
+    "home": "الصفحة الرئيسية",
+    "conversationId": "معرّف المحادثة",
+    "conversationIdHint": "يُرجى حفظ هذا المعرّف لاستئناف المحادثة على جهاز آخر أو في وقت لاحق.",
+    "copied": "تم النسخ!",
+    "copyId": "نسخ المعرّف",
+    "information": "معلومات",
+    "about": "حول wahl.chat",
+    "imprint": "الإشعار القانوني",
+    "privacy": "حماية البيانات"
+  },
+  "progress": {
+    "label": "التقدم",
+    "stageStatus": "{stage} - {status}",
+    "statusCompleted": "مكتمل",
+    "statusCurrent": "الحالي",
+    "statusUpcoming": "قادم",
+    "stages": {
+      "start": "البداية",
+      "activeListening": "الاستماع الفعال",
+      "partyPositioning": "مواقف الأحزاب",
+      "perspectiveTaking": "تغيير المنظور",
+      "deliberation": "المداولة",
+      "partyMatching": "مطابقة الأحزاب",
+      "end": "الإنهاء"
+    }
+  },
+  "consent": {
+    "title": "مرحباً بك في Wahl Agent",
+    "subtitle": "المرافق الشخصي لتكوين الرأي السياسي",
+    "infoTitle": "معلومات مهمة قبل البدء",
+    "contribution": "تُسهم المشاركة في هذه الدراسة البحثية في دعم ديمقراطية صحية في ألمانيا. <strong>شكراً جزيلاً على ذلك!</strong>",
+    "purpose": "السياسة موضوع معقد وغالباً ما يكون عاطفياً. ولهذا السبب تحديداً، يُعدّ تكوين رأي مدروس أمراً مهماً. سيساعد Wahl Agent في المحادثة التالية على بيان المخاوف وصياغة الحل المثالي الشخصي، بهدف العثور على الحزب الأنسب.",
+    "privacyTitle": "حماية البيانات وإخفاء الهوية",
+    "privacyAnonymised": "يتم إخفاء هوية جميع الإجابات",
+    "privacyResearchOnly": "تُستخدم المعلومات حصرياً لأغراض البحث العلمي",
+    "privacyConfidential": "المحادثة سرية ولن تُنقل إلى أطراف ثالثة",
+    "notice": "بالنقر على \"أوافق\"، يتم تأكيد الموافقة على المشاركة في هذه الدراسة البحثية.",
+    "agree": "أوافق"
+  },
+  "choice": {
+    "title": "كيف تود المتابعة؟",
+    "newTitle": "بدء محادثة جديدة",
+    "newDescription": "التعرّف على Wahl Agent",
+    "resumeTitle": "متابعة المحادثة",
+    "resumeDescription": "متابعة محادثة حالية باستخدام Conversation ID",
+    "back": "رجوع",
+    "resumeSubtitle": "يُرجى إدخال Conversation ID للمتابعة.",
+    "conversationIdLabel": "Conversation ID",
+    "conversationIdPlaceholder": "مثال: abc123-def456-...",
+    "notFound": "تعذّر العثور على المحادثة. يُرجى التحقق من المعرّف (ID).",
+    "loading": "جاري التحميل...",
+    "resume": "متابعة",
+    "whereToFindId": "يمكن العثور على Conversation ID في الشريط الجانبي أثناء المحادثة النشطة."
+  },
+  "resumePrompt": {
+    "title": "توجد محادثة جارية حالياً",
+    "subtitle": "هل تود متابعة هذه المحادثة أم بدء محادثة جديدة؟",
+    "continueTitle": "المتابعة",
+    "continueDescription": "متابعة المحادثة الحالية",
+    "newTitle": "بدء محادثة جديدة",
+    "newDescription": "بدء محادثة جديدة مع Wahl Agent"
+  },
+  "topicSelection": {
+    "title": "اختيار المجال",
+    "subtitle": "اختيار الموضوع المراد مناقشته مع Wahl Agent",
+    "info": "لهذه الدراسة، قمنا بإعداد بعض المجالات التي تتكرر بكثرة في الخطاب السياسي.",
+    "listLabel": "يُرجى اختيار المجال",
+    "selected": "المجال المحدد: <strong>{topic}</strong>",
+    "pleaseSelect": "يُرجى اختيار مجال للمتابعة.",
+    "continue": "الانتقال إلى المناقشة",
+    "topics": {
+      "migration": {
+        "label": "الهجرة",
+        "description": "سياسة اللجوء، والاندماج، والهجرة، والتماسك المجتمعي"
+      },
+      "economy": {
+        "label": "الاقتصاد",
+        "description": "الضرائب، وسوق العمل، ودعم الشركات، والاستقرار الاقتصادي"
+      },
+      "environment": {
+        "label": "البيئة والمناخ",
+        "description": "حماية المناخ، والطاقة المتجددة، والاستدامة، والسياسة البيئية"
+      }
+    }
+  },
+  "chat": {
+    "firstMessageLoading": "المساعد يصيغ الرسالة الأولى...",
+    "thinking": "الوكيل الانتخابي يفكّر",
+    "complete": "إنهاء المحادثة",
+    "streamError": "عذرًا، حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+    "startError": "عذرًا، تعذّر بدء المحادثة. يُرجى إعادة تحميل الصفحة.",
+    "inputPlaceholder": "إدخال رسالتك هنا...",
+    "sources": "المصادر",
+    "referenceTooltip": "{source} - الصفحة: {page}",
+    "loadingConversation": "جارٍ تحميل المحادثة...",
+    "redirecting": "جارٍ إعادة التوجيه..."
+  },
+  "completion": {
+    "title": "شكرًا جزيلًا لمشاركتك!",
+    "thanks": "شكرًا جزيلًا على تخصيص الوقت للمشاركة في هذا الحوار!",
+    "research": "مساهماتك قيّمة لأبحاثنا في فهم النقاشات السياسية وتكوين الآراء.",
+    "confidential": "تُعامل جميع إجاباتك بسرية وتُستخدم للأغراض العلمية فقط.",
+    "closeWindow": "يمكنك إغلاق هذه النافذة الآن.",
+    "appreciation": "مساهمتك تُحدث فرقًا من أجل الديمقراطية"
+  }
+}

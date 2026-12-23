@@ -133,6 +133,9 @@ const AutoGrowTextarea = forwardRef<HTMLTextAreaElement, Props>(
       <textarea
         ref={setRefs}
         rows={1}
+        // Aligns by what is typed, not by the page: a German name on the
+        // Arabic site, or Arabic on the German one, reads from its own side.
+        dir="auto"
         value={value}
         enterKeyHint={touch ? 'enter' : 'send'}
         className={cn('block resize-none leading-6', className)}

@@ -110,7 +110,7 @@ async function ChatSidebar({ contextId = DEFAULT_CONTEXT_ID }: Props) {
       mobileVisuallyHiddenTitle="wahl.chat"
       mobileVisuallyHiddenDescription={t('mobileDescription')}
     >
-      <SidebarHeader className="flex h-chat-header flex-row items-center justify-between border-b border-b-muted pl-4 pr-2">
+      <SidebarHeader className="flex h-chat-header flex-row items-center justify-between border-b border-b-muted pe-2 ps-4">
         <Link
           href={homeHref}
           aria-label={t('home')}

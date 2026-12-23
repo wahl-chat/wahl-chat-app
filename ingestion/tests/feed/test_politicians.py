@@ -513,8 +513,8 @@ def test_a_new_record_is_written_with_its_english(stammdaten: Path) -> None:
         assert german in english, german
     # Proper names stay as published and are never sent.
     assert not {"Sanae Abdi", "SPD", "Köln I"} & set(translator.sent)
-    # Each distinct text once, though the Gremium is listed twice.
-    assert len(translator.sent) == len(set(translator.sent))
+    # Each distinct text once per language, though the Gremium is listed twice.
+    assert len(translator.sent) == len(set(translator.sent)) * len(p.POLITICIAN_LOCALES)
     translation = record.translations["en"]
     assert translation.source_hash == p.texts_hash(record)
     assert translation.prompt_version == POLITICIAN_TRANSLATION_PROMPT_VERSION
@@ -563,7 +563,9 @@ def test_a_new_vote_is_translated_and_the_known_texts_are_not_sent_again(
     _translated_refresh(
         db, ["11005000"], stammdaten, _fetcher(pages), translator, now=morning
     )
-    assert translator.sent == ["Gesetz zur Modernisierung des Wehrdienstes"]
+    assert translator.sent == ["Gesetz zur Modernisierung des Wehrdienstes"] * len(
+        p.POLITICIAN_LOCALES
+    )
     record = p.Politician.model_validate(db.docs["11005000"])
     assert "Cum-Cum" not in _english(record)
     assert not p.needs_politician_translation(record, "en")
@@ -602,7 +604,7 @@ def test_a_text_that_fails_its_check_stays_german_and_is_retried(
 
     retry = Translator()
     _translated_refresh(db, ["11005000"], stammdaten, _fetcher(_pages()), retry)
-    assert retry.sent == [title]
+    assert retry.sent == [title] * len(p.POLITICIAN_LOCALES)
     record = p.Politician.model_validate(db.docs["11005000"])
     assert not p.needs_politician_translation(record, "en")
 
@@ -650,3 +652,22 @@ def test_stored_records_are_translated_without_reading_bundestag_de(
         assert p.translate_stored_politicians(db, ["11005000"], builder) == []
     finally:
         builder.close()
+
+
+def test_einfache_sprache_keeps_the_published_names() -> None:
+    # Offices and Gremien are names as the Bundestag publishes them.
+    assert "de-simple" not in p.POLITICIAN_LOCALES
+    assert "en" in p.POLITICIAN_LOCALES
+
+
+def test_a_record_with_a_language_this_code_does_not_know_is_kept(
+    stammdaten: Path,
+) -> None:
+    db = FakeDb()
+    fetch = _fetcher(_pages(**{"2314": profile_xml()}))
+    _translated_refresh(db, ["11005000"], stammdaten, fetch, Translator())
+    db.docs["11005000"]["translations"]["xx"] = db.docs["11005000"]["translations"][
+        "en"
+    ]
+    read = p.read_politicians(db, ["11005000"])["11005000"]
+    assert "xx" in read.translations

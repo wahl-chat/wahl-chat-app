@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "fallbackTitle": "Wahl-Swiper",
+    "title": "Wahl-Swiper – {context}",
+    "description": "Wahl-Swiper dla {context} – dowiedz się, która partia do Ciebie pasuje."
+  },
+  "header": {
+    "home": "Do strony głównej"
+  },
+  "teaserTag": "Wahl Swiper",
+  "cards": {
+    "no": "Nie",
+    "skip": "Pomiń",
+    "yes": "Tak"
+  },
+  "skipPopover": {
+    "title": "Chcesz dowiedzieć się więcej o tej tezie?",
+    "body": "Skorzystaj z naszego <b>czatu</b>, aby dowiedzieć się więcej o tej tezie i podjąć <b>lepszą decyzję</b>.",
+    "startChat": "Rozpocznij czat"
+  },
+  "experimentalDisclaimer": {
+    "title": "⚠️ Zastrzeżenie",
+    "description": "Funkcja eksperymentalna",
+    "intro": "Pojawiły się z Waszej strony prośby o narzędzie w rodzaju Wahl-O-Mat – oto pierwsza próba wdrożenia Waszych opinii.",
+    "notice": "Chcemy wyraźnie podkreślić, że jest to jedynie wstępny projekt i nie stanowi oficjalnej rekomendacji wyborczej.",
+    "feedback": "Twoja opinia pomaga nam opracować na kolejne wybory ostateczną wersję, która rozwiąże dotychczasowe problemy.",
+    "thanks": "Dziękujemy za wyrozumiałość 🙏 – czekamy na Wasze opinie! 🤗",
+    "start": "Zaczynamy!"
+  },
+  "prolificDisclaimer": {
+    "title": "Witamy w badaniu",
+    "description": "Ważne informacje",
+    "requirement": "Aby otrzymać kod końcowy, musisz odpowiedzieć na co najmniej <b>jedno</b> pytanie: <b>tak</b> lub <b>nie</b>.",
+    "keepTabOpen": "Nie zamykaj tej karty przeglądarki przed otrzymaniem kodu końcowego.",
+    "codeAtEnd": "Kod wyświetli się na końcu Swipera i jest niezbędny do zakończenia badania.",
+    "start": "Rozumiem, zaczynamy!"
+  },
+  "input": {
+    "openChat": "Otwórz czat",
+    "closeChat": "Zamknij czat",
+    "placeholder": "Zapytaj wahl.chat...",
+    "defaultQuickReplies": {
+      "currentSituation": "Jaka jest aktualna sytuacja?",
+      "prosAndCons": "Jakie są tego zalety i wady?",
+      "alternatives": "Jakie są alternatywne rozwiązania?"
+    }
+  },
+  "chat": {
+    "empty": "Rozpocznij rozmowę o tej tezie, aby dowiedzieć się więcej.",
+    "dialogDescription": "Czatuj z Wahl-Swiperem"
+  },
+  "swiper": {
+    "calculating": "Obliczamy twoje wyniki...",
+    "resultsError": "Błąd podczas obliczania twoich wyników. Odśwież stronę."
+  },
+  "result": {
+    "title": "Wyniki Swipera",
+    "disclaimer": "Ten wynik służy jedynie wstępnej orientacji. Podejdź do niego krytycznie i sprawdź programy wyborcze – nasz czat porównawczy może pomóc: <chat>Czat porównawczy</chat>",
+    "noResults": "Brak dostępnych wyników. Aby zobaczyć zgodność z partiami, odpowiedz na co najmniej jedno pytanie: „Tak” lub „Nie”.",
+    "tryAgain": "Spróbuj ponownie"
+  },
+  "partyCard": {
+    "consensusHeading": "Zgodność między {party} a tobą",
+    "consensusSummary": "{party} zgadza się z tobą w <b>{consensus} z {total}</b> pytań.",
+    "clickHint": "Kliknij pytanie, aby uzyskać więcej informacji.",
+    "question": "Pytanie",
+    "agree": "Zgadzam się",
+    "consensus": "Zgodność",
+    "noConsensus": "Brak zgodności",
+    "toChat": "Przejdź do czatu"
+  },
+  "share": {
+    "button": "Udostępnij",
+    "title": "Udostępnij wynik Swipera",
+    "description": "Każdy, kto ma ten link, może zobaczyć ten wynik.",
+    "shareTitle": "Wynik Wahl Swipera",
+    "linkLabel": "Link"
+  },
+  "survey": {
+    "title": "⭐️ Podziel się z nami swoją opinią",
+    "intro": "Będziemy bardzo wdzięczni, jeśli podzielisz się z nami swoją opinią o naszym Wahl Swiperze.",
+    "signUpHint": "Jeśli chcesz nadal otrzymywać od nas powiadomienia po wyborach, gdy twoje opinie będą realizowane, możesz zapisać się tutaj.",
+    "signIn": "Zapisz się",
+    "feedback": "Opinia"
+  }
+}

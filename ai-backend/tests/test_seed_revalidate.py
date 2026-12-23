@@ -346,3 +346,29 @@ def test_post_revalidate_sends_only_the_given_tags(
 
     assert captured["url"] == "https://dev.wahl.chat/api/revalidate"
     assert captured["body"] == {"tags": ["stimmts-content"]}
+
+
+@pytest.mark.parametrize("bypass", ["bypass-secret", None])
+def test_post_revalidate_passes_the_deployment_protection(
+    monkeypatch: pytest.MonkeyPatch, bypass: str | None
+) -> None:
+    seed = _load_seed_module(monkeypatch, ENV="dev", REVALIDATE_SECRET="test-secret")
+    if bypass:
+        monkeypatch.setenv("VERCEL_AUTOMATION_BYPASS_SECRET", bypass)
+    else:
+        monkeypatch.delenv("VERCEL_AUTOMATION_BYPASS_SECRET", raising=False)
+    captured: dict[str, str] = {}
+
+    def _urlopen(request: object, timeout: int = 0) -> _FakeResponse:
+        captured.update(
+            (k.lower(), v)
+            for k, v in request.header_items()  # type: ignore[attr-defined]
+        )
+        return _FakeResponse()
+
+    _patch_urlopen(seed, monkeypatch, _urlopen)
+    seed.frontend_cache.post_revalidate(
+        [], firestore_project="wahl-chat-dev", tags=["stimmts-content"]
+    )
+
+    assert captured.get("x-vercel-protection-bypass") == bypass

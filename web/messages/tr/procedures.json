@@ -1,0 +1,191 @@
+{
+  "stage": {
+    "introduced": "Sunuldu",
+    "firstReading": "1. Okuma",
+    "secondReading": "2. Okuma",
+    "thirdReading": "3. Okuma",
+    "secondThirdReading": "2./3. Okuma",
+    "committeeRecommendation": "Komisyon: Tavsiye",
+    "bundesratOpinion": "Bundesrat: Görüş",
+    "bundesratDecision": "Bundesrat: Karar",
+    "promulgated": "Yayımlandı",
+    "promulgation": "Yayımlanma"
+  },
+  "stepLabel": "{stage}{repeated, select, yes { (tekrarlandı)} other {}}{outcome, select, rejected {: reddedildi} settled {: sonuçlandırıldı} agreed {: kabul edildi} referredBack {: geri gönderildi} other {}}",
+  "facts": {
+    "introduced": {
+      "byBundesrat": "Bundesrat tasarıyı kabul etti ve Bundestag'a sundu.",
+      "anonymous": "Tasarı {route, select, bundesratFirst {önce Bundesrat'a, ardından Bundestag'a sunuldu} other {Bundestag'a sunuldu}}.",
+      "government": "Federal Hükümet tasarıyı {route, select, bundesratFirst {önce Bundesrat'a, ardından Bundestag'a sundu} other {Bundestag'a sundu}}.",
+      "authors": "{authors} {count, plural, one {tasarıyı} other {tasarıyı}} {route, select, bundesratFirst {önce Bundesrat'a, ardından Bundestag'a sundu} other {Bundestag'a sundu}}."
+    },
+    "firstReading": "Bundestag'da ilk görüşme.",
+    "firstReadingReferred": "Bundestag'da ilk görüşme. Ardından tasarı komisyonlara havale edildi.",
+    "bundesratNoObjections": "Bundesrat tasarıya herhangi bir itirazda bulunmadı.",
+    "bundesratOpinion": "Bundesrat tasarı hakkında görüş bildirdi.",
+    "committee": "İlgili komisyon konuyu görüştü ve Bundestag'a nasıl oy kullanması gerektiği konusunda tavsiyede bulundu.",
+    "bundesrat": {
+      "refused": "Bundesrat yasayı onaylamadı.",
+      "mediation": "Bundesrat Vermittlungsausschuss'a başvurdu.",
+      "agreed": "Bundesrat yasayı onayladı.",
+      "passed": "Bundesrat Vermittlungsausschuss'a başvurmadı. Böylece yasa yayımlanabilir.",
+      "deliberated": "Bundesrat kabul edilen yasayı görüştü."
+    },
+    "promulgated": "Yasa Bundesgesetzblatt'ta yayımlandı.",
+    "regulation": {
+      "agreed": "Bundestag yönetmeliği onayladı.",
+      "referredBack": "Bundestag yönetmeliği tekrar görüşülmek üzere komisyona geri gönderdi.",
+      "rejected": "Bundestag yönetmeliği reddetti."
+    },
+    "vote": {
+      "settled": "Bundestag tasarıyı sonuçlandırılmış ilan etti.",
+      "held": "Bundestag yasa için oy kullandı.",
+      "inquorate": "Bundestag karar yeter sayısına ulaşamadı, oylama ertelendi.",
+      "passed": "Kabul edildi{version, select, committee { komisyonun hazırladığı metinle} other {}}{majority, select, twoThirds { üçte iki çoğunlukla} absolute { salt çoğunlukla} other {}}{tally, select, none {} other {: {tally}}}.",
+      "rejected": "Reddedildi{version, select, committee { komisyonun hazırladığı metinle} other {}}{majority, select, twoThirds { üçte iki çoğunlukla} absolute { salt çoğunlukla} other {}}{tally, select, none {} other {: {tally}}}.",
+      "tally": "{yes} Evet, {no} Hayır, {abstain} Çekimser{rollCall, select, yes { (isimli oylama)} other {}}",
+      "deliberated": "Bundestag yasa üzerindeki son görüşmelerini tamamladı.",
+      "majorityUnsettled": "{majority, select, twoThirds {Gerekli üçte iki çoğunluğun} other {Gerekli salt çoğunluğun}} sağlanıp sağlanmadığı tespit edilmedi.",
+      "amendmentsRejected": "{count, plural, one {Bir değişiklik önergesi reddedildi.} other {# değişiklik önergesi reddedildi.}}",
+      "resolution": "Buna ilişkin bir karar kabul edildi."
+    }
+  },
+  "next": {
+    "firstReading": "Bir sonraki adımda Bundestag tasarıyı ilk kez görüşecek.",
+    "committeeRecommendation": "Bir sonraki adımda ilgili komisyon tasarıyı görüşecek ve Bundestag'a bir tavsiye sunacak.",
+    "secondThirdReading": "Bir sonraki adımda Bundestag yasayı oylayacak.",
+    "bundesratDecision": "Bir sonraki adımda Bundesrat kabul edilen yasayı görüşecek.",
+    "promulgation": "Bir sonraki adımda Bundespräsident yasayı imzalayacak, ardından yasa yayımlanacak.",
+    "noDate": "Henüz belirlenmiş bir tarih yok."
+  },
+  "question": {
+    "introduced": "Tasarı ne öngörüyor?",
+    "firstReading": "1. görüşmede{day, select, none {} other { ({day} tarihinde)}} neler söylendi?",
+    "bundesratOpinion": "Was hat der Bundesrat zum Entwurf gesagt?",
+    "committeeRecommendation": "Komisyon tasarıda neleri değiştirdi?",
+    "promulgated": "Yasa ne zamandan itibaren geçerli?",
+    "vote": "Meclis grupları {day} tarihinde nasıl oy kullandı?",
+    "other": "{day, select, none {Ne oldu?} other {{day} tarihinde ne oldu?}}",
+    "next": "Bir sonraki adımda ne olacak?",
+    "whatAbout": "Tasarı ne hakkında?",
+    "whatChanged": "Taslakta ne değişti?",
+    "howCameAbout": "Yasa nasıl oluştu?",
+    "bundesratNow": "Bundesrat'ta şimdi ne oluyor?",
+    "howContinued": "Daha sonra ne oldu?"
+  },
+  "status": {
+    "promulgated": "{day} tarihinde yayımlandı",
+    "passed": "{day} tarihinde Bundestag'da kabul edildi",
+    "outcome": "{outcome, select, rejected {Bundestag'da reddedildi} settled {Kapanmış sayıldı} agreed {Bundestag'da kabul edildi} referredBack {Komisyona geri gönderildi} other {Bundestag'da görüşüldü}} {day} tarihinde",
+    "stage": "Durum: {stage} ({day})",
+    "withNext": "{where} · bir sonraki adım: {next}"
+  },
+  "marker": {
+    "law": "Yasa",
+    "amendment": "Yasa değişiklik önergesi",
+    "regulation": "Yönetmelik",
+    "stepOf": "Adım {index} / {total}: {step}"
+  },
+  "feedLink": {
+    "vote": "Akıştaki oylama",
+    "debate": "Akıştaki görüşme",
+    "passed": "Kabul edildi",
+    "rejected": "Reddedildi",
+    "yes": "Evet: {parties}",
+    "no": "Hayır: {parties}",
+    "abstain": "Çekimser: {parties}"
+  },
+  "documentLink": "{kind, select, Drucksache {Drucksache {number}} Plenarprotokoll {Plenarprotokoll {number}} other {Belge {number}}}",
+  "section": {
+    "heading": "Bundestag'da süreç böyle ilerledi",
+    "chooseStep": "Orada ne olduğunu görmek için bir adım seç.",
+    "here": {
+      "debate": "Bu görüşme",
+      "vote": "Bu oylama",
+      "amendmentVote": "Bu oylama: bir değişiklik önergesi hakkında"
+    },
+    "note": {
+      "latest": "Güncel durum",
+      "next": "Bir sonraki adım",
+      "passed": "Karara bağlandı"
+    },
+    "dateOpen": "Açık",
+    "dateRange": "{start}<until> ila </until>{end}",
+    "aiSummary": "Drucksache'nin yapay zekâ özeti",
+    "moreInChat": "Sohbette daha fazlası",
+    "debatedMotions": "{count, plural, one {Görüşülen: 1 önerge} other {Görüşülen: # önerge}}",
+    "moreResolutions": "{count, plural, one {+ 1 karar önergesi} other {+ # karar önergesi}}",
+    "moreProcedures": "{count, plural, one {+ 1 süreç daha} other {+ # süreç daha}}",
+    "dipLink": "Bundestag Dokümantasyon Sistemindeki (DIP) süreçler"
+  },
+  "translatedTag": "Çevrildi",
+  "dip": {
+    "vorgangstyp": {
+      "gesetzgebung": "Yasama",
+      "rechtsverordnung": "Yönetmelik",
+      "rechtsverordnung_aussenwirtschaftsrecht": "Yönetmelik (Dış Ticaret Hukuku)",
+      "allgemeine_verwaltungsvorschrift": "Genel İdari Düzenleme",
+      "verwaltungsvorschrift": "İdari Düzenleme",
+      "antrag": "Önerge",
+      "entschliessungsantrag_bt": "BT Karar Önergesi",
+      "selbstaendiger_antrag_von_laendern_auf_entschliessung": "Eyaletlerin Bağımsız Karar Önergesi",
+      "enquete_kommission": "Enquete Komisyonu",
+      "aktuelle_stunde": "Güncel Konular Oturumu",
+      "vereinbarte_debatte": "Kararlaştırılmış Görüşme",
+      "regierungserklaerung": "Hükümet Açıklaması",
+      "befragung_der_bundesregierung": "Bundesregierung'a Soru Sorma Oturumu",
+      "grosse_anfrage": "Büyük Soru Önergesi",
+      "kleine_anfrage": "Küçük Soru Önergesi",
+      "muendliche_frage": "Sözlü Soru",
+      "schriftliche_frage": "Yazılı Soru",
+      "bericht_gutachten_programm": "Rapor, Bilirkişi Raporu, Program",
+      "eu_vorlage": "AB Tasarısı",
+      "unterrichtung_durch_das_europaeische_parlament": "Avrupa Parlamentosu Tarafından Bilgilendirme",
+      "entlastung_der_bundesregierung": "Bundesregierung'un İbrası",
+      "entlastung_des_bundesrechnungshofes": "Bundesrechnungshof'un İbrası",
+      "ueber_und_ausserplanmaessige_haushaltsausgaben": "Bütçe Dışı ve Bütçe Fazlası Harcamalar",
+      "ansprache_erklaerung_mitteilung": "Hitap/Açıklama/Bildirim",
+      "geschaeftsordnung": "İçtüzük"
+    },
+    "beratungsstand": {
+      "noch_nicht_beraten": "Henüz görüşülmedi",
+      "ueberwiesen": "Komisyona havale edildi",
+      "beschlussempfehlung_liegt_vor": "Karar tavsiyesi mevcut",
+      "dem_bundesrat_zugeleitet_noch_nicht_beraten": "Bundesrat'a iletildi – henüz görüşülmedi",
+      "verabschiedet": "Yasalaştı",
+      "angenommen": "Kabul edildi",
+      "abgelehnt": "Reddedildi",
+      "zurueckgezogen": "Geri çekildi",
+      "erledigt": "Sonuçlandı",
+      "erledigt_durch_ablauf_der_wahlperiode": "Yasama döneminin sona ermesiyle kadük oldu",
+      "fuer_erledigt_erklaert": "Sonuçlanmış sayıldı",
+      "verkuendet": "Yayımlandı",
+      "zustimmung_erteilt": "Onay verildi",
+      "zustimmung_versagt": "Onay reddedildi",
+      "beantwortet": "Yanıtlandı",
+      "abgeschlossen": "Tamamlandı",
+      "abgeschlossen_ergebnis_siehe_vorgangsablauf": "Tamamlandı – sonuç için işlem sürecine bakın",
+      "noch_nicht_abgeschlossen": "Henüz tamamlanmadı",
+      "nicht_abgeschlossen_einzelheiten_siehe_vorgangsablauf": "Tamamlanmadı – ayrıntılar için işlem akışına bak",
+      "kenntnisnahme": "Bilgi edinme"
+    },
+    "stage": {
+      "beratung": "Görüşme",
+      "abschliessende_beratung": "Son görüşme",
+      "1_beratung_einzelplaene": "1. Görüşme (Tekil bütçeler)",
+      "aktuelle_stunde": "Güncel oturum",
+      "vereinbarte_debatte": "Kararlaştırılan görüşme",
+      "regierungserklaerung": "Hükümet açıklaması",
+      "befragung": "Soru oturumu",
+      "befragung_der_bundesregierung": "Bundesregierung soru oturumu",
+      "antrag_auf_entschliessung": "Karar önergesi",
+      "beschlussdrucksache": "Karar belgesi",
+      "empfehlungen_der_ausschuesse": "Komisyon tavsiyeleri"
+    },
+    "initiative": {
+      "bundesregierung": "Bundesregierung",
+      "bundesrat": "Bundesrat",
+      "bundestag": "Bundestag"
+    }
+  }
+}

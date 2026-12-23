@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) {
     return {};
   }
-  const { item } = found;
+  const { item, locales } = found;
   const [t, fallback] = await Promise.all([
     getTranslations({ locale, namespace: 'meta.news' }),
     fallbackDescription(locale),
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: t('title', { headline: itemTitle(item) }) },
     description: itemDescription(item, fallback),
     robots: productionRobots,
-    alternates: localeAlternates(newsItemPath(item.key), locale),
+    alternates: localeAlternates(newsItemPath(item.key), locale, locales),
   };
 }
 

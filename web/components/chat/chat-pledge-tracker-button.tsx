@@ -162,7 +162,7 @@ function ChatPledgeTrackerButton({
         aria-haspopup="dialog"
         aria-expanded={revealed}
         onClick={handleClick}
-        className="group w-full rounded-xl border border-border/60 bg-muted/30 p-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="group w-full rounded-xl border border-border/60 bg-muted/30 p-3 text-start transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <span className="flex flex-col gap-2">
           {/* PledgeTracker mark instead of the party tile: the party logo
@@ -201,7 +201,7 @@ function ChatPledgeTrackerButton({
             </span>
             {/* CTA affordance: looks like a button, but the whole card is the
                 real <button> — a nested interactive element would be invalid. */}
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm group-hover:bg-accent">
+            <span className="ms-auto inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm group-hover:bg-accent">
               {t('cta')}
               <ChevronRight aria-hidden className="size-3.5" />
             </span>

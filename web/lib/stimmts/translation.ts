@@ -1,10 +1,18 @@
-import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales';
+import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '@/i18n/locales';
 import type { StimmtsContent } from './content';
 import { sha256Hex } from './sha256';
 import type { KeyPoint, Puzzle, PuzzleTranslation } from './types';
 
-/** The languages a puzzle can be translated into; German is the source. */
-export const TRANSLATED_LOCALES = ['en'] as const;
+/** The languages a puzzle can be translated into; German is the source.
+ * Matches `LOCALES` in `ingestion/.../translate_stimmts.py`. */
+export const TRANSLATED_LOCALES = [
+  'en',
+  'pl',
+  'tr',
+  'uk',
+  'ar',
+  'de-simple',
+] as const satisfies readonly Exclude<Locale, 'de'>[];
 
 type TranslatedLocale = (typeof TRANSLATED_LOCALES)[number];
 
@@ -102,6 +110,11 @@ export function localizedPuzzle(puzzle: Puzzle, locale: Locale): Puzzle {
 /** The language of a puzzle's prose: German unless localizedPuzzle swapped it. */
 export function puzzleProseLocale(puzzle: Puzzle): Locale {
   return PROSE_LOCALES.get(puzzle) ?? DEFAULT_LOCALE;
+}
+
+/** The prose's `lang`: Einfache Sprache is German to a screen reader. */
+export function puzzleProseLang(puzzle: Puzzle): string {
+  return LOCALE_INFO[puzzleProseLocale(puzzle)].lang;
 }
 
 /** Every puzzle of the library in `locale`; the running order is unchanged. */

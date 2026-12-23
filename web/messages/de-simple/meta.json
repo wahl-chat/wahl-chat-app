@@ -1,0 +1,42 @@
+{
+  "title": "wahl.chat – Politik im Chat verstehen",
+  "description": "Verstehe, was im Bundestag passiert. Vergleiche die Meinungen von den Parteien bei Wahlen in ganz Deutschland, in den Bundesländern und in deiner Gemeinde. Auf wahl.chat liest du kurze Zusammenfassungen von Reden und Abstimmungen im Parlament. Zu allen Texten gibt es Quellen. Im Chat kannst du direkt Fragen an die Wahlprogramme von den Parteien stellen.",
+  "keywords": "Hallo Politik, Bundestag, Bundestag aktuell, Bundestag heute, Reden im Bundestag, Sitzung im Parlament, Mitschriften aus dem Parlament, Abstimmungen im Bundestag, Abstimmung mit Namen, Wie Parteien abstimmen, Woche im Parlament, Parlament, Politik-Nachrichten, Wahl-Chat, Wahl, Chat, KI-Wahl-Chat, KI-Wahlprogramm, KI-Chat, KI-Wahlprogramm, Wahlprogramm, Parteien, Politik, Politik verstehen, Bundestagswahl, Bundestagswahl 2025, Landtagswahl, Kommunalwahl, Landtagswahl 2026, Kommunalwahl 2026, KI, Künstliche Intelligenz, Chatbot, Deutschland, Politik in Deutschland, KI-Wahlhilfe, KI-Wahl, Wahl-KI, Hilfe bei der Wahl, Über die Wahl informieren, Wahlcheck, Wahl-O-Mat, Alternative zum Wahl-O-Mat",
+  "organizationDescription": "Informationen über Politik: Verstehe den Bundestag ganz einfach. Vergleiche direkt, was die Parteien wollen.",
+  "websiteDescription": "Verstehe, was im Bundestag passiert. Erfahre, was die Parteien bei Wahlen wollen: im Bund, in den Bundesländern und vor Ort in deiner Gemeinde.",
+  "feed": {
+    "title": "Hallo Politik: Deine Nachrichten, modern und einfach zu verstehen.",
+    "description": "Verstehe, was im Bundestag passiert. Wir fassen Diskussionen und Abstimmungen für jeden Tag kurz zusammen. Du kannst nach Themen suchen. Zu allem gibt es verlässliche Quellen.",
+    "keywords": "Hallo Politik, Bundestag, Sitzungen, Diskussionen, Abstimmungen, Sitzungsprotokolle, Meinungen der Parteien"
+  },
+  "news": {
+    "title": "{headline} | Hallo Politik"
+  },
+  "generalChat": {
+    "title": "Bundestag-Chat: Diskussionen, Abstimmungen und Gesetze einfach erklärt",
+    "description": "Stelle Fragen dazu, was im Bundestag passiert. Zum Beispiel zu Diskussionen, Abstimmungen, Gesetzen und den Meinungen der Fraktionen. Fraktionen sind die Gruppen der Parteien im Bundestag. Die Antworten belegen alles mit Quellen: mit Protokollen aus den Sitzungen, offiziellen Papieren und den Ergebnissen von Abstimmungen."
+  },
+  "context": {
+    "title": "{name} – Vergleiche im Chat, was die Parteien wollen",
+    "pageTitle": "{page} – {name}",
+    "descriptionWithDate": "Vergleiche, was die Parteien zur {name} am {date} wollen. Stelle Fragen und erhalte Antworten mit genauen Quellen.",
+    "descriptionWithoutDate": "Vergleiche, was die Parteien in {location} wollen. Stelle Fragen zur Politik und erhalte Antworten mit genauen Quellen.",
+    "jsonLdDescriptionWithDate": "Vergleiche, was die Parteien für {name} in {location} am {date} wollen.",
+    "jsonLdDescriptionWithoutDate": "Vergleiche, was die Parteien in {location} wollen."
+  },
+  "login": {
+    "title": "Anmelden"
+  },
+  "donate": {
+    "title": "Spenden",
+    "description": "Unterstütze wahl.chat mit einer Spende. Hilf uns, die regelmäßigen Kosten für die Künstliche Intelligenz zu bezahlen."
+  },
+  "budgetSpent": {
+    "title": "Das Geld ist aufgebraucht",
+    "description": "wahl.chat hat im Moment kein Geld mehr. Unterstütze uns mit einer Spende."
+  },
+  "aboutUs": {
+    "title": "Über uns",
+    "description": "Das Team von wahl.chat: Wer wir sind und warum wir Politik für alle einfach machen."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "notification": {
+    "stimmts": {
+      "title": "Czy to prawda? Sprawdź swoją wiedzę.",
+      "body": "Dzisiaj: {name}",
+      "play": "Zagraj teraz"
+    },
+    "hotTopic": {
+      "title": "Gorący temat",
+      "read": "Czytaj",
+      "later": "Później"
+    }
+  },
+  "sheet": {
+    "welcome": {
+      "title": "Witaj w aplikacji",
+      "description": "O czym możemy cię powiadamiać?"
+    },
+    "stimmts": {
+      "title": "Jutro będzie nowa zagadka",
+      "description": "Mamy ci o tym przypomnieć o 8:00?"
+    },
+    "settings": {
+      "title": "Powiadomienia",
+      "description": "O czym możemy cię powiadamiać?"
+    },
+    "topics": {
+      "stimmts": {
+        "name": "Czy to prawda?",
+        "hint": "Raz dziennie nowy quiz"
+      },
+      "hot_topic": {
+        "name": "Gorące tematy",
+        "hint": "O czym toczyła się największa dyskusja."
+      }
+    },
+    "allow": "Zezwól na powiadomienia",
+    "save": "Zapisz",
+    "turnOff": "Wyłącz powiadomienia",
+    "later": "Nie teraz",
+    "footer": "Możesz to zmienić w każdej chwili w menu w sekcji „Powiadomienia”. <link>Ochrona danych</link>",
+    "denied": "Powiadomienia dla wahl.chat są zablokowane. Zezwól na nie w ustawieniach swojego urządzenia lub przeglądarki, a wtedy możesz je tutaj włączyć.",
+    "failed": "Nie udało się. Spróbuj jeszcze raz później."
+  },
+  "menu": "Powiadomienia",
+  "installForReminder": {
+    "text": "Zainstaluj aplikację, a przypomnimy ci o kolejnej zagadce.",
+    "button": "Zainstaluj aplikację"
+  }
+}

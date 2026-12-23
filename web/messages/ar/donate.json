@@ -1,0 +1,30 @@
+{
+  "dialog": {
+    "title": "التبرع",
+    "description": "حافظ على بقاء wahl.chat بتبرعك!"
+  },
+  "form": {
+    "title": "حافظ على بقاء <link>wahl.chat</link> بتبرعك!",
+    "description": "نقوم حالياً بتمويل <link>wahl.chat</link> بالكامل من مالنا الخاص. يساعدنا تبرعك على الاستمرار في تشغيل هذا المشروع وتغطية تكاليف الخوادم والذكاء الاصطناعي.",
+    "amount": "<amount></amount> <currency>€</currency>",
+    "oneTime": "تبرع لمرة واحدة",
+    "peopleInformed": "أشخاص تم إعلامهم",
+    "other": "أخرى",
+    "submit": "التبرع الآن"
+  },
+  "result": {
+    "successTitle": "تم التبرع بنجاح!",
+    "successDescription": "شكراً جزيلاً لدعمك! سنستخدم تبرعك لإتاحة معلومات محايدة ومستقلة.",
+    "backHome": "العودة إلى الصفحة الرئيسية",
+    "failedTitle": "للأسف لم تنجح عملية التبرع.",
+    "failedDescription": "يرجى المحاولة مرة أخرى.",
+    "backToDonate": "العودة إلى صفحة التبرع"
+  },
+  "budgetSpent": {
+    "title": "نفاد الميزانية",
+    "explanation": "بما أننا نعتمد في تمويلنا حصرياً على التبرعات، فقد يحدث أن تنفد ميزانيتنا.",
+    "invitation": "إذا كنت ترغب في دعمنا، يمكنك التبرع لنا.",
+    "supportUs": "ادعمنا"
+  },
+  "productName": "تبرع wahl.chat"
+}

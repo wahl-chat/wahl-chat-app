@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "title": "wahl.chat nasıl çalışır",
+    "description": "wahl.chat'i nasıl kullanabileceğini öğren: Parlamento akışını oku, sohbette soru sor, partileri karşılaştır ve kaynaklara dayalı yanıtlar al."
+  },
+  "heading": "<underline>wahl.chat</underline> nasıl çalışır",
+  "dialogDescription": "wahl.chat'i en iyi şekilde nasıl kullanabileceğine dair ipuçları ve püf noktaları.",
+  "positionButton": {
+    "tooltip": "Pozisyonu Pro veya Contra olarak sınıflandır",
+    "label": "Pozisyonu sınıflandır"
+  },
+  "votingBehaviorButton": {
+    "tooltip": "Partinin oy verme davranışını analiz et",
+    "label": "Oy verme davranışı"
+  },
+  "exportPdf": {
+    "idle": "PDF olarak dışa aktar",
+    "busy": "PDF oluşturuluyor..."
+  },
+  "aboutHeading": "<underline>wahl.chat</underline> hakkında"
+}

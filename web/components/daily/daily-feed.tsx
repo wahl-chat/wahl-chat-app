@@ -2,6 +2,7 @@
 
 import AiDisclaimer from '@/components/legal/ai-disclaimer';
 import type { Locale } from '@/i18n/locales';
+import { browserStorage } from '@/lib/browser-storage';
 import { FEED_CHAT_ENABLED } from '@/lib/daily/chat-handoff';
 import { feedToDigests } from '@/lib/daily/editions';
 import {
@@ -32,20 +33,23 @@ import {
   BUNDESTAG,
   DEFAULT_SELECTION,
   STATE_PARAM,
-  STATE_STORAGE_KEY,
   type StateSelection,
   parliamentsFor,
-  parseStateParam,
+  readSelection,
+  storeSaved,
+  storeStates,
 } from '@/lib/daily/region';
 import { landingDay } from '@/lib/daily/share';
 import { TOPICS_PARAM } from '@/lib/daily/topics';
 import {
-  getLinkedFeedDay,
+  getFeedItemIn,
+  getLinkedFeedDayIn,
   getOlderParliamentFeed,
 } from '@/lib/firebase/firebase-server';
 import type {
   DailyDigest,
   DigestParliamentId,
+  FeedItem,
   FeedPage,
   GlossaryEntry,
   ParliamentFeed,
@@ -57,14 +61,23 @@ import { cn } from '@/lib/utils';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { FOCUS_RING, MUTED_TEXT } from './card-styles';
+import { FOCUS_RING, META_TEXT, MUTED_TEXT } from './card-styles';
 import DailyDaySection from './daily-day-section';
 import { DailyDetailDialog } from './daily-detail-dialog';
-import { FeedFilters, FilterBar, ParliamentSelector } from './daily-filters';
+import {
+  type FeedChoice,
+  FeedSettings,
+  FeedStatus,
+  FilterBar,
+  useFilterSummary,
+  useParliamentName,
+  useSittingStatus,
+} from './daily-filters';
 import DaySkeleton from './day-skeleton';
-import { FeedAskBar, FeedChatProvider, HeaderAsk } from './feed-chat';
+import { FeedAskBar, FeedAskField, FeedChatProvider } from './feed-chat';
 import { OpenFeedItemContext } from './feed-nav';
 import { GlossaryProvider } from './glossary-text';
+import { LanguageHint } from './language-hint';
 import StimmtsFeedCard from './stimmts-feed-card';
 import StimmtsFeedbackCard from './stimmts-feedback-card';
 
@@ -91,6 +104,8 @@ type Props = {
   glossary?: GlossaryEntry[];
   /** Whether readers may rate positions and votes, see `DailyDetailDialog`. */
   opinionsEnabled?: boolean;
+  /** Whether English may be offered; embedded pages switch no language. */
+  languageHintEnabled?: boolean;
   /** The Stimmt's? switch as the server read it; the card follows it live. */
   stimmtsStatus?: StimmtsStatus;
   /** The puzzles, read on the server; without them there is no card. */
@@ -119,25 +134,6 @@ function syncUrl({ states, filter, item }: View) {
   set(ITEM_PARAM, item);
   // Keeps the entry's state: the router's and the item trail's depth.
   window.history.replaceState(window.history.state, '', url);
-}
-
-function storedStates(): StateSelection {
-  try {
-    return (
-      parseStateParam(window.localStorage.getItem(STATE_STORAGE_KEY)) ??
-      DEFAULT_SELECTION
-    );
-  } catch {
-    return DEFAULT_SELECTION;
-  }
-}
-
-function storeStates(states: StateSelection) {
-  try {
-    window.localStorage.setItem(STATE_STORAGE_KEY, states.join(','));
-  } catch {
-    // Storage blocked: the choice still holds for this visit via the URL.
-  }
 }
 
 /**
@@ -204,15 +200,20 @@ function DailyFeed({
   editionDates = [],
   glossary = [],
   opinionsEnabled = true,
+  languageHintEnabled = false,
   stimmtsStatus = { enabled: false },
   stimmtsContent = null,
 }: Props) {
-  // Both languages are loaded with the feed; the page's locale picks one.
+  // The items come in the page's language; a switch renders the page again.
   const locale = useLocale();
   const t = useTranslations('feed');
+  const parliamentName = useParliamentName();
+  const filterSummary = useFilterSummary();
   const [states, setStates] = useState<StateSelection>(
     initialStates ?? DEFAULT_SELECTION,
   );
+  // Länder saved until their Landtag is covered; on this device only.
+  const [saved, setSaved] = useState<string[]>([]);
   const [filter, setFilter] = useState(initialFilter);
   const [openKey, setOpenKey] = useState<string | null>(initialItem ?? null);
   const [depth, setDepth] = useState(0);
@@ -235,22 +236,27 @@ function DailyFeed({
   // One request per older slice, started as soon as the slice before it has
   // landed, so scrolling down usually finds it ready.
   const requests = useRef(new Map<string, Promise<FeedPage>>());
-  const fetchOlder = useCallback((cursor: OlderCursor): Promise<FeedPage> => {
-    const key = cursorKey(cursor);
-    let request = requests.current.get(key);
-    if (!request) {
-      request = getOlderParliamentFeed(...cursor);
-      requests.current.set(key, request);
-      // A failed request is not kept, so a retry asks again.
-      request.catch(() => requests.current.delete(key));
-    }
-    return request;
-  }, []);
+  const fetchOlder = useCallback(
+    (cursor: OlderCursor): Promise<FeedPage> => {
+      const key = cursorKey(cursor);
+      let request = requests.current.get(key);
+      if (!request) {
+        request = getOlderParliamentFeed(...cursor, locale);
+        requests.current.set(key, request);
+        // A failed request is not kept, so a retry asks again.
+        request.catch(() => requests.current.delete(key));
+      }
+      return request;
+    },
+    [locale],
+  );
 
   // A link's land param wins; otherwise restore this device's last choice.
   useEffect(() => {
+    const stored = readSelection(browserStorage());
+    setSaved(stored.saved);
     if (initialStates === undefined) {
-      setStates(storedStates());
+      setStates(stored.states);
     }
   }, [initialStates]);
 
@@ -283,6 +289,12 @@ function DailyFeed({
           protocols: (d.session?.protocols ?? []).map((p) => p.protocol_id),
         })),
     [lists],
+  );
+  const status = useSittingStatus(
+    states,
+    calendar,
+    editionDates,
+    waitingEditions,
   );
   // A filter can leave a day with nothing to show; it is left out rather
   // than kept as an empty gap.
@@ -368,7 +380,7 @@ function DailyFeed({
   useEffect(() => {
     if (!missing || !openKey) return;
     let live = true;
-    getLinkedFeedDay(openKey)
+    getLinkedFeedDayIn(openKey, locale)
       .then((day) => {
         if (live && day) setRestoredDay(day);
       })
@@ -377,7 +389,65 @@ function DailyFeed({
     return () => {
       live = false;
     };
-  }, [missing, openKey]);
+  }, [missing, openKey, locale]);
+  // The list holds each item cut to its card (`forList`); the detail reads
+  // the whole item in the page's language when it opens.
+  const [wholeItems, setWholeItems] = useState<Record<string, FeedItem>>({});
+  const [wholeFailed, setWholeFailed] = useState(false);
+  const [wholeAttempt, setWholeAttempt] = useState(0);
+  const wholeKey = openKey && `${locale}:${openKey}`;
+  const whole = wholeKey ? wholeItems[wholeKey] : undefined;
+  const openStored = useMemo(
+    () =>
+      openKey
+        ? [
+            ...Object.values(pages).flatMap((list) =>
+              list.flatMap((page) => page.items),
+            ),
+            ...(linkedDay?.items ?? []),
+            ...(restoredDay?.items ?? []),
+          ].find((stored) => stored.id === openKey)
+        : undefined,
+    [openKey, pages, linkedDay, restoredDay],
+  );
+  const needsWhole = Boolean(openStored?.detail_omitted) && !whole;
+  useEffect(() => {
+    if (!needsWhole || !openKey || !wholeKey || !openStored) return;
+    let live = true;
+    setWholeFailed(false);
+    getFeedItemIn(openKey, locale)
+      .then((found) => {
+        if (!live) return;
+        // Gone since the list was read: the card's part is all there is.
+        const item = found ?? { ...openStored, detail_omitted: undefined };
+        setWholeItems((current) => ({ ...current, [wholeKey]: item }));
+      })
+      .catch(() => {
+        if (live) setWholeFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+    // `wholeAttempt` asks again after a failure.
+  }, [needsWhole, openKey, wholeKey, openStored, locale, wholeAttempt]);
+  const detailItem = useMemo(() => {
+    if (!whole || !openKey) return openItem;
+    const edition = [
+      ...Object.values(pages).flatMap((list) =>
+        list.flatMap((page) => page.editions),
+      ),
+      ...(linkedDay?.editions ?? []),
+      ...(restoredDay?.editions ?? []),
+    ].find((e) => e.id === whole.edition_id);
+    if (!edition) return openItem;
+    return (
+      findItem(
+        feedToDigests({ editions: [edition], items: [whole] }, locale),
+        openKey,
+      ) ?? openItem
+    );
+  }, [whole, openKey, openItem, pages, linkedDay, restoredDay, locale]);
+
   // A linked item may lie outside the loaded days; its heat is then ranked
   // within its own day.
   const openHeat = [
@@ -404,7 +474,7 @@ function DailyFeed({
   const view: View = { states, filter, item: openKey };
   const changeStates = (next: StateSelection) => {
     setStates(next);
-    storeStates(next);
+    storeStates(browserStorage(), next);
     syncUrl({ ...view, states: next });
   };
   /** Show a sitting day from the calendar: load older slices until one
@@ -456,6 +526,23 @@ function DailyFeed({
     setFilter(next);
     syncUrl({ ...view, filter: next });
   };
+  const changeChoice = (next: FeedChoice) => {
+    setStates(next.states);
+    setSaved(next.saved);
+    setFilter(next.filter);
+    // A link's parliaments are not this reader's choice until they change them.
+    if (next.states.join() !== states.join()) {
+      storeStates(browserStorage(), next.states);
+    }
+    storeSaved(browserStorage(), next.saved);
+    syncUrl({ ...view, states: next.states, filter: next.filter });
+    const added = next.saved.filter((code) => !saved.includes(code));
+    if (added.length > 0) {
+      toast.success(
+        t('stateSavedToast', { names: added.map(parliamentName).join(', ') }),
+      );
+    }
+  };
   const open = (key: string | null) => {
     setOpenKey(key);
     syncUrl({ ...view, item: key });
@@ -489,37 +576,61 @@ function DailyFeed({
     <GlossaryProvider entries={glossary}>
       <FeedChatProvider openItemId={openKey}>
         <OpenFeedItemContext.Provider value={openFromItem}>
-          <div className="flex flex-col gap-4 pt-4">
+          <div className="flex flex-col gap-4 pt-1 md:pt-3">
             {/* The page's one h1, for search engines and screen readers; on
                 screen the header names the page. */}
             <h1 className="sr-only">{t('pageHeading')}</h1>
             <FilterBar>
-              {(onOpenChange) => (
+              {(onBusyChange) => (
                 <>
-                  <div className="min-w-0 flex-1">
-                    <ParliamentSelector
-                      states={states}
-                      onChange={changeStates}
-                      calendar={calendar}
-                      editionDates={editionDates}
-                      waitingEditions={waitingEditions}
-                      onJumpToDay={jumpToDay}
-                      onOpenChange={onOpenChange}
-                    />
-                  </div>
-                  <FeedFilters
-                    filter={filter}
-                    onChange={changeFilter}
-                    onOpenChange={onOpenChange}
+                  {FEED_CHAT_ENABLED && (
+                    <FeedAskField onBusyChange={onBusyChange} />
+                  )}
+                  <FeedSettings
+                    choice={{ states, saved, filter }}
+                    onChange={changeChoice}
+                    status={status}
+                    calendar={calendar}
+                    editionDates={editionDates}
+                    onJumpToDay={jumpToDay}
+                    onOpenChange={onBusyChange}
                   />
                 </>
               )}
             </FilterBar>
-
-            <AiDisclaimer
-              variant="feed"
-              className={cn('-mt-2 mb-0 text-left text-[13px]', MUTED_TEXT)}
-            />
+            <div className="-mb-2 -mt-4 flex items-center justify-between gap-4 md:-mt-2">
+              {/* On a phone the filter button itself says this. */}
+              <FeedStatus
+                states={states}
+                status={status}
+                className="hidden items-baseline gap-2 text-[13px] md:flex"
+              />
+              <AiDisclaimer
+                variant="feed"
+                className={cn(META_TEXT, 'my-1.5 text-start')}
+              />
+            </div>
+            {!isDefaultFilter(filter) && (
+              <p className="-my-2 flex min-h-10 flex-wrap items-center gap-x-3 text-[14px]">
+                <span>
+                  {t.rich('filteredBy', {
+                    summary: filterSummary(filter),
+                    b: (chunks) => <b className="font-semibold">{chunks}</b>,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => changeFilter(DEFAULT_FILTER)}
+                  className={cn(
+                    FOCUS_RING,
+                    'min-h-10 rounded font-medium underline underline-offset-4',
+                  )}
+                >
+                  {t('reset')}
+                </button>
+              </p>
+            )}
+            {languageHintEnabled && <LanguageHint />}
 
             {stimmtsContent && (
               <StimmtsFeedCard
@@ -572,14 +683,21 @@ function DailyFeed({
             {FEED_CHAT_ENABLED && !openItem && (
               <FeedAskBar className="sticky bottom-0 z-30 -mx-2 mt-4 md:hidden" />
             )}
-            {FEED_CHAT_ENABLED && <HeaderAsk />}
 
             <DailyDetailDialog
-              item={openItem}
+              item={detailItem}
               heat={openHeat}
               onClose={close}
               backToItem={depth > 0}
               opinionsEnabled={opinionsEnabled}
+              pending={
+                needsWhole
+                  ? {
+                      failed: wholeFailed,
+                      onRetry: () => setWholeAttempt((n) => n + 1),
+                    }
+                  : undefined
+              }
             />
           </div>
         </OpenFeedItemContext.Provider>

@@ -1,0 +1,15 @@
+{
+  "openWebsite": "Zu wahl.chat",
+  "feedbackDialog": {
+    "title": "Hast du Rückmeldungen oder Wünsche?",
+    "description": "Schreib uns, was wir noch besser machen können. Oder was du dir auf wahl.chat wünschst.",
+    "email": "Schreibe uns eine E-Mail"
+  },
+  "prolific": {
+    "thanks": "Danke für deine Teilnahme!",
+    "instructions": "Bitte kopiere diesen Code, um mit der Studie auf Prolific weiterzumachen",
+    "codeUnavailable": "Der Abschluss-Code konnte nicht geladen werden.",
+    "copyCode": "Code kopieren",
+    "copied": "Code in die Zwischenablage kopiert!"
+  }
+}

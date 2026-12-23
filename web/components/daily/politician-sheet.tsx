@@ -179,7 +179,7 @@ function Avatar({
         logoId={speakerLogoId(party, partei)}
         name={speakerPartyLabel(party, partei)}
         color={party.color}
-        className="absolute -bottom-1 -right-3 h-5 w-9 rounded"
+        className="absolute -bottom-1 -end-3 h-5 w-9 rounded"
       />
     </div>
   );
@@ -261,7 +261,7 @@ function FoldedSection({
         <CollapsibleTrigger
           className={cn(
             FOCUS_RING,
-            'flex min-h-10 items-center justify-between gap-2 rounded-md text-left',
+            'flex min-h-10 items-center justify-between gap-2 rounded-md text-start',
           )}
         >
           <h3 className={SECTION_LABEL}>{title}</h3>
@@ -371,7 +371,7 @@ function DisclosureList({ disclosures }: { disclosures: Disclosures }) {
             <ul
               // biome-ignore lint/suspicious/noArrayIndexKey: entries have no id and never reorder
               key={j}
-              className="border-l-2 border-[var(--daily-border)] pl-2.5"
+              className="border-s-2 border-[var(--daily-border)] ps-2.5"
             >
               {entry.lines.map((line, k) => (
                 <li
@@ -379,7 +379,7 @@ function DisclosureList({ disclosures }: { disclosures: Disclosures }) {
                   key={k}
                   className={cn(
                     k === 0 && line.level === 0 && 'font-medium',
-                    line.level > 0 && cn('pl-3', MUTED_TEXT),
+                    line.level > 0 && cn('ps-3', MUTED_TEXT),
                   )}
                 >
                   {line.text}
@@ -539,10 +539,10 @@ export function PoliticianSheet({
         )}
       >
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pb-6 pt-3 md:pt-6">
-          <header className="flex items-center gap-3 md:pr-8">
+          <header className="flex items-center gap-3 md:pe-8">
             <Avatar photo={photo} party={party} partei={politician?.partei} />
             <div className="min-w-0 flex-1 leading-tight">
-              <ResponsiveDialogTitle className="text-left text-[18px] font-bold">
+              <ResponsiveDialogTitle className="text-start text-[18px] font-bold">
                 {politician ? displayName(politician) : speaker.name}
               </ResponsiveDialogTitle>
               {/* Offices only: the party is the badge under the photo.
@@ -550,7 +550,7 @@ export function PoliticianSheet({
                   screen readers only. */}
               <ResponsiveDialogDescription
                 className={cn(
-                  'mt-0.5 text-left text-[13px]',
+                  'mt-0.5 text-start text-[13px]',
                   MUTED_TEXT,
                   offices.length === 0 && 'sr-only',
                 )}
@@ -587,7 +587,7 @@ export function PoliticianSheet({
               }
               className={cn(
                 FOCUS_RING,
-                'flex min-h-11 items-center gap-2.5 rounded-lg border border-[var(--daily-border)] py-1.5 pl-1.5 pr-3 text-left hover:bg-[var(--daily-surface)]',
+                'flex min-h-11 items-center gap-2.5 rounded-lg border border-[var(--daily-border)] py-1.5 ps-1.5 pe-3 text-start hover:bg-[var(--daily-surface)]',
               )}
             >
               <span

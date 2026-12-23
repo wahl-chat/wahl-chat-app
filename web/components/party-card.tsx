@@ -79,7 +79,7 @@ function PartyCard({
         <>
           <div
             className={cn(
-              'absolute top-2 right-2 bg-zinc-800 border border-zinc-700 rounded-full p-[2px] transition-all duration-100 ease-in-out',
+              'absolute top-2 end-2 bg-zinc-800 border border-zinc-700 rounded-full p-[2px] transition-all duration-100 ease-in-out',
               isSelected ? 'opacity-100 scale-100' : 'opacity-0 scale-75',
             )}
             aria-hidden="true"

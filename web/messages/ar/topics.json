@@ -1,0 +1,50 @@
+{
+  "economy_finance": {
+    "title": "الاقتصاد والمالية",
+    "short": "الاقتصاد"
+  },
+  "social_labor": {
+    "title": "الشؤون الاجتماعية والعمل",
+    "short": "الشؤون الاجتماعية"
+  },
+  "education_research": {
+    "title": "التعليم والبحث العلمي",
+    "short": "التعليم"
+  },
+  "climate_environment": {
+    "title": "حماية المناخ والبيئة",
+    "short": "المناخ"
+  },
+  "health_care": {
+    "title": "الصحة والرعاية",
+    "short": "الصحة"
+  },
+  "digitalization_tech": {
+    "title": "الرقمنة والتكنولوجيا",
+    "short": "الشؤون الرقمية"
+  },
+  "migration_integration": {
+    "title": "الهجرة والاندماج",
+    "short": "الهجرة"
+  },
+  "security_justice": {
+    "title": "الأمن الداخلي والقضاء",
+    "short": "الأمن"
+  },
+  "foreign_policy_europe": {
+    "title": "السياسة الخارجية وأوروبا",
+    "short": "السياسة الخارجية"
+  },
+  "transport_infrastructure": {
+    "title": "النقل والبنية التحتية",
+    "short": "النقل"
+  },
+  "housing_rent": {
+    "title": "الإسكان والإيجارات",
+    "short": "السكن"
+  },
+  "other": {
+    "title": "مواضيع أخرى",
+    "short": "المزيد"
+  }
+}

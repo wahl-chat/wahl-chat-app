@@ -7,9 +7,10 @@
 Summaries, headlines, party positions and translations are generated once and
 then reused by every surface, so correctness on the first try outweighs
 latency and cost: the chat's strongest Gemini flash models with high
-reasoning, and an OpenAI model as the last fallback. No flash-lite here. The timeout fits one debate's prompt; a model that takes
-longer fails over to the next, and the builder's deadline cuts the failover
-once the job's time budget is spent.
+reasoning, and an OpenAI model as the last fallback. No flash-lite here. The
+timeout leaves high reasoning room on one debate's prompt; a model that takes
+longer is more likely stuck than slow, so the roster fails over to the next,
+and the builder's deadline cuts all of it once the job's time budget is spent.
 
 An exhausted roster does not touch ``system_status/llm_status``: that flag
 tells chat users the service is degraded, and a batch run running out of
@@ -39,30 +40,24 @@ from wahlchat_common.vertex_credentials import (
 logger = logging.getLogger(__name__)
 
 PUBLICATION_THINKING = "high"
-_TIMEOUT_S = 120
+# Gemini 3.7 at high reasoning often needs more than two minutes. A shorter
+# timeout cut those answers off and sent the call down the roster, away from
+# its best model.
+_TIMEOUT_S = 240
+# Vertex is where the texts should come from: a Vertex model gets one more
+# try after a rate limit or a server error before the roster moves on.
+_VERTEX_RETRIES = 1
 
 
 def _build_publication_llms() -> list[RosterLLM]:
-    """The chat's Gemini models, Vertex tier first, then the OpenAI fallback.
-    Within each tier Gemini 3.7 leads: it writes the stronger one-time texts.
+    """The chat's Gemini models, Vertex tier first, then AI Studio, then the
+    OpenAI fallback. Within each tier Gemini 3.7 leads: it writes the
+    stronger one-time texts.
 
     The AI Studio entries need ``GOOGLE_API_KEY`` and join only when it is
     set: the scheduled job runs on Vertex alone.
     """
-    roster = [
-        # The fallback behind Gemini: a newer, cheaper model, at minimal
-        # reasoning, where its first answer is already good enough.
-        RosterLLM(
-            "openai-gpt-6.1-terra-minimal",
-            openai(
-                "gpt-6.1-terra",
-                temperature=1.0,
-                reasoning_effort="minimal",
-                timeout=_TIMEOUT_S,
-            ),
-            90,
-        ),
-    ]
+    roster: list[RosterLLM] = []
     ai_studio = ai_studio_enabled()
     if ai_studio:
         roster += [
@@ -85,6 +80,20 @@ def _build_publication_llms() -> list[RosterLLM]:
                 80,
             ),
         ]
+    roster.append(
+        # The fallback behind every Gemini: a newer, cheaper model, at minimal
+        # reasoning, where its first answer is already good enough.
+        RosterLLM(
+            "openai-gpt-6.1-terra-minimal",
+            openai(
+                "gpt-6.1-terra",
+                temperature=1.0,
+                reasoning_effort="minimal",
+                timeout=_TIMEOUT_S,
+            ),
+            70,
+        )
+    )
     if not vertex_enabled():
         if ai_studio:
             logger.warning(
@@ -114,6 +123,7 @@ def _build_publication_llms() -> list[RosterLLM]:
                 timeout=_TIMEOUT_S,
             ),
             200,
+            retries=_VERTEX_RETRIES,
         ),
         RosterLLM(
             "vertex-gemini-3.6-flash-high",
@@ -124,6 +134,7 @@ def _build_publication_llms() -> list[RosterLLM]:
                 timeout=_TIMEOUT_S,
             ),
             190,
+            retries=_VERTEX_RETRIES,
         ),
     ] + roster
 

@@ -20,20 +20,12 @@ Usage:
 
 from __future__ import annotations
 
-# Load the env file before the imports below (the LLM roster reads its keys
-# and Vertex settings from the environment). override=False keeps exported
-# variables in force.
+# Load the env file before the imports below: the LLM roster reads its keys
+# and Vertex settings from the environment.
 if __name__ == "__main__":
-    from pathlib import Path as _Path
+    from ingestion.env_file import load_env_file
 
-    from dotenv import load_dotenv
-
-    _env_path = _Path(__file__).resolve().parents[3] / ".env"
-    # Use ai-backend/.env when ingestion/.env does not exist.
-    if not _env_path.exists():
-        _env_path = _env_path.parents[1] / "ai-backend" / ".env"
-    if _env_path.exists():
-        load_dotenv(_env_path, override=False)
+    load_env_file()
 
 import hashlib
 import json
@@ -44,7 +36,9 @@ import sys
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from queue import Queue
+from typing import Any, Callable, Optional, Sequence
 
 from ingestion.feed.builder import FeedBuilder, strip_refs
 from ingestion.feed.prompts import TranslationBatch
@@ -56,7 +50,9 @@ SOURCE_LOCALE = "de"
 DEFAULT_MESSAGES_DIR = Path(__file__).resolve().parents[4] / "web" / "messages"
 _BATCH = 40
 
-_ARGUMENT_RE = re.compile(r"\{\s*([A-Za-z_]\w*)\s*[,}]")
+_ARGUMENT_HEAD_RE = re.compile(r"\s*([A-Za-z_]\w*)\s*(?:,\s*(\w+)\s*,?)?")
+_BRANCH_KEY_RE = re.compile(r"\s*([^\s{}]+)\s*")
+_COMPLEX_TYPES = frozenset({"plural", "select", "selectordinal"})
 _BRANCH_RE = re.compile(r"(?<![\w=])(zero|one|two|few|many|other|=\d+)\s*\{")
 _TAG_RE = re.compile(r"</?([A-Za-z][\w-]*)>")
 _RUNAWAY_RE = re.compile(r"deepl|translated with|\n\s*\n\s*\n", re.IGNORECASE)
@@ -164,16 +160,95 @@ def pending_keys(
 # ---------------------------------------------------------------------------
 
 
-def _signature(text: str) -> tuple[list[str], Counter[str], Counter[str]]:
+# CLDR cardinal plural categories ("other" aside) per target language. A
+# translation may use those its language has, which German lacks (Polish
+# "2 głosy" but "5 głosów"); a language not listed keeps German's branches.
+_PLURAL_CATEGORIES: dict[str, frozenset[str]] = {
+    "de-simple": frozenset({"one"}),
+    "en": frozenset({"one"}),
+    "tr": frozenset({"one"}),
+    "pl": frozenset({"one", "few", "many"}),
+    "uk": frozenset({"one", "few", "many"}),
+    "ar": frozenset({"zero", "one", "two", "few", "many"}),
+}
+_CATEGORY_KEYWORDS = frozenset({"zero", "one", "two", "few", "many"})
+
+
+def _branches_fit(
+    german: Counter[str], translated: Counter[str], locale: Optional[str]
+) -> bool:
+    allowed = _PLURAL_CATEGORIES.get(locale or "")
+    if allowed is None:
+        return german == translated
+
+    def fixed(branches: Counter[str]) -> Counter[str]:
+        return Counter(
+            {b: n for b, n in branches.items() if b not in _CATEGORY_KEYWORDS}
+        )
+
+    categories = {b for b in translated if b in _CATEGORY_KEYWORDS}
+    return fixed(german) == fixed(translated) and categories <= allowed
+
+
+def _arguments(text: str) -> set[str]:
+    """ICU argument names. Parsed, not matched: a one-word branch such as
+    ``one {Partei}`` is text, not an argument named Partei."""
+    names: set[str] = set()
+
+    def message(i: int) -> int:
+        # Text up to the "}" closing its branch, or the end.
+        while i < len(text) and text[i] != "}":
+            i = argument(i + 1) if text[i] == "{" else i + 1
+        return i
+
+    def argument(i: int) -> int:
+        head = _ARGUMENT_HEAD_RE.match(text, i)
+        if head is None or not head.group(1):
+            return message(i) + 1
+        names.add(head.group(1))
+        i = head.end()
+        if head.group(2) not in _COMPLEX_TYPES:
+            depth = 1
+            while i < len(text) and depth:
+                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                i += 1
+            return i
+        while i < len(text) and text[i] != "}":
+            key = _BRANCH_KEY_RE.match(text, i)
+            assert key is not None
+            i = key.end()
+            if i >= len(text) or text[i] != "{":
+                return len(text)
+            i = message(i + 1) + 1
+            while i < len(text) and text[i].isspace():
+                i += 1
+        return i + 1
+
+    message(0)
+    return names
+
+
+def _signature(text: str) -> tuple[list[str], Counter[str], set[str]]:
+    # Tags by name, not count: a language with more plural branches repeats
+    # the <b> each branch has.
     return (
-        sorted(set(_ARGUMENT_RE.findall(text))),
+        sorted(_arguments(text)),
         Counter(_BRANCH_RE.findall(text)),
-        Counter(_TAG_RE.findall(text)),
+        set(_TAG_RE.findall(text)),
     )
 
 
-def message_problems(german: str, translated: Optional[str]) -> list[str]:
-    """What makes a translated message unfit to ship; empty when it is fit."""
+def _tags_balanced(text: str) -> bool:
+    opened = Counter(re.findall(r"<([A-Za-z][\w-]*)>", text))
+    closed = Counter(re.findall(r"</([A-Za-z][\w-]*)>", text))
+    return opened == closed
+
+
+def message_problems(
+    german: str, translated: Optional[str], locale: Optional[str] = None
+) -> list[str]:
+    """What makes a translated message unfit to ship; empty when it is fit.
+    ``locale`` lets plural expressions take that language's categories."""
     if translated is None or not translated.strip():
         return ["empty"]
     problems: list[str] = []
@@ -181,9 +256,9 @@ def message_problems(german: str, translated: Optional[str]) -> list[str]:
     t_args, t_branches, t_tags = _signature(translated)
     if args != t_args:
         problems.append(f"placeholders {args} became {t_args}")
-    if branches != t_branches:
+    if not _branches_fit(branches, t_branches, locale):
         problems.append("plural/select branches changed")
-    if tags != t_tags:
+    if tags != t_tags or not _tags_balanced(translated):
         problems.append("rich-text tags changed")
     if translated.count("{") != translated.count("}"):
         problems.append("unbalanced braces")
@@ -209,37 +284,65 @@ def _segment_line(ref: str, text: str) -> str:
     return f"[{ref}] {text}".replace("\n", "\\n")
 
 
+def _translate_batch(
+    builder: FeedBuilder, locale: str, source: dict[str, str], batch: list[str]
+) -> CatalogReport:
+    report = CatalogReport()
+    refs = {f"S{i + 1}": key for i, key in enumerate(batch)}
+    prompt = format_catalog_prompt(
+        locale,
+        "\n".join(_segment_line(ref, source[key]) for ref, key in refs.items()),
+    )
+    try:
+        result, _ = builder.call(prompt, TranslationBatch)
+        answers = {
+            s.ref.strip(): strip_refs(s.text, "S").replace("\\n", "\n")
+            for s in result.segments
+        }
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Batch of %d messages failed: %s", len(batch), exc)
+        answers = {}
+    for ref, key in refs.items():
+        translated = answers.get(ref)
+        problems = message_problems(source[key], translated, locale)
+        if problems:
+            report.failed[key] = problems
+        else:
+            assert translated is not None
+            report.translated[key] = translated
+    return report
+
+
 def translate_keys(
-    builder: FeedBuilder,
+    builders: Sequence[FeedBuilder],
     locale: str,
     source: dict[str, str],
     keys: list[str],
+    on_batch: Optional[Callable[[CatalogReport], None]] = None,
 ) -> CatalogReport:
-    report = CatalogReport()
-    for start in range(0, len(keys), _BATCH):
-        batch = keys[start : start + _BATCH]
-        refs = {f"S{i + 1}": key for i, key in enumerate(batch)}
-        prompt = format_catalog_prompt(
-            locale,
-            "\n".join(_segment_line(ref, source[key]) for ref, key in refs.items()),
-        )
+    """Batches run in parallel, one per builder (a builder owns an event loop,
+    so it serves one thread). ``on_batch`` sees each finished batch, so a run
+    cut short keeps what it translated."""
+    batches = [keys[i : i + _BATCH] for i in range(0, len(keys), _BATCH)]
+    idle: Queue[FeedBuilder] = Queue()
+    for builder in builders:
+        idle.put(builder)
+
+    def work(batch: list[str]) -> CatalogReport:
+        builder = idle.get()
         try:
-            result, _ = builder.call(prompt, TranslationBatch)
-            answers = {
-                s.ref.strip(): strip_refs(s.text, "S").replace("\\n", "\n")
-                for s in result.segments
-            }
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Batch of %d messages failed: %s", len(batch), exc)
-            answers = {}
-        for ref, key in refs.items():
-            translated = answers.get(ref)
-            problems = message_problems(source[key], translated)
-            if problems:
-                report.failed[key] = problems
-            else:
-                assert translated is not None
-                report.translated[key] = translated
+            return _translate_batch(builder, locale, source, batch)
+        finally:
+            idle.put(builder)
+
+    report = CatalogReport()
+    with ThreadPoolExecutor(max_workers=len(builders)) as pool:
+        for done in as_completed([pool.submit(work, b) for b in batches]):
+            part = done.result()
+            report.translated.update(part.translated)
+            report.failed.update(part.failed)
+            if on_batch is not None:
+                on_batch(part)
     return report
 
 
@@ -247,7 +350,8 @@ def run(
     locale: str,
     messages_dir: Path,
     *,
-    builder: Optional[FeedBuilder],
+    builder: Optional[FeedBuilder] = None,
+    builders: Sequence[FeedBuilder] = (),
     dry_run: bool = False,
     adopt: bool = False,
 ) -> CatalogReport:
@@ -266,20 +370,24 @@ def run(
     keys = pending_keys(source, target, sources)
     if dry_run or not keys:
         return CatalogReport(pending=keys)
-    assert builder is not None
-    report = translate_keys(builder, locale, source, keys)
-    report.pending = keys
-
-    target.update(report.translated)
+    workers = list(builders) or ([builder] if builder is not None else [])
+    assert workers, "a builder is needed to translate"
     # Messages German no longer has are dropped with it.
     target = {key: value for key, value in target.items() if key in source}
-    for key in report.translated:
-        sources[key] = source_hash(source[key])
     sources = {key: value for key, value in sources.items() if key in source}
-    write_catalog(
-        target_dir, target, list(source), namespaces(messages_dir / SOURCE_LOCALE)
-    )
-    write_sources(messages_dir, locale, sources)
+
+    def save(part: CatalogReport) -> None:
+        target.update(part.translated)
+        for key in part.translated:
+            sources[key] = source_hash(source[key])
+        write_catalog(
+            target_dir, target, list(source), namespaces(messages_dir / SOURCE_LOCALE)
+        )
+        write_sources(messages_dir, locale, sources)
+
+    report = translate_keys(workers, locale, source, keys, on_batch=save)
+    report.pending = keys
+    save(CatalogReport())
     return report
 
 
@@ -299,6 +407,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         "--dry-run", action="store_true", help="List pending keys, call no model"
     )
     parser.add_argument(
+        "--workers", type=int, default=4, help="Batches translated at once"
+    )
+    parser.add_argument(
         "--adopt",
         action="store_true",
         help="Record the existing translations as current (hand-written catalogs)",
@@ -308,17 +419,21 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("German is the source catalog.", file=sys.stderr)
         return 2
 
-    builder = None if args.dry_run or args.adopt else FeedBuilder()
+    builders = (
+        []
+        if args.dry_run or args.adopt
+        else [FeedBuilder() for _ in range(args.workers)]
+    )
     try:
         report = run(
             args.locale,
             args.messages_dir,
-            builder=builder,
+            builders=builders,
             dry_run=args.dry_run,
             adopt=args.adopt,
         )
     finally:
-        if builder is not None:
+        for builder in builders:
             builder.close()
 
     if args.adopt:

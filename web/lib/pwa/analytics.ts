@@ -6,13 +6,22 @@ import type { InstallOutcome } from './install-store';
 
 // Categories only: the platform a reader picked and what came of the install.
 
-export function trackGuideOpened(detected: Selection, canOneTap: boolean) {
+/** Where the guide was opened from; `qr` is a phone sent here by the code on
+ * a computer. */
+export type GuideSource = 'header' | 'menu' | 'qr';
+
+export function trackGuideOpened(
+  detected: Selection,
+  canOneTap: boolean,
+  source: GuideSource,
+) {
   track('pwa_install_opened', {
     device: detected.device,
     browser: detected.browser,
     ios_version: detected.device === 'apple' ? detected.iosVersion : null,
     desktop_os: detected.desktopOs ?? null,
     can_one_tap: canOneTap,
+    source,
   });
 }
 

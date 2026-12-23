@@ -1,0 +1,76 @@
+{
+  "emptyView": {
+    "heading": "Czat o Bundestagu: głosowania, protokoły plenarne i procesy legislacyjne",
+    "intro": "Zadawaj pytania o bieżące wydarzenia w Bundestagu: o debaty, głosowania i stanowiska frakcji."
+  },
+  "starters": {
+    "week": "Co wydarzyło się w tym tygodniu w Bundestagu?",
+    "debating": "O czym dyskutuje się obecnie w Bundestagu?",
+    "lawMaking": "Jak powstaje ustawa w Bundestagu?",
+    "recentVotes": "Jakie głosowania odbyły się ostatnio w Bundestagu?"
+  },
+  "kind": {
+    "vote": "Głosowanie",
+    "debate": "Debata",
+    "procedure": "Procedura"
+  },
+  "outcome": {
+    "angenommen": "przyjęto",
+    "abgelehnt": "odrzucono"
+  },
+  "anchor": {
+    "pollTitle": "Głosowanie nr {id}",
+    "stage": "Stan: {stage}",
+    "stageOn": "Stan: {stage}, {date}",
+    "toItem": "{kind, select, vote {Do głosowania} other {Do debaty}}",
+    "backToItem": "{kind, select, vote {Wróć do głosowania} other {Wróć do debaty}}",
+    "backToFeed": "Wróć do feedu",
+    "back": "Wróć",
+    "details": "Szczegóły"
+  },
+  "feedRow": {
+    "title": "O temacie z feedu",
+    "all": "Wszystkie"
+  },
+  "feedPicker": {
+    "title": "Z feedu",
+    "description": "Wybierz debatę lub głosowanie z ostatnich dwóch tygodni jako temat czatu.",
+    "searchPlaceholder": "Szukaj według tematu…",
+    "searchLabel": "Przeszukaj feed",
+    "loadFailed": "Nie udało się załadować feedu.",
+    "empty": "W feedzie nic teraz nie ma.",
+    "noMatch": "Nic nie znaleziono."
+  },
+  "related": {
+    "heading": "Powiązane w Bundestagu",
+    "previous": "Wstecz",
+    "next": "Dalej"
+  },
+  "thumb": {
+    "minutes": "{minutes} min"
+  },
+  "focus": {
+    "label": "Fokus",
+    "remove": "Usuń {party} z fokusu",
+    "dialogTitle": "Partie w fokusie",
+    "dialogDescription": "Odpowiedzi uwzględniają wybrane partie, dopóki ich nie usuniesz.",
+    "apply": "Zastosuj fokus",
+    "continueWithout": "Kontynuuj bez fokusu"
+  },
+  "inputMenu": {
+    "label": "Wybierz partie lub temat z feedu",
+    "parties": "Partie",
+    "feed": "Z feedu"
+  },
+  "liveElection": {
+    "askParties": "Zapytaj partie o wybory"
+  },
+  "nav": {
+    "newChat": "Nowy czat",
+    "elections": "Wybory",
+    "allElections": "Wszystkie wybory",
+    "generalChat": "Czat ogólny",
+    "generalShort": "Ogólne"
+  },
+  "yourChat": "Twój czat"
+}
