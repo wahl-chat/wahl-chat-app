@@ -4,11 +4,15 @@ export const IMPRESSUM_EN = `
 # Legal Notice
 
 ## Address
-**Center for Tech-Enabled Citizenship (CTEC) gUG (haftungsbeschränkt)**\\
+**[Center for Tech-Enabled Citizenship (CTEC) gUG (haftungsbeschränkt)](https://www.c-tec.org)**\\
 Managing Director: Robin Frasch\\
 An der Verbindungsbahn 7\\
 20146 Hamburg\\
 Germany
+
+## Register entry
+Register court: Amtsgericht Hamburg\\
+Registration number: HRB 198445
 
 ## Contact
 **Email:** info@wahl.chat
