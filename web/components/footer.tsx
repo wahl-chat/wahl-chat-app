@@ -1,5 +1,6 @@
 'use client';
 
+import { CtecCredit } from '@/components/ctec-credit';
 import { TranslationNotice } from '@/components/locale/translation-notice';
 import { Link } from '@/i18n/navigation';
 import { SITE_LINKS, sourcesLink } from '@/lib/site-links';
@@ -28,7 +29,10 @@ function Footer() {
         className="border-t px-4 py-3 text-center"
       />
       <footer className="flex h-footer w-full flex-col items-center justify-center gap-4 border-t p-4 text-xs text-muted-foreground md:flex-row">
-        <Logo className="size-5" variant="small" />
+        <div className="flex items-center gap-2">
+          <Logo className="size-5" variant="small" />
+          <CtecCredit />
+        </div>
 
         <section className="flex grow flex-wrap items-center justify-center gap-2 underline md:justify-end">
           <Link href={SITE_LINKS.howTo.href}>{t(SITE_LINKS.howTo.label)}</Link>

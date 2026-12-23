@@ -37,6 +37,7 @@ import {
   productionRobots,
   resolveLocale,
 } from '@/lib/seo';
+import { CTEC_LINK } from '@/lib/site-links';
 import { PRESENCE_SCRIPT } from '@/lib/stimmts/presence';
 import { IS_EMBEDDED } from '@/lib/utils';
 import { LazyMotion, domAnimation } from 'motion/react';
@@ -208,6 +209,14 @@ export default async function RootLayout({
                     socialMediaConfig.x,
                     'https://github.com/wahl-chat',
                   ],
+                  // The legal entity behind the brand; c-tec.org publishes
+                  // the same @id, so search engines join the two.
+                  parentOrganization: {
+                    '@type': 'NGO',
+                    '@id': 'https://www.c-tec.org/#organization',
+                    name: 'Center for Tech-Enabled Citizenship (CTEC) gUG (haftungsbeschränkt)',
+                    url: CTEC_LINK,
+                  },
                 },
                 {
                   '@type': 'WebSite',
