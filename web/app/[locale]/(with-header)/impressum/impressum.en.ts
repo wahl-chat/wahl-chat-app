@@ -5,7 +5,7 @@ export const IMPRESSUM_EN = `
 
 ## Address
 **[Center for Tech-Enabled Citizenship (CTEC) gUG (haftungsbeschränkt)](https://www.c-tec.org)**\\
-Managing Director: Robin Frasch\\
+Managing Director: Robin Tyler Frasch\\
 An der Verbindungsbahn 7\\
 20146 Hamburg\\
 Germany

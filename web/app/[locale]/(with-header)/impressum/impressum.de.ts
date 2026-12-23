@@ -5,7 +5,7 @@ export const IMPRESSUM_DE = `
 
 ## Adresse
 **[Center for Tech-Enabled Citizenship (CTEC) gUG (haftungsbeschränkt)](https://www.c-tec.org)**\\
-Geschäftsführer: Robin Frasch\\
+Geschäftsführer: Robin Tyler Frasch\\
 An der Verbindungsbahn 7\\
 20146 Hamburg\\
 Deutschland
