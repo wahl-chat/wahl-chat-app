@@ -576,8 +576,9 @@ The game's analytics events and their props are listed in
   `stimmts_schedule/current` lists puzzles. The puzzles live in Firestore
   (`stimmts_puzzles/{id}`), not in the repo: they are uploaded from the
   gitignored `web/lib/stimmts/content/` with `make seed-stimmts`, which
-  clears the web cache tag `stimmts-content` (changing them:
-  `docs/stimmts/CONTENT.md`). The doc is public-read
+  clears the web cache tag `stimmts-content` and refuses to change a day
+  already shown; `make export-stimmts` rebuilds that copy from Firestore
+  (changing them: `docs/stimmts/CONTENT.md`). The doc is public-read
   under the existing `system_status/{id}` rule; edit it in the console, no
   deploy. Open pages follow it live.
 - **Server read.** The first paint of `/` and the other `(wide)` pages uses a
