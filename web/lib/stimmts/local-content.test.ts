@@ -15,6 +15,15 @@ import { validateTranslations } from './validate';
 const CONTENT_DIR = join(import.meta.dir, 'content');
 const PRESENT = existsSync(join(CONTENT_DIR, 'puzzles.json'));
 
+const SEATS = 630;
+// Seats empty on the day of a vote, by Abgeordnetenwatch poll id: a member
+// had left and the successor had not yet taken the seat. Checked against the
+// Bundestag's own list of that vote, which names every member it counts.
+const VACANT_SEATS: Record<number, number> = {
+  6455: 1, // 26 March 2026, vote 2: SPD 119 members
+  6528: 2, // 22 May 2026: CDU/CSU 206 members
+};
+
 function readJson(file: string): unknown {
   return JSON.parse(readFileSync(join(CONTENT_DIR, file), 'utf8'));
 }
@@ -37,7 +46,10 @@ describe.skipIf(!PRESENT)('the local content, before it is uploaded', () => {
           sum + party.yes + party.no + party.abstain + party.noShow,
         puzzle.unaffiliated,
       );
-      expect(members).toBe(630);
+      expect({ pollId: puzzle.pollId, members }).toEqual({
+        pollId: puzzle.pollId,
+        members: SEATS - (VACANT_SEATS[puzzle.pollId] ?? 0),
+      });
     }
   });
 
