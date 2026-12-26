@@ -29,9 +29,18 @@ players see the change at once. Without `REVALIDATE_SECRET` the site picks it
 up within an hour. It never deletes a puzzle from Firestore; remove one in
 the console if you really must (see the rule below).
 
-Firestore is the source of truth. If your working copy is missing or out of
-date, rebuild it from the console or an export before editing, or the next
-upload overwrites newer puzzles with older ones.
+Firestore is the source of truth. Before editing, rebuild the working copy
+from it, or the next upload overwrites newer puzzles with older ones:
+
+```bash
+make export-stimmts            # from dev
+make export-stimmts ENV=prod   # from production, read-only
+```
+
+It refuses to replace an existing working copy unless run with
+`ARGS=--force`. Both scripts work on the project that matches `ENV`
+(`wahl-chat-dev` or `wahl-chat`) and refuse any other, since gcloud's default
+login would otherwise pick its own default project.
 
 Day 1 is the launch date set in Firestore (`system_status/stimmts`), so day N
 is the launch date plus N − 1 days, counted in Berlin time. The puzzles contain
@@ -55,8 +64,28 @@ today are history:
 
 Everything after today can be swapped, reordered or removed freely. Before the
 launch, everything can change. An upload takes effect at once, with no review
-or deploy in between, so this rule is the only safeguard: check today's day
-number before you upload.
+or deploy in between. `make seed-stimmts` therefore compares the running order
+with the live one and uploads nothing if a day already shown (counted in
+Berlin time from the launch date, whether the switch is on or off) would
+change. It also refuses a launch date that is not `YYYY-MM-DD`. Days past the
+end of the live order were never shown, so appending after the last day is
+still allowed. The emulator skips the check.
+
+## Adding a season
+
+The game runs for as many days as the running order lists. To continue it,
+append: 30 more ids make days 31 to 60.
+
+1. `make export-stimmts ENV=prod` for a current working copy.
+2. Choose the votes and write the puzzles as under "Add a new vote".
+3. Append their ids to `schedule.json`. Never touch the earlier ids.
+4. Upload to dev, play the change-over in preview (`?day=30`, `?day=31`),
+   then upload to production before the last day of the current run.
+
+Day 31 starts a new Wahlperiode: the chamber and the urn start empty at
+„Tag 1 von 30“. The numbers continue (Nr. 31), so share links and past days
+keep working. Finished Stimmkarten stay in the deck, and unlocked Stile stay,
+since they count every finished game.
 
 ## Swap a puzzle for a spare
 

@@ -491,7 +491,13 @@ chat card, on the general chat; indexing (`/stimmts` is in the sitemap and
 names the plain game as canonical; the share image route keeps its
 `X-Robots-Tag: noindex`, and `/stimmts/karten` stays `noindex`).
 
-**Launched** on 2026-12-05 (`launch_date`), for 30 days.
+**Launched** on 2026-12-05 (`launch_date`), for 30 days. **Season two** runs
+days 31 to 60 (2027-01-04 to 2027-02-02): a new Wahlperiode on the same
+calendar, with the numbers continuing at Nr. 31 (see "Adding a season" in
+[CONTENT.md](CONTENT.md)). The first three weeks showed that nearly every
+started game is finished, that many players arrive through shared
+links, and that few devices return for many days, so a fresh period costs
+players little.
 
 **Launch checklist.** In this order.
 

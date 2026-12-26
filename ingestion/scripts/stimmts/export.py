@@ -103,6 +103,16 @@ def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
+def page_url(url: str | None) -> str | None:
+    """The vote's page for players. The API names its own host in
+    `abgeordnetenwatch_url`, where the same path is a 404."""
+    if url is None:
+        return None
+    return url.replace(
+        "://api.abgeordnetenwatch.de/", "://www.abgeordnetenwatch.de/", 1
+    )
+
+
 def fetch_polls() -> list[dict]:
     client = AWClient()
     polls = client.get_all("polls", {"field_legislature": legislature_id()})
@@ -118,7 +128,7 @@ def fetch_polls() -> list[dict]:
                 "title": poll["label"].replace("­", ""),
                 "topics": [t["label"] for t in poll.get("field_topics") or []],
                 "accepted": poll.get("field_accepted"),
-                "url": poll.get("abgeordnetenwatch_url"),
+                "url": page_url(poll.get("abgeordnetenwatch_url")),
                 "parties": parties,
                 "unaffiliated": unaffiliated,
                 "intro": intro_text(intro),
@@ -238,6 +248,7 @@ def main() -> None:
     if polls is None:
         polls = fetch_polls()
         write_json(votes_path, polls)
+    polls = [{**poll, "url": page_url(poll["url"])} for poll in polls]
     by_id = {poll["id"]: poll for poll in polls}
     unknown = [poll_id for poll_id in [*PICKS, *SPARES] if poll_id not in by_id]
     if unknown:

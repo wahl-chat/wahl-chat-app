@@ -36,12 +36,37 @@ PICKS: dict[int, str] = {
     6249: 'Nuclear plants ("Ja" means rejecting a motion)',
     6170: 'Corona inquiry ("Ja" means rejecting a motion)',
     6155: "Family reunification; AfD votes with the coalition",
-}
-
-SPARES: dict[int, str] = {
-    6357: "Safe countries of origin",
-    6372: 'Tax privileges for the largest inheritances ("Ja" means rejecting)',
-    6575: "Last extension of the Lebanon mission",
+    # Days 31 to 60: the second Wahlperiode.
+    6822: "Long-term care insurance reform; affects every family",
+    6824: "Renewable energy law reform; the Greens abstain",
+    6841: "How motorways are financed",
+    6842: "Health data from medical registries; the Greens vote with the coalition",
+    6783: "The federal budget for 2027",
+    6846: "Pensions for members of the Bundestag; Die Linke and AfD abstain",
+    6772: "Professional secrets and the intelligence services; Linke, Grüne and AfD together",
+    6770: "Child benefit and advance maintenance for single parents",
+    6754: "Bundeswehr mission SEA GUARDIAN; Linke and AfD against",
+    6838: 'Russian shadow fleet ("Ja" means rejecting a motion); Die Linke abstains',
+    6575: "Last extension of the Lebanon mission; only Die Linke against",
     6664: "Climate adaptation in the Grundgesetz",
     6566: "Paternity recognition; AfD abstains",
+    6357: "Safe countries of origin; AfD votes with the coalition",
+    6372: 'Tax privileges for the largest inheritances ("Ja" means rejecting); the Greens vote with the coalition',
+    6722: "Tax advantage for property companies",
+    6728: "New railway line Hannover–Hamburg",
+    6151: "Railway law; the Greens abstain (keep apart from Hannover–Hamburg)",
+    6497: 'Commuter allowance ("Ja" means rejecting a motion)',
+    6455: "Fewer safety officers in companies; AfD votes with the coalition",
+    6371: "Objections to the 2025 Bundestag election",
+    6360: 'Frozen Russian assets for Ukraine ("Ja" means rejecting a motion); Die Linke abstains',
+    6354: "Taxing luxury flights",
+    6330: "Veterinary medicines law; Die Linke abstains",
+    6278: 'Agricultural diesel refund ("Ja" means rejecting a motion)',
+    6511: 'EU rural funding programme LEADER ("Ja" means rejecting a motion)',
+    6715: "Prenatal blood test paid by health insurance; every Fraktion agrees",
+    6326: "Undoing climate laws; AfD alone in favour",
+    6528: "Pharmacy supply (committee recommendation)",
+    6315: "International Health Regulations (WHO)",
 }
+
+SPARES: dict[int, str] = {}

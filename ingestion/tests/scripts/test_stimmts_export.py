@@ -274,3 +274,16 @@ def test_draft_puzzle_carries_poll_id():
     }
     draft = draft_puzzle(poll, "test", None, None)
     assert draft["pollId"] == poll["id"]
+
+
+def test_page_url_points_at_the_public_site():
+    from stimmts.export import page_url
+
+    path = "/bundestag/21/abstimmungen/reform-der-pflegeversicherung"
+    assert page_url(f"https://api.abgeordnetenwatch.de{path}") == (
+        f"https://www.abgeordnetenwatch.de{path}"
+    )
+    assert page_url(f"https://www.abgeordnetenwatch.de{path}") == (
+        f"https://www.abgeordnetenwatch.de{path}"
+    )
+    assert page_url(None) is None

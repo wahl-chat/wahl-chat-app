@@ -3,7 +3,7 @@
 .PHONY: dev dev-web dev-backend install install-web install-backend \
         lint lint-web lint-backend test-backend test-smoke test-local-mode \
         stores-up stores-down seed seed-prod seed-local revalidate \
-        seed-stimmts seed-stimmts-local \
+        seed-stimmts seed-stimmts-local export-stimmts \
         dev-local auth bootstrap-collection \
         run-abgeordnetenwatch-votes run-all-landtage-votes run-speeches \
         run-manifestos run-manifesto-uploads upload-manifesto-uploads \
@@ -132,6 +132,19 @@ seed-local:
 		GOOGLE_CLOUD_PROJECT=$(EMULATOR_PROJECT) \
 		uv run python ../firebase/scripts/seed_firestore.py
 
+# The Firebase project for ENV. Gcloud's default login ignores ENV, so the
+# Stimmt's? scripts get it explicitly and refuse any other project.
+STIMMTS_PROJECT = $(if $(filter prod,$(ENV)),wahl-chat,wahl-chat-dev)
+
+# export-stimmts: download ENV's live puzzles and running order into the
+# gitignored web/lib/stimmts/content/, the working copy seed-stimmts uploads.
+# Read-only; refuses to replace an existing copy without ARGS=--force.
+#   make export-stimmts
+#   make export-stimmts ENV=prod
+export-stimmts:
+	@test -z "$(FIRESTORE_EMULATOR_HOST)" || (echo "ERROR: FIRESTORE_EMULATOR_HOST is set — unset it to export from ENV=$(ENV)" && exit 1)
+	cd ai-backend && ENV=$(ENV) GOOGLE_CLOUD_PROJECT=$(STIMMTS_PROJECT) uv run python ../firebase/scripts/export_stimmts.py $(ARGS)
+
 # seed-stimmts: upload the Stimmt's? puzzles from the gitignored
 # web/lib/stimmts/content/ to ENV's Firebase project, after checking them with
 # the web app's validator. Busts the site's `stimmts-content` cache when
@@ -147,7 +160,7 @@ seed-stimmts:
 	fi
 	$(MAKE) translate-stimmts
 	cd web && bun test lib/stimmts/local-content.test.ts
-	cd ai-backend && ENV=$(ENV) uv run python ../firebase/scripts/seed_stimmts.py
+	cd ai-backend && ENV=$(ENV) GOOGLE_CLOUD_PROJECT=$(STIMMTS_PROJECT) uv run python ../firebase/scripts/seed_stimmts.py
 
 # Seeds the local working copy, or the test fixtures without one.
 seed-stimmts-local:
